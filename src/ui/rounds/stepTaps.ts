@@ -12,7 +12,9 @@ export function stepTaps() {
     }
     const first = previous;
     previous = { at, x, y };
-    if (!first || at < first.at || at - first.at >= 360) return true;
+    // У двух соседних событий Chromium метки времени могут идти в обратном
+    // порядке. Малый сдвиг часов не должен открывать кнопку следующего шага.
+    if (!first || Math.abs(at - first.at) >= 360) return true;
     // Радиус в половину минимальной клавиши. Не гасим быстрый выбор соседнего ответа.
     return (x - first.x) ** 2 + (y - first.y) ** 2 > 24 ** 2;
   };

@@ -19,6 +19,15 @@ test('под пальцем появился другой шаг. Повтор �
   expect(stepTaps()({ x: 216, y: 708, at: 5 })).toBe(true);
 });
 
+test('переход от проверки проб к итогу. Время второго события в Chromium оказалось на 3 мс раньше первого', () => {
+  const accept = stepTaps();
+  expect(accept({ x: 265, y: 581, at: 34214 })).toBe(true);
+  expect(accept({ x: 265, y: 581, at: 34211 })).toBe(false);
+  expect(accept({ x: 265, y: 581, at: 34571 })).toBe(true);
+  expect(accept({ x: 180, y: 581, at: 34568 })).toBe(true);
+  expect(accept({ x: 180, y: 581, at: 34208 })).toBe(true);
+});
+
 test('вызов без координат не теряется', () => {
   const accept = stepTaps();
   for (const at of [0, 60, 100]) expect(accept({ x: 0, y: 0, at })).toBe(true);
