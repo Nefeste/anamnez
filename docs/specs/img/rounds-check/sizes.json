@@ -1,0 +1,1976 @@
+{
+  "360-light": [
+    {
+      "scene": "menu",
+      "id": "menu-briefing",
+      "width": 326,
+      "height": 90
+    },
+    {
+      "scene": "menu",
+      "id": "menu-daily",
+      "width": 328,
+      "height": 92
+    },
+    {
+      "scene": "menu",
+      "id": "menu-campaign",
+      "width": 328,
+      "height": 99
+    },
+    {
+      "scene": "daily",
+      "id": "daily-2026-12-23",
+      "width": 294,
+      "height": 66
+    },
+    {
+      "scene": "complaints",
+      "id": "complaint-sym.epigastric_pain",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "complaints",
+      "id": "complaints-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "tab-card",
+      "width": 68.34375,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-ask",
+      "width": 68.34375,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-examine",
+      "width": 68.34375,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-order",
+      "width": 68.34375,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "visit-decide",
+      "width": 78.609375,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "visit-complaints",
+      "width": 328,
+      "height": 72
+    },
+    {
+      "scene": "onset",
+      "id": "likely-open",
+      "width": 284,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "likely-close",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "more-exam.ask_onset",
+      "width": 295.1875,
+      "height": 128
+    },
+    {
+      "scene": "choice",
+      "id": "likely-ask-exam.ask_abdomen",
+      "width": 312,
+      "height": 66
+    },
+    {
+      "scene": "choice",
+      "id": "likely-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "shift",
+      "id": "likely-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.diarrhea",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.fatty_food",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "reply-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "result",
+      "id": "visit-path",
+      "width": 294,
+      "height": 83
+    },
+    {
+      "scene": "grades",
+      "id": "grade-defensibility",
+      "width": 143,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "visit-bill",
+      "width": 143,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "grade-accuracy",
+      "width": 143,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "grade-treatment",
+      "width": 143,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "grade-safety",
+      "width": 143,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "grade-setting",
+      "width": 143,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "grade-overall",
+      "width": 294,
+      "height": 56
+    },
+    {
+      "scene": "confidence",
+      "id": "grade-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "bill",
+      "id": "visit-bill-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "credits",
+      "id": "menu-badge",
+      "width": 328,
+      "height": 145
+    },
+    {
+      "scene": "profile",
+      "id": "profile-daily",
+      "width": 294,
+      "height": 83
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-0",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-1",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "film",
+      "id": "film-check",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "film",
+      "id": "film-show",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "revealed",
+      "id": "film-retry",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "revealed",
+      "id": "film-next",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "hit",
+      "id": "film-next",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "queue",
+      "id": "lab-0",
+      "width": 328,
+      "height": 66
+    },
+    {
+      "scene": "queue",
+      "id": "lab-1",
+      "width": 328,
+      "height": 66
+    },
+    {
+      "scene": "queue",
+      "id": "lab-2",
+      "width": 328,
+      "height": 66
+    },
+    {
+      "scene": "queue",
+      "id": "lab-undo",
+      "width": 158,
+      "height": 48
+    },
+    {
+      "scene": "queue",
+      "id": "lab-check",
+      "width": 158,
+      "height": 48
+    },
+    {
+      "scene": "slow",
+      "id": "lab-solution",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "slow",
+      "id": "lab-next",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "solution",
+      "id": "lab-next",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "result-before",
+      "id": "practice-lab",
+      "width": 294,
+      "height": 100
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-back",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-again",
+      "width": 328,
+      "height": 66
+    },
+    {
+      "scene": "restored",
+      "id": "practice-leave",
+      "width": 74,
+      "height": 48
+    },
+    {
+      "scene": "result-after",
+      "id": "briefing-again",
+      "width": 328,
+      "height": 66
+    },
+    {
+      "scene": "checkup",
+      "id": "visit-decide",
+      "width": 78.609375,
+      "height": 48
+    }
+  ],
+  "412-dark": [
+    {
+      "scene": "menu",
+      "id": "menu-briefing",
+      "width": 380,
+      "height": 95
+    },
+    {
+      "scene": "menu",
+      "id": "menu-daily",
+      "width": 380,
+      "height": 95
+    },
+    {
+      "scene": "menu",
+      "id": "menu-campaign",
+      "width": 380,
+      "height": 97
+    },
+    {
+      "scene": "daily",
+      "id": "daily-2026-12-23",
+      "width": 346,
+      "height": 65
+    },
+    {
+      "scene": "complaints",
+      "id": "complaint-sym.epigastric_pain",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "complaints",
+      "id": "complaints-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "tab-card",
+      "width": 78.453125,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-ask",
+      "width": 78.453125,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-examine",
+      "width": 78.453125,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-order",
+      "width": 78.453125,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "visit-decide",
+      "width": 90.21875,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "visit-complaints",
+      "width": 380,
+      "height": 72
+    },
+    {
+      "scene": "onset",
+      "id": "likely-open",
+      "width": 336,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "likely-close",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "more-exam.ask_onset",
+      "width": 342,
+      "height": 127
+    },
+    {
+      "scene": "choice",
+      "id": "likely-ask-exam.ask_abdomen",
+      "width": 364,
+      "height": 65
+    },
+    {
+      "scene": "choice",
+      "id": "likely-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "shift",
+      "id": "likely-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.diarrhea",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.fatty_food",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "reply-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "exams",
+      "id": "visit-decide",
+      "width": 90.21875,
+      "height": 48
+    },
+    {
+      "scene": "result",
+      "id": "visit-path",
+      "width": 346,
+      "height": 81
+    },
+    {
+      "scene": "grades",
+      "id": "grade-defensibility",
+      "width": 110,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "visit-bill",
+      "width": 110,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "grade-accuracy",
+      "width": 110,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "grade-treatment",
+      "width": 110,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "grade-safety",
+      "width": 110,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "grade-setting",
+      "width": 110,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "grade-overall",
+      "width": 346,
+      "height": 56
+    },
+    {
+      "scene": "confidence",
+      "id": "grade-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "bill",
+      "id": "visit-bill-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "credits",
+      "id": "menu-badge",
+      "width": 380,
+      "height": 115
+    },
+    {
+      "scene": "profile",
+      "id": "profile-daily",
+      "width": 346,
+      "height": 81
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-0",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-1",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "film",
+      "id": "film-check",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "film",
+      "id": "film-show",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "revealed",
+      "id": "film-retry",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "revealed",
+      "id": "film-next",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "hit",
+      "id": "film-next",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "queue",
+      "id": "lab-0",
+      "width": 380,
+      "height": 65
+    },
+    {
+      "scene": "queue",
+      "id": "lab-1",
+      "width": 380,
+      "height": 65
+    },
+    {
+      "scene": "queue",
+      "id": "lab-2",
+      "width": 380,
+      "height": 65
+    },
+    {
+      "scene": "queue",
+      "id": "lab-undo",
+      "width": 184,
+      "height": 48
+    },
+    {
+      "scene": "queue",
+      "id": "lab-check",
+      "width": 184,
+      "height": 48
+    },
+    {
+      "scene": "slow",
+      "id": "lab-solution",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "slow",
+      "id": "lab-next",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "solution",
+      "id": "lab-next",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "result-before",
+      "id": "practice-lab",
+      "width": 346,
+      "height": 97
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-back",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-again",
+      "width": 380,
+      "height": 65
+    },
+    {
+      "scene": "restored",
+      "id": "practice-leave",
+      "width": 84,
+      "height": 48
+    },
+    {
+      "scene": "result-after",
+      "id": "briefing-again",
+      "width": 380,
+      "height": 65
+    },
+    {
+      "scene": "checkup",
+      "id": "visit-decide",
+      "width": 90.21875,
+      "height": 48
+    }
+  ],
+  "360-dark": [
+    {
+      "scene": "menu",
+      "id": "menu-briefing",
+      "width": 328,
+      "height": 95
+    },
+    {
+      "scene": "menu",
+      "id": "menu-daily",
+      "width": 328,
+      "height": 95
+    },
+    {
+      "scene": "menu",
+      "id": "menu-campaign",
+      "width": 328,
+      "height": 97
+    },
+    {
+      "scene": "daily",
+      "id": "daily-2026-12-23",
+      "width": 294,
+      "height": 65
+    },
+    {
+      "scene": "complaints",
+      "id": "complaint-sym.epigastric_pain",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "complaints",
+      "id": "complaints-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "tab-card",
+      "width": 68.34375,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-ask",
+      "width": 68.34375,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-examine",
+      "width": 68.34375,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-order",
+      "width": 68.34375,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "visit-decide",
+      "width": 78.609375,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "visit-complaints",
+      "width": 328,
+      "height": 72
+    },
+    {
+      "scene": "onset",
+      "id": "likely-open",
+      "width": 284,
+      "height": 64
+    },
+    {
+      "scene": "onset",
+      "id": "likely-close",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "more-exam.ask_onset",
+      "width": 295.1875,
+      "height": 127
+    },
+    {
+      "scene": "choice",
+      "id": "likely-ask-exam.ask_abdomen",
+      "width": 312,
+      "height": 65
+    },
+    {
+      "scene": "choice",
+      "id": "likely-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "shift",
+      "id": "likely-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.diarrhea",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.fatty_food",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "reply-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "result",
+      "id": "visit-path",
+      "width": 294,
+      "height": 81
+    },
+    {
+      "scene": "grades",
+      "id": "grade-defensibility",
+      "width": 143,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "visit-bill",
+      "width": 143,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "grade-accuracy",
+      "width": 143,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "grade-treatment",
+      "width": 143,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "grade-safety",
+      "width": 143,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "grade-setting",
+      "width": 143,
+      "height": 60
+    },
+    {
+      "scene": "grades",
+      "id": "grade-overall",
+      "width": 294,
+      "height": 56
+    },
+    {
+      "scene": "confidence",
+      "id": "grade-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "bill",
+      "id": "visit-bill-sheet-close",
+      "width": 312,
+      "height": 48
+    },
+    {
+      "scene": "credits",
+      "id": "menu-badge",
+      "width": 328,
+      "height": 115
+    },
+    {
+      "scene": "profile",
+      "id": "profile-daily",
+      "width": 294,
+      "height": 81
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-0",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-1",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "film",
+      "id": "film-check",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "film",
+      "id": "film-show",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "revealed",
+      "id": "film-retry",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "revealed",
+      "id": "film-next",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "hit",
+      "id": "film-next",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "queue",
+      "id": "lab-0",
+      "width": 328,
+      "height": 65
+    },
+    {
+      "scene": "queue",
+      "id": "lab-1",
+      "width": 328,
+      "height": 65
+    },
+    {
+      "scene": "queue",
+      "id": "lab-2",
+      "width": 328,
+      "height": 65
+    },
+    {
+      "scene": "queue",
+      "id": "lab-undo",
+      "width": 158,
+      "height": 48
+    },
+    {
+      "scene": "queue",
+      "id": "lab-check",
+      "width": 158,
+      "height": 48
+    },
+    {
+      "scene": "slow",
+      "id": "lab-solution",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "slow",
+      "id": "lab-next",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "solution",
+      "id": "lab-next",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "result-before",
+      "id": "practice-lab",
+      "width": 294,
+      "height": 97
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-back",
+      "width": 328,
+      "height": 48
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-again",
+      "width": 328,
+      "height": 65
+    },
+    {
+      "scene": "restored",
+      "id": "practice-leave",
+      "width": 84,
+      "height": 48
+    },
+    {
+      "scene": "result-after",
+      "id": "briefing-again",
+      "width": 328,
+      "height": 65
+    },
+    {
+      "scene": "checkup",
+      "id": "visit-decide",
+      "width": 78.609375,
+      "height": 48
+    }
+  ],
+  "412-light": [
+    {
+      "scene": "menu",
+      "id": "menu-briefing",
+      "width": 378,
+      "height": 90
+    },
+    {
+      "scene": "menu",
+      "id": "menu-daily",
+      "width": 380,
+      "height": 73
+    },
+    {
+      "scene": "menu",
+      "id": "menu-campaign",
+      "width": 380,
+      "height": 99
+    },
+    {
+      "scene": "daily",
+      "id": "daily-2026-12-23",
+      "width": 346,
+      "height": 66
+    },
+    {
+      "scene": "complaints",
+      "id": "complaint-sym.epigastric_pain",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "complaints",
+      "id": "complaints-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "tab-card",
+      "width": 78.453125,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-ask",
+      "width": 78.453125,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-examine",
+      "width": 78.453125,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "tab-order",
+      "width": 78.453125,
+      "height": 56
+    },
+    {
+      "scene": "onset",
+      "id": "visit-decide",
+      "width": 90.21875,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "visit-complaints",
+      "width": 380,
+      "height": 72
+    },
+    {
+      "scene": "onset",
+      "id": "likely-open",
+      "width": 336,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "likely-close",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "more-exam.ask_onset",
+      "width": 342,
+      "height": 107
+    },
+    {
+      "scene": "choice",
+      "id": "likely-ask-exam.ask_abdomen",
+      "width": 364,
+      "height": 66
+    },
+    {
+      "scene": "choice",
+      "id": "likely-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "shift",
+      "id": "likely-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.diarrhea",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.fatty_food",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "details",
+      "id": "reply-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "exams",
+      "id": "visit-decide",
+      "width": 90.21875,
+      "height": 48
+    },
+    {
+      "scene": "result",
+      "id": "visit-path",
+      "width": 346,
+      "height": 83
+    },
+    {
+      "scene": "grades",
+      "id": "grade-defensibility",
+      "width": 110,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "visit-bill",
+      "width": 110,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "grade-accuracy",
+      "width": 110,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "grade-treatment",
+      "width": 110,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "grade-safety",
+      "width": 110,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "grade-setting",
+      "width": 110,
+      "height": 62
+    },
+    {
+      "scene": "grades",
+      "id": "grade-overall",
+      "width": 346,
+      "height": 56
+    },
+    {
+      "scene": "confidence",
+      "id": "grade-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "bill",
+      "id": "visit-bill-sheet-close",
+      "width": 364,
+      "height": 48
+    },
+    {
+      "scene": "credits",
+      "id": "menu-badge",
+      "width": 380,
+      "height": 145
+    },
+    {
+      "scene": "profile",
+      "id": "profile-daily",
+      "width": 346,
+      "height": 83
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-0",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-1",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "film",
+      "id": "film-check",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "film",
+      "id": "film-show",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "revealed",
+      "id": "film-retry",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "revealed",
+      "id": "film-next",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "hit",
+      "id": "film-next",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "queue",
+      "id": "lab-0",
+      "width": 380,
+      "height": 66
+    },
+    {
+      "scene": "queue",
+      "id": "lab-1",
+      "width": 380,
+      "height": 66
+    },
+    {
+      "scene": "queue",
+      "id": "lab-2",
+      "width": 380,
+      "height": 66
+    },
+    {
+      "scene": "queue",
+      "id": "lab-undo",
+      "width": 184,
+      "height": 48
+    },
+    {
+      "scene": "queue",
+      "id": "lab-check",
+      "width": 184,
+      "height": 48
+    },
+    {
+      "scene": "slow",
+      "id": "lab-solution",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "slow",
+      "id": "lab-next",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "solution",
+      "id": "lab-next",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "result-before",
+      "id": "practice-lab",
+      "width": 346,
+      "height": 83
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-back",
+      "width": 380,
+      "height": 48
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-again",
+      "width": 380,
+      "height": 66
+    },
+    {
+      "scene": "restored",
+      "id": "practice-leave",
+      "width": 74,
+      "height": 48
+    },
+    {
+      "scene": "result-after",
+      "id": "briefing-again",
+      "width": 380,
+      "height": 66
+    },
+    {
+      "scene": "checkup",
+      "id": "visit-decide",
+      "width": 90.21875,
+      "height": 48
+    }
+  ],
+  "360-light-large": [
+    {
+      "scene": "menu",
+      "id": "menu-briefing",
+      "width": 326,
+      "height": 109.203125
+    },
+    {
+      "scene": "menu",
+      "id": "menu-daily",
+      "width": 328,
+      "height": 111.203125
+    },
+    {
+      "scene": "menu",
+      "id": "menu-campaign",
+      "width": 328,
+      "height": 152
+    },
+    {
+      "scene": "daily",
+      "id": "daily-2026-12-23",
+      "width": 294,
+      "height": 78
+    },
+    {
+      "scene": "complaints",
+      "id": "complaint-sym.epigastric_pain",
+      "width": 312,
+      "height": 52
+    },
+    {
+      "scene": "complaints",
+      "id": "complaints-sheet-close",
+      "width": 312,
+      "height": 54
+    },
+    {
+      "scene": "onset",
+      "id": "tab-card",
+      "width": 63.25,
+      "height": 61
+    },
+    {
+      "scene": "onset",
+      "id": "tab-ask",
+      "width": 63.25,
+      "height": 61
+    },
+    {
+      "scene": "onset",
+      "id": "tab-examine",
+      "width": 63.25,
+      "height": 61
+    },
+    {
+      "scene": "onset",
+      "id": "tab-order",
+      "width": 63.25,
+      "height": 61
+    },
+    {
+      "scene": "onset",
+      "id": "visit-decide",
+      "width": 99,
+      "height": 53
+    },
+    {
+      "scene": "onset",
+      "id": "visit-complaints",
+      "width": 328,
+      "height": 106.109375
+    },
+    {
+      "scene": "onset",
+      "id": "likely-open",
+      "width": 284,
+      "height": 80.8125
+    },
+    {
+      "scene": "onset",
+      "id": "likely-close",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "more-exam.ask_onset",
+      "width": 295.1875,
+      "height": 186.484375
+    },
+    {
+      "scene": "choice",
+      "id": "likely-ask-exam.ask_abdomen",
+      "width": 312,
+      "height": 78
+    },
+    {
+      "scene": "choice",
+      "id": "likely-sheet-close",
+      "width": 312,
+      "height": 54
+    },
+    {
+      "scene": "shift",
+      "id": "likely-sheet-close",
+      "width": 312,
+      "height": 54
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.diarrhea",
+      "width": 312,
+      "height": 52
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.fatty_food",
+      "width": 312,
+      "height": 52
+    },
+    {
+      "scene": "details",
+      "id": "reply-sheet-close",
+      "width": 312,
+      "height": 54
+    },
+    {
+      "scene": "exams",
+      "id": "visit-decide",
+      "width": 99,
+      "height": 53
+    },
+    {
+      "scene": "result",
+      "id": "visit-path",
+      "width": 294,
+      "height": 100
+    },
+    {
+      "scene": "grades",
+      "id": "grade-defensibility",
+      "width": 143,
+      "height": 77
+    },
+    {
+      "scene": "grades",
+      "id": "visit-bill",
+      "width": 143,
+      "height": 77
+    },
+    {
+      "scene": "grades",
+      "id": "grade-accuracy",
+      "width": 143,
+      "height": 77
+    },
+    {
+      "scene": "grades",
+      "id": "grade-treatment",
+      "width": 143,
+      "height": 77
+    },
+    {
+      "scene": "grades",
+      "id": "grade-safety",
+      "width": 143,
+      "height": 77
+    },
+    {
+      "scene": "grades",
+      "id": "grade-setting",
+      "width": 143,
+      "height": 77
+    },
+    {
+      "scene": "grades",
+      "id": "grade-overall",
+      "width": 294,
+      "height": 57
+    },
+    {
+      "scene": "confidence",
+      "id": "grade-sheet-close",
+      "width": 312,
+      "height": 54
+    },
+    {
+      "scene": "bill",
+      "id": "visit-bill-sheet-close",
+      "width": 312,
+      "height": 54
+    },
+    {
+      "scene": "credits",
+      "id": "menu-badge",
+      "width": 328,
+      "height": 165
+    },
+    {
+      "scene": "profile",
+      "id": "profile-daily",
+      "width": 294,
+      "height": 122
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-0",
+      "width": 328,
+      "height": 54
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-1",
+      "width": 328,
+      "height": 54
+    },
+    {
+      "scene": "film",
+      "id": "film-check",
+      "width": 328,
+      "height": 54
+    },
+    {
+      "scene": "film",
+      "id": "film-show",
+      "width": 328,
+      "height": 54
+    },
+    {
+      "scene": "revealed",
+      "id": "film-retry",
+      "width": 328,
+      "height": 54
+    },
+    {
+      "scene": "revealed",
+      "id": "film-next",
+      "width": 328,
+      "height": 54
+    },
+    {
+      "scene": "hit",
+      "id": "film-next",
+      "width": 328,
+      "height": 54
+    },
+    {
+      "scene": "queue",
+      "id": "lab-0",
+      "width": 328,
+      "height": 78
+    },
+    {
+      "scene": "queue",
+      "id": "lab-1",
+      "width": 328,
+      "height": 78
+    },
+    {
+      "scene": "queue",
+      "id": "lab-2",
+      "width": 328,
+      "height": 78
+    },
+    {
+      "scene": "queue",
+      "id": "lab-undo",
+      "width": 158,
+      "height": 81
+    },
+    {
+      "scene": "queue",
+      "id": "lab-check",
+      "width": 158,
+      "height": 54
+    },
+    {
+      "scene": "slow",
+      "id": "lab-solution",
+      "width": 328,
+      "height": 54
+    },
+    {
+      "scene": "slow",
+      "id": "lab-next",
+      "width": 328,
+      "height": 54
+    },
+    {
+      "scene": "solution",
+      "id": "lab-next",
+      "width": 328,
+      "height": 54
+    },
+    {
+      "scene": "result-before",
+      "id": "practice-lab",
+      "width": 294,
+      "height": 122
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-back",
+      "width": 328,
+      "height": 54
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-again",
+      "width": 328,
+      "height": 78
+    },
+    {
+      "scene": "restored",
+      "id": "practice-leave",
+      "width": 94,
+      "height": 48
+    },
+    {
+      "scene": "result-after",
+      "id": "briefing-again",
+      "width": 328,
+      "height": 78
+    },
+    {
+      "scene": "checkup",
+      "id": "visit-decide",
+      "width": 99,
+      "height": 53
+    }
+  ],
+  "360-dark-large": [
+    {
+      "scene": "menu",
+      "id": "menu-briefing",
+      "width": 328,
+      "height": 138.3125
+    },
+    {
+      "scene": "menu",
+      "id": "menu-daily",
+      "width": 328,
+      "height": 113.609375
+    },
+    {
+      "scene": "menu",
+      "id": "menu-campaign",
+      "width": 328,
+      "height": 146.8125
+    },
+    {
+      "scene": "daily",
+      "id": "daily-2026-12-23",
+      "width": 294,
+      "height": 75
+    },
+    {
+      "scene": "complaints",
+      "id": "complaint-sym.epigastric_pain",
+      "width": 312,
+      "height": 49
+    },
+    {
+      "scene": "complaints",
+      "id": "complaints-sheet-close",
+      "width": 312,
+      "height": 52
+    },
+    {
+      "scene": "onset",
+      "id": "tab-card",
+      "width": 63.25,
+      "height": 60
+    },
+    {
+      "scene": "onset",
+      "id": "tab-ask",
+      "width": 63.25,
+      "height": 60
+    },
+    {
+      "scene": "onset",
+      "id": "tab-examine",
+      "width": 63.25,
+      "height": 60
+    },
+    {
+      "scene": "onset",
+      "id": "tab-order",
+      "width": 63.25,
+      "height": 60
+    },
+    {
+      "scene": "onset",
+      "id": "visit-decide",
+      "width": 99,
+      "height": 52
+    },
+    {
+      "scene": "onset",
+      "id": "visit-complaints",
+      "width": 328,
+      "height": 108.109375
+    },
+    {
+      "scene": "onset",
+      "id": "likely-open",
+      "width": 284,
+      "height": 80.8125
+    },
+    {
+      "scene": "onset",
+      "id": "likely-close",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "scene": "onset",
+      "id": "more-exam.ask_onset",
+      "width": 295.1875,
+      "height": 184.484375
+    },
+    {
+      "scene": "choice",
+      "id": "likely-ask-exam.ask_abdomen",
+      "width": 312,
+      "height": 75
+    },
+    {
+      "scene": "choice",
+      "id": "likely-sheet-close",
+      "width": 312,
+      "height": 52
+    },
+    {
+      "scene": "shift",
+      "id": "likely-sheet-close",
+      "width": 312,
+      "height": 52
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.diarrhea",
+      "width": 312,
+      "height": 49
+    },
+    {
+      "scene": "details",
+      "id": "detail-sym.fatty_food",
+      "width": 312,
+      "height": 49
+    },
+    {
+      "scene": "details",
+      "id": "reply-sheet-close",
+      "width": 312,
+      "height": 52
+    },
+    {
+      "scene": "result",
+      "id": "visit-path",
+      "width": 294,
+      "height": 117
+    },
+    {
+      "scene": "grades",
+      "id": "grade-defensibility",
+      "width": 143,
+      "height": 72
+    },
+    {
+      "scene": "grades",
+      "id": "visit-bill",
+      "width": 143,
+      "height": 72
+    },
+    {
+      "scene": "grades",
+      "id": "grade-accuracy",
+      "width": 143,
+      "height": 72
+    },
+    {
+      "scene": "grades",
+      "id": "grade-treatment",
+      "width": 143,
+      "height": 72
+    },
+    {
+      "scene": "grades",
+      "id": "grade-safety",
+      "width": 143,
+      "height": 72
+    },
+    {
+      "scene": "grades",
+      "id": "grade-setting",
+      "width": 143,
+      "height": 72
+    },
+    {
+      "scene": "grades",
+      "id": "grade-overall",
+      "width": 294,
+      "height": 56
+    },
+    {
+      "scene": "confidence",
+      "id": "grade-sheet-close",
+      "width": 312,
+      "height": 52
+    },
+    {
+      "scene": "bill",
+      "id": "visit-bill-sheet-close",
+      "width": 312,
+      "height": 52
+    },
+    {
+      "scene": "credits",
+      "id": "menu-badge",
+      "width": 328,
+      "height": 132.203125
+    },
+    {
+      "scene": "profile",
+      "id": "profile-daily",
+      "width": 294,
+      "height": 117
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-0",
+      "width": 328,
+      "height": 77
+    },
+    {
+      "scene": "question",
+      "id": "interview-topic-1",
+      "width": 328,
+      "height": 52
+    },
+    {
+      "scene": "film",
+      "id": "film-check",
+      "width": 328,
+      "height": 52
+    },
+    {
+      "scene": "film",
+      "id": "film-show",
+      "width": 328,
+      "height": 52
+    },
+    {
+      "scene": "revealed",
+      "id": "film-retry",
+      "width": 328,
+      "height": 52
+    },
+    {
+      "scene": "revealed",
+      "id": "film-next",
+      "width": 328,
+      "height": 52
+    },
+    {
+      "scene": "hit",
+      "id": "film-next",
+      "width": 328,
+      "height": 52
+    },
+    {
+      "scene": "queue",
+      "id": "lab-0",
+      "width": 328,
+      "height": 75
+    },
+    {
+      "scene": "queue",
+      "id": "lab-1",
+      "width": 328,
+      "height": 75
+    },
+    {
+      "scene": "queue",
+      "id": "lab-2",
+      "width": 328,
+      "height": 75
+    },
+    {
+      "scene": "queue",
+      "id": "lab-undo",
+      "width": 158,
+      "height": 77
+    },
+    {
+      "scene": "queue",
+      "id": "lab-check",
+      "width": 158,
+      "height": 52
+    },
+    {
+      "scene": "slow",
+      "id": "lab-solution",
+      "width": 328,
+      "height": 52
+    },
+    {
+      "scene": "slow",
+      "id": "lab-next",
+      "width": 328,
+      "height": 52
+    },
+    {
+      "scene": "solution",
+      "id": "lab-next",
+      "width": 328,
+      "height": 52
+    },
+    {
+      "scene": "result-before",
+      "id": "practice-lab",
+      "width": 294,
+      "height": 138
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-back",
+      "width": 328,
+      "height": 52
+    },
+    {
+      "scene": "result-before",
+      "id": "briefing-again",
+      "width": 328,
+      "height": 75
+    },
+    {
+      "scene": "restored",
+      "id": "practice-leave",
+      "width": 103,
+      "height": 48
+    },
+    {
+      "scene": "result-after",
+      "id": "briefing-again",
+      "width": 328,
+      "height": 75
+    },
+    {
+      "scene": "checkup",
+      "id": "visit-decide",
+      "width": 99,
+      "height": 52
+    }
+  ]
+}
