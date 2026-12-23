@@ -12,6 +12,8 @@ test('на первом шаге нет ответа. Выбор одного п
       const question = interview(n, i);
       expect(question.review).toBeUndefined();
       expect(question.reply!.answer.length).toBeGreaterThan(0);
+      expect(question.reply!.question.endsWith('?')).toBe(true);
+      expect(question.reply!.answer).not.toBe(question.reply!.question);
       expect(start.topics[0].finding).not.toBe(start.topics[1].finding);
       expect(question.pair).toEqual(start.pair);
       const { review: r, reply } = interview(n, i, 0);

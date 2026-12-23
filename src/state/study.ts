@@ -54,6 +54,19 @@ export const studyCondition = (): Id | undefined => open;
 
 export const studyVisit = visit;
 
+/** Снимок для короткой задачи. У учебника и у начатого приёма могут быть свои пациенты. */
+export function practiceImage(id: Id, seed: number, exam: Id) {
+  const place = studyPlace(db, id);
+  if (!place) return;
+  const isolated = createVisit(seed);
+  isolated.start(seed, 'winter', placeOf(id, place));
+  isolated.act(exam);
+  if (isolated.view().pending.length > 0) isolated.waitForResults();
+  const result = isolated.view().groups.find(g => g.exam === exam);
+  if (!result?.image || !result.marks?.length) return;
+  return { image: result.image, marks: result.marks, title: result.name, lines: result.lines };
+}
+
 export function useStudy(): VisitView {
   return useSyncExternalStore(visit.subscribe, visit.view, visit.view);
 }

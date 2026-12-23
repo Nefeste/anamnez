@@ -1,6 +1,6 @@
 // Каждая карточка — две разные подсказки того же пациента. Отобраны по базе 88.
 // При обновлении базы проверяются обе ветви каждой карточки. Секрет диагноза не нужен.
-import { db } from '@/content';
+import { T } from '@/i18n';
 import { clueView } from './visit';
 
 type Clue = [string, string];
@@ -35,7 +35,7 @@ export function interview(number: number, topic?: Path, guess?: Path) {
   if (number % 3 === 1) pair.reverse();
   const order = Math.floor(number / interviewCount) % 2 === 0 ? [left, right] : [right, left];
   const topics = order.map(([exam, finding]) => ({
-    id: 'exam.ask_' + exam, finding, question: db.findings[finding].name.ru,
+    id: 'exam.ask_' + exam, finding, question: T.briefing.questions[finding],
   }));
   const patient = { title, portrait, complaints: complaints.map(c => c.text), pair, topics };
   if (topic === undefined) return { ...patient, reply: undefined, review: undefined };

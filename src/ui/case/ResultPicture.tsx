@@ -38,7 +38,7 @@ function usImageOf(image: Extract<ResultImage, { kind: 'us' }>): UsImage {
 }
 
 /** Тот же рисунок для просмотра крупно: запись по ширине и высота к ширине. ЭКГ — без просмотра. */
-function viewerOf(image: ResultImage): ViewerPicture | undefined {
+export function viewerOf(image: ResultImage): ViewerPicture | undefined {
   switch (image.kind) {
     case 'xray': {
       const f = chestFindingsOf(image);

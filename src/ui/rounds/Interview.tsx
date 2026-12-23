@@ -58,7 +58,7 @@ export function Interview({ number, next }: { number: number; next: (right: bool
       {review && topic !== undefined ? (
         <>
           {!last && <Button testID="interview-other" title={t.alternative} hint={v.topics[otherPath(topic)].question} kind="plain" onPress={compare} />}
-          <Button testID="interview-next" title={t.next} onPress={finish} />
+          <Button testID="interview-next" title={t.image.next} onPress={finish} />
         </>
       ) : paths.map(i => (
         <Button key={i} testID={reply ? `interview-guess-${i}` : `interview-topic-${i}`} kind="plain" onPress={() => choose(i)}
@@ -109,6 +109,8 @@ export function Interview({ number, next }: { number: number; next: (right: bool
                 <P>{review.against.text}</P>
                 {!review.evidence && <P muted>{t.shift(review.values[review.winner].name)}</P>}
               </>}
+              {!review.against && review.values.filter(v => v.after < v.before).map(v =>
+                <P key={v.name} muted>{t.relative(v.name)}</P>)}
             </Card>
           )}
           {last && <>

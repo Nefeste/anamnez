@@ -1,0 +1,76 @@
+import { useMemo, useState } from 'react';
+import { useWindowDimensions, View } from 'react-native';
+import { T } from '@/i18n';
+import { checkFilm, filmTask, onFilm, type Pin } from '@/state/film';
+import { ZoomPicture } from '@/ui/case/ImageViewer';
+import { viewerOf } from '@/ui/case/ResultPicture';
+import { Button, H, P, Screen } from '@/ui/components';
+import { makeStyles, space } from '@/ui/theme';
+
+const t = T.briefing.image;
+
+export function FindInFilm({ number, next }: { number: number; next: (hit: boolean | undefined) => void }) {
+  const styles = useStyles();
+  const { height } = useWindowDimensions();
+  const [width, setWidth] = useState(0);
+  const [pin, setPin] = useState<Pin>();
+  const [outside, setOutside] = useState(false);
+  const [answer, setAnswer] = useState<'hit' | 'miss' | 'shown'>();
+  const [again, setAgain] = useState(false);
+  const [first, setFirst] = useState<boolean>();
+  const shot = useMemo(() => filmTask(number), [number]);
+  const picture = useMemo(() => shot && viewerOf(shot.image), [shot]);
+  const advance = <Button testID="film-next" title={T.briefing.next} onPress={() => next(first)} />;
+  if (!shot || !picture) return <Screen footer={advance}><P>{t.unavailable}</P></Screen>;
+
+  const h = Math.min(520, Math.max(220, Math.floor(height * 0.45)));
+  const place = (x: number, y: number) => {
+    const p = { x, y };
+    if (answer) return;
+    setOutside(!onFilm(p));
+    if (onFilm(p)) setPin(p);
+  };
+  const reveal = (skip: boolean) => {
+    const hit = skip ? undefined : checkFilm(shot.mark, pin, picture.aspect);
+    if (!skip && hit === undefined) return;
+    if (!again) setFirst(hit);
+    if (skip) setPin(undefined);
+    setAnswer(hit === undefined ? 'shown' : hit ? 'hit' : 'miss');
+    setOutside(false);
+  };
+  const reset = () => {
+    setAgain(true);
+    setPin(undefined);
+    setAnswer(undefined);
+  };
+  const controls = answer ? (
+    <>
+      {answer !== 'hit' && <Button testID="film-retry" title={t.reset} kind="plain" onPress={reset} />}
+      {advance}
+    </>
+  ) : (
+    <>
+      <Button testID="film-show" title={t.show} kind="plain" onPress={() => reveal(true)} />
+      <Button testID="film-check" title={t.check} disabled={!pin} onPress={() => reveal(false)} />
+    </>
+  );
+  return (
+    <Screen footer={controls} resetKey={answer ?? 'find'}>
+      <H>{answer ? t[answer] : t.prompt(shot.mark.label)}</H>
+      <P muted testID="film-hint">{answer ? shot.result : outside ? t.margin : pin ? t.adjust : t.how}</P>
+      <View testID="film-field" style={[styles.window, { height: h }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
+        {width > 0 && (
+          <ZoomPicture key={answer ?? 'find'} w={width} h={h} picture={picture} marks={answer ? [shot.mark] : []}
+            pin={pin} onTap={answer ? undefined : place} />
+        )}
+      </View>
+      {answer && pin && <P>{t.compare}</P>}
+      <P muted>{shot.title}</P>
+      {picture.sideMark && <P muted>{T.spikes.patient.viewer.side}</P>}
+    </Screen>
+  );
+}
+
+const useStyles = makeStyles(t => ({
+  window: { backgroundColor: t.colors.film, borderRadius: space.s, overflow: 'hidden' },
+}));

@@ -6,7 +6,7 @@
 // Разметка находок (spec 2026-11-xray-marks, вопрос 76): на «Практиканте» и «Студенте», в разборе и у чужого приёма —
 // контуры с подписями сразу; на «Ординаторе» и «Враче» — задача «Найдите на снимке»: игрок касается места находки,
 // попал — строка отмечается «нашли сами» и копит умение «Чтение снимков»; промах — без штрафа, контур показан.
-import { Canvas, Group, Path, Picture, rect, Skia, type SkPath, type SkPicture } from '@shopify/react-native-skia';
+import { Canvas, Circle, Group, Path, Picture, rect, Skia, type SkPath, type SkPicture } from '@shopify/react-native-skia';
 import { useMemo, useState } from 'react';
 import { type LayoutChangeEvent, Modal, Pressable, ScrollView, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -155,12 +155,14 @@ function MarkPaths({ marks, pw, ph }: { marks: readonly ImageMark[]; pw: number;
 }
 
 /** Снимок во всё поле: вписан целиком, жесты двигают и увеличивают его внутри холста. */
-function ZoomPicture({ w, h, picture, marks, onTap }: {
+export function ZoomPicture({ w, h, picture, marks, pin, onTap }: {
   w: number; h: number; picture: ViewerPicture; marks: readonly ImageMark[];
+  pin?: { x: number; y: number };
   /** задача: касание в долях кадра — куда показал игрок */
   onTap?: (x: number, y: number) => void;
 }) {
   const motion = useReduceMotion();
+  const theme = useTheme();
   // вписать целиком: по ширине, а если не помещается по высоте — по высоте
   const pw = Math.min(w, h / picture.aspect);
   const ph = pw * picture.aspect;
@@ -229,6 +231,13 @@ function ZoomPicture({ w, h, picture, marks, onTap }: {
               <Picture picture={pic} />
             </Group>
             <MarkPaths marks={marks} pw={pw} ph={ph} />
+            {pin && (
+              <Group>
+                <Circle cx={pin.x * pw} cy={pin.y * ph} r={12} style="stroke" strokeWidth={6} color={theme.colors.film} />
+                <Circle cx={pin.x * pw} cy={pin.y * ph} r={12} style="stroke" strokeWidth={3} color={theme.colors.lamp} />
+                <Circle cx={pin.x * pw} cy={pin.y * ph} r={2} color={theme.colors.lamp} />
+              </Group>
+            )}
           </Group>
         </Canvas>
         {marks.map(m => (
