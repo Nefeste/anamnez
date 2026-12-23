@@ -25,6 +25,7 @@ import { Dangers, dangerLine } from './Dangers';
 import { Differential } from './Differential';
 import { BodyMap, PlacePanel } from './Examine';
 import { FirstMeasures } from './FirstMeasures';
+import { Possibilities } from './Possibilities';
 import { CaseImagesContext } from './caseImages';
 import { lineMark, lineText } from './marks';
 import type { ExamPlace } from './places';
@@ -281,8 +282,8 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         {/* «Похоже на» — полосой под шапкой: видно с любой вкладки; в ряд — на «Карте» */}
         {v.hints.length > 0 && !v.decision && !readOnly && shown('likely') ? (
           <View testID="likely-strip" style={styles.likely}>
-            <Text style={styles.likelyLabel}>{t.likelyShort}</Text>
-            <Text numberOfLines={2} style={styles.likelyText}>{v.hints.map(h => `${h.name} — ${h.word ?? t.outOf10(h.outOf10)}`).join(' · ')}</Text>
+            <Possibilities key={key} v={v} ask={id => { setTab('ask'); doExam(id); }}
+              board={() => { setTab('card'); setPart('board'); }} />
             <CloseStrip testID="likely-close" label={t.closeStrip(t.likelyShort)} onPress={() => closeStrip('likely')} />
           </View>
         ) : null}
@@ -595,7 +596,7 @@ function KnownGroup({ g, open, onToggle, explain, onLayout }: {
 function CloseStrip({ testID, label, onPress }: { testID: string; label: string; onPress: () => void }) {
   const styles = useStyles();
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} hitSlop={14} onPress={onPress}
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       style={({ pressed }) => [styles.stripClose, pressed && styles.pressed]}>
       <Text style={styles.stripCloseText}>×</Text>
     </Pressable>
@@ -617,20 +618,19 @@ const useStyles = makeStyles(t => ({
   said: { fontFamily: t.fonts.title, fontStyle: 'italic', fontSize: 15, lineHeight: 20, color: t.colors.ink },
   toggle: { fontSize: 13, lineHeight: 20, color: t.colors.accent, fontWeight: '700' },
   likely: {
-    flexDirection: 'row', gap: space.s, alignItems: 'baseline', paddingLeft: space.l, paddingRight: space.xs, paddingVertical: space.xs + 2,
+    flexDirection: 'row', gap: space.s, alignItems: 'center', paddingLeft: space.l, paddingRight: space.xs,
     backgroundColor: t.colors.accentSoft, borderBottomWidth: 1, borderBottomColor: t.colors.edge,
   },
-  likelyLabel: { fontSize: 13, fontWeight: '700', color: t.colors.accent },
   parts: { paddingHorizontal: space.l, paddingTop: space.s },
   likelyText: { flex: 1, fontSize: 13, lineHeight: 18, color: t.colors.ink },
   meanwhile: {
     flexDirection: 'row', alignItems: 'center', gap: space.s, paddingLeft: space.l, paddingRight: space.xs, paddingVertical: space.xs + 2,
     backgroundColor: t.colors.fresh, borderBottomWidth: 1, borderBottomColor: t.colors.freshLine,
   },
-  stripMain: { flex: 1, gap: 2 },
+  stripMain: { flex: 1, gap: 2, minHeight: touch, justifyContent: 'center' },
   // «×» полосы (часть 105): в строку высотой — полоса от него не растёт; касание с hitSlop — 56 × 48 dp (NFR-ACC-1)
-  stripClose: { alignSelf: 'center', width: 28, height: 20, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
-  stripCloseText: { fontSize: 18, lineHeight: 20, color: t.colors.muted },
+  stripClose: { alignSelf: 'center', width: touch, height: touch, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  stripCloseText: { fontSize: 23, lineHeight: 26, color: t.colors.muted },
   meanwhileLabel: { fontWeight: '700' },
   footer: { paddingHorizontal: space.l, paddingVertical: space.s, borderTopWidth: 1, borderTopColor: t.colors.edge, backgroundColor: t.colors.bg },
   strip: {
