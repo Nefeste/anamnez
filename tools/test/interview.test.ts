@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { interview, interviewCount } from '../../src/state/interview';
 
-test('на первом шаге нет ответа. Оба вопроса стоят ровно показанное время и ведут к разным выводам', () => {
+test('на первом шаге нет ответа. Выбор одного признака ведёт к разным выводам', () => {
   for (let n = 0; n < interviewCount; n++) {
     const start = interview(n);
     expect(start.reply).toBeUndefined();
@@ -11,12 +11,14 @@ test('на первом шаге нет ответа. Оба вопроса ст
     for (const i of [0, 1] as const) {
       const question = interview(n, i);
       expect(question.review).toBeUndefined();
-      expect(question.reply!.minutesSpent).toBe(start.topics[i].minutes);
-      expect(question.reply!.brief.length).toBeGreaterThan(0);
+      expect(question.reply!.answer.length).toBeGreaterThan(0);
+      expect(start.topics[0].finding).not.toBe(start.topics[1].finding);
       expect(question.pair).toEqual(start.pair);
       const { review: r, reply } = interview(n, i, 0);
       expect({ n, i, reason: !!(r!.evidence || r!.against) }).toEqual({ n, i, reason: true });
       expect(reply).toEqual(question.reply);
+      expect(r!.evidence?.name).toBe(r!.values[r!.winner].name);
+      expect(r!.correct).toBeDefined();
       expect(r!.values.filter(v => v.after > v.before).length).toBe(1);
       expect(r!.correct).toBe(r!.winner === 0);
       expect(interview(n, i, 1).review!.correct).toBe(!r!.correct);

@@ -1,23 +1,26 @@
-// «Летучка», расспрос. Пары подобраны на базе 88 по тому, что видит игрок.
-// У одного и того же пациента разные ответы дают рост разным версиям.
-// Это ставка на изменение оценки после ответа, а не угадывание диагноза.
+// Каждая карточка — две разные подсказки того же пациента. Отобраны по базе 88.
+// При обновлении базы проверяются обе ветви каждой карточки. Секрет диагноза не нужен.
 import { db } from '@/content';
-import { T } from '@/i18n';
-import { createVisit } from './visit';
+import { clueView } from './visit';
 
-const interviews: [number, string, string][] = [
-  [2, 'urinary', 'back'],
-  [94, 'complaints', 'nose'],
-  [27, 'abdomen', 'nose'],
-  [41, 'complaints', 'abdomen'],
-  [3, 'onset', 'complaints'],
-  [48, 'back', 'complaints'],
-  [6, 'nose', 'complaints'],
-  [35, 'urinary', 'complaints'],
-  [90, 'general', 'complaints'],
-  [47, 'complaints', 'onset'],
-  [16, 'headache', 'complaints'],
-  [93, 'complaints', 'back'],
+type Clue = [string, string];
+const interviews: [number, Clue, Clue][] = [
+  [491, ['back', 'sym.pain_movement'], ['complaints', 'sym.chills']],
+  [156, ['headache', 'sym.photophobia'], ['complaints', 'sym.myalgia']],
+  [594, ['onset', 'sym.cough_long'], ['complaints', 'sym.dyspnea']],
+  [128, ['chest_pain', 'sym.sweating'], ['general', 'sym.appetite_high']],
+  [85, ['abdomen', 'sym.anorexia'], ['abdomen', 'sym.bloating']],
+  [3, ['nose', 'sym.nasal_long'], ['onset', 'sym.abrupt_onset']],
+  [506, ['general', 'sym.polyuria'], ['abdomen', 'sym.anorexia']],
+  [117, ['general', 'sym.fatigue'], ['onset', 'sym.abrupt_onset']],
+  [559, ['abdomen', 'sym.nausea'], ['back', 'sym.pain_movement']],
+  [70, ['onset', 'sym.abrupt_onset'], ['complaints', 'sym.dyspnea']],
+  [90, ['complaints', 'sym.chills'], ['general', 'sym.fatigue']],
+  [39, ['nose', 'sym.purulent_nasal'], ['nose', 'sym.anosmia']],
+  [44, ['complaints', 'sym.rhinorrhea'], ['complaints', 'sym.myalgia']],
+  [356, ['abdomen', 'sym.anorexia'], ['general', 'sym.fatigue']],
+  [29, ['back', 'sym.sciatica'], ['complaints', 'sym.headache']],
+  [72, ['nose', 'sym.double_worsening'], ['nose', 'sym.nasal_congestion']],
 ];
 
 export const interviewCount = interviews.length;
@@ -26,54 +29,35 @@ export type Path = 0 | 1;
 export const otherPath = (n: Path) => n === 0 ? 1 : 0;
 
 export function interview(number: number, topic?: Path, guess?: Path) {
-  const [seed, left, right] = interviews[number % interviews.length];
-  const visit = createVisit(seed);
-  const { title, portrait, complaints, hints } = visit.view();
+  const [seed, left, right] = interviews[number % interviewCount];
+  const { title, portrait, complaints, hints } = clueView(seed);
   const pair = hints.slice(0, 2);
   if (number % 3 === 1) pair.reverse();
-  const order = Math.floor(number / interviews.length) % 2 === 0 ? [left, right] : [right, left];
-  const topics = order.map(key => {
-    const id = 'exam.ask_' + key;
-    return { id, question: T.spikes.talk.questions[id], minutes: db.exams[id].time.procedure };
-  });
+  const order = Math.floor(number / interviewCount) % 2 === 0 ? [left, right] : [right, left];
+  const topics = order.map(([exam, finding]) => ({
+    id: 'exam.ask_' + exam, finding, question: db.findings[finding].name.ru,
+  }));
   const patient = { title, portrait, complaints: complaints.map(c => c.text), pair, topics };
   if (topic === undefined) return { ...patient, reply: undefined, review: undefined };
-  for (const h of pair) visit.toggleHypothesis(h.id);
-  visit.act(topics[topic].id);
-  const { groups, minutesSpent, differential } = visit.view();
-  const lines = groups[0].lines;
-  const keys = new Set(lines.map(l => l.f));
+  const { id, question, finding } = topics[topic];
+  const { results, differential } = clueView(seed, { exam: id, finding, pair: pair.map(h => h.id) });
+  const reply = { question, answer: results.map(l => l.text).join('. ') };
+  if (guess === undefined) return { ...patient, reply, review: undefined };
   const moves = pair.map(h => {
     const post = differential.find(d => d.id === h.id)!;
     const after = post.outOf10 ?? h.outOf10;
     return { name: h.name, before: h.outOf10, after, delta: after - h.outOf10, post };
   });
   const winner: Path = moves[0].delta > moves[1].delta ? 0 : 1;
-  const alternatives = [0, 1] as const;
-  // Сначала факты из данного ответа по обеим версиям в порядке беседы.
-  // Короткий пересказ не выдаёт решение ни порядком версий, ни оценкой.
-  const highlights = new Set<string>();
-  for (const i of alternatives) {
-    const { pro, con } = moves[i].post;
-    for (const evidence of [pro, con]) {
-      const first = evidence.find(e => keys.has(e.f));
-      if (first) highlights.add(first.f);
-    }
-  }
-  const excerpts = lines.filter(l => highlights.has(l.f));
-  const reply = {
-    question: topics[topic].question, minutesSpent, all: lines.map(l => l.text),
-    brief: (excerpts.length > 0 ? excerpts : lines.slice(0, 3)).map(l => l.text),
-  };
-  if (guess === undefined) return { ...patient, reply, review: undefined };
-  const evidence = moves[winner].post.pro.find(e => keys.has(e.f));
-  const against = moves[otherPath(winner)].post.con.find(e => keys.has(e.f));
-  const scored = moves[winner].delta > 0 && moves[otherPath(winner)].delta <= 0;
+  const rival = otherPath(winner);
+  const evidence = moves[winner].post.pro.find(e => e.f === finding);
+  const against = moves[rival].delta < 0 ? moves[rival].post.con.find(e => e.f === finding) : undefined;
+  const scored = moves[winner].delta > 0 && moves[rival].delta <= 0 && !!(evidence || against);
   const review = {
     correct: scored ? guess === winner : undefined, winner, guess,
     values: moves.map(({ name, before, after }) => ({ name, before, after })),
     evidence: evidence ? { name: moves[winner].name, text: evidence.text } : undefined,
-    against: against ? { name: moves[otherPath(winner)].name, text: against.text } : undefined,
+    against: against ? { name: moves[rival].name, text: against.text } : undefined,
   };
   return { ...patient, reply, review };
 }
