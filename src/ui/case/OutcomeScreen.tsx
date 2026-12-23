@@ -2,12 +2,13 @@
 // оценки по категориям, затем разбор. Главная кнопка — внизу, под большим пальцем: у
 // прототипа «Следующий пациент», у смены — к очереди или к итогам дня.
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { Text } from '../text';
 import { db } from '@/content';
 import { T } from '@/i18n';
 import type { VisitView } from '@/state/caseView';
 import { expenses } from '@/state/expenses';
+import { useSettings } from '@/state/settings';
 import { article } from '@/state/encyclopedia';
 import { AchievementLine, Button, Card, H, P, Screen, Sheet, Urgency } from '@/ui/components';
 import { openArticle } from '@/ui/encyclopedia';
@@ -17,45 +18,106 @@ import type { FooterAction } from './actions';
 import { CaseImagesContext } from './caseImages';
 import { ResultPicture } from './ResultPicture';
 import { turningPoint } from './turn';
+import { breakdown, gradeDetails } from './grades';
 
 function points(x: number) {
   return String(Math.round(x * 10000) / 10000).replace('.', ',');
 }
 
-function Bill({ view }: { view: VisitView }) {
-  const [open, setOpen] = useState(false);
+function Bill({ view, info }: { view: VisitView; info: NonNullable<ReturnType<typeof expenses>> }) {
   const styles = useStyles();
   const t = T.spikes.patient;
-  const info = expenses(view);
-  if (!info) return null;
-  const { grade, total, reference, limits, rows } = info;
+  const { total, reference, limits, rows } = info;
   const timeAndMoney = t.billLine(view.minutesSpent, T.common.rub(view.money));
   return (
     <>
-      <Button testID="visit-bill" kind="plain" title={t.bill(grade)} onPress={() => setOpen(true)}
-        hint={`${timeAndMoney}\n${t.billScore(points(total), points(Math.round(limits.a * 100) / 100))}`} />
-      {open && (
-        <Sheet testID="visit-bill-sheet" visible onClose={() => setOpen(false)} closeTitle={t.caseBack}>
-          <H>{t.billTitle}</H>
-          <View style={[styles.point, styles.pointOn]}>
-            <Text style={styles.step}>{view.byDoctor ? t.billDoctor : t.billYou}</Text>
-            <P>{timeAndMoney}</P>
-            <P>{t.billPoints(points(total))}</P>
-          </View>
-          <View style={styles.point}>
-            <Text style={styles.step}>{t.billPeer}</Text>
-            <P>{t.billLine(reference.minutes, T.common.rub(reference.money))}</P>
-            <P>{t.billPoints(points(reference.cost))}</P>
-          </View>
-          <P>{t.billBase}</P>
-          <Text style={styles.step}>{t.billScale(points(limits.a), points(limits.b), points(limits.c))}</Text>
-          <P muted>{t.billAbout}</P>
-          {rows.length > 0 && <Text style={styles.label}>{t.billList}</Text>}
-          {rows.map((r, i) => (
-            <View key={i} style={styles.point}>
-              <Text style={styles.step}>{r.name}</Text>
-              <P>{t.billExam(points(r.cost), T.common.rub(r.money))}</P>
-            </View>
+      <View style={[styles.point, styles.pointOn]}>
+        <Text style={styles.step}>{view.byDoctor ? t.billDoctor : t.billYou}</Text>
+        <P>{timeAndMoney}</P>
+        <P>{t.billPoints(points(total))}</P>
+      </View>
+      <View style={styles.point}>
+        <Text style={styles.step}>{t.billPeer}</Text>
+        <P>{t.billLine(reference.minutes, T.common.rub(reference.money))}</P>
+        <P>{t.billPoints(points(reference.cost))}</P>
+      </View>
+      <P>{t.billBase}</P>
+      <Text style={styles.step}>{t.billScale(points(limits.a), points(limits.b), points(limits.c))}</Text>
+      <P muted>{t.billAbout}</P>
+      {rows.length > 0 && <Text style={styles.label}>{t.billList}</Text>}
+      {rows.map((r, i) => (
+        <View key={i} style={styles.point}>
+          <Text style={styles.step}>{r.name}</Text>
+          <P>{t.billExam(points(r.cost), T.common.rub(r.money))}</P>
+        </View>
+      ))}
+    </>
+  );
+}
+
+/** Четыре равных диапазона. Буква и линия различают их и без цвета. */
+function ConfidenceScale({ grade }: { grade: keyof typeof T.spikes.patient.bands }) {
+  const styles = useStyles();
+  const names = T.spikes.patient.bands;
+  return (
+    <View testID="support-scale" style={styles.bands}>
+      {(['D', 'C', 'B', 'A'] as const).map(letter => (
+        <View key={letter} style={[styles.band, letter === grade && styles.activeBand]}>
+          <Text style={[styles.bandLetter, letter === grade && styles.currentLetter]}>{letter}</Text>
+          <Text style={styles.gradeName}>{names[letter]}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function Marks({ view, result }: { view: VisitView; result: NonNullable<VisitView['decision']> }) {
+  const [selected, select] = useState<string>();
+  const styles = useStyles();
+  const theme = useTheme();
+  const t = T.spikes.patient;
+  const marks = breakdown(result);
+  // Оставляем место для «Обоснованности» с учётом обеих настроек шрифта.
+  // Если три колонки не помещаются, строки сами переходят на две или одну.
+  const scale = useSettings().textScale * useWindowDimensions().fontScale;
+  const cell = { flexBasis: Math.ceil(106 * Math.max(1, scale)) };
+  const chosen = marks.find(m => m.key === selected);
+  const bill = chosen?.key === 'thrift' && expenses(view);
+  return (
+    <>
+      <Text style={styles.label}>{t.gradesLabel}</Text>
+      <P muted>{t.explainGrade}</P>
+      <View style={styles.grades}>
+        {marks.map(g => {
+          const total = g.key === 'overall';
+          const id = total ? 'visit-overall' : g.key === 'targets' ? 'visit-targets-grade' : undefined;
+          return (
+            <Pressable key={g.key} testID={g.key === 'thrift' ? 'visit-bill' : `grade-${g.key}`}
+              accessibilityRole="button" accessibilityLabel={t.markTitle(g.label, g.grade)} onPress={() => select(g.key)}
+              style={({ pressed }) => [styles.gradeCell, cell, total && styles.gradeTotal, pressed && styles.pressed]}>
+              <Text testID={id} style={[styles.gradeLetter, gradeColor(theme, g.grade)]}>{g.grade}</Text>
+              <Text style={[styles.gradeName, total && styles.totalName]}>{g.label}</Text>
+              <Text aria-hidden style={styles.arrow}>›</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {chosen && (
+        <Sheet testID={chosen.key === 'thrift' ? 'visit-bill-sheet' : 'grade-sheet'}
+          visible onClose={() => select(undefined)} closeTitle={t.caseBack}>
+          <H>{t.markTitle(chosen.label, chosen.grade)}</H>
+          {chosen.key === 'thrift' && bill ? (
+            <>
+              <Bill view={view} info={bill} />
+              {chosen.notes.map((note, i) => <P key={i}>{note}</P>)}
+            </>
+          ) : gradeDetails(result, chosen).map((note, i) => (
+            i === 0 ? (
+              <View key={i} style={[styles.point, styles.pointOn]}>
+                <P>{note}</P>
+                {chosen.key === 'defensibility' && result.diagnosis ? <ConfidenceScale grade={chosen.grade} /> : null}
+              </View>
+            ) : <P key={i}>{note}</P>
           ))}
         </Sheet>
       )}
@@ -124,9 +186,8 @@ function VisitPath({ result: x }: { result: NonNullable<VisitView['decision']> }
 }
 
 /** `more` — ещё одно действие под разбором («Разобрать случай», часть 74: ещё один такой больной). */
-export function OutcomeScreen({ view, next, back, more }: { view: VisitView | undefined; next: FooterAction; back: FooterAction; more?: FooterAction }) {
+export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boolean; view: VisitView | undefined; next: FooterAction; back: FooterAction; more?: FooterAction }) {
   const styles = useStyles();
-  const theme = useTheme();
   const t = T.spikes.patient;
   const d = T.spikes.decision;
   const x = view?.decision;
@@ -162,6 +223,7 @@ export function OutcomeScreen({ view, next, back, more }: { view: VisitView | un
         {x.courseNote && <P testID="visit-effect" muted>{x.courseNote}</P>}
         {x.missedCause && !view.byDoctor && <CheckPlan result={x} />}
         {view.firstTry && <P muted testID="visit-first-try">{view.firstTry}</P>}
+        {daily && <P muted testID="visit-recorded">{T.daily.recorded}</P>}
       </Card>
 
       {/* что было на снимках (spec 2026-11-xray-marks, вопрос 76): в разборе контуры находок — на любом уровне */}
@@ -193,27 +255,7 @@ export function OutcomeScreen({ view, next, back, more }: { view: VisitView | un
       )}
 
       <Card>
-        <Text style={styles.label}>{t.gradesLabel}</Text>
-        <View style={styles.grades}>
-          {x.grades.map(g => (
-            <View key={g.key} style={styles.gradeCell}>
-              <Text style={[styles.gradeLetter, gradeColor(theme, g.grade)]}>{g.grade}</Text>
-              <Text style={styles.gradeName}>{g.label}</Text>
-            </View>
-          ))}
-          {/* сроки (часть 37): худшая оценка — она и входит в «Итог» */}
-          {x.targets && (
-            <View style={styles.gradeCell}>
-              <Text testID="visit-targets-grade" style={[styles.gradeLetter, gradeColor(theme, x.targets.grade)]}>{x.targets.grade}</Text>
-              <Text style={styles.gradeName}>{t.grade.targets}</Text>
-            </View>
-          )}
-          <View style={[styles.gradeCell, styles.gradeTotal]}>
-            <Text testID="visit-overall" style={[styles.gradeLetter, gradeColor(theme, x.overall)]}>{x.overall}</Text>
-            <Text style={styles.gradeName}>{t.grade.overall}</Text>
-          </View>
-        </View>
-        <Bill view={view} />
+        <Marks view={view} result={x} />
         {x.targets && (
           <>
             <Text style={styles.label}>{t.grade.targets}</Text>
@@ -277,8 +319,19 @@ const useStyles = makeStyles(t => ({
   step: { fontSize: 15, fontWeight: '700', color: t.colors.ink },
   label: { fontSize: 13, fontWeight: '700', letterSpacing: 1.2, color: t.colors.muted, textTransform: 'uppercase', marginTop: space.s },
   grades: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
-  gradeCell: { width: '30%', minWidth: 90, alignItems: 'center', paddingVertical: space.s, borderRadius: t.shape.radius, backgroundColor: t.colors.bg },
-  gradeTotal: { backgroundColor: t.colors.accentSoft },
+  gradeCell: {
+    flexGrow: 1, flexShrink: 1, minWidth: '30%', maxWidth: '100%', minHeight: 56, alignItems: 'center', justifyContent: 'center',
+    paddingVertical: space.s, borderRadius: t.shape.radius, backgroundColor: t.colors.bg,
+  },
+  pressed: { opacity: 0.65 },
+  arrow: { position: 'absolute', right: space.s, top: space.xs, color: t.colors.accent, fontSize: 20, fontWeight: '700' },
+  gradeTotal: { flexDirection: 'row-reverse', gap: space.m, backgroundColor: t.colors.accentSoft },
+  totalName: { fontSize: 16, fontWeight: '700', color: t.colors.ink },
+  bands: { flexDirection: 'row', gap: space.xs, marginTop: space.s },
+  band: { flex: 1, alignItems: 'center', paddingTop: space.xs, borderTopWidth: 2, borderColor: t.colors.edge },
+  activeBand: { borderTopWidth: 4, paddingTop: space.xs - 2, borderColor: t.colors.accent },
+  bandLetter: { fontSize: 18, lineHeight: 22, color: t.colors.muted },
+  currentLetter: { fontWeight: '800', color: t.colors.accent },
   gradeLetter: { fontSize: 24, fontWeight: '800' },
   gradeName: { fontSize: 12, color: t.colors.muted, textAlign: 'center' },
   image: { gap: space.xs },

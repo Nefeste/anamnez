@@ -3,7 +3,8 @@ import { Pressable, View } from 'react-native';
 import { T } from '@/i18n';
 import { type Activity, beginPractice, finishPart, freshBriefing, sequence } from '@/state/briefing';
 import { useBriefing } from '@/state/briefingSession';
-import { Button, Card, H, P, Screen } from '@/ui/components';
+import { Card, H, P, Screen } from '@/ui/components';
+import { RoundButton, RoundControls } from '@/ui/rounds/RoundButton';
 import { Text } from '@/ui/text';
 import { makeStyles, space, touch } from '@/ui/theme';
 import { Loading } from '@/ui/Loading';
@@ -28,7 +29,7 @@ export default function Briefing() {
   const nextNumber = (number + 1) % 1_000_000;
   const props = { number, next, nextLabel };
   return (
-    <>
+    <RoundControls>
       <Stack.Screen options={{
         title: practice ? t.trainingTitle : part ? t.stage(index + 1, t.stages[part]) : t.report(number + 1),
         headerRight: practice && !answered ? () => (
@@ -45,14 +46,14 @@ export default function Briefing() {
       {!part && (
         <Screen footer={
           <>
-            <Button testID="briefing-again" title={t.again} hint={t.nextHint(t.stages[sequence(nextNumber)[0]])}
+            <RoundButton testID="briefing-again" title={t.again} hint={t.nextHint(t.stages[sequence(nextNumber)[0]])}
               onPress={() => change(run, freshBriefing(nextNumber))} />
-            <Button testID="briefing-back" kind="plain" title={t.back} onPress={() => router.back()} />
+            <RoundButton testID="briefing-back" kind="plain" title={t.back} onPress={() => router.back()} />
           </>
         }>
           <View testID="briefing-result" style={styles.results}>
             <H>{t.solved(results.filter(x => x).length)}</H>
-            <P muted>{t.retryInfo}</P>
+            <P muted>{results.some((score, i) => !score && !run.corrected.includes(i)) ? t.fixOne : t.retryInfo}</P>
             {order.map((activity, i) => (
               <Card key={activity} testID={`summary-${activity}`}>
                 <View style={styles.row}>
@@ -65,7 +66,7 @@ export default function Briefing() {
                 {run.corrected.includes(i)
                   ? <Text style={styles.corrected}>{activity === 'interview' ? t.secondPlan : t.corrected}</Text>
                   : !results[i] && (
-                    <Button testID={`practice-${activity}`} title={t.repeat[activity]} kind="plain" hint={t.tips[activity]}
+                    <RoundButton testID={`practice-${activity}`} title={t.repeat[activity]} kind="plain" hint={t.tips[activity]}
                       onPress={() => change(run, beginPractice(run, i))} />
                   )}
               </Card>
@@ -73,7 +74,7 @@ export default function Briefing() {
           </View>
         </Screen>
       )}
-    </>
+    </RoundControls>
   );
 }
 

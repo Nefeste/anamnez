@@ -39,6 +39,7 @@ export default function DailyScreen() {
     <Screen>
       <Card>
         <P>{t.intro}</P>
+        <P testID="daily-rules">{t.scoring}</P>
         <P muted testID="daily-base">{t.base(db.contentVersion)}</P>
       </Card>
       <Card>

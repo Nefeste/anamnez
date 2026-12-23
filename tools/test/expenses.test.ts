@@ -37,7 +37,7 @@ test('бесплатный вопрос и снимок без заключен�
   expect(expenses(full)?.rows.map(r => r.money)).toEqual([full.money, 0]);
   expect(expenses(full)?.rows[1].cost).toBeGreaterThan(0);
   expect(expenses(full)?.grade).toBe(full.decision!.grades.find(g => g.key === 'thrift')!.grade);
-  const old = { ...full.decision!, grades: [{ key: 'thrift', label: '', grade: 'D' as const }], reference: { cost: 10000, minutes: 0, money: 0 } };
+  const old = { ...full.decision!, grades: [{ key: 'thrift', label: '', grade: 'D' as const, notes: [] }], reference: { cost: 10000, minutes: 0, money: 0 } };
   expect(expenses({ done: full.done, decision: old })).toBeUndefined();
   expect(expenses({ done: ['exam.missing'], decision: full.decision })).toBeUndefined();
 }, 30000);

@@ -4,6 +4,7 @@ import { T } from '@/i18n';
 import type { QueueStep } from '@/state/briefing';
 import { addSample, labTask, lastSamples, schedule, type Sample } from '@/state/lab';
 import { Button, Card, H, P, Screen } from '@/ui/components';
+import { RoundButton } from './RoundButton';
 import { Text } from '@/ui/text';
 import { makeStyles, space } from '@/ui/theme';
 
@@ -35,13 +36,13 @@ export function Lab({ number, next, nextLabel, step, update }: {
   };
   const footer = checked ? (
     <>
-      {!success && <Button testID="lab-retry" kind="plain" title={t.retry} onPress={replay} />}
-      <Button testID="lab-next" title={nextLabel} onPress={() => next(first ?? success, success)} />
+      {!success && <RoundButton testID="lab-retry" kind="plain" title={t.retry} onPress={replay} />}
+      <RoundButton testID="lab-next" title={nextLabel} onPress={() => next(first ?? success, success)} />
     </>
   ) : (
     <View style={styles.actions}>
       <View style={styles.half}><Button testID="lab-undo" title={t.undo} disabled={!order.length} kind="plain" onPress={() => setOrder(order.slice(0, -1))} /></View>
-      <View style={styles.half}><Button testID="lab-check" title={t.check} disabled={!complete} onPress={check} /></View>
+      <View style={styles.half}><RoundButton testID="lab-check" title={t.check} disabled={!complete} onPress={check} /></View>
     </View>
   );
 

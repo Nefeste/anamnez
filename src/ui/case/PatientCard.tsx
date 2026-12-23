@@ -188,8 +188,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     cardY.current[card] = e.nativeEvent.layout.y;
     centerSoon();
   };
-  const placeRow = (k: string, card: Where, e: LayoutChangeEvent, id?: string) => {
-    const { y, height } = e.nativeEvent.layout;
+  const placeRow = (k: string, card: Where, { y, height }: { y: number; height: number }, id?: string) => {
     rows.current.set(k, { card, y, height, id });
     if (want.current?.key === k) centerSoon();
   };
@@ -362,7 +361,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
                     {/* новые результаты — сверху, выделены и целиком; прежние — что нашли, остальное свёрнуто */}
                     {loud.map(g => (
                       <KnownGroup key={g.key} g={g} open={g.fresh || isOpen(g.key)} onToggle={() => toggle(g.key)} explain={explain}
-                        onLayout={g === firstFresh ? e => placeRow(FIRST_FRESH, 'known', e, g.key) : undefined} />
+                        onLayout={g === firstFresh ? e => placeRow(FIRST_FRESH, 'known', e.nativeEvent.layout, g.key) : undefined} />
                     ))}
                     {quiet.length > 0 && (
                       <Pressable testID="visit-quiet" accessibilityRole="button" aria-expanded={isOpen('quiet')} onPress={() => toggle('quiet')}
@@ -413,9 +412,9 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               {/* «Нелюдимый врач» (часть 91): расспроса нет — что известно и откуда */}
               {v.challenges?.includes('mute') ? <P muted testID="challenge-ask-note">{T.challenges.askNote}</P> : null}
               <Talk key={key} v={v} asks={new Set(groups.ask)} selected={selected?.patient === key ? selected : undefined}
-                onRow={(id, e) => {
-                  placeRow(`done:${id}`, 'list', e);
-                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', e, id);
+                onRow={(id, box) => {
+                  placeRow(`done:${id}`, 'list', box);
+                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', box, id);
                 }} />
             </View>
           ) : tab === 'examine' ? (
@@ -427,8 +426,8 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               {v.challenges?.includes('rural') ? <P muted testID="challenge-order-note">{T.challenges.orderNote}</P> : null}
               <Referral v={v} ids={groups.order} focus={focus} marked={marked} onMark={mark} isOpen={isOpen} toggle={toggle} explain={explain}
                 onRow={(id, e) => {
-                  placeRow(`done:${id}`, 'list', e);
-                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', e, id);
+                  placeRow(`done:${id}`, 'list', e.nativeEvent.layout);
+                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', e.nativeEvent.layout, id);
                 }} />
             </View>
           )}

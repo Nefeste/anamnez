@@ -11,7 +11,7 @@ import { VERSION } from '@/info';
 import { useBriefingHint } from '@/state/briefingSession';
 import { dailyMenuHint, prepareDailyEvery, useDailyStarted } from '@/state/daily';
 import { loadProfile, setDoctor, useProfile } from '@/state/profile';
-import { DOCTOR_AGE, doctorName, portraitSeed, practiceView, rankName } from '@/state/profileView';
+import { DOCTOR_AGE, doctorName, playedDays, portraitSeed, practiceView, rankName } from '@/state/profileView';
 import { SCENARIO_DAYS } from '@/engine/shift/scenarios';
 import { type GameSummary, loadShift, savedGames } from '@/state/session';
 import { loadSettings, updateSettings, useSettings } from '@/state/settings';
@@ -79,6 +79,7 @@ export default function Menu() {
       <Cover version={VERSION} />
       <Badge onPress={toProfile} d={{
         name: doctorName(doctor), rank: rankName(profile.stats.cases), first: doctor.first, last: doctor.last, cases: profile.stats.cases,
+        hasDaily: playedDays(profile) > 0,
         correctPct: practiceView(profile)?.correctPct, seed: portraitSeed(doctor), sex: doctor.sex, age: DOCTOR_AGE,
       }} />
       <MenuSpacer />

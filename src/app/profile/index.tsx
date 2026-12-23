@@ -13,7 +13,7 @@ import { T } from '@/i18n';
 import { Portrait } from '@/render/Portrait';
 import { loadProfile, useProfile } from '@/state/profile';
 import {
-  achievementCount, archiveRows, DOCTOR_AGE, doctorName, pctOf, portraitSeed, practiceView, rankLadder, rankName, skillRows, specialtyRows,
+  achievementCount, archiveRows, DOCTOR_AGE, doctorName, pctOf, playedDays, portraitSeed, practiceView, rankLadder, rankName, skillRows, specialtyRows,
 } from '@/state/profileView';
 import { CAREERS, challengeBest, type GameSummary, savedGames } from '@/state/session';
 import { useSettings } from '@/state/settings';
@@ -44,6 +44,8 @@ export default function ProfileScreen() {
   const t = T.profile;
   const v = practiceView(p);
   const rows = archiveRows(p.archive);
+  // В старых профилях может быть календарь без счётчика достижений.
+  const played = playedDays(p);
   const got = achievementCount(p);
   const skillsOn = useSettings().skills;
   const skills = skillRows(p);
@@ -63,6 +65,15 @@ export default function ProfileScreen() {
       </Card>
 
       {careers.length > 0 ? <CareersCard games={careers} /> : null}
+
+      {played > 0 && (
+        <Card testID="profile-calendar">
+          <Text style={styles.label}>{T.daily.title}</Text>
+          <P>{t.dailyCount(played)}</P>
+          <Button testID="profile-daily" kind="plain" title={T.daily.history} hint={T.daily.historyHint}
+            onPress={() => router.push('/daily')} />
+        </Card>
+      )}
 
       {v ? (
         <>
@@ -102,7 +113,7 @@ export default function ProfileScreen() {
       ) : (
         <Card>
           <Text style={styles.label}>{t.practice}</Text>
-          <P muted testID="profile-empty">{t.noCases}</P>
+          <P muted testID="profile-empty">{played ? t.noShifts : t.noCases}</P>
         </Card>
       )}
 
@@ -138,6 +149,7 @@ export default function ProfileScreen() {
       <Card>
         <Text style={styles.label}>{t.archive}</Text>
         <P muted>{t.archiveHint}</P>
+        {played > 0 && <P testID="archive-daily" muted>{t.archiveDaily}</P>}
         {rows.length === 0 ? <P muted>{t.archiveEmpty}</P> : (allCases ? rows : rows.slice(0, ARCHIVE_SHOWN)).map(r => (
           <CaseRow
             key={r.key}

@@ -81,6 +81,7 @@ export interface BadgeData {
   first: string;
   last: string;
   cases: number;
+  hasDaily?: boolean;
   /** доля верных диагнозов, %; приёмов нет — нет и доли */
   correctPct?: number;
   seed: number;
@@ -96,7 +97,7 @@ export function Badge({ d, onPress }: { d: BadgeData; onPress: () => void }) {
   const styles = useStyles();
   const t = useTheme();
   const m = T.menu;
-  const stats = d.correctPct === undefined ? m.badgeEmpty : m.badgeStats(d.cases, d.correctPct);
+  const stats = d.correctPct === undefined ? (d.hasDaily ? m.badgeShifts : m.badgeEmpty) : m.badgeStats(d.cases, d.correctPct, d.hasDaily);
   const label = m.badgeLabel(d.name, d.rank, stats);
   if (t.shape.ruled) {
     return (
@@ -132,14 +133,20 @@ export function Badge({ d, onPress }: { d: BadgeData; onPress: () => void }) {
       </View>
       {/* цифры — цветами каналов монитора: принято — зелёным, как ЭКГ, верный диагноз — голубым, как сатурация */}
       <View style={styles.readouts}>
-        <View style={styles.readout}>
-          <Text style={styles.readLabel}>{m.readCases}</Text>
-          <Text style={[styles.readValue, styles.readCases]}>{String(d.cases)}</Text>
-        </View>
-        <View style={[styles.readout, styles.readoutNext]}>
-          <Text style={styles.readLabel}>{m.readCorrect}</Text>
-          <Text style={[styles.readValue, styles.readCorrect]}>{d.correctPct === undefined ? '—' : `${d.correctPct} %`}</Text>
-        </View>
+        {d.hasDaily && d.correctPct === undefined ? (
+          <Text style={styles.badgeStats}>{stats}</Text>
+        ) : (
+          <>
+            <View style={styles.readout}>
+              <Text style={styles.readLabel}>{d.hasDaily ? m.readShiftCases : m.readCases}</Text>
+              <Text style={[styles.readValue, styles.readCases]}>{String(d.cases)}</Text>
+            </View>
+            <View style={[styles.readout, styles.readoutNext]}>
+              <Text style={styles.readLabel}>{m.readCorrect}</Text>
+              <Text style={[styles.readValue, styles.readCorrect]}>{d.correctPct === undefined ? '—' : `${d.correctPct} %`}</Text>
+            </View>
+          </>
+        )}
       </View>
     </Pressable>
   );
@@ -260,7 +267,7 @@ const useStyles = makeStyles(t => ({
     backgroundColor: t.colors.card, borderWidth: 1, borderColor: t.colors.edge, borderRadius: t.shape.card,
   },
   leaf: {
-    width: 52, alignItems: 'center', paddingVertical: space.xs, borderWidth: 1, borderColor: t.colors.edge, borderTopWidth: 5,
+    minWidth: 52, alignItems: 'center', padding: space.xs, borderWidth: 1, borderColor: t.colors.edge, borderTopWidth: 5,
     borderTopColor: t.shape.ruled ? t.colors.margin : t.colors.info, borderRadius: t.shape.ruled ? 3 : 8,
   },
   leafDay: { fontFamily: t.shape.ruled ? t.fonts.title : t.fonts.mono, fontSize: 22, lineHeight: 26, fontWeight: '700', color: t.colors.ink },

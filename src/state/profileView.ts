@@ -73,6 +73,9 @@ export interface PracticeView {
   seen: { n: number; of: number };
 }
 
+/** За день хранится первая оценка. Счётчик помнит больше дней, у старого профиля мог остаться только список. */
+export const playedDays = (p: Profile) => Math.max(p.achievements.daily, Object.keys(p.daily).length);
+
 export function practiceView(p: Profile): PracticeView | undefined {
   const s = p.stats;
   if (s.cases === 0) return undefined;

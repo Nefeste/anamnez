@@ -1,0 +1,363 @@
+// Сценарии 1.1.15. Сначала npm run export:web, затем bun tools/e2e/rounds.ts.
+// Отдельно от большого smoke.ts, чтобы зафиксировать игровой день и заново открыть приложение.
+import assert from 'node:assert/strict';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { join, resolve, sep } from 'node:path';
+import { chromium, type Page } from 'playwright';
+
+const root = resolve(import.meta.dir, '../../dist-web');
+const origin = 'http://localhost/';
+const url = new URL(origin);
+const browser = await chromium.launch();
+const large = process.argv.includes('--large');
+const cases = large ? [
+  { width: 360, height: 640, dark: false, right: true },
+  { width: 360, height: 640, dark: true, right: false },
+] : [
+  { width: 360, height: 740, dark: false, right: false },
+  { width: 412, height: 915, dark: true, right: true },
+  { width: 360, height: 740, dark: true, right: false },
+  { width: 412, height: 915, dark: false, right: true },
+];
+
+async function play(page: Page, dir: string, right: boolean) {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  // Внешняя сеть не нужна. У каждого прохода чистое хранилище и один случай базы 88.
+  await page.route('**/*', async route => {
+    const req = new URL(route.request().url());
+    if (req.origin !== url.origin) return route.abort();
+    const file = resolve(root, '.' + decodeURIComponent(req.pathname));
+    if (file !== root && !file.startsWith(root + sep)) return route.abort();
+    const path = statSync(file, { throwIfNoEntry: false })?.isFile() ? file : join(root, 'index.html');
+    await route.fulfill({ path });
+  });
+  await page.clock.install({ time: new Date('2026-12-23T09:00:00Z') });
+  if (large) await page.addInitScript(() => {
+    const key = 'anamnez:saves/settings.json';
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+      schemaVersion: 1, savedAt: 'e2e', data: { textScale: 1.3, sound: 0, music: 0 },
+    }));
+  });
+  page.setDefaultTimeout(60_000);
+  const el = (id: string) => page.locator(`[data-testid="${id}"]:visible`).last();
+  const shown = (id: string) => el(id).waitFor({ state: 'visible' });
+  const read = (id: string) => el(id).innerText();
+  const tap = async (id: string) => {
+    await el(id).tap();
+    await page.waitForTimeout(450); // переход экрана и защита следующего действия от двойного касания
+  };
+  const box = async (id: string) => {
+    const bounds = await el(id).boundingBox();
+    assert(bounds, id);
+    return bounds;
+  };
+  // Между двумя касаниями на том же месте может оказаться другая команда.
+  const doubleTap = async (id: string) => {
+    const r = await box(id);
+    const x = r.x + r.width / 2;
+    const y = r.y + r.height / 2;
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(450);
+  };
+  // У CanvasKit есть и аппаратная поверхность. Проверяем показанный кадр, не перехватывая его контекст.
+  const filmReady = async () => {
+    await shown('viewer-picture');
+    for (let i = 0; i < 25; i++) {
+      const png = await el('viewer-picture').screenshot({ type: 'png' });
+      const contrast = await page.evaluate(async src => {
+        const picture = new Image();
+        picture.src = src;
+        await picture.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 24;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(picture, 0, 0, 24, 24);
+        const row = ctx.getImageData(0, 8, 24, 8).data.filter((_, j) => j % 4 === 1);
+        return Math.max(...row) - Math.min(...row);
+      }, 'data:image/png;base64,' + png.toString('base64'));
+      if (contrast > 32) return;
+      await page.waitForTimeout(200);
+    }
+    assert.fail('Вместо снимка осталось пустое поле');
+  };
+  const measurements: { scene: string; id: string; width: number; height: number }[] = [];
+  const snapshot = async (name: string, ...targets: string[]) => {
+    for (const id of targets) {
+      const b = await box(id);
+      assert(b.width >= 48 && b.height >= 48, `${id} · ${b.width} × ${b.height}`);
+      assert(await el(id).evaluate(e => e.scrollWidth <= e.clientWidth + 1), id);
+      measurements.push({ scene: name, id, width: b.width, height: b.height });
+    }
+    await page.screenshot({ path: join(dir, name + '.png') });
+  };
+  const home = async () => {
+    await page.goto(origin, { waitUntil: 'domcontentloaded' });
+    await shown('menu-briefing');
+  };
+  await page.goto(origin);
+  await tap('accept-disclaimer');
+  await tap('doctor-portrait-2');
+  await tap('doctor-submit');
+  await shown('menu-briefing');
+  await snapshot('menu', 'menu-briefing', 'menu-daily', 'menu-campaign');
+  await tap('menu-daily');
+  await shown('daily-base');
+  assert.match(await read('daily-rules'), /первая оценка/);
+  if (large) assert(await el('daily-rules').evaluate(e => parseFloat(getComputedStyle(e).fontSize) > 19));
+  await snapshot('daily', 'daily-2026-12-23');
+  await page.locator('[data-testid^="daily-20"]:visible').first().tap();
+  await shown('visit-clock');
+  const start = await read('visit-clock');
+  const header = await box('visit-complaints');
+  await tap('visit-complaints');
+  await tap('complaint-sym.epigastric_pain');
+  await shown('reply-help');
+  await snapshot('complaints', 'complaint-sym.epigastric_pain', 'complaints-sheet-close');
+  await tap('complaints-sheet-close');
+  assert.equal(await read('visit-clock'), start);
+  assert.deepEqual(await box('visit-complaints'), header);
+
+  await tap('exam-exam.ask_onset');
+  await shown('done-exam.ask_onset');
+  const tabs = ['tab-card', 'tab-ask', 'tab-examine', 'tab-order', 'visit-decide'];
+  await snapshot('onset', ...tabs, 'visit-complaints', 'likely-open', 'likely-close', 'more-exam.ask_onset');
+  for (const id of tabs) {
+    assert(await el(id).evaluate(e => [...e.querySelectorAll('*')].every(x =>
+      getComputedStyle(x).textOverflow !== 'ellipsis' || x.scrollWidth <= x.clientWidth + 1)), id + ' обрезано');
+  }
+  const said = await box('said-yes-exam.ask_onset');
+  const chatArea = await box('pane-ask');
+  assert(said.y >= chatArea.y - 1 && said.y + said.height <= chatArea.y + chatArea.height + 1, 'начало ответа вне беседы');
+  const hint = await box('reply-hint-exam.ask_onset');
+  assert(hint.y >= chatArea.y - 1 && hint.y + hint.height <= chatArea.y + chatArea.height + 1, 'вход в полный ответ вне беседы');
+  assert.doesNotMatch(await read('done-exam.ask_onset'), /кашля/);
+  await tap('more-exam.ask_onset');
+  assert.match(await read('reply-cough'), /кашл/);
+  await tap('reply-sheet-close');
+  const before = await read('visit-clock');
+  await tap('likely-open');
+  await snapshot('choice', 'likely-ask-exam.ask_abdomen', 'likely-sheet-close');
+  const choice = await box('likely-ask-exam.ask_abdomen');
+  assert(choice.y + choice.height <= (await box('likely-sheet-close')).y, 'вопросы не видны до прокрутки');
+  await tap('likely-sheet-close');
+  assert.equal(await read('visit-clock'), before);
+  await tap('likely-open');
+  // Расспрос в конце длинного листа. Его результат должен начинаться с ответа даже после прокрутки.
+  await el('likely-ask-exam.ask_abdomen').evaluate(e => e.scrollIntoView({ block: 'start' }));
+  await tap('likely-ask-exam.ask_abdomen');
+  await shown('likely-answer');
+  const reply = await box('likely-reply');
+  assert(reply.y >= (await box('likely-sheet')).y && reply.y + reply.height <= (await box('likely-sheet-close')).y,
+    'ответ не виден целиком после выбора вопроса');
+  const words = await read('likely-answer');
+  const compare = await read('likely-sheet');
+  assert.match(compare, /Прямого довода/);
+  assert.match(compare, /Тошноты нет/);
+  await snapshot('shift', 'likely-sheet-close');
+  await tap('likely-sheet-close');
+  const chat = await read('done-exam.ask_abdomen');
+  const after = await read('visit-clock');
+  assert.notEqual(after, before);
+  for (const detail of ['Стул обычный', 'Аппетита нет', 'Боль нарастала постепенно', 'С едой боль не связана']) {
+    assert(words.includes(detail) && chat.includes(detail), detail);
+  }
+  await tap('more-exam.ask_abdomen');
+  await shown('reply-comparison');
+  await snapshot('details', 'detail-sym.diarrhea', 'detail-sym.fatty_food', 'reply-sheet-close');
+  await tap('detail-sym.fatty_food');
+  await shown('reply-help');
+  await tap('detail-sym.fatty_food');
+  assert.equal(await el('reply-help').count(), 0);
+  await tap('reply-sheet-close');
+  assert.equal(await read('visit-clock'), after);
+
+  // Длинный путь десятого игрока. Общая A сочетается с C за обоснованность.
+  if (right) {
+    await tap('tab-examine');
+    await tap('body-belly');
+    await tap('exam-exam.abdomen_palpation');
+    await tap('tab-order');
+    await tap('order-sec-endo');
+    await tap('exam-exam.egd');
+    await tap('order-send');
+    await tap('visit-wait');
+    await shown('done-exam.egd');
+    await snapshot('exams', 'visit-decide');
+  }
+  await tap('visit-decide');
+  await tap(right ? 'hint-cond.dyspepsia_functional' : 'hint-cond.arvi');
+  await tap('decision-to-plan');
+  await tap(right ? 'tx-tx.ppi' : 'tx-tx.rest_fluids');
+  await tap('setting-home');
+  await tap('visit-finish');
+  const note = await read('visit-effect');
+  assert.match(note, right ? /могло помочь/ : /не было лечения причины/);
+  assert.match(await read('visit-outcome'), /Через неделю без изменений/);
+  await snapshot('result', 'visit-path');
+  await tap('visit-path');
+  await tap('visit-path-sheet-close');
+  assert.match(await read('visit-recorded'), /отдельно от смен/);
+  const score = await read('visit-overall');
+  if (right) {
+    assert.equal(score, 'A');
+    assert.match(await read('grade-defensibility'), /^C/);
+  }
+  await el('grade-defensibility').evaluate(e => e.scrollIntoView({ block: 'center' }));
+  await snapshot('grades', 'grade-defensibility', 'visit-bill', 'grade-accuracy', 'grade-treatment', 'grade-safety', 'grade-setting', 'grade-overall');
+  for (const key of ['accuracy', 'defensibility', 'treatment', 'safety', 'setting', 'overall']) {
+    await tap('grade-' + key);
+    const copy = await read('grade-sheet');
+    assert(copy.length > 40 && !copy.includes('undefined'), key);
+    if (key === 'defensibility') {
+      assert.match((await read('support-scale')).replaceAll('\u00a0', ' '), /от 75 %/);
+      assert.match(copy, /90 %/);
+      if (right) for (const phrase of ['Пальпация живота', '1 → 3', 'Для B нужно набрать 50 %']) {
+        assert(copy.includes(phrase), phrase);
+      }
+      await snapshot('confidence', 'grade-sheet-close');
+    }
+    await tap('grade-sheet-close');
+    assert.equal(await read('visit-overall'), score);
+  }
+  await tap('visit-bill');
+  await snapshot('bill', 'visit-bill-sheet-close');
+  await tap('visit-bill-sheet-close');
+  assert.equal(await read('visit-effect'), note);
+
+  await tap('daily-to-list');
+  assert((await read('daily-2026-12-23')).includes('Сыгран: ' + score));
+  await home();
+  await el('menu-badge').filter({ hasText: 'в сменах пока нет приёмов' }).waitFor();
+  assert.match(await el('menu-badge').getAttribute('aria-label') ?? '', /в сменах пока нет приёмов/);
+  assert((await read('menu-daily')).includes('сегодня сыгран: ' + score));
+  await snapshot('credits', 'menu-badge');
+  await tap('menu-badge');
+  assert.match(await read('profile-calendar'), /Сыграно дней — 1/);
+  assert.match(await read('archive-daily'), /первая оценка/);
+  await snapshot('profile', 'profile-daily');
+  await tap('profile-daily');
+  assert((await read('daily-2026-12-23')).includes('Сыгран: ' + score));
+  await home();
+  await tap('menu-briefing');
+  await snapshot('question', 'interview-topic-0', 'interview-topic-1');
+  await el('interview-topic-0').tap();
+  await shown('interview-reply');
+  // Быстрый выбор в другой точке сразу после появления версий не теряется.
+  await tap('interview-guess-1');
+  await shown('interview-result');
+  await doubleTap('interview-other');
+  await shown('interview-reply');
+  assert.equal(await el('interview-result').count(), 0);
+  await tap('interview-guess-1');
+  await tap('interview-next');
+  await shown('film-show');
+  await filmReady();
+  await snapshot('film', 'film-check', 'film-show');
+  await doubleTap('film-show');
+  await shown('film-retry');
+  assert.equal(await el('film-show').count(), 0);
+  await filmReady();
+  await snapshot('revealed', 'film-retry', 'film-next');
+  await tap('film-retry');
+  await shown('film-check');
+  await filmReady();
+  const b = await box('viewer-picture');
+  // Снимок ключицы в первом задании, точка внутри области при любом из двух размеров.
+  const w = Math.min(b.width, b.height / 0.62);
+  await page.touchscreen.tap(b.x + b.width / 2 + 0.09 * w, b.y + b.height / 2 - 0.09 * w * 0.62);
+  await tap('film-check');
+  await shown('film-next');
+  assert.equal(await el('film-retry').count(), 0);
+  await filmReady();
+  await snapshot('hit', 'film-next');
+  await tap('film-next');
+  await snapshot('queue', 'lab-0', 'lab-1', 'lab-2', 'lab-undo', 'lab-check');
+  await tap('lab-0');
+  await tap('lab-2');
+  assert.match(await read('lab-0'), /Лаборатория/);
+  await tap('lab-1');
+  await doubleTap('lab-check');
+  await shown('lab-scale');
+  assert.equal(await el('briefing-result').count(), 0);
+  const scale = await read('lab-scale');
+  const limit = (await box('lab-limit-0')).x;
+  const work = (await box('lab-work-0')).width;
+  await snapshot('slow', 'lab-solution', 'lab-next');
+  await tap('lab-solution');
+  assert.equal(await read('lab-scale'), scale);
+  assert(Math.abs((await box('lab-limit-0')).x - limit) < 1);
+  assert(Math.abs((await box('lab-work-0')).width - work) < 1);
+  await snapshot('solution', 'lab-next');
+  await tap('lab-next');
+  const first = await read('briefing-result');
+  assert.match(first, /0 из 3/);
+  assert.match(first, /Версия выбрана верно на тренировке/);
+  assert.match(first, /Получилось на тренировке/);
+  await snapshot('result-before', 'practice-lab', 'briefing-back', 'briefing-again');
+  await home();
+  await tap('menu-briefing');
+  assert.equal(await read('briefing-result'), first);
+  await tap('practice-lab');
+  await tap('lab-1');
+  const pick = await read('lab-1');
+  await tap('practice-leave');
+  assert.equal(await read('briefing-result'), first);
+  await tap('practice-lab');
+  assert.notEqual(await read('lab-1'), pick);
+  await tap('lab-1');
+  await home();
+  await el('menu-briefing').filter({ hasText: 'Продолжить тренировку' }).waitFor();
+  await tap('menu-briefing');
+  assert.equal(await read('lab-1'), pick);
+  await snapshot('restored', 'practice-leave');
+  await tap('lab-2');
+  await tap('lab-0');
+  await tap('lab-check');
+  await shown('lab-next');
+  assert.equal(await el('practice-leave').count(), 0);
+  assert.equal(await el('lab-retry').count(), 0);
+  await tap('lab-next');
+  const fixed = await read('briefing-result');
+  assert.match(fixed, /0 из 3/);
+  assert.equal(fixed.match(/Получилось на тренировке/g)?.length, 2);
+  assert.equal(await el('practice-lab').count(), 0);
+  await home();
+  await tap('menu-briefing');
+  assert.equal(await read('briefing-result'), fixed);
+  await snapshot('result-after', 'briefing-again');
+  // Случай из энциклопедии. Время фиксируем до входа, чтобы повторить зерно осмотра без жалоб.
+  await page.clock.setFixedTime(new Date('2026-12-23T09:00:00Z'));
+  await page.goto(origin + 'encyclopedia/article/cond.hypertension_new');
+  await tap('enc-study');
+  await shown('visit-checkup');
+  assert.match(await read('visit-checkup'), /Жалоб нет/);
+  assert.equal(await el('visit-complaints').count(), 0);
+  await snapshot('checkup', 'visit-decide');
+  assert.deepEqual(errors, []);
+  writeFileSync(join(dir, 'sizes.json'), JSON.stringify(measurements, null, 2) + '\n');
+}
+
+try {
+  for (const { width, height, dark, right } of cases) {
+    const key = `${width}-${dark ? 'dark' : 'light'}${large ? '-large' : ''}`;
+    const dir = join(import.meta.dir, 'out/rounds', key);
+    mkdirSync(dir, { recursive: true });
+    const page = await browser.newPage({
+      viewport: { width, height }, deviceScaleFactor: 1, locale: 'ru-RU', timezoneId: 'Asia/Almaty',
+      hasTouch: true, isMobile: true, colorScheme: dark ? 'dark' : 'light',
+    });
+    try {
+      await play(page, dir, right);
+      console.log('Пройдено', key);
+    } catch (error) {
+      await page.screenshot({ path: join(dir, 'failure.png') }).catch(() => {});
+      throw error;
+    } finally {
+      await page.close();
+    }
+  }
+} finally {
+  await browser.close();
+}

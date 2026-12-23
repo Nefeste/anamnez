@@ -146,7 +146,10 @@ export interface Decision {
   outcome: string;
   /** Только когда уже известен домашний исход. Оценка плана и результат наблюдения — разные вещи. */
   courseNote?: string;
-  grades: { key: string; label: string; grade: Grade }[];
+  grades: { key: string; label: string; grade: Grade; notes: string[] }[];
+  /** Порог буквы проверяется до округления шкалы до десятых. */
+  confidence: number;
+  referenceSolved: boolean;
   overall: Grade;
   notes: string[];
   /** сроки по рекомендации (часть 37): оценка — худшая из сроков, она входит в «Итог»; строки — по каждому */
@@ -1269,6 +1272,7 @@ export function decisionOf(x: {
   const outOf10 = (v: number) => Math.round(v * 10);
   const seen = x.arrived.flatMap(a => a.obs);
   const keys = ['accuracy', 'defensibility', 'thrift', 'treatment', 'setting', 'safety'] as const;
+  const notes = x.score.notes.map(noteText);
   return {
     diagnosis: x.diagnosis,
     verdict: x.verdict,
@@ -1284,9 +1288,14 @@ export function decisionOf(x: {
     ],
     outcome: `${x.arrest ? `${t.outcome.arrest}. ` : ''}${outcomeText(x.outcome, x.plan.setting, p.sex === 'f')}`,
     ...(x.plan.setting === 'home' ? { courseNote: homeEffect(x.outcome, x.ev.effective, x.score.treatment) } : {}),
-    grades: keys.map(k => ({ key: k, label: t.grade[k], grade: x.score[k] })),
+    confidence: x.confidence,
+    referenceSolved: x.review.hardness.solved,
+    grades: keys.map(k => ({
+      key: k, label: t.grade[k], grade: x.score[k],
+      notes: x.score.notes.flatMap((n, i) => concerns(k, n.code) ? [notes[i]] : []),
+    })),
     overall: x.score.overall,
-    notes: x.score.notes.map(noteText),
+    notes,
     ...(x.targets && x.targets.length > 0
       ? { targets: { grade: worstGrade(x.targets.map(r => r.grade)), lines: x.targets.map(r => targetLineOf(r)) } }
       : {}),
@@ -1312,6 +1321,15 @@ export function homeEffect(outcome: Pick<Outcome, 'kind' | 'cured'>, effective: 
     return t.treatmentResult(grade, outcome.cured ? t.responded : t.byItself);
   }
   return undefined;
+}
+
+/** Одно игровое событие может влиять на несколько оценок. Только в разборе закрытого приёма. */
+function concerns(key: string, code: ScoreNote['code']) {
+  if (key === 'treatment') return code.startsWith('tx.');
+  if (key === 'safety') return code.startsWith('safety.') || code.startsWith('measure.')
+    || code === 'tx.harmful' || code === 'tx.requireMissing' || code === 'tx.preventMissing' || code === 'tx.beforeTransferMissing';
+  if (key === 'defensibility' || key === 'thrift') return code === 'level.lenient';
+  return code.startsWith(key + '.');
 }
 
 /** Трудность случая в разборе (часть 92): «Случай трудный: по жалобам похоже на 6 болезней; расспроса и осмотра мало …». */

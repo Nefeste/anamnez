@@ -59,10 +59,19 @@ export function Possibilities({ v, ask, board, remember }: {
         <Text style={styles.action}>{`${title} ›`}</Text>
       </Pressable>
       {before && (
-        <Sheet visible testID="likely-sheet" onClose={close} closeTitle={picked ? labels.details : labels.back}>
+        <Sheet visible testID="likely-sheet" resetKey={picked?.exam} onClose={close} closeTitle={picked ? labels.details : labels.back}>
           <H>{picked ? labels.changes : labels.heading}</H>
+          {!picked && (
+            <>
+              <P muted>{leads.length ? labels.explain : labels.none}</P>
+              {leads.map(q => (
+                <Button key={q.exam} testID={`likely-ask-${q.exam}`} title={T.spikes.talk.questions[q.exam]}
+                  hint={labels.price(q.minutes)} kind="plain" onPress={() => send(q)} />
+              ))}
+            </>
+          )}
           {picked && (
-            <View style={styles.fact}>
+            <View testID="likely-reply" style={styles.fact}>
               <Text style={styles.caption}>{T.spikes.talk.questions[picked.exam]}</Text>
               {result && <P testID="likely-answer">{joinSaid(words.map(l => l.text)).join(' ') || labels.outside}</P>}
             </View>
@@ -94,14 +103,7 @@ export function Possibilities({ v, ask, board, remember }: {
           {picked ? (
             <P muted>{labels.note}</P>
           ) : (
-            <>
-              <P muted>{leads.length ? labels.explain : labels.none}</P>
-              {leads.map(q => (
-                <Button key={q.exam} testID={`likely-ask-${q.exam}`} title={T.spikes.talk.questions[q.exam]}
-                  hint={labels.price(q.minutes)} kind="plain" onPress={() => send(q)} />
-              ))}
-              <Button testID="likely-board" kind="plain" title={labels.row} onPress={() => { close(); board(); }} />
-            </>
+            <Button testID="likely-board" kind="plain" title={labels.row} onPress={() => { close(); board(); }} />
           )}
         </Sheet>
       )}

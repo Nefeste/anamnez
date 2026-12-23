@@ -1,10 +1,11 @@
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { View } from 'react-native';
 import { T } from '@/i18n';
 import { Portrait } from '@/render/Portrait';
 import type { Attempt } from '@/state/briefing';
 import { interview, type InterviewReview, otherPath, type Path } from '@/state/interview';
-import { Button, Card, H, P, Screen } from '@/ui/components';
+import { Card, H, P, Screen } from '@/ui/components';
+import { RoundButton } from './RoundButton';
 import { Text } from '@/ui/text';
 import { makeStyles, space } from '@/ui/theme';
 
@@ -25,48 +26,24 @@ export function Interview({ number, next, nextLabel, attempt, setAttempt, practi
   }, [number, topic, previous]);
   const v = useMemo(() => interview(number, topic, guess), [number, topic, guess]);
   const { reply, review } = v;
-  // На следующем шаге у тех же координат другая роль. Второй тап не отвечает за игрока.
-  const lastPress = useRef(0);
-  const lastTouch = useRef<number | undefined>(undefined);
-  const repeat = useRef(false);
-  // На медленном устройстве подготовка реплики сама может затянуться дольше двойного тапа.
-  // Отсчитываем защиту с момента появления новых кнопок.
-  useLayoutEffect(() => {
-    lastPress.current = Date.now();
-  }, [topic, guess]);
-  const once = useCallback((act: () => void) => {
-    if (repeat.current) {
-      repeat.current = false;
-      return;
-    }
-    const now = Date.now();
-    if (now - lastPress.current < 320) return;
-    lastPress.current = now;
-    act();
-  }, []);
-  const choose = (i: Path) => once(() => setAttempt(topic === undefined ? { topic: i } : { ...attempt, guess: i }));
+  const choose = (i: Path) => setAttempt(topic === undefined ? { topic: i } : { ...attempt, guess: i });
   const compare = () => {
     if (topic === undefined || !review || !reply) return;
     const alternative = otherPath(topic);
-    once(() => setAttempt({ topic: alternative, previous: guess }));
+    setAttempt({ topic: alternative, previous: guess });
   };
-  const finish = () => once(() => next((last?.review ?? review)?.correct, !!last && review?.correct));
+  const finish = () => next((last?.review ?? review)?.correct, !!last && review?.correct);
   const actions = (
-    <View style={styles.actions} onTouchStart={event => {
-      const start = event.timeStamp;
-      const previous = lastTouch.current;
-      repeat.current = previous !== undefined && start >= previous && start - previous < 360;
-      lastTouch.current = start;
-    }}>
+    <View style={styles.actions}>
       {review && topic !== undefined ? (
         <>
           {!last && !(practice && review.correct) && (
-            <Button testID="interview-other" title={t.alternative} hint={v.topics[otherPath(topic)].question} kind="plain" onPress={compare} />
+            <RoundButton testID="interview-other" title={t.alternative} hint={v.topics[otherPath(topic)].question} kind="plain" onPress={compare} />
           )}
-          <Button testID="interview-next" title={nextLabel} onPress={finish} />
+          <RoundButton testID="interview-next" title={nextLabel} onPress={finish} />
         </>
       ) : paths.map(i => (
-        <Button key={i} testID={reply ? `interview-guess-${i}` : `interview-topic-${i}`} kind="plain" onPress={() => choose(i)}
+        <RoundButton key={i} testID={reply ? `interview-guess-${i}` : `interview-topic-${i}`} kind="plain" onPress={() => choose(i)}
           title={reply ? v.pair[i].name : v.topics[i].question} hint={reply ? t.hint(v.pair[i].outOf10) : undefined} />
       ))}
     </View>

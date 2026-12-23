@@ -4,5 +4,5 @@ import { OutcomeScreen } from '@/ui/case/OutcomeScreen';
 import { dailyBack } from '@/ui/case/daily';
 
 export default function DailyOutcome() {
-  return <OutcomeScreen view={useDaily()} next={dailyBack()} back={dailyBack()} />;
+  return <OutcomeScreen daily view={useDaily()} next={dailyBack()} back={dailyBack()} />;
 }

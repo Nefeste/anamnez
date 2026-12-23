@@ -1,10 +1,11 @@
 // «Спросить» беседой (spec 2026-10-patient-card, 0.6.0; решение владельца по вопросу 43): «чтобы было похоже на диалог,
 // где врач выбирает что спросить и далее пациент рассказывает». Лента — вопрос врача и реплика пациента, по порядку;
 // вопросы — внизу, над вкладками: «О жалобах» и «О жизни».
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { T } from '@/i18n';
+import { useSettings } from '@/state/settings';
 import { examInfo, examTerm, findingInfo, lifeHistory, type ResultGroup, type TermInfo, type VisitView } from '@/state/caseView';
 import { examIcon } from '@/ui/itemIcons';
 import { RowIcon } from '@/ui/RowIcon';
@@ -17,6 +18,8 @@ import { joinSaid, replyOf, sectionsOf } from './reply';
 /** Вопрос врача — живой речью; нет такого — названием расспроса. */
 const question = (id: string) => T.spikes.talk.questions[id] ?? examInfo(id).name;
 
+type RowBox = { y: number; height: number };
+
 /**
  * Лента беседы: заданные вопросы по порядку, у каждого — реплика пациента. Новая выделена. В каждом ответе
  * найденное — первым и жирным, из «нет» — до трёх, остальное — «Весь ответ». Найденное — своим абзацем,
@@ -25,11 +28,26 @@ const question = (id: string) => T.spikes.talk.questions[id] ?? examInfo(id).nam
  */
 export function Talk({ v, asks, selected, onRow }: {
   v: VisitView; asks: ReadonlySet<string>;
-  selected?: { exam: string; ids: string[] }; onRow: (exam: string, e: LayoutChangeEvent) => void;
+  selected?: { exam: string; ids: string[] }; onRow: (exam: string, box: RowBox) => void;
 }) {
   const [full, setFull] = useState<string>();
   const styles = useStyles();
   const motion = useReduceMotion();
+  const { height: screenHeight, fontScale } = useWindowDimensions();
+  // Когда ответ занимает всё окно беседы, вход в подробности должен быть виден сразу.
+  const compact = screenHeight < 620 * fontScale * useSettings().textScale;
+  // При крупном тексте вопрос и ответ вместе могут быть выше окна беседы.
+  // Выровнять сам ответ. Два onLayout могут приходить в любом порядке.
+  const positions = useRef(new Map<string, { pair?: RowBox; reply?: RowBox }>());
+  const place = (g: ResultGroup, part: 'pair' | 'reply', e: LayoutChangeEvent) => {
+    const { y, height } = e.nativeEvent.layout;
+    const row = positions.current.get(g.key) ?? {};
+    row[part] = { y, height };
+    positions.current.set(g.key, row);
+    if (row.pair && (row.reply || !g.lines.length)) {
+      onRow(g.exam, { y: row.pair.y + (row.reply?.y ?? 0), height: row.reply?.height ?? row.pair.height });
+    }
+  };
   const t = T.spikes.talk;
   // «Известно» — новые сверху; беседа — по порядку; из карты («Нелюдимый врач», часть 91) — не беседа
   const asked = [...v.groups].reverse().filter(g => asks.has(g.exam) && !g.card);
@@ -42,22 +60,25 @@ export function Talk({ v, asks, selected, onRow }: {
         const { said, more } = replyOf(g.lines, false, highlights);
         const yes = said.filter(l => l.shown);
         const no = said.filter(l => !l.shown);
+        const hint = <Text testID={`reply-hint-${g.exam}`} style={styles.more}>{more > 0 ? t.moreNo(more) : t.explainReply}</Text>;
         return (
-          <Animated.View key={g.key} entering={FadeInDown.duration(250).reduceMotion(motion)} testID={`done-${g.exam}`} onLayout={e => onRow(g.exam, e)} style={styles.pair}>
+          <Animated.View key={g.key} entering={FadeInDown.duration(250).reduceMotion(motion)} testID={`done-${g.exam}`} onLayout={e => place(g, 'pair', e)} style={styles.pair}>
             <View style={styles.doc}>
               <Text style={styles.when}>{g.at}</Text>
               <Text style={styles.docText}>{question(g.exam)}</Text>
             </View>
             {g.lines.length ? (
               <Pressable testID={`more-${g.exam}`} accessibilityRole="button" aria-expanded={full === g.key} onPress={() => setFull(g.key)}
+                onLayout={e => place(g, 'reply', e)}
                 style={({ pressed }) => [styles.pt, g.fresh && styles.ptFresh, pressed && styles.pressed]}>
+                {compact && hint}
                 {[yes, no].filter(part => part.length > 0).map((part, j) => (
                   <Text key={j} testID={part === yes ? `said-yes-${g.exam}` : `said-no-${g.exam}`}
                     style={[styles.ptText, part === yes ? styles.found : styles.no]}>
                     {joinSaid(part.map(l => l.text)).join(' ')}
                   </Text>
                 ))}
-                <Text style={styles.more}>{more > 0 ? t.moreNo(more) : t.explainReply}</Text>
+                {!compact && hint}
               </Pressable>
             ) : <Text style={styles.ptText}>{t.nothing}</Text>}
             {full === g.key && <ReadReply group={g} selected={highlights} close={() => setFull(undefined)} />}
@@ -129,7 +150,9 @@ export function Questions({ v, ids, rest, restOpen, onRest, onAsk, explain }: {
 }) {
   const styles = useStyles();
   // вопросам — не больше трети экрана: главное на вкладке — беседа
-  const { height } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
+  const size = useSettings().textScale * fontScale;
+  const panelHeight = Math.max(120, Math.round(height * 0.3 / Math.max(1, size)));
   const t = T.spikes.talk;
   const p = T.spikes.patient;
   const left = [...ids, ...(restOpen ? rest : [])].filter(id => !v.done.includes(id));
@@ -140,7 +163,7 @@ export function Questions({ v, ids, rest, restOpen, onRest, onAsk, explain }: {
   const restLeft = rest.filter(id => !v.done.includes(id)).length;
   if (parts.length === 0 && restLeft === 0) return null;
   return (
-    <View style={[styles.panel, { maxHeight: Math.round(height * 0.3) }]}>
+    <View style={[styles.panel, { maxHeight: panelHeight }]}>
       {/* край прокрутки затухает (Android): срезанный сверху вопрос читается как прокрутка, а не наезд (Ш4, часть 105) */}
       <ScrollView style={styles.panelScroll} contentContainerStyle={styles.panelContent} testID="talk-questions" fadingEdgeLength={24}>
         {parts.map(x => (

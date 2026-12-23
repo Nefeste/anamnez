@@ -5,7 +5,8 @@ import type { PictureStep } from '@/state/briefing';
 import { checkFilm, filmTask, onFilm } from '@/state/film';
 import { ZoomPicture } from '@/ui/case/ImageViewer';
 import { viewerOf } from '@/ui/case/ResultPicture';
-import { Button, H, P, Screen } from '@/ui/components';
+import { H, P, Screen } from '@/ui/components';
+import { RoundButton } from './RoundButton';
 import { makeStyles, space } from '@/ui/theme';
 
 const t = T.briefing.image;
@@ -22,7 +23,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
   const [aiming, setAiming] = useState(false);
   const shot = useMemo(() => filmTask(number), [number]);
   const picture = useMemo(() => shot && viewerOf(shot.image), [shot]);
-  const advance = <Button testID="film-next" title={nextLabel} onPress={() => next(first ?? undefined, answer === 'hit')} />;
+  const advance = <RoundButton testID="film-next" title={nextLabel} onPress={() => next(first ?? undefined, answer === 'hit')} />;
   if (!shot || !picture) return <Screen footer={advance}><P>{t.unavailable}</P></Screen>;
 
   const h = Math.min(520, Math.max(220, Math.floor(height * 0.45)));
@@ -47,13 +48,13 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
   };
   const controls = answer ? (
     <>
-      {answer !== 'hit' && <Button testID="film-retry" title={t.reset} kind="plain" onPress={reset} />}
+      {answer !== 'hit' && <RoundButton testID="film-retry" title={t.reset} kind="plain" onPress={reset} />}
       {advance}
     </>
   ) : (
     <>
-      <Button testID="film-show" title={t.show} disabled={aiming} kind="plain" onPress={() => reveal(true)} />
-      <Button testID="film-check" title={t.check} disabled={aiming || !pin} onPress={() => reveal(false)} />
+      <RoundButton testID="film-show" title={t.show} disabled={aiming} kind="plain" onPress={() => reveal(true)} />
+      <RoundButton testID="film-check" title={t.check} disabled={aiming || !pin} onPress={() => reveal(false)} />
     </>
   );
   return (
