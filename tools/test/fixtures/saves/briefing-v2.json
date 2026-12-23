@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "savedAt": "2026-12-23T12:30:00.000Z",
+  "data": {
+    "number": 2,
+    "results": [true, false, true],
+    "corrected": [],
+    "practice": 1,
+    "talk": { "topic": 1, "previous": 1 },
+    "film": {},
+    "lab": { "order": [], "checked": false }
+  }
+}

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { T } from '@/i18n';
 import { Portrait } from '@/render/Portrait';
 import type { Attempt } from '@/state/briefing';
-import { interview, type InterviewReview, otherPath, type Path } from '@/state/interview';
+import { interview, type InterviewDeck, type InterviewReview, otherPath, type Path } from '@/state/interview';
 import { Card, H, P, Screen } from '@/ui/components';
 import { RoundButton } from './RoundButton';
 import { Text } from '@/ui/text';
@@ -12,7 +12,8 @@ import { makeStyles, space } from '@/ui/theme';
 const t = T.briefing;
 const paths = [0, 1] as const;
 
-export function Interview({ number, next, nextLabel, attempt, setAttempt, practice }: {
+export function Interview({ number, deck, next, nextLabel, attempt, setAttempt, practice }: {
+  deck: InterviewDeck;
   practice: boolean;
   number: number; next: (right: boolean | undefined, mastered?: boolean) => void; nextLabel: string;
   attempt: Attempt; setAttempt: (v: Attempt) => void;
@@ -21,10 +22,10 @@ export function Interview({ number, next, nextLabel, attempt, setAttempt, practi
   const { topic, guess, previous } = attempt;
   const last = useMemo(() => {
     if (topic === undefined || previous === undefined) return;
-    const old = interview(number, otherPath(topic), previous);
+    const old = interview(number, otherPath(topic), previous, deck);
     if (old.review && old.reply) return { answer: old.reply.answer, review: old.review };
-  }, [number, topic, previous]);
-  const v = useMemo(() => interview(number, topic, guess), [number, topic, guess]);
+  }, [number, topic, previous, deck]);
+  const v = useMemo(() => interview(number, topic, guess, deck), [number, topic, guess, deck]);
   const { reply, review } = v;
   const choose = (i: Path) => setAttempt(topic === undefined ? { topic: i } : { ...attempt, guess: i });
   const compare = () => {
@@ -78,6 +79,11 @@ export function Interview({ number, next, nextLabel, attempt, setAttempt, practi
           <View testID="interview-result" style={styles.gap}>
             <H>{review.correct === undefined ? t.unclear : review.correct ? t.right : t.wrong}</H>
             <P>{reply.answer}</P>
+            {last && review.correct !== undefined && last.review.correct !== undefined && (
+              <Text testID="interview-difference" style={styles.topic}>
+                {last.review.winner === review.winner ? t.sameWinner(gain(last.review), gain(review)) : t.changedWinner}
+              </Text>
+            )}
           </View>
           <Changes review={review} />
           {(review.evidence || review.against) && (
@@ -123,6 +129,11 @@ export function Interview({ number, next, nextLabel, attempt, setAttempt, practi
       )}
     </Screen>
   );
+}
+
+function gain(review: InterviewReview) {
+  const { before, after } = review.values[review.winner];
+  return after - before;
 }
 
 function Changes({ review }: { review: InterviewReview }) {

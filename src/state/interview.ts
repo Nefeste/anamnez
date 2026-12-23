@@ -4,36 +4,61 @@ import { T } from '@/i18n';
 import { clueView } from './visit';
 
 type Clue = [string, string];
-const interviews: [number, Clue, Clue][] = [
-  [491, ['back', 'sym.pain_movement'], ['complaints', 'sym.chills']],
-  [156, ['headache', 'sym.photophobia'], ['complaints', 'sym.myalgia']],
-  [594, ['onset', 'sym.cough_long'], ['complaints', 'sym.dyspnea']],
-  [128, ['chest_pain', 'sym.sweating'], ['general', 'sym.appetite_high']],
-  [85, ['abdomen', 'sym.anorexia'], ['abdomen', 'sym.bloating']],
-  [3, ['nose', 'sym.nasal_long'], ['onset', 'sym.abrupt_onset']],
-  [506, ['general', 'sym.polyuria'], ['abdomen', 'sym.anorexia']],
-  [117, ['general', 'sym.fatigue'], ['onset', 'sym.abrupt_onset']],
-  [559, ['abdomen', 'sym.nausea'], ['back', 'sym.pain_movement']],
-  [70, ['onset', 'sym.abrupt_onset'], ['complaints', 'sym.dyspnea']],
-  [90, ['complaints', 'sym.chills'], ['general', 'sym.fatigue']],
-  [39, ['nose', 'sym.purulent_nasal'], ['nose', 'sym.anosmia']],
-  [44, ['complaints', 'sym.rhinorrhea'], ['complaints', 'sym.myalgia']],
-  [356, ['abdomen', 'sym.anorexia'], ['general', 'sym.fatigue']],
-  [29, ['back', 'sym.sciatica'], ['complaints', 'sym.headache']],
-  [72, ['nose', 'sym.double_worsening'], ['nose', 'sym.nasal_congestion']],
-];
+// У записанной партии нельзя менять пациента и расположение вопросов.
+const questions = {
+  491: [['back', 'sym.pain_movement'], ['complaints', 'sym.chills']],
+  156: [['headache', 'sym.photophobia'], ['complaints', 'sym.myalgia']],
+  594: [['onset', 'sym.cough_long'], ['complaints', 'sym.dyspnea']],
+  128: [['chest_pain', 'sym.sweating'], ['general', 'sym.appetite_high']],
+  85: [['abdomen', 'sym.anorexia'], ['abdomen', 'sym.bloating']],
+  3: [['nose', 'sym.nasal_long'], ['onset', 'sym.abrupt_onset']],
+  506: [['general', 'sym.polyuria'], ['abdomen', 'sym.anorexia']],
+  117: [['general', 'sym.fatigue'], ['onset', 'sym.abrupt_onset']],
+  559: [['abdomen', 'sym.nausea'], ['back', 'sym.pain_movement']],
+  70: [['onset', 'sym.abrupt_onset'], ['complaints', 'sym.dyspnea']],
+  90: [['complaints', 'sym.chills'], ['general', 'sym.fatigue']],
+  39: [['nose', 'sym.purulent_nasal'], ['nose', 'sym.anosmia']],
+  44: [['complaints', 'sym.rhinorrhea'], ['complaints', 'sym.myalgia']],
+  356: [['abdomen', 'sym.anorexia'], ['general', 'sym.fatigue']],
+  29: [['back', 'sym.sciatica'], ['complaints', 'sym.headache']],
+  72: [['nose', 'sym.double_worsening'], ['nose', 'sym.nasal_congestion']],
+  473: [['complaints', 'sym.rhinorrhea'], ['nose', 'sym.nasal_long']],
+  13: [['back', 'sym.pain_movement'], ['back', 'sym.sciatica']],
+  2: [['abdomen', 'sym.nausea'], ['general', 'sym.fatigue']],
+  184: [['complaints', 'sym.headache'], ['abdomen', 'sym.nausea']],
+  221: [['complaints', 'sym.chills'], ['complaints', 'sym.headache']],
+  126: [['general', 'sym.fatigue'], ['abdomen', 'sym.nausea']],
+  503: [['nose', 'sym.purulent_nasal'], ['nose', 'sym.double_worsening']],
+  563: [['nose', 'sym.anosmia'], ['complaints', 'sym.dyspnea']],
+} satisfies Record<number, [Clue, Clue]>;
 
-export const interviewCount = interviews.length;
+const decks = {
+  initial: [491, 156, 594, 128, 85, 3, 506, 117, 559, 70, 90, 39, 44, 356, 29, 72],
+  // Иногда второй факт помогает той же версии, но с другой силой. Чередуем
+  // такие задачи с прежними. Выбор противоположной кнопки срабатывает не всегда.
+  mixed: [
+    491, 156, 473, 128, 90, 184, 70, 506, 3, 126, 85, 503,
+    44, 559, 563, 117, 13, 356, 72, 221, 39, 594, 29, 2,
+  ],
+} as const;
+
+export type InterviewDeck = keyof typeof decks;
+export const interviewCount = decks.mixed.length;
 
 export type Path = 0 | 1;
 export const otherPath = (n: Path) => n === 0 ? 1 : 0;
 
-export function interview(number: number, topic?: Path, guess?: Path) {
-  const [seed, left, right] = interviews[number % interviewCount];
+export function interview(number: number, topic?: Path, guess?: Path, deck: InterviewDeck = 'mixed') {
+  const seeds = decks[deck];
+  const pass = Math.floor(number / seeds.length);
+  const seed = seeds[number % seeds.length];
+  const [left, right] = questions[seed];
   const { title, portrait, complaints, hints } = clueView(seed);
   const pair = hints.slice(0, 2);
-  if (number % 3 === 1) pair.reverse();
-  const order = Math.floor(number / interviewCount) % 2 === 0 ? [left, right] : [right, left];
+  // После полного круга меняются местами вопросы, ещё через круг и сами версии.
+  const flip = deck === 'mixed' && Math.floor(pass / 2) % 2 === 1;
+  if ((number % 3 === 1) !== flip) pair.reverse();
+  const order = pass % 2 === 0 ? [left, right] : [right, left];
   const topics = order.map(([exam, finding]) => ({
     id: 'exam.ask_' + exam, finding, question: T.briefing.questions[finding],
   }));

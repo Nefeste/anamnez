@@ -1,6 +1,6 @@
 // Спокойная тренировка между сменами. Локально хранятся только номер серии,
 // сделанные выборы и первые результаты, без карточек пациентов и ответов из базы.
-import type { Path } from './interview';
+import type { InterviewDeck, Path } from './interview';
 import type { Pin } from './film';
 import { type Envelope, type RawStore, loadSlot, saveSlot } from './saves';
 
@@ -23,6 +23,8 @@ export interface QueueStep {
 }
 export interface Briefing {
   number: number;
+  /** Определяет ту же пару вопросов при возврате к партии или отдельной ошибке. */
+  deck: InterviewDeck;
   results: Score[];
   /** Номера шагов с успешной тренировкой после ошибки или подсказки. Зачёт не меняют. */
   corrected: number[];
@@ -33,8 +35,8 @@ export interface Briefing {
   lab: QueueStep;
 }
 
-export function freshBriefing(n = 0): Briefing {
-  return { number: n, results: [], corrected: [], talk: {}, film: {}, lab: { order: [], checked: false } };
+export function freshBriefing(n = 0, deck: InterviewDeck = 'mixed'): Briefing {
+  return { number: n, deck, results: [], corrected: [], talk: {}, film: {}, lab: { order: [], checked: false } };
 }
 
 export const activities: Activity[] = ['interview', 'film', 'lab'];
@@ -52,17 +54,18 @@ export function beginPractice(b: Briefing, index: number) {
 export function finishPart(b: Briefing, result: boolean | undefined, mastered = false) {
   if (b.practice !== undefined) {
     const corrected = result || mastered ? [...b.corrected, b.practice] : b.corrected;
-    return { ...freshBriefing(b.number), results: b.results, corrected };
+    return { ...freshBriefing(b.number, b.deck), results: b.results, corrected };
   }
   if (b.results.length === activities.length) return b;
   const corrected = mastered && result !== true ? [...b.corrected, b.results.length] : b.corrected;
-  return { ...freshBriefing(b.number), results: [...b.results, result ?? null], corrected };
+  return { ...freshBriefing(b.number, b.deck), results: [...b.results, result ?? null], corrected };
 }
 
 const score = (v: Score) => v === null || typeof v === 'boolean';
 const path = (v?: number) => v === undefined || v === 0 || v === 1;
 export function validBriefing(b: Briefing): boolean {
   if (!b || !Number.isSafeInteger(b.number) || b.number < 0 || b.number >= 1_000_000) return false;
+  if (b.deck !== 'initial' && b.deck !== 'mixed') return false;
   if (!Array.isArray(b.results) || b.results.length > 3 || !b.results.every(score)) return false;
   if (!Array.isArray(b.corrected) || new Set(b.corrected).size !== b.corrected.length
     || !b.corrected.every(i => Number.isInteger(i) && i >= 0 && i < b.results.length && b.results[i] !== true)) return false;
@@ -81,14 +84,16 @@ export function validBriefing(b: Briefing): boolean {
   return !checked || (order.length === 3 && b.lab.first !== undefined);
 }
 
-const schema = 2;
-type Saved = Briefing | Omit<Briefing, 'corrected'>;
+const schema = 3;
+type Second = Omit<Briefing, 'deck'>;
+type Saved = Briefing | Second | Omit<Second, 'corrected'>;
 
 /** В первой схеме были только первые попытки. Успехов за повтор тогда не записывали. */
 function restore(e: Envelope<Saved>) {
   if (!e.data || typeof e.data !== 'object') return;
-  const value = e.schemaVersion === 1 ? { ...e.data, corrected: [] }
-    : e.schemaVersion === schema && 'corrected' in e.data ? e.data : undefined;
+  const value: Briefing | undefined = e.schemaVersion === 1 ? { ...e.data, corrected: [], deck: 'initial' }
+    : e.schemaVersion === 2 && 'corrected' in e.data ? { ...e.data, deck: 'initial' }
+    : e.schemaVersion === schema && 'deck' in e.data ? e.data : undefined;
   return value && validBriefing(value) ? value : undefined;
 }
 

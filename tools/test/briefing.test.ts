@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Briefing, beginPractice, briefingStore, finishPart, freshBriefing, sequence, validBriefing } from '../../src/state/briefing';
 import { memoryStore } from '../../src/state/saves';
+import { interview } from '../../src/state/interview';
 
 test('из результатов повторяется только нужный шаг. Прерывание, отмена и повтор не двигают счёт или номер партии', async () => {
   const b = freshBriefing(2);
@@ -47,12 +48,38 @@ test('исправлены две ошибки из трёх. Счёт 0 из 3,
   const store = briefingStore(st);
   await store.open();
   expect(store.snapshot().value).toEqual(result);
-  expect(JSON.parse(st.files.get('briefing.json')!).schemaVersion).toBe(2);
+  expect(JSON.parse(st.files.get('briefing.json')!).schemaVersion).toBe(3);
+  expect(store.snapshot().value?.deck).toBe('initial');
   expect(validBriefing({ ...result, corrected: [1, 1] })).toBe(false);
   expect(validBriefing({ ...result, corrected: [3] })).toBe(false);
   expect(validBriefing({ ...result, results: [false, true, false] })).toBe(false);
   expect(finishPart(freshBriefing(), true, true).corrected).toEqual([]);
   expect(finishPart(freshBriefing(), undefined, true).results).toEqual([null]);
+});
+
+test('после обновления прежний расспрос и тренировка сохраняют вопросы. Новый набор начинается со следующей партии', async () => {
+  const raw = memoryStore();
+  raw.files.set('briefing.json', readFileSync(join(import.meta.dir, 'fixtures/saves/briefing-v2.json'), 'utf8'));
+  const old = briefingStore(raw);
+  await old.open();
+  const loaded = old.snapshot().value!;
+  expect(loaded.deck).toBe('initial');
+  expect(loaded.practice).toBe(1);
+  expect(loaded.talk).toEqual({ topic: 1, previous: 1 });
+  const continuing = interview(loaded.number, loaded.talk.topic, loaded.talk.guess, loaded.deck);
+  expect(continuing.topics.map(m => m.finding)).toEqual(['sym.cough_long', 'sym.dyspnea']);
+  expect(continuing.review).toBeUndefined();
+  const result = finishPart(loaded, true);
+  expect(result.corrected).toEqual([1]);
+  expect(result.results).toEqual([true, false, true]);
+  old.change(loaded, result);
+  await old.saved();
+  const restart = briefingStore(raw);
+  await restart.open();
+  expect(restart.snapshot().value).toEqual(result);
+  expect(result.deck).toBe('initial');
+  expect(freshBriefing(result.number + 1).deck).toBe('mixed');
+  expect(validBriefing({ ...loaded, deck: 'other' } as unknown as Briefing)).toBe(false);
 });
 
 test('партия меняет первую задачу и учитывает только первый ответ, подсказка без балла', () => {

@@ -40,7 +40,9 @@ export default function Briefing() {
         ) : undefined,
       }} />
       {unsaved && <P testID="briefing-unsaved">{t.unsaved}</P>}
-      {part === 'interview' && <Interview {...props} practice={practice} attempt={run.talk} setAttempt={talk => change(run, { ...run, talk })} />}
+      {part === 'interview' && (
+        <Interview {...props} deck={run.deck} practice={practice} attempt={run.talk} setAttempt={talk => change(run, { ...run, talk })} />
+      )}
       {part === 'film' && <FindInFilm {...props} step={run.film} update={film => change(run, { ...run, film })} />}
       {part === 'lab' && <Lab {...props} step={run.lab} update={lab => change(run, { ...run, lab })} />}
       {!part && (
