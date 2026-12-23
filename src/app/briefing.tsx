@@ -1,11 +1,11 @@
 import { router, Stack } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { T } from '@/i18n';
-import { type Activity, finishPart, freshBriefing, sequence } from '@/state/briefing';
+import { type Activity, beginPractice, finishPart, freshBriefing, sequence } from '@/state/briefing';
 import { useBriefing } from '@/state/briefingSession';
 import { Button, Card, H, P, Screen } from '@/ui/components';
 import { Text } from '@/ui/text';
-import { makeStyles, space } from '@/ui/theme';
+import { makeStyles, space, touch } from '@/ui/theme';
 import { Loading } from '@/ui/Loading';
 import { FindInFilm } from '@/ui/rounds/FindInFilm';
 import { Interview } from '@/ui/rounds/Interview';
@@ -19,17 +19,27 @@ export default function Briefing() {
   if (!run) return <Loading />;
   const { number, results } = run;
   const order = sequence(number);
-  const index = results.length;
+  const index = run.practice ?? results.length;
+  const practice = run.practice !== undefined;
   const part: Activity | undefined = order[index];
-  const nextLabel = index === order.length - 1 ? t.final : t.proceed[order[index + 1]];
-  const next = (score?: boolean) => change(run, finishPart(run, score));
+  const answered = part === 'lab' ? run.lab.checked : part === 'film' ? !!run.film.answer : run.talk.guess !== undefined;
+  const nextLabel = practice || index >= order.length - 1 ? t.final : t.proceed[order[index + 1]];
+  const next = (score?: boolean, mastered?: boolean) => change(run, finishPart(run, score, mastered));
   const nextNumber = (number + 1) % 1_000_000;
   const props = { number, next, nextLabel };
   return (
     <>
-      <Stack.Screen options={{ title: part ? t.stage(index + 1, t.stages[part]) : t.report(number + 1) }} />
+      <Stack.Screen options={{
+        title: practice ? t.trainingTitle : part ? t.stage(index + 1, t.stages[part]) : t.report(number + 1),
+        headerRight: practice && !answered ? () => (
+          <Pressable testID="practice-leave" accessibilityRole="button" onPress={() => next()}
+            style={({ pressed }) => [styles.leave, pressed && styles.pressed]}>
+            <Text style={styles.exit}>{t.leave}</Text>
+          </Pressable>
+        ) : undefined,
+      }} />
       {unsaved && <P testID="briefing-unsaved">{t.unsaved}</P>}
-      {part === 'interview' && <Interview {...props} attempt={run.talk} setAttempt={talk => change(run, { ...run, talk })} />}
+      {part === 'interview' && <Interview {...props} practice={practice} attempt={run.talk} setAttempt={talk => change(run, { ...run, talk })} />}
       {part === 'film' && <FindInFilm {...props} step={run.film} update={film => change(run, { ...run, film })} />}
       {part === 'lab' && <Lab {...props} step={run.lab} update={lab => change(run, { ...run, lab })} />}
       {!part && (
@@ -44,15 +54,20 @@ export default function Briefing() {
             <H>{t.solved(results.filter(x => x).length)}</H>
             <P muted>{t.retryInfo}</P>
             {order.map((activity, i) => (
-              <Card key={activity}>
+              <Card key={activity} testID={`summary-${activity}`}>
                 <View style={styles.row}>
-                  <Text style={[styles.stamp, results[i] && styles.won]}>{results[i] ? '✓' : i + 1}</Text>
+                  <Text style={[styles.stamp, results[i] === true && styles.won]}>{results[i] ? '✓' : i + 1}</Text>
                   <View style={styles.text}>
                     <Text style={styles.title}>{t.stages[activity]}</Text>
                     <P muted>{results[i] === null ? t.skipped : results[i] ? t.won : t.missed}</P>
                   </View>
                 </View>
-                {!results[i] && <P>{t.tips[activity]}</P>}
+                {run.corrected.includes(i)
+                  ? <Text style={styles.corrected}>{activity === 'interview' ? t.secondPlan : t.corrected}</Text>
+                  : !results[i] && (
+                    <Button testID={`practice-${activity}`} title={t.repeat[activity]} kind="plain" hint={t.tips[activity]}
+                      onPress={() => change(run, beginPractice(run, i))} />
+                  )}
               </Card>
             ))}
           </View>
@@ -64,6 +79,9 @@ export default function Briefing() {
 
 const useStyles = makeStyles(t => ({
   results: { gap: space.s },
+  leave: { minHeight: touch, minWidth: touch, justifyContent: 'center', paddingHorizontal: space.s },
+  exit: { fontSize: 15, fontWeight: '700', color: t.colors.accent },
+  pressed: { opacity: 0.65 },
   text: { flex: 1 },
   title: { color: t.colors.ink, fontSize: 16, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m },
@@ -72,4 +90,5 @@ const useStyles = makeStyles(t => ({
     borderWidth: 1, borderRadius: t.shape.radius, color: t.colors.accent, borderColor: t.colors.accent,
   },
   won: { color: t.colors.green, borderColor: t.colors.green },
+  corrected: { fontWeight: '700', color: t.colors.green, fontSize: 15 },
 }));

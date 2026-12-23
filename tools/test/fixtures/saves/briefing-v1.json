@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "savedAt": "2026-12-23T10:30:00.000Z",
+  "data": {
+    "number": 0,
+    "results": [
+      false
+    ],
+    "talk": {},
+    "film": {
+      "pin": {
+        "x": 0.61,
+        "y": 0.44
+      }
+    },
+    "lab": {
+      "order": [],
+      "checked": false
+    }
+  }
+}

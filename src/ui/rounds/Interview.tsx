@@ -11,8 +11,9 @@ import { makeStyles, space } from '@/ui/theme';
 const t = T.briefing;
 const paths = [0, 1] as const;
 
-export function Interview({ number, next, nextLabel, attempt, setAttempt }: {
-  number: number; next: (right: boolean | undefined) => void; nextLabel: string;
+export function Interview({ number, next, nextLabel, attempt, setAttempt, practice }: {
+  practice: boolean;
+  number: number; next: (right: boolean | undefined, mastered?: boolean) => void; nextLabel: string;
   attempt: Attempt; setAttempt: (v: Attempt) => void;
 }) {
   const styles = useStyles();
@@ -49,7 +50,7 @@ export function Interview({ number, next, nextLabel, attempt, setAttempt }: {
     const alternative = otherPath(topic);
     once(() => setAttempt({ topic: alternative, previous: guess }));
   };
-  const finish = () => once(() => next((last?.review ?? review)?.correct));
+  const finish = () => once(() => next((last?.review ?? review)?.correct, !!last && review?.correct));
   const actions = (
     <View style={styles.actions} onTouchStart={event => {
       const start = event.timeStamp;
@@ -59,7 +60,9 @@ export function Interview({ number, next, nextLabel, attempt, setAttempt }: {
     }}>
       {review && topic !== undefined ? (
         <>
-          {!last && <Button testID="interview-other" title={t.alternative} hint={v.topics[otherPath(topic)].question} kind="plain" onPress={compare} />}
+          {!last && !(practice && review.correct) && (
+            <Button testID="interview-other" title={t.alternative} hint={v.topics[otherPath(topic)].question} kind="plain" onPress={compare} />
+          )}
           <Button testID="interview-next" title={nextLabel} onPress={finish} />
         </>
       ) : paths.map(i => (
@@ -74,7 +77,7 @@ export function Interview({ number, next, nextLabel, attempt, setAttempt }: {
         <>
           <View style={styles.gap}>
             <H>{t.start}</H>
-            <P muted>{t.rules}</P>
+            <P muted>{practice ? t.practiceQuestion : t.rules}</P>
           </View>
           <Card testID="interview-patient">
             <View style={styles.row}>
@@ -126,7 +129,7 @@ export function Interview({ number, next, nextLabel, attempt, setAttempt }: {
         <>
           <View style={styles.gap}>
             <H>{t.prompt}</H>
-            <P muted>{last ? t.training : t.choose}</P>
+            <P muted>{last || practice ? t.training : t.choose}</P>
           </View>
           <View style={styles.answer} testID="interview-reply">
             <Text style={styles.topic}>{reply.question}</Text>

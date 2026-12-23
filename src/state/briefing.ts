@@ -2,7 +2,7 @@
 // сделанные выборы и первые результаты, без карточек пациентов и ответов из базы.
 import type { Path } from './interview';
 import type { Pin } from './film';
-import { type RawStore, loadSlot, saveSlot } from './saves';
+import { type Envelope, type RawStore, loadSlot, saveSlot } from './saves';
 
 export type Activity = 'interview' | 'film' | 'lab';
 export type Score = boolean | null;
@@ -24,13 +24,17 @@ export interface QueueStep {
 export interface Briefing {
   number: number;
   results: Score[];
+  /** Номера шагов с успешной тренировкой после ошибки или подсказки. Зачёт не меняют. */
+  corrected: number[];
+  /** Повтор ровно одного нерешённого шага из итогов. */
+  practice?: number;
   talk: Attempt;
   film: PictureStep;
   lab: QueueStep;
 }
 
 export function freshBriefing(n = 0): Briefing {
-  return { number: n, results: [], talk: {}, film: {}, lab: { order: [], checked: false } };
+  return { number: n, results: [], corrected: [], talk: {}, film: {}, lab: { order: [], checked: false } };
 }
 
 export const activities: Activity[] = ['interview', 'film', 'lab'];
@@ -39,9 +43,20 @@ export function sequence(n: number): Activity[] {
   return [...activities.slice(start), ...activities.slice(0, start)];
 }
 
-export function finishPart(b: Briefing, result: boolean | undefined) {
+export function beginPractice(b: Briefing, index: number) {
+  if (b.practice !== undefined || b.results.length !== activities.length || !Number.isInteger(index)
+    || index < 0 || index >= b.results.length || b.results[index] || b.corrected.includes(index)) return b;
+  return { ...b, practice: index };
+}
+
+export function finishPart(b: Briefing, result: boolean | undefined, mastered = false) {
+  if (b.practice !== undefined) {
+    const corrected = result || mastered ? [...b.corrected, b.practice] : b.corrected;
+    return { ...freshBriefing(b.number), results: b.results, corrected };
+  }
   if (b.results.length === activities.length) return b;
-  return { ...freshBriefing(b.number), results: [...b.results, result ?? null] };
+  const corrected = mastered && result !== true ? [...b.corrected, b.results.length] : b.corrected;
+  return { ...freshBriefing(b.number), results: [...b.results, result ?? null], corrected };
 }
 
 const score = (v: Score) => v === null || typeof v === 'boolean';
@@ -49,6 +64,10 @@ const path = (v?: number) => v === undefined || v === 0 || v === 1;
 export function validBriefing(b: Briefing): boolean {
   if (!b || !Number.isSafeInteger(b.number) || b.number < 0 || b.number >= 1_000_000) return false;
   if (!Array.isArray(b.results) || b.results.length > 3 || !b.results.every(score)) return false;
+  if (!Array.isArray(b.corrected) || new Set(b.corrected).size !== b.corrected.length
+    || !b.corrected.every(i => Number.isInteger(i) && i >= 0 && i < b.results.length && b.results[i] !== true)) return false;
+  if (b.practice !== undefined && (b.results.length !== activities.length || !Number.isInteger(b.practice)
+    || b.practice < 0 || b.practice >= b.results.length || b.results[b.practice] || b.corrected.includes(b.practice))) return false;
   if (!b.talk || !b.film || !b.lab || [b.talk, b.film, b.lab].some(x => typeof x !== 'object' || Array.isArray(x))) return false;
   const { topic, guess, previous } = b.talk;
   if (![topic, guess, previous].every(path) || (topic === undefined && (guess !== undefined || previous !== undefined))) return false;
@@ -60,6 +79,17 @@ export function validBriefing(b: Briefing): boolean {
   if (typeof checked !== 'boolean' || (b.lab.first !== undefined && typeof b.lab.first !== 'boolean')) return false;
   if (!Array.isArray(order) || new Set(order).size !== order.length || !order.every(i => [0, 1, 2].includes(i))) return false;
   return !checked || (order.length === 3 && b.lab.first !== undefined);
+}
+
+const schema = 2;
+type Saved = Briefing | Omit<Briefing, 'corrected'>;
+
+/** В первой схеме были только первые попытки. Успехов за повтор тогда не записывали. */
+function restore(e: Envelope<Saved>) {
+  if (!e.data || typeof e.data !== 'object') return;
+  const value = e.schemaVersion === 1 ? { ...e.data, corrected: [] }
+    : e.schemaVersion === schema && 'corrected' in e.data ? e.data : undefined;
+  return value && validBriefing(value) ? value : undefined;
 }
 
 export function briefingStore(raw: RawStore) {
@@ -79,8 +109,8 @@ export function briefingStore(raw: RawStore) {
     },
     snapshot: () => state,
     open() {
-      read ??= loadSlot<Briefing>(raw, slot, e => e.schemaVersion === 1 && validBriefing(e.data))
-        .then(x => publish(x?.envelope.data ?? freshBriefing(), false))
+      read ??= loadSlot<Saved>(raw, slot, e => !!restore(e))
+        .then(x => publish((x && restore(x.envelope)) ?? freshBriefing(), false))
         .catch(() => publish(freshBriefing(), true));
       return read;
     },
@@ -91,7 +121,7 @@ export function briefingStore(raw: RawStore) {
       writes = writes.then(async () => {
         if (state.value !== value) return;
         try {
-          await saveSlot(raw, slot, value, 1, new Date().toISOString());
+          await saveSlot(raw, slot, value, schema, new Date().toISOString());
           if (state.value === value && state.unsaved) publish(value, false);
         } catch {
           if (state.value === value && !state.unsaved) publish(value, true);

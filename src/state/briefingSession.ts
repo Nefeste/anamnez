@@ -10,6 +10,7 @@ function caption() {
   const t = T.briefing;
   if (!b || !(b.number || b.results.length || b.talk.topic !== undefined)) return t.menuHint;
   const i = b.results.length;
+  if (b.practice !== undefined) return t.practice(t.stages[sequence(b.number)[b.practice]]);
   return i === 3 ? t.summary(b.number + 1) : t.resume(i + 1, t.stages[sequence(b.number)[i]]);
 }
 

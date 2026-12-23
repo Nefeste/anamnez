@@ -144,6 +144,8 @@ export interface Decision {
   causes: { finding: string; cause: string }[];
   /** что было дальше: исход за неделю или перевод */
   outcome: string;
+  /** Только когда уже известен домашний исход. Оценка плана и результат наблюдения — разные вещи. */
+  courseNote?: string;
   grades: { key: string; label: string; grade: Grade }[];
   overall: Grade;
   notes: string[];
@@ -240,6 +242,8 @@ export interface VisitView {
   settings: SettingOption[];
   /** `word` — у «Ординатора» вместо числа (spec 2026-10-resident) */
   hints: { id: Id; name: string; outOf10: number; word?: string }[];
+  /** Для сопоставления уже полученных ответов. У врача без подсказок этого поля нет. */
+  interviewContext?: Pick<InferContext, 'season' | 'job'>;
   /** дифференциальный ряд игрока (FR-DX-7, spec 2026-10-differential): гипотезы с доводами — по порядку добавления */
   differential: HypothesisView[];
   /** «Студенту» — правила решения к жалобе (часть 32): что говорят по уже проверенному */
@@ -1219,6 +1223,7 @@ export function makeCaseView(c: CaseInput): VisitView {
     hints: beliefs ? beliefs.slice(0, c.difficulty === 'resident' ? RESIDENT_HINTS : HINTS)
       .map(b => ({ id: b.id, name: db.conditions[b.id].name.ru, outOf10: Math.round(b.p * 10), ...(c.difficulty === 'resident' ? { word: confidenceWord(b.p) } : {}) }))
       .filter((h, i) => i === 0 || h.outOf10 > 0) : [],
+    ...(beliefs && !c.decision ? { interviewContext: { season: p.season, ...(p.job ? { job: p.job } : {}) } } : {}),
     differential: differentialOf(p, obs, c, context, beliefs),
     rules: c.difficulty === 'doctor' ? [] : rulesOf(p, obs),
     treatments,
@@ -1278,6 +1283,7 @@ export function decisionOf(x: {
       ...falseFindings(p, seen),
     ],
     outcome: `${x.arrest ? `${t.outcome.arrest}. ` : ''}${outcomeText(x.outcome, x.plan.setting, p.sex === 'f')}`,
+    ...(x.plan.setting === 'home' ? { courseNote: homeEffect(x.outcome, x.ev.effective, x.score.treatment) } : {}),
     grades: keys.map(k => ({ key: k, label: t.grade[k], grade: x.score[k] })),
     overall: x.score.overall,
     notes: x.score.notes.map(noteText),
@@ -1296,6 +1302,16 @@ export function decisionOf(x: {
     idle: x.review.idle.map(e => db.exams[e].name.ru),
     timeline: x.review.timeline.map(v => ({ label: v.exam === 'complaint' ? t.timelineComplaints : db.exams[v.exam].name.ru, truth: outOf10(v.truth), chosen: outOf10(v.chosen) })),
   };
+}
+
+/** Тот же признак действия на причину, что в observe. Не разыгрываем неделю повторно. */
+export function homeEffect(outcome: Pick<Outcome, 'kind' | 'cured'>, effective: boolean, grade: Grade) {
+  const t = T.spikes.patient;
+  if (outcome.kind === 'unchanged') return t.treatmentResult(grade, effective ? t.noResponse : t.noAction);
+  if (outcome.kind === 'improved' || outcome.kind === 'recovered') {
+    return t.treatmentResult(grade, outcome.cured ? t.responded : t.byItself);
+  }
+  return undefined;
 }
 
 /** Трудность случая в разборе (часть 92): «Случай трудный: по жалобам похоже на 6 болезней; расспроса и осмотра мало …». */

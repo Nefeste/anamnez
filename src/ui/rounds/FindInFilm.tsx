@@ -11,7 +11,7 @@ import { makeStyles, space } from '@/ui/theme';
 const t = T.briefing.image;
 
 export function FindInFilm({ number, next, nextLabel, step, update }: {
-  number: number; next: (hit: boolean | undefined) => void; nextLabel: string;
+  number: number; next: (hit: boolean | undefined, mastered?: boolean) => void; nextLabel: string;
   step: PictureStep; update: (value: PictureStep) => void;
 }) {
   const styles = useStyles();
@@ -22,7 +22,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
   const [aiming, setAiming] = useState(false);
   const shot = useMemo(() => filmTask(number), [number]);
   const picture = useMemo(() => shot && viewerOf(shot.image), [shot]);
-  const advance = <Button testID="film-next" title={nextLabel} onPress={() => next(first ?? undefined)} />;
+  const advance = <Button testID="film-next" title={nextLabel} onPress={() => next(first ?? undefined, answer === 'hit')} />;
   if (!shot || !picture) return <Screen footer={advance}><P>{t.unavailable}</P></Screen>;
 
   const h = Math.min(520, Math.max(220, Math.floor(height * 0.45)));

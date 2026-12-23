@@ -10,7 +10,7 @@ import { makeStyles, space } from '@/ui/theme';
 const t = T.briefing.lab;
 
 export function Lab({ number, next, nextLabel, step, update }: {
-  number: number; next: (best: boolean) => void; nextLabel: string;
+  number: number; next: (best: boolean, mastered?: boolean) => void; nextLabel: string;
   step: QueueStep; update: (step: QueueStep) => void;
 }) {
   const { samples, target, best } = useMemo(() => labTask(number), [number]);
@@ -36,7 +36,7 @@ export function Lab({ number, next, nextLabel, step, update }: {
   const footer = checked ? (
     <>
       {!success && <Button testID="lab-retry" kind="plain" title={t.retry} onPress={replay} />}
-      <Button testID="lab-next" title={nextLabel} onPress={() => next(first ?? success)} />
+      <Button testID="lab-next" title={nextLabel} onPress={() => next(first ?? success, success)} />
     </>
   ) : (
     <View style={styles.actions}>
@@ -53,7 +53,7 @@ export function Lab({ number, next, nextLabel, step, update }: {
             <H>{show ? t.solution : success ? t.done(end) : t.lateBy(end - target)}</H>
             <P>{show ? t.done(target) : t.last(last.map(i => label(samples[i])), end)}</P>
           </View>
-          <Timeline samples={samples} order={show ? best : order} target={target} />
+          <Timeline samples={samples} order={show ? best : order} target={target} whole={Math.max(end, target)} />
           {!success && (
             <>
               <Button testID="lab-solution" kind="plain" title={show ? t.tryAgain : t.review} onPress={() => setShow(!show)} />
@@ -79,6 +79,7 @@ export function Lab({ number, next, nextLabel, step, update }: {
               return row ? (
                 <View key={i} testID={`lab-${i}`} accessibilityRole="button" aria-disabled style={styles.added}>
                   <Text style={styles.job}>{title}</Text>
+                  <Text style={styles.times}>{t.cost(s.work, s.lab)}</Text>
                   <Text style={styles.ready}>{caption}</Text>
                 </View>
               ) : (
@@ -93,12 +94,12 @@ export function Lab({ number, next, nextLabel, step, update }: {
   );
 }
 
-function Timeline({ samples, order, target }: { samples: Sample[]; order: readonly number[]; target: number }) {
+function Timeline({ samples, order, target, whole }: { samples: Sample[]; order: readonly number[]; target: number; whole: number }) {
   const styles = useStyles();
-  const { end, rows } = schedule(samples, order);
-  const whole = Math.max(end, target);
+  const { rows } = schedule(samples, order);
   return (
     <Card>
+      <Text testID="lab-scale" style={styles.job}>{t.scale(target, whole)}</Text>
       <Text style={styles.top}>{t.legend}</Text>
       {rows.map((r, k) => {
         const job = samples[r.i];
@@ -111,8 +112,9 @@ function Timeline({ samples, order, target }: { samples: Sample[]; order: readon
             <View style={styles.track} aria-hidden>
               <View style={{ flex: r.start }} />
               <View style={[styles.work, { flex: job.work }]} />
-              <View style={[styles.lab, { flex: job.lab }]} />
+              <View testID={`lab-work-${r.i}`} style={[styles.lab, { flex: job.lab }]} />
               <View style={{ flex: whole - r.result }} />
+              <View testID={`lab-limit-${r.i}`} style={[styles.limit, { left: `${100 * target / whole}%` }]} />
             </View>
             <Text style={styles.info}>{t.cost(job.work, job.lab)}</Text>
             {r.wait > 0 && <Text style={styles.over}>{t.waiting(r.wait)}</Text>}
@@ -128,6 +130,7 @@ const useStyles = makeStyles(t => ({
   half: { flex: 1 },
   added: { backgroundColor: t.colors.accentSoft, paddingHorizontal: space.l, paddingVertical: space.s, borderRadius: t.shape.radius, minHeight: 66, justifyContent: 'center', gap: space.xs },
   ready: { color: t.colors.accent, fontSize: 14 },
+  times: { color: t.colors.ink, fontSize: 14 },
   actions: { flexDirection: 'row', gap: space.m },
   now: { fontWeight: '700', color: t.colors.accent, fontSize: 16 },
   top: { fontSize: 14, lineHeight: 19, color: t.colors.muted },
@@ -136,7 +139,8 @@ const useStyles = makeStyles(t => ({
   value: { color: t.colors.ink, fontSize: 14 },
   over: { color: t.colors.red, fontWeight: '700' },
   info: { fontSize: 13, color: t.colors.muted },
-  track: { flexDirection: 'row', height: 12, borderRadius: 4, overflow: 'hidden', backgroundColor: t.colors.line },
+  track: { flexDirection: 'row', height: 12, borderRadius: 3, backgroundColor: t.colors.line, marginVertical: 2 },
+  limit: { position: 'absolute', width: 2, marginLeft: -2, top: -3, bottom: -3, backgroundColor: t.colors.ink },
   work: { backgroundColor: t.colors.accent },
   lab: { backgroundColor: t.colors.green },
 }));

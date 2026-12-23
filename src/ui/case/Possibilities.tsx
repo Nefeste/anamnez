@@ -4,15 +4,17 @@ import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { T } from '@/i18n';
 import type { VisitView } from '@/state/caseView';
-import { type Hint, type Lead, openQuestions, shiftOf } from '@/state/leads';
+import { type Hint, type Lead, highlighted, openQuestions, replyEvidence, shiftOf } from '@/state/leads';
 import { Button, H, P, Sheet } from '@/ui/components';
 import { Text } from '@/ui/text';
 import { makeStyles, space, touch } from '@/ui/theme';
+import { joinSaid, replyOf } from './reply';
 
 const t = T.spikes.patient;
 const labels = t.possibilities;
 
-export function Possibilities({ v, ask, board }: {
+export function Possibilities({ v, ask, board, remember }: {
+  remember: (exam: string, ids: string[]) => void;
   v: VisitView; ask: (id: string) => void; board: () => void;
 }) {
   const styles = useStyles();
@@ -24,7 +26,6 @@ export function Possibilities({ v, ask, board }: {
     setPicked(undefined);
     setBefore(v.hints);
   };
-  const close = () => setBefore(undefined);
   const send = (q: Lead) => {
     if (sent.current || v.done.includes(q.exam) || v.unavailable[q.exam]) return;
     sent.current = true;
@@ -33,7 +34,17 @@ export function Possibilities({ v, ask, board }: {
   };
   const leads = before && !picked ? openQuestions(v) : [];
   const result = picked && v.groups.find(g => g.exam === picked.exam);
-  const line = result && result.lines.find(l => l.f === picked?.finding);
+  const rows = result && before ? replyEvidence(v, before, result) : [];
+  const highlights = highlighted(rows).map(l => l.f);
+  const words = result ? replyOf(result.lines, false, highlights).said : [];
+  const close = () => {
+    if (result) remember(result.exam, highlights);
+    setBefore(undefined);
+  };
+  // Сначала виден сдвиг и ближайшее возражение. Остальные версии остаются на листе.
+  const rank = (r: typeof rows[number]) => r.added ? 2 : r.up ? 0 : r.down ? 1 : 3;
+  const sorted = [...rows].sort((a, b) => rank(a) - rank(b));
+  const indirect = sorted.find(r => r.up && !r.pro && !r.added);
   const first = v.hints[0];
   const tied = v.hints.filter(h => first.word !== undefined ? h.word === first.word : h.outOf10 === first.outOf10).length;
   const title = v.hints.length > 1 ? labels.open : labels.one;
@@ -53,12 +64,25 @@ export function Possibilities({ v, ask, board }: {
           {picked && (
             <View style={styles.fact}>
               <Text style={styles.caption}>{T.spikes.talk.questions[picked.exam]}</Text>
-              {result && <P testID="likely-answer">{line?.text ?? labels.outside}</P>}
+              {result && <P testID="likely-answer">{joinSaid(words.map(l => l.text)).join(' ') || labels.outside}</P>}
             </View>
           )}
           <View style={styles.box}>
             {!picked && <Text style={styles.caption}>{labels.before}</Text>}
-            {before.map(h => (
+            {sorted.length ? sorted.map(r => (
+              <View key={r.h.id} style={styles.item}>
+                <Text style={styles.name}>{r.h.name}</Text>
+                <Text testID={`comparison-${r.h.id}`} style={styles.value}>
+                  {before.some(b => b.id === r.h.id)
+                    ? changeLabel(r.h, v.hints) : labels.newEntry(r.h.word ?? t.outOf10(r.h.outOf10))}
+                </Text>
+                {r === indirect && <Text style={styles.why}>{labels.relative}</Text>}
+                {(r.up || r.down) && r.pro && <Text style={styles.why}>{labels.supports(r.pro.text)}</Text>}
+                {r.against.length > 0 && (
+                  <Text style={styles.why}>{labels.against(joinSaid(r.against.map(l => l.text)).join(' '))}</Text>
+                )}
+              </View>
+            )) : before.map(h => (
               <View key={h.id} style={styles.item}>
                 <Text style={styles.name}>{h.name}</Text>
                 <Text testID={`comparison-${h.id}`} style={styles.value}>
@@ -101,6 +125,7 @@ const useStyles = makeStyles(t => ({
   name: { fontSize: 14, lineHeight: 19, color: t.colors.ink },
   value: { fontSize: 15, lineHeight: 20, color: t.colors.accent, fontWeight: '700' },
   box: { gap: space.m, padding: space.m, backgroundColor: t.colors.accentSoft, borderRadius: t.shape.radius },
-  item: { gap: 2 },
+  item: { gap: space.xs },
+  why: { fontSize: 14, lineHeight: 20, color: t.colors.ink },
   fact: { gap: space.s, padding: space.m, backgroundColor: t.colors.fresh, borderLeftWidth: 3, borderColor: t.colors.freshLine },
 }));

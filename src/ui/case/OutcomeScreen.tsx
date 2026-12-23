@@ -33,7 +33,7 @@ function Bill({ view }: { view: VisitView }) {
   return (
     <>
       <Button testID="visit-bill" kind="plain" title={t.bill(grade)} onPress={() => setOpen(true)}
-        hint={`${timeAndMoney}\n${t.billScore(points(total), points(limits.a))}`} />
+        hint={`${timeAndMoney}\n${t.billScore(points(total), points(Math.round(limits.a * 100) / 100))}`} />
       {open && (
         <Sheet testID="visit-bill-sheet" visible onClose={() => setOpen(false)} closeTitle={t.caseBack}>
           <H>{t.billTitle}</H>
@@ -159,12 +159,8 @@ export function OutcomeScreen({ view, next, back, more }: { view: VisitView | un
         <VisitPath result={x} />
         <Text style={styles.label}>{t.outcomeLabel}</Text>
         <P testID="visit-outcome">{x.outcome}</P>
-        {x.missedCause && !view.byDoctor && (
-          <>
-            <P muted>{t.missedCause}</P>
-            <CheckPlan result={x} />
-          </>
-        )}
+        {x.courseNote && <P testID="visit-effect" muted>{x.courseNote}</P>}
+        {x.missedCause && !view.byDoctor && <CheckPlan result={x} />}
         {view.firstTry && <P muted testID="visit-first-try">{view.firstTry}</P>}
       </Card>
 

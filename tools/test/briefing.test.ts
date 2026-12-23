@@ -1,6 +1,59 @@
 import { expect, test } from 'bun:test';
-import { type Briefing, briefingStore, finishPart, freshBriefing, sequence, validBriefing } from '../../src/state/briefing';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { type Briefing, beginPractice, briefingStore, finishPart, freshBriefing, sequence, validBriefing } from '../../src/state/briefing';
 import { memoryStore } from '../../src/state/saves';
+
+test('из результатов повторяется только нужный шаг. Прерывание, отмена и повтор не двигают счёт или номер партии', async () => {
+  const b = freshBriefing(2);
+  const result = finishPart(finishPart(finishPart(b, false), true), false, true);
+  expect(beginPractice(b, 0)).toBe(b);
+  for (const i of [1, 2, 3, -1, 0.5]) expect(beginPractice(result, i)).toBe(result);
+  const step = beginPractice(result, 0);
+  expect(step.practice).toBe(0);
+  expect(sequence(step.number)[step.practice!]).toBe('lab');
+  expect(validBriefing({ ...step, practice: 2 })).toBe(false);
+  const during = { ...step, lab: { order: [2, 0], checked: false } };
+  expect(finishPart(during, undefined)).toEqual(result);
+  const raw = memoryStore();
+  const a = briefingStore(raw);
+  await a.open();
+  a.change(a.snapshot().value!, during);
+  await a.saved();
+  const after = briefingStore(raw);
+  await after.open();
+  expect(after.snapshot().value).toEqual(during);
+  const better = finishPart(after.snapshot().value!, true);
+  expect(better).toEqual({ ...result, corrected: [2, 0] });
+  expect(beginPractice(better, 0)).toBe(better);
+});
+
+test('исправлены две ошибки из трёх. Счёт 0 из 3, исправления и первая схема переживают возврат', async () => {
+  const st = memoryStore();
+  st.files.set('briefing.json', readFileSync(join(import.meta.dir, 'fixtures/saves/briefing-v1.json'), 'utf8'));
+  const old = briefingStore(st);
+  await old.open();
+  const loaded = old.snapshot().value!;
+  expect(loaded.results).toEqual([false]);
+  expect(loaded.corrected).toEqual([]);
+  expect(loaded.film.pin?.x).toBe(0.61);
+  const film = finishPart(loaded, false, true);
+  const result = finishPart(film, false, true);
+  expect(result.results).toEqual([false, false, false]);
+  expect(result.corrected).toEqual([1, 2]);
+  old.change(loaded, film);
+  old.change(film, result);
+  await old.saved();
+  const store = briefingStore(st);
+  await store.open();
+  expect(store.snapshot().value).toEqual(result);
+  expect(JSON.parse(st.files.get('briefing.json')!).schemaVersion).toBe(2);
+  expect(validBriefing({ ...result, corrected: [1, 1] })).toBe(false);
+  expect(validBriefing({ ...result, corrected: [3] })).toBe(false);
+  expect(validBriefing({ ...result, results: [false, true, false] })).toBe(false);
+  expect(finishPart(freshBriefing(), true, true).corrected).toEqual([]);
+  expect(finishPart(freshBriefing(), undefined, true).results).toEqual([null]);
+});
 
 test('партия меняет первую задачу и учитывает только первый ответ, подсказка без балла', () => {
   expect(sequence(0)).toEqual(['interview', 'film', 'lab']);

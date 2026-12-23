@@ -1,7 +1,9 @@
 // Игрок выбирает, что выяснить дальше. Читаем только открытые записи и карту.
 // Отбираем темы расспроса, без самостоятельного пересчёта вероятностей.
 import { db } from '@/content';
-import { examInfo, examsByAction, type VisitView } from './caseView';
+import { evidenceFor } from '@/engine/med/differential';
+import { contextOf } from '@/engine/med/infer';
+import { examInfo, examsByAction, type Line, type ResultGroup, type VisitView } from './caseView';
 
 export type Hint = VisitView['hints'][number];
 export interface Lead {
@@ -52,4 +54,34 @@ export function shiftOf(before: Hint, after: Hint[]) {
     return before.word && now.word ? [before.word, now.word] as const : undefined;
   }
   return [before.outOf10, now.outOf10] as const;
+}
+
+/**
+ * Показываем доводы с доски гипотез. Это не разложение вероятности на слагаемые:
+ * после вопроса заново оценивается весь ряд. Не считаем единственную фразу причиной сдвига.
+ * В рассказ попадает лишь то, что можно найти в этой же реплике пациента.
+ */
+export function replyEvidence(v: VisitView, before: Hint[], reply: ResultGroup) {
+  if (!v.hints.length || !v.interviewContext || v.decision || reply.card || !reply.fresh) return [];
+  const heard = [...v.complaints, ...v.results];
+  const ctx = contextOf(db, { ...v.portrait, ...v.interviewContext }, heard);
+  const visible = (f: string, shown: boolean) => reply.lines.find(l => l.f === f && l.shown === shown);
+  const known = new Set(heard.filter(l => l.exam !== reply.exam).map(l => l.f));
+  const added = v.hints.filter(h => !before.some(b => b.id === h.id));
+  return [...before, ...added].map(h => {
+    const ev = evidenceFor(db, h.id, heard, ctx, v.portrait, v.done);
+    const pro = ev.pro.flatMap(p => known.has(p.f) ? [] : visible(p.f, true) ?? []).at(0);
+    const against = ev.con.flatMap(p => p.kind === 'absent' && !known.has(p.f) ? visible(p.f, false) ?? [] : []).slice(0, 2);
+    const change = shiftOf(h, v.hints);
+    const up = added.includes(h) || !!(change && typeof change[0] === 'number' && typeof change[1] === 'number' && change[1] > change[0]);
+    const down = !change || (typeof change[0] === 'number' && typeof change[1] === 'number' && change[1] < change[0]);
+    return { h, pro, against, up, down, added: added.includes(h) };
+  });
+}
+
+/** Первые строки и окно с полным ответом повторяют важные для сравнения слова. */
+export function highlighted(rows: ReturnType<typeof replyEvidence>): Line[] {
+  const first = rows.flatMap(r => r.up && r.pro ? [r.pro] : []);
+  const absent = rows.filter(r => r.down).flatMap(r => r.against);
+  return [...new Set([...first, ...absent, ...rows.flatMap(r => r.against)])].slice(0, 3);
 }

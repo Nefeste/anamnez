@@ -5,13 +5,42 @@ import type { Line } from '@/state/caseView';
 /** Сколько «нет» сказать сразу: остальное — числом, касание раскрывает (как «ещё N без особенностей» в «Известно»). */
 export const NO_SAID = 3;
 
-/** Реплика: найденное — первым, из «нет» — до трёх; `open` — всё. `more` — сколько не сказано. */
-export function replyOf(lines: readonly Line[], open: boolean): { said: Line[]; more: number } {
+// Уточнения одной жалобы. Не теряем ни одного ответа, включая разные сроки кашля.
+const duration = new Set(['sym.chronic_cough', 'sym.cough_long', 'sym.cough_3w']);
+const pain = new Set([
+  'sym.pain_migration', 'sym.dagger_pain', 'sym.fatty_food', 'sym.colicky_pain',
+  'sym.pain_scapula', 'sym.back_radiation', 'sym.hunger_pain', 'hx.seasonal_pain',
+  'sym.pain_with_stool', 'sym.rlq_pain', 'sym.ruq_pain', 'sym.llq_pain',
+]);
+
+const keyDetail = (f: string) => f === 'sym.dagger_pain' || f === 'sym.fatty_food';
+
+export function sectionsOf(lines: readonly Line[], selected: readonly string[]) {
+  const groups = { comparison: [] as Line[], found: [] as Line[], pain: [] as Line[], cough: [] as Line[], other: [] as Line[] };
+  for (const l of lines) {
+    if (selected.includes(l.f)) groups.comparison.push(l);
+    else if (l.shown) groups.found.push(l);
+    else if (pain.has(l.f)) groups.pain.push(l);
+    else if (duration.has(l.f)) groups.cough.push(l);
+    else groups.other.push(l);
+  }
+  groups.pain.sort((a, b) => Number(keyDetail(b.f)) - Number(keyDetail(a.f)));
+  return groups;
+}
+
+/** Реплика. Все находки остаются в ленте. Из «нет» вперёд идут ключевые слова
+ * из сравнения, развитие боли и связь с едой. Длинные уточнения — в полном ответе. */
+export function replyOf(lines: readonly Line[], open: boolean, selected: readonly string[] = []): { said: Line[]; more: number } {
   const yes = lines.filter(l => l.shown);
   const no = lines.filter(l => !l.shown);
-  // Если уже есть длинный ответ, оставляем место кнопке раскрытия на маленьком экране.
+  if (open) return { said: [...yes, ...no], more: 0 };
   const limit = yes.length >= 3 && no.length > NO_SAID ? 0 : NO_SAID;
-  const said = [...yes, ...(open ? no : no.slice(0, limit))];
+  const coughing = no.filter(l => duration.has(l.f)).length;
+  const rank = (l: Line) => selected[0] === l.f ? 0 : keyDetail(l.f)
+    ? 1 : selected.includes(l.f) ? 2 : pain.has(l.f) ? 3 : 4;
+  const short = no.filter(l => coughing < 2 || !duration.has(l.f) || selected.includes(l.f))
+    .sort((a, b) => rank(a) - rank(b)).slice(0, limit);
+  const said = [...yes, ...short];
   return { said, more: lines.length - said.length };
 }
 

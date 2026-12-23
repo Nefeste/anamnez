@@ -1,30 +1,33 @@
 // «Спросить» беседой (spec 2026-10-patient-card, 0.6.0; решение владельца по вопросу 43): «чтобы было похоже на диалог,
 // где врач выбирает что спросить и далее пациент рассказывает». Лента — вопрос врача и реплика пациента, по порядку;
 // вопросы — внизу, над вкладками: «О жалобах» и «О жизни».
+import { useState } from 'react';
 import { type LayoutChangeEvent, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { T } from '@/i18n';
-import { examInfo, examTerm, findingInfo, lifeHistory, type TermInfo, type VisitView } from '@/state/caseView';
+import { examInfo, examTerm, findingInfo, lifeHistory, type ResultGroup, type TermInfo, type VisitView } from '@/state/caseView';
 import { examIcon } from '@/ui/itemIcons';
 import { RowIcon } from '@/ui/RowIcon';
 import { useReduceMotion } from '@/ui/motion';
 import { makeStyles, space, touch } from '@/ui/theme';
 import { Text } from '../text';
-import { joinSaid, NO_SAID, replyOf } from './reply';
+import { H, P, Sheet } from '../components';
+import { joinSaid, replyOf, sectionsOf } from './reply';
 
 /** Вопрос врача — живой речью; нет такого — названием расспроса. */
 const question = (id: string) => T.spikes.talk.questions[id] ?? examInfo(id).name;
 
 /**
  * Лента беседы: заданные вопросы по порядку, у каждого — реплика пациента. Новая выделена. В каждом ответе
- * найденное — первым и жирным, из «нет» — до трёх, остальное — «ещё N — без особенностей». Найденное — своим абзацем,
+ * найденное — первым и жирным, из «нет» — до трёх, остальное — «Весь ответ». Найденное — своим абзацем,
  * «нет» — под ним, приглушённо: стена «нет» не прячет найденное, а нужные «нет» (при стенокардии — «приступы такие же»)
- * остаются на виду (часть 97, spec 2026-10-publish-ready). Касание фразы — справка.
+ * остаются на виду (часть 97, spec 2026-10-publish-ready). Вся реплика открывает лист со справками.
  */
-export function Talk({ v, asks, explain, isOpen, toggle, onRow }: {
-  v: VisitView; asks: ReadonlySet<string>; explain: (info: TermInfo) => void;
-  isOpen: (key: string) => boolean; toggle: (key: string) => void; onRow: (exam: string, e: LayoutChangeEvent) => void;
+export function Talk({ v, asks, selected, onRow }: {
+  v: VisitView; asks: ReadonlySet<string>;
+  selected?: { exam: string; ids: string[] }; onRow: (exam: string, e: LayoutChangeEvent) => void;
 }) {
+  const [full, setFull] = useState<string>();
   const styles = useStyles();
   const motion = useReduceMotion();
   const t = T.spikes.talk;
@@ -35,9 +38,8 @@ export function Talk({ v, asks, explain, isOpen, toggle, onRow }: {
   return (
     <View style={styles.chat}>
       {asked.map(g => {
-        const k = `talk:${g.key}`;
-        const open = isOpen(k);
-        const { said, more } = replyOf(g.lines, open);
+        const highlights = selected?.exam === g.exam ? selected.ids : [];
+        const { said, more } = replyOf(g.lines, false, highlights);
         const yes = said.filter(l => l.shown);
         const no = said.filter(l => !l.shown);
         return (
@@ -46,31 +48,74 @@ export function Talk({ v, asks, explain, isOpen, toggle, onRow }: {
               <Text style={styles.when}>{g.at}</Text>
               <Text style={styles.docText}>{question(g.exam)}</Text>
             </View>
-            <View style={[styles.pt, g.fresh && styles.ptFresh]}>
-              {said.length === 0 ? <Text style={styles.ptText}>{t.nothing}</Text> : null}
-              {[yes, no].filter(part => part.length > 0).map((part, j) => {
-                const texts = joinSaid(part.map(l => l.text));
-                return (
-                  <Text key={j} testID={part === yes ? `said-yes-${g.exam}` : `said-no-${g.exam}`} style={[styles.ptText, part === no && styles.no]}>
-                    {part.map((l, i) => (
-                      <Text key={`${l.f}${i}`} onPress={() => explain(findingInfo(l.f))} style={l.shown ? styles.found : undefined}>
-                        {`${texts[i]}${i < part.length - 1 ? ' ' : ''}`}
-                      </Text>
-                    ))}
+            {g.lines.length ? (
+              <Pressable testID={`more-${g.exam}`} accessibilityRole="button" aria-expanded={full === g.key} onPress={() => setFull(g.key)}
+                style={({ pressed }) => [styles.pt, g.fresh && styles.ptFresh, pressed && styles.pressed]}>
+                {[yes, no].filter(part => part.length > 0).map((part, j) => (
+                  <Text key={j} testID={part === yes ? `said-yes-${g.exam}` : `said-no-${g.exam}`}
+                    style={[styles.ptText, part === yes ? styles.found : styles.no]}>
+                    {joinSaid(part.map(l => l.text)).join(' ')}
                   </Text>
-                );
-              })}
-              {g.lines.filter(l => !l.shown).length > NO_SAID ? (
-                <Pressable testID={`more-${g.exam}`} accessibilityRole="button" aria-expanded={open} onPress={() => toggle(k)}
-                  style={({ pressed }) => [styles.moreTap, pressed && styles.pressed]}>
-                  <Text style={styles.more}>{open ? t.less : t.moreNo(more)}</Text>
-                </Pressable>
-              ) : null}
-            </View>
+                ))}
+                <Text style={styles.more}>{more > 0 ? t.moreNo(more) : t.explainReply}</Text>
+              </Pressable>
+            ) : <Text style={styles.ptText}>{t.nothing}</Text>}
+            {full === g.key && <ReadReply group={g} selected={highlights} close={() => setFull(undefined)} />}
           </Animated.View>
         );
       })}
     </View>
+  );
+}
+
+function replySections(group: ResultGroup, selected: string[]) {
+  const groups = sectionsOf(group.lines, selected);
+  const titles = T.spikes.talk.sections;
+  return (Object.keys(groups) as (keyof typeof groups)[]).map(k => ({ name: k, title: titles[k], lines: groups[k] }));
+}
+
+/** Длинный ответ открывается поверх беседы. Вкладка, оставшееся ожидание и место в ленте сохраняются. */
+export function ReadReply(props: { close: () => void } & (
+  { group: ResultGroup; selected: string[] } | { complaints: VisitView['complaints'] }
+)) {
+  const t = T.spikes.talk;
+  const styles = useStyles();
+  const [shown, setShown] = useState<string>();
+  const patient = T.spikes.patient;
+  const fromHeader = 'complaints' in props;
+  const sections = fromHeader ? [{ name: 'complaints', title: '', lines: props.complaints }] : replySections(props.group, props.selected);
+  return (
+    <Sheet visible testID={fromHeader ? 'complaints-sheet' : 'reply-sheet'} onClose={props.close}
+      closeTitle={fromHeader ? patient.complaintsLess : t.returnToChat}>
+      <H>{fromHeader ? patient.complaints : question(props.group.exam)}</H>
+      <P muted>{t.findingHelp}</P>
+      {sections.map(({ name, title, lines }) => lines.length ? (
+        <View key={name} testID={`reply-${name}`} style={styles.section}>
+          {!!title && <Text style={styles.sectionName}>{title}</Text>}
+          {lines.map((l, i) => {
+            const expanded = shown === l.f;
+            const info = expanded ? findingInfo(l.f) : undefined;
+            return (
+              <View key={`${l.f}:${i}`}>
+                <Pressable accessibilityRole="button" testID={`${fromHeader ? 'complaint' : 'detail'}-${l.f}`} aria-expanded={expanded}
+                  style={({ pressed }) => [styles.detail, pressed && styles.pressed]}
+                  onPress={() => setShown(expanded ? undefined : l.f)}>
+                  <Text style={[styles.detailText, l.shown && styles.found]}>{l.text}</Text>
+                  <Text aria-hidden style={styles.symbol}>{expanded ? '−' : '+'}</Text>
+                </Pressable>
+                {info && (
+                  <View testID="reply-help" style={styles.detailHelp}>
+                    <Text style={styles.sectionName}>{info.title}</Text>
+                    {info.text.map((x, j) => <P key={j}>{x}</P>)}
+                    {info.list && <P muted>{`${info.list.label} · ${info.list.items.join(', ')}`}</P>}
+                  </View>
+                )}
+              </View>
+            );
+          })}
+        </View>
+      ) : null)}
+    </Sheet>
   );
 }
 
@@ -139,6 +184,15 @@ export function Questions({ v, ids, rest, restOpen, onRest, onAsk, explain }: {
 const useStyles = makeStyles(t => ({
   empty: { fontSize: 15, lineHeight: 21, color: t.colors.muted, textAlign: 'center', paddingVertical: space.xl },
   chat: { gap: space.m },
+  section: { gap: space.xs },
+  sectionName: { fontSize: 15, lineHeight: 20, color: t.colors.accent, fontWeight: '700' },
+  detail: {
+    flexDirection: 'row', alignItems: 'center', minHeight: touch, gap: space.s, padding: space.s,
+    borderRadius: t.shape.radius, backgroundColor: t.colors.bg,
+  },
+  detailText: { flex: 1, fontSize: 16, lineHeight: 22, color: t.colors.ink },
+  detailHelp: { gap: space.xs, padding: space.m, backgroundColor: t.colors.accentSoft },
+  symbol: { fontSize: 21, fontWeight: '700', color: t.colors.accent },
   pair: { gap: space.xs },
   // вопрос врача — справа, цветом главной кнопки; реплика пациента — слева, курсивом, как жалобы
   doc: {
@@ -148,7 +202,7 @@ const useStyles = makeStyles(t => ({
   when: { fontFamily: t.fonts.mono, fontSize: 11, color: t.colors.onAccentHint },
   docText: { fontSize: 15, lineHeight: 20, color: t.colors.onAccent },
   pt: {
-    alignSelf: 'flex-start', maxWidth: '90%', paddingHorizontal: space.m, paddingVertical: space.s, gap: space.xs,
+    minWidth: touch, minHeight: touch, alignSelf: 'flex-start', maxWidth: '90%', paddingHorizontal: space.m, paddingVertical: space.s, gap: space.xs,
     backgroundColor: t.colors.card, borderWidth: 1, borderColor: t.colors.edge, borderRadius: 14, borderBottomLeftRadius: 4,
   },
   ptFresh: { backgroundColor: t.colors.fresh, borderColor: t.colors.freshLine, borderLeftWidth: 3 },
@@ -157,7 +211,6 @@ const useStyles = makeStyles(t => ({
   // «нет» — под найденным, приглушённо (часть 97)
   no: { color: t.colors.muted },
   more: { fontSize: 14, fontWeight: '700', color: t.colors.accent },
-  moreTap: { minHeight: touch, justifyContent: 'center' },
   // как панель места: сжимается, если с крупным текстом места меньше, — вкладки не уходят за край (NFR-ACC-1)
   // граница с беседой — заметная (Ш4, часть 105): две прокрутки встык не должны читаться как слой поверх слоя
   panel: { flexShrink: 1, backgroundColor: t.colors.card, borderTopWidth: 2, borderTopColor: t.colors.edge },
