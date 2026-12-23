@@ -63,6 +63,7 @@ export default function Menu() {
   // главная кнопка — «Продолжить», а нет сохранений — «Кампания»; остальное — пунктами под ней
   const campaign: MenuItem = { testID: 'menu-campaign', title: t.campaign, hint: T.campaign.menuHint, onPress: () => router.push('/campaign') };
   const items: MenuItem[] = [
+    { testID: 'menu-briefing', title: T.briefing.title, hint: T.briefing.menuHint, onPress: () => router.push('/briefing') },
     ...(last ? [campaign] : []),
     { testID: 'menu-quick', title: T.campaign.quick, hint: T.campaign.quickHint, onPress: () => router.push('/quick') },
     { testID: 'menu-encyclopedia', title: t.encyclopedia, hint: t.encyclopediaHint, onPress: () => router.push('/encyclopedia') },

@@ -114,6 +114,7 @@ export default function RootLayout() {
           <Stack.Screen name="sandbox/staff" options={{ title: T.sandbox.staffTitle }} />
           <Stack.Screen name="campaign/index" options={{ title: T.campaign.title }} />
           <Stack.Screen name="quick" options={{ title: T.campaign.quick }} />
+          <Stack.Screen name="briefing" options={{ title: T.briefing.title }} />
           <Stack.Screen name="single" options={{ title: T.single.title }} />
           <Stack.Screen name="challenges" options={{ title: T.challenges.menuTitle }} />
           <Stack.Screen name="scenario" options={{ title: T.scenarios.title }} />

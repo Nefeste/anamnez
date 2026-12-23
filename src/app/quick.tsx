@@ -65,6 +65,7 @@ export default function QuickGame() {
   return (
     <Screen>
       <Stack.Screen options={{ title: T.campaign.quick }} />
+      <Button testID="quick-briefing" title={T.briefing.title} hint={T.briefing.menuHint} kind="plain" onPress={() => router.push('/briefing')} />
       <Button
         testID="menu-shift"
         title={t.practice}
