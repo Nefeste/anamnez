@@ -51,18 +51,22 @@ export function MenuFoot({ version }: { version: string }) {
  * Сводка карьеры между бейджем и пунктами (часть 102, spec 2026-10-publish-ready; ответ владельца на вопрос 69): на высоком
  * экране там была пустота. Карьера идёт — глава, день, основные задания полосой; нет — путь кампании. Касание — в кампанию.
  */
-export function CareerStrip({ title, line, progress, onPress }: {
+export function CareerStrip({ title, line, progress, onPress, primary }: {
+  primary: boolean;
   title: string; line: string; progress?: { label: string; value: number; max: number; text: string }; onPress: () => void;
 }) {
   const styles = useStyles();
   const t = useTheme();
   return (
-    <Pressable testID="menu-career" accessibilityRole="button" accessibilityLabel={`${title}. ${line}${progress ? `. ${progress.label}: ${progress.text}` : ''}`}
-      onPress={onPress} style={({ pressed }) => [styles.career, pressed && styles.pressed]}>
-      <Text style={t.shape.ruled ? styles.title : styles.panelTitle}>{title}</Text>
-      <Text style={styles.hint}>{line}</Text>
-      {progress ? <Meter label={progress.label} value={progress.value} max={progress.max} text={progress.text} /> : null}
-    </Pressable>
+    <Key testID="menu-campaign" accessibilityRole="button" accessibilityLabel={`${title}. ${line}${progress ? `. ${progress.label}: ${progress.text}` : ''}`}
+      accent={primary} radius={t.shape.card} onPress={onPress} face={styles.career}>
+      <View testID="menu-career" style={styles.route}>
+        <Text style={[t.shape.ruled ? styles.title : styles.panelTitle, primary && styles.coverInk]}>{title}</Text>
+        <Text style={[styles.hint, primary && styles.coverHint]}>{line}</Text>
+        {progress ? <Meter label={progress.label} value={progress.value} max={progress.max} text={progress.text} /> : null}
+      </View>
+      <Text aria-hidden style={[styles.routeArrow, primary && styles.coverInk]}>›</Text>
+    </Key>
   );
 }
 
@@ -271,10 +275,11 @@ const useStyles = makeStyles(t => ({
   hint: { fontSize: 14, lineHeight: 19, color: t.colors.muted },
   pressed: { opacity: 0.8 },
   // сводка карьеры (часть 102)
-  career: {
-    backgroundColor: t.colors.card, borderWidth: 1, borderColor: t.colors.edge, borderRadius: t.shape.card,
-    paddingVertical: space.m, paddingHorizontal: space.m + 2, gap: space.xs,
-  },
+  career: { flexDirection: 'row', alignItems: 'center', padding: space.m, gap: space.s },
+  route: { flex: 1, gap: space.xs },
+  routeArrow: { color: t.colors.accent, fontSize: 25, fontWeight: '700' },
+  coverInk: { color: t.colors.onAccent },
+  coverHint: { color: t.colors.onAccentHint },
   // «Монитор»
   monitor: { paddingTop: space.l, gap: space.xs },
   monitorTitle: { fontSize: 34, lineHeight: 42, fontWeight: '700', letterSpacing: 6, color: t.colors.ink },

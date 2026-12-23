@@ -155,11 +155,13 @@ function MarkPaths({ marks, pw, ph }: { marks: readonly ImageMark[]; pw: number;
 }
 
 /** Снимок во всё поле: вписан целиком, жесты двигают и увеличивают его внутри холста. */
-export function ZoomPicture({ w, h, picture, marks, pin, onTap }: {
+export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming }: {
   w: number; h: number; picture: ViewerPicture; marks: readonly ImageMark[];
   pin?: { x: number; y: number };
   /** задача: касание в долях кадра — куда показал игрок */
   onTap?: (x: number, y: number) => void;
+  /** У «Летучки» есть отдельная проверка. Не даём проверить старую точку во время нового жеста. */
+  onAiming?: (value: boolean) => void;
 }) {
   const motion = useReduceMotion();
   const theme = useTheme();
@@ -197,7 +199,26 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap }: {
     tx.set(clamp(tx.get() + e.changeX, zoom.get(), w, pw));
     ty.set(clamp(ty.get() + e.changeY, zoom.get(), h, ph));
   });
-  const doubleTap = Gesture.Tap().numberOfTaps(2).onEnd(e => {
+  // На время распознавания жеста — кольцо в координатах экрана, без записи в партию.
+  // Окончательная метка остаётся в координатах снимка и движется вместе с ним.
+  const aimX = useSharedValue(-100);
+  const aimY = useSharedValue(-100);
+  const preview = onAiming !== undefined;
+  const aim = (value: boolean) => onAiming?.(value);
+  const doubleTap = Gesture.Tap().numberOfTaps(2).onBegin(e => {
+    'worklet';
+    if (preview) {
+      aimX.set(e.x);
+      aimY.set(e.y);
+      scheduleOnRN(aim, true);
+    }
+  }).onFinalize(() => {
+    'worklet';
+    if (preview) {
+      aimX.set(-100);
+      scheduleOnRN(aim, false);
+    }
+  }).onEnd(e => {
     'worklet';
     const options = { duration: 220, reduceMotion: motion };
     if (zoom.get() > 1.2) {
@@ -239,6 +260,12 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap }: {
               </Group>
             )}
           </Group>
+          {preview && (
+            <Group>
+              <Circle cx={aimX} cy={aimY} r={15} style="stroke" strokeWidth={5} color={theme.colors.film} />
+              <Circle cx={aimX} cy={aimY} r={15} style="stroke" strokeWidth={2} color={theme.colors.lamp} />
+            </Group>
+          )}
         </Canvas>
         {marks.map(m => (
           <MarkLabel key={m.f} mark={m} w={w} h={h} pw={pw} ph={ph} zoom={zoom} tx={tx} ty={ty} />

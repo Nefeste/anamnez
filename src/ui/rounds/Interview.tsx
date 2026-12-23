@@ -126,7 +126,7 @@ export function Interview({ number, next, nextLabel, attempt, setAttempt }: {
         <>
           <View style={styles.gap}>
             <H>{t.prompt}</H>
-            <P muted>{t.choose}</P>
+            <P muted>{last ? t.training : t.choose}</P>
           </View>
           <View style={styles.answer} testID="interview-reply">
             <Text style={styles.topic}>{reply.question}</Text>

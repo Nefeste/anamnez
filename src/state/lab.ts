@@ -45,6 +45,10 @@ export function schedule(samples: readonly Sample[], order: readonly number[]) {
   return { rows, free, end };
 }
 
+export function lastSamples({ rows, end }: ReturnType<typeof schedule>) {
+  return rows.filter(r => r.result === end).map(r => r.i);
+}
+
 export function addSample(order: readonly number[], index: number) {
   if (!Number.isInteger(index) || index < 0 || index > 2 || order.includes(index)) return order;
   return [...order, index];

@@ -19,6 +19,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
   const [width, setWidth] = useState(0);
   const { pin, answer, first } = step;
   const [outside, setOutside] = useState(false);
+  const [aiming, setAiming] = useState(false);
   const shot = useMemo(() => filmTask(number), [number]);
   const picture = useMemo(() => shot && viewerOf(shot.image), [shot]);
   const advance = <Button testID="film-next" title={nextLabel} onPress={() => next(first ?? undefined)} />;
@@ -33,7 +34,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
   };
   const reveal = (skip: boolean) => {
     const hit = skip ? undefined : checkFilm(shot.mark, pin, picture.aspect);
-    if (!skip && hit === undefined) return;
+    if (aiming || (!skip && hit === undefined)) return;
     update({
       pin: skip ? undefined : pin,
       answer: hit === undefined ? 'shown' : hit ? 'hit' : 'miss',
@@ -51,8 +52,8 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
     </>
   ) : (
     <>
-      <Button testID="film-show" title={t.show} kind="plain" onPress={() => reveal(true)} />
-      <Button testID="film-check" title={t.check} disabled={!pin} onPress={() => reveal(false)} />
+      <Button testID="film-show" title={t.show} disabled={aiming} kind="plain" onPress={() => reveal(true)} />
+      <Button testID="film-check" title={t.check} disabled={aiming || !pin} onPress={() => reveal(false)} />
     </>
   );
   return (
@@ -62,10 +63,11 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
       <View testID="film-field" style={[styles.window, { height: h }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
           <ZoomPicture key={answer ?? 'find'} w={width} h={h} picture={picture} marks={answer ? [shot.mark] : []}
-            pin={pin} onTap={answer ? undefined : place} />
+            pin={pin} onTap={answer ? undefined : place} onAiming={answer ? undefined : setAiming} />
         )}
       </View>
       {answer && pin && <P>{t.compare}</P>}
+      {!answer && first !== undefined && <P>{T.briefing.training}</P>}
       <P muted>{shot.title}</P>
       {picture.sideMark && <P muted>{T.spikes.patient.viewer.side}</P>}
     </Screen>

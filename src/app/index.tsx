@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { db } from '@/content';
 import { T } from '@/i18n';
 import { VERSION } from '@/info';
+import { useBriefingHint } from '@/state/briefingSession';
 import { dailyMenuHint, prepareDailyEvery, useDailyStarted } from '@/state/daily';
 import { loadProfile, setDoctor, useProfile } from '@/state/profile';
 import { DOCTOR_AGE, doctorName, portraitSeed, practiceView, rankName } from '@/state/profileView';
@@ -24,6 +25,7 @@ export default function Menu() {
   const profile = useProfile();
   // начатый сегодняшний случай дня — «начат» на его карточке
   const begun = useDailyStarted();
+  const training = useBriefingHint();
   // null — сохранения ещё не прочитаны: меню ждёт их, чтобы «Продолжить» не появлялось
   // позже остальных и не сдвигало пункты под пальцем
   const [games, setGames] = useState<GameSummary[] | null>(null);
@@ -60,11 +62,9 @@ export default function Menu() {
     await loadShift(g.mode, g.career);
     router.push('/shift');
   };
-  // главная кнопка — «Продолжить», а нет сохранений — «Кампания»; остальное — пунктами под ней
-  const campaign: MenuItem = { testID: 'menu-campaign', title: t.campaign, hint: T.campaign.menuHint, onPress: () => router.push('/campaign') };
+  // Сводка и переход в кампанию — одна клавиша. Сохранённую смену продолжают отдельно.
   const items: MenuItem[] = [
-    { testID: 'menu-briefing', title: T.briefing.title, hint: T.briefing.menuHint, onPress: () => router.push('/briefing') },
-    ...(last ? [campaign] : []),
+    { testID: 'menu-briefing', title: T.briefing.title, hint: training, onPress: () => router.push('/briefing') },
     { testID: 'menu-quick', title: T.campaign.quick, hint: T.campaign.quickHint, onPress: () => router.push('/quick') },
     { testID: 'menu-encyclopedia', title: t.encyclopedia, hint: t.encyclopediaHint, onPress: () => router.push('/encyclopedia') },
     { testID: 'menu-profile', title: t.profile, hint: t.profileHint, onPress: () => router.push('/profile') },
@@ -81,13 +81,11 @@ export default function Menu() {
         name: doctorName(doctor), rank: rankName(profile.stats.cases), first: doctor.first, last: doctor.last, cases: profile.stats.cases,
         correctPct: practiceView(profile)?.correctPct, seed: portraitSeed(doctor), sex: doctor.sex, age: DOCTOR_AGE,
       }} />
-      <CareerStrip {...careerStrip(games)} onPress={() => router.push('/campaign')} />
       <MenuSpacer />
+      {last && <Button testID="menu-continue" title={t.continue} hint={continueHint(last)} onPress={() => open(last)} />}
+      <CareerStrip {...careerStrip(games)} primary={!last} onPress={() => router.push('/campaign')} />
       <DailyCard day={today.getDate()} month={T.daily.monthOf(today.getMonth())} hint={dailyHint}
         label={T.daily.menuLabel(T.daily.date(today.getDate(), today.getMonth()), dailyHint)} onPress={() => router.push('/daily')} />
-      {last
-        ? <Button testID="menu-continue" title={t.continue} hint={continueHint(last)} onPress={() => open(last)} />
-        : <Button testID={campaign.testID} title={campaign.title} hint={campaign.hint} onPress={campaign.onPress} />}
       <MenuList items={items} />
       <MenuFoot version={VERSION} />
     </Screen>

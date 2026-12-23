@@ -1,8 +1,11 @@
 import { router, Stack } from 'expo-router';
+import { View } from 'react-native';
 import { T } from '@/i18n';
 import { type Activity, finishPart, freshBriefing, sequence } from '@/state/briefing';
 import { useBriefing } from '@/state/briefingSession';
 import { Button, Card, H, P, Screen } from '@/ui/components';
+import { Text } from '@/ui/text';
+import { makeStyles, space } from '@/ui/theme';
 import { Loading } from '@/ui/Loading';
 import { FindInFilm } from '@/ui/rounds/FindInFilm';
 import { Interview } from '@/ui/rounds/Interview';
@@ -11,6 +14,7 @@ import { Lab } from '@/ui/rounds/Lab';
 const t = T.briefing;
 
 export default function Briefing() {
+  const styles = useStyles();
   const { value: run, change, unsaved } = useBriefing();
   if (!run) return <Loading />;
   const { number, results } = run;
@@ -36,15 +40,36 @@ export default function Briefing() {
             <Button testID="briefing-back" kind="plain" title={t.back} onPress={() => router.back()} />
           </>
         }>
-          <Card testID="briefing-result">
+          <View testID="briefing-result" style={styles.results}>
             <H>{t.solved(results.filter(x => x).length)}</H>
+            <P muted>{t.retryInfo}</P>
             {order.map((activity, i) => (
-              <P key={activity}>{`${t.stages[activity]} · ${results[i] === null ? t.skipped : results[i] ? t.won : t.missed}`}</P>
+              <Card key={activity}>
+                <View style={styles.row}>
+                  <Text style={[styles.stamp, results[i] && styles.won]}>{results[i] ? '✓' : i + 1}</Text>
+                  <View style={styles.text}>
+                    <Text style={styles.title}>{t.stages[activity]}</Text>
+                    <P muted>{results[i] === null ? t.skipped : results[i] ? t.won : t.missed}</P>
+                  </View>
+                </View>
+                {!results[i] && <P>{t.tips[activity]}</P>}
+              </Card>
             ))}
-          </Card>
-          <P muted>{t.retryInfo}</P>
+          </View>
         </Screen>
       )}
     </>
   );
 }
+
+const useStyles = makeStyles(t => ({
+  results: { gap: space.s },
+  text: { flex: 1 },
+  title: { color: t.colors.ink, fontSize: 16, fontWeight: '700' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  stamp: {
+    fontSize: 18, fontWeight: '700', textAlign: 'center', width: 36, lineHeight: 34,
+    borderWidth: 1, borderRadius: t.shape.radius, color: t.colors.accent, borderColor: t.colors.accent,
+  },
+  won: { color: t.colors.green, borderColor: t.colors.green },
+}));

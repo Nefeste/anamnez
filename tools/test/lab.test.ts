@@ -1,5 +1,13 @@
 import { expect, test } from 'bun:test';
-import { addSample, labTask, lotCount, plans, schedule } from '../../src/state/lab';
+import { addSample, labTask, lastSamples, lotCount, plans, schedule } from '../../src/state/lab';
+
+test('все три результата на пятнадцатой минуте. Никто не ждёт дольше остальных', () => {
+  const { samples, best, target } = labTask(1);
+  const plan = schedule(samples, best);
+  expect(target).toBe(15);
+  expect(lastSamples(plan)).toEqual(best);
+  expect(lastSamples(schedule(samples, []))).toEqual([]);
+});
 
 test('первая очередь. Пока вы готовите вторую и третью пробы, лаборатория продолжает первую', () => {
   const { samples, target } = labTask(0);
@@ -32,6 +40,7 @@ test('проверка каждой перестановки поминутно,
       const projection = schedule(samples, plan);
       expect(projection.rows.map(r => r.result)).toEqual(results);
       expect(projection.end).toBe(Math.max(...results));
+      expect(lastSamples(projection)).toEqual(plan.filter((_, i) => results[i] === Math.max(...results)));
       return projection.end;
     });
     expect(target).toBe(Math.min(...totals));

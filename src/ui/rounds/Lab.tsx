@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { T } from '@/i18n';
 import type { QueueStep } from '@/state/briefing';
-import { addSample, labTask, schedule, type Sample } from '@/state/lab';
+import { addSample, labTask, lastSamples, schedule, type Sample } from '@/state/lab';
 import { Button, Card, H, P, Screen } from '@/ui/components';
 import { Text } from '@/ui/text';
 import { makeStyles, space } from '@/ui/theme';
@@ -18,8 +18,9 @@ export function Lab({ number, next, nextLabel, step, update }: {
   const setOrder = (value: readonly number[]) => update({ ...step, order: value });
   const [show, setShow] = useState(false);
   const styles = useStyles();
-  const { free, end, rows } = schedule(samples, order);
-  const last = rows.find(r => r.result === end);
+  const plan = schedule(samples, order);
+  const { free, end, rows } = plan;
+  const last = lastSamples(plan);
   const complete = rows.length === samples.length;
   const success = end <= target;
   const late = samples.some(b => b.ready > 0);
@@ -46,11 +47,11 @@ export function Lab({ number, next, nextLabel, step, update }: {
 
   return (
     <Screen footer={footer} resetKey={checked ? 'result' : 'choose'}>
-      {checked && last ? (
+      {checked && last.length > 0 ? (
         <>
           <View testID="lab-result" style={styles.gap}>
             <H>{show ? t.solution : success ? t.done(end) : t.lateBy(end - target)}</H>
-            <P>{show ? t.done(target) : t.last(label(samples[last.i]), end)}</P>
+            <P>{show ? t.done(target) : t.last(last.map(i => label(samples[i])), end)}</P>
           </View>
           <Timeline samples={samples} order={show ? best : order} target={target} />
           {!success && (
@@ -64,6 +65,7 @@ export function Lab({ number, next, nextLabel, step, update }: {
           <View style={styles.gap}>
             <H>{t.title(target)}</H>
             <P muted>{t.rules}</P>
+            {first !== undefined && <Text testID="lab-practice" style={styles.now}>{T.briefing.training}</Text>}
             {late && <P muted>{t.late}</P>}
           </View>
           <Text style={styles.now} testID="lab-clock">{!order.length ? t.pick : t.now(free)}</Text>
