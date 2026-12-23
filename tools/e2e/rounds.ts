@@ -43,9 +43,12 @@ async function play(page: Page, dir: string, right: boolean) {
   const el = (id: string) => page.locator(`[data-testid="${id}"]:visible`).last();
   const shown = (id: string) => el(id).waitFor({ state: 'visible' });
   const read = (id: string) => el(id).innerText();
+  // Считаем паузу по часам страницы. На медленном стенде между событиями
+  // в браузере проходило лишь 207 мс за 450 мс ожидания в процессе теста.
+  const pause = (ms: number) => page.evaluate(delay => new Promise<void>(done => setTimeout(done, delay)), ms);
   const tap = async (id: string) => {
     await el(id).tap();
-    await page.waitForTimeout(450); // переход экрана и защита следующего действия от двойного касания
+    await pause(450);
   };
   const box = async (id: string) => {
     const bounds = await el(id).boundingBox();
@@ -59,7 +62,7 @@ async function play(page: Page, dir: string, right: boolean) {
     const y = r.y + r.height / 2;
     await page.touchscreen.tap(x, y);
     await page.touchscreen.tap(x, y);
-    await page.waitForTimeout(450);
+    await pause(450);
   };
   // У CanvasKit есть и аппаратная поверхность. Проверяем показанный кадр, не перехватывая его контекст.
   const filmReady = async () => {
@@ -82,13 +85,38 @@ async function play(page: Page, dir: string, right: boolean) {
     }
     assert.fail('Вместо снимка осталось пустое поле');
   };
-  const measurements: { scene: string; id: string; width: number; height: number }[] = [];
+  type Area = [left: number, top: number, right: number, bottom: number];
+  type Target = { scene: string; id: string; width: number; height: number; visible: Area | null };
+  const measurements: Target[] = [];
   const snapshot = async (name: string, ...targets: string[]) => {
+    const active: { id: string; area: Area }[] = [];
     for (const id of targets) {
-      const b = await box(id);
-      assert(b.width >= 48 && b.height >= 48, `${id} · ${b.width} × ${b.height}`);
+      const { width, height } = await box(id);
+      assert(width >= 48 && height >= 48, `${id} · ${width} × ${height}`);
       assert(await el(id).evaluate(e => e.scrollWidth <= e.clientWidth + 1), id);
-      measurements.push({ scene: name, id, width: b.width, height: b.height });
+      // Прокручиваемая карточка может продолжаться под закреплённой клавишей.
+      // Сравниваем только реально открытые части, с учётом обрезки всеми родителями.
+      const visible = await el(id).evaluate(e => new Promise<Area | null>(resolve => {
+        const observer = new IntersectionObserver(([entry]) => {
+          observer.disconnect();
+          const r = entry.intersectionRect;
+          resolve(r.width && r.height ? [r.left, r.top, r.right, r.bottom] : null);
+        });
+        observer.observe(e);
+      }));
+      measurements.push({ scene: name, id, width, height, visible });
+      if (!visible) continue;
+      const [x, y, endX, endY] = visible;
+      for (const { id: other, area: [l, t, r, b] } of active) {
+        const dx = Math.min(r, endX) - Math.max(l, x);
+        const dy = Math.min(b, endY) - Math.max(t, y);
+        assert(dx <= 1 || dy <= 1, `${name} · пересечение ${other} и ${id} (${dx} × ${dy})`);
+      }
+      active.push({ id, area: visible });
+      if (endX - x >= 48 && endY - y >= 48 && await el(id).isEnabled()) {
+        assert(await el(id).evaluate((e, [cx, cy]) => e.contains(document.elementFromPoint(cx, cy)),
+          [(x + endX) / 2, (y + endY) / 2]), `${name} · центр ${id} закрыт`);
+      }
     }
     await page.screenshot({ path: join(dir, name + '.png') });
   };
@@ -242,15 +270,35 @@ async function play(page: Page, dir: string, right: boolean) {
   await home();
   await tap('menu-briefing');
   await snapshot('question', 'interview-topic-0', 'interview-topic-1');
-  await el('interview-topic-0').tap();
+  // Касание прервано системой до отпускания. При следующем удержании
+  // должен открыться один ответ, а версия под той же точкой не должна выбираться.
+  const input = await page.context().newCDPSession(page);
+  const topic = await box('interview-topic-0');
+  const touchPoints = [{ x: topic.x + topic.width / 2, y: topic.y + topic.height / 2 }];
+  for (const type of ['touchCancel', 'touchEnd'] as const) {
+    await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+    await pause(650);
+    assert.equal(await el('interview-reply').count(), 0);
+    await input.send('Input.dispatchTouchEvent', { type, touchPoints: [] });
+    if (type === 'touchCancel') {
+      await pause(450);
+      assert.equal(await el('interview-topic-0').count(), 1);
+      assert.equal(await el('interview-reply').count(), 0);
+    }
+  }
+  await input.detach();
   await shown('interview-reply');
+  assert.equal(await el('interview-result').count(), 0);
   // Быстрый выбор в другой точке сразу после появления версий не теряется.
   await tap('interview-guess-1');
   await shown('interview-result');
   await doubleTap('interview-other');
   await shown('interview-reply');
   assert.equal(await el('interview-result').count(), 0);
+  assert.equal(await el('interview-difference').count(), 0);
   await tap('interview-guess-1');
+  assert.match(await read('interview-difference'), /другая версия/);
+  await snapshot('switch', 'interview-next');
   await tap('interview-next');
   await shown('film-show');
   await filmReady();
@@ -327,6 +375,51 @@ async function play(page: Page, dir: string, right: boolean) {
   await tap('menu-briefing');
   assert.equal(await read('briefing-result'), fixed);
   await snapshot('result-after', 'briefing-again');
+
+  // Следующие две тройки идём из итогов, без подмены номера или данных сохранения.
+  const finishQueue = async () => {
+    for (const i of [0, 1, 2]) await tap('lab-' + i);
+    await tap('lab-check');
+    await tap('lab-next');
+  };
+  const seeFilm = async () => {
+    await filmReady();
+    await tap('film-show');
+    await tap('film-next');
+  };
+  await tap('briefing-again');
+  await seeFilm();
+  await finishQueue();
+  await tap('interview-topic-0');
+  await tap('interview-guess-0');
+  await tap('interview-next');
+  await tap('briefing-again');
+  await finishQueue();
+  // В третьей партии оба ответа усиливают одну версию. Проверяем оба порядка.
+  await tap(right ? 'interview-topic-1' : 'interview-topic-0');
+  await tap('interview-guess-1');
+  assert.match(await read('interview-result'), /Верно/);
+  assert.equal(await el('interview-difference').count(), 0);
+  await snapshot('first-fact', 'interview-other', 'interview-next');
+  await tap('interview-other');
+  const secondFact = await read('interview-reply');
+  await snapshot('second-fact', 'interview-guess-0', 'interview-guess-1');
+  await home();
+  await tap('menu-briefing');
+  assert.equal(await read('interview-reply'), secondFact);
+  assert.equal(await el('interview-difference').count(), 0);
+  await tap('interview-guess-1');
+  assert.match(await read('interview-result'), /Верно/);
+  const compared = await read('interview-difference');
+  assert(compared.includes(right ? '+5, теперь +1' : '+1, теперь +5'), compared);
+  const difference = await box('interview-difference');
+  assert(difference.y > 0 && difference.y + difference.height <= (await box('interview-next')).y);
+  await snapshot('same', 'interview-next');
+  await tap('interview-next');
+  await seeFilm();
+  assert.match(await read('summary-interview'), /Получилось/);
+  assert.equal(await el('practice-interview').count(), 0);
+
   // Случай из энциклопедии. Время фиксируем до входа, чтобы повторить зерно осмотра без жалоб.
   await page.clock.setFixedTime(new Date('2026-12-23T09:00:00Z'));
   await page.goto(origin + 'encyclopedia/article/cond.hypertension_new');
