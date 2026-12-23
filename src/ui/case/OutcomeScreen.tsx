@@ -1,18 +1,49 @@
 // Итог приёма и разбор (09-game-design.md §5): что было на самом деле, что было дальше,
 // оценки по категориям, затем разбор. Главная кнопка — внизу, под большим пальцем: у
 // прототипа «Следующий пациент», у смены — к очереди или к итогам дня.
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '../text';
 import { db } from '@/content';
 import { T } from '@/i18n';
 import type { VisitView } from '@/state/caseView';
-import { AchievementLine, Button, Card, H, P, Screen, Urgency } from '@/ui/components';
+import { AchievementLine, Button, Card, H, P, Screen, Sheet, Urgency } from '@/ui/components';
 import { openArticle } from '@/ui/encyclopedia';
 import { Loading } from '@/ui/Loading';
 import { makeStyles, space, type Theme, useTheme } from '@/ui/theme';
 import type { FooterAction } from './actions';
 import { CaseImagesContext } from './caseImages';
 import { ResultPicture } from './ResultPicture';
+import { turningPoint } from './turn';
+
+function VisitPath({ result: x }: { result: NonNullable<VisitView['decision']> }) {
+  const [open, setOpen] = useState(false);
+  const styles = useStyles();
+  const t = T.spikes.patient;
+  const chosen = db.conditions[x.diagnosis]?.name.ru;
+  if (!chosen || !x.timeline.length) return null;
+  const turn = turningPoint(x.timeline);
+  const hint = turn ? t.caseTurn(turn.label, x.diagnosis === x.truth ? t.sameCase : turn.column === 'chosen' ? t.givenCase : t.realCase, turn.before, turn.after)
+    : x.timeline.length === 1 ? t.firstOnly : t.caseSame;
+  return (
+    <>
+      <Button testID="visit-path" kind="plain" title={t.showTurns} hint={hint} onPress={() => setOpen(true)} />
+      {open && (
+        <Sheet testID="visit-path-sheet" visible onClose={() => setOpen(false)} closeTitle={t.caseBack}>
+          <H>{t.caseTurns}</H>
+          <P muted>{t.caseScale}</P>
+          {x.timeline.map((p, i) => (
+            <View key={i} style={[styles.point, turn?.index === i && styles.pointOn]}>
+              <Text style={styles.step}>{t.casePoint(i + 1, p.label)}</Text>
+              <P>{t.caseValue(chosen, p.chosen)}</P>
+              {x.diagnosis !== x.truth && <P>{t.caseValue(x.truthName, p.truth)}</P>}
+            </View>
+          ))}
+        </Sheet>
+      )}
+    </>
+  );
+}
 
 /** `more` — ещё одно действие под разбором («Разобрать случай», часть 74: ещё один такой больной). */
 export function OutcomeScreen({ view, next, back, more }: { view: VisitView | undefined; next: FooterAction; back: FooterAction; more?: FooterAction }) {
@@ -42,8 +73,12 @@ export function OutcomeScreen({ view, next, back, more }: { view: VisitView | un
         {/* вердикт — штампом цвета итога (spec 2026-10-premium-polish): верно — зелёный, почти — жёлтый, неверно — красный */}
         <Urgency big testID="visit-verdict" level={x.verdict === 'correct' ? 'green' : x.verdict === 'partly' ? 'yellow' : 'red'}
           label={!x.diagnosis ? t.noDiagnosis : x.verdict === 'correct' ? t.correct : x.verdict === 'partly' ? t.partly : t.wrong} />
+        {x.diagnosis !== x.truth && db.conditions[x.diagnosis] && (
+          <P testID="visit-chosen">{(view.byDoctor ? t.colleagueCase : t.selectedCase)(db.conditions[x.diagnosis].name.ru)}</P>
+        )}
         <P testID="visit-truth">{t.truth(x.truthName)}</P>
         {x.diagnosis ? <P muted>{view.byDoctor ? t.doctorConfidence(x.outOf10) : t.confidence(x.outOf10)}</P> : null}
+        <VisitPath result={x} />
         <Text style={styles.label}>{t.outcomeLabel}</Text>
         <P testID="visit-outcome">{x.outcome}</P>
         {view.firstTry && <P muted testID="visit-first-try">{view.firstTry}</P>}
@@ -151,6 +186,9 @@ export function gradeColor(t: Theme, g: string) {
 }
 
 const useStyles = makeStyles(t => ({
+  point: { padding: space.m, gap: space.xs, borderRadius: t.shape.radius, backgroundColor: t.colors.bg },
+  pointOn: { borderLeftWidth: 4, borderLeftColor: t.colors.accent, backgroundColor: t.colors.accentSoft },
+  step: { fontSize: 15, fontWeight: '700', color: t.colors.ink },
   label: { fontSize: 13, fontWeight: '700', letterSpacing: 1.2, color: t.colors.muted, textTransform: 'uppercase', marginTop: space.s },
   grades: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
   gradeCell: { width: '30%', minWidth: 90, alignItems: 'center', paddingVertical: space.s, borderRadius: t.shape.radius, backgroundColor: t.colors.bg },
