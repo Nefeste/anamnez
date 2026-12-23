@@ -7,6 +7,8 @@ import { Text } from '../text';
 import { db } from '@/content';
 import { T } from '@/i18n';
 import type { VisitView } from '@/state/caseView';
+import { expenses } from '@/state/expenses';
+import { article } from '@/state/encyclopedia';
 import { AchievementLine, Button, Card, H, P, Screen, Sheet, Urgency } from '@/ui/components';
 import { openArticle } from '@/ui/encyclopedia';
 import { Loading } from '@/ui/Loading';
@@ -15,6 +17,82 @@ import type { FooterAction } from './actions';
 import { CaseImagesContext } from './caseImages';
 import { ResultPicture } from './ResultPicture';
 import { turningPoint } from './turn';
+
+function points(x: number) {
+  return String(Math.round(x * 10000) / 10000).replace('.', ',');
+}
+
+function Bill({ view }: { view: VisitView }) {
+  const [open, setOpen] = useState(false);
+  const styles = useStyles();
+  const t = T.spikes.patient;
+  const info = expenses(view);
+  if (!info) return null;
+  const { grade, total, reference, limits, rows } = info;
+  const timeAndMoney = t.billLine(view.minutesSpent, T.common.rub(view.money));
+  return (
+    <>
+      <Button testID="visit-bill" kind="plain" title={t.bill(grade)} onPress={() => setOpen(true)}
+        hint={`${timeAndMoney}\n${t.billScore(points(total), points(limits.a))}`} />
+      {open && (
+        <Sheet testID="visit-bill-sheet" visible onClose={() => setOpen(false)} closeTitle={t.caseBack}>
+          <H>{t.billTitle}</H>
+          <View style={[styles.point, styles.pointOn]}>
+            <Text style={styles.step}>{view.byDoctor ? t.billDoctor : t.billYou}</Text>
+            <P>{timeAndMoney}</P>
+            <P>{t.billPoints(points(total))}</P>
+          </View>
+          <View style={styles.point}>
+            <Text style={styles.step}>{t.billPeer}</Text>
+            <P>{t.billLine(reference.minutes, T.common.rub(reference.money))}</P>
+            <P>{t.billPoints(points(reference.cost))}</P>
+          </View>
+          <P>{t.billBase}</P>
+          <Text style={styles.step}>{t.billScale(points(limits.a), points(limits.b), points(limits.c))}</Text>
+          <P muted>{t.billAbout}</P>
+          {rows.length > 0 && <Text style={styles.label}>{t.billList}</Text>}
+          {rows.map((r, i) => (
+            <View key={i} style={styles.point}>
+              <Text style={styles.step}>{r.name}</Text>
+              <P>{t.billExam(points(r.cost), T.common.rub(r.money))}</P>
+            </View>
+          ))}
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+/** Показываем раздел целиком, с условиями и пометками. Не подбираем схему за игрока. */
+function CheckPlan({ result: x }: { result: NonNullable<VisitView['decision']> }) {
+  const [open, setOpen] = useState(false);
+  const styles = useStyles();
+  const t = T.spikes.patient;
+  const section = open ? article(db, x.truth)?.blocks.find(b => b.key === 'treatment') : undefined;
+  return (
+    <>
+      <Button testID="visit-plan" kind="plain" title={t.learnPlan}
+        hint={x.diagnosis === x.truth ? x.truthName : t.wrongPlanTip} onPress={() => setOpen(true)} />
+      {open && (
+        <Sheet testID="visit-plan-sheet" visible onClose={() => setOpen(false)} closeTitle={t.caseBack}>
+          <H>{t.yourPlan}</H>
+          <View style={[styles.point, styles.pointOn]}>
+            {x.plan.length === 0 ? <P>{t.noTreatment}</P> : x.plan.map((p, i) => <P key={i}>{`${p.name} — ${p.role}`}</P>)}
+            <Text style={styles.step}>{t.note.noCure}</Text>
+          </View>
+          <H>{t.fromArticle(x.truthName)}</H>
+          <P muted>{t.checkRole}</P>
+          {section?.rows?.map((r, i) => (
+            <View key={i} style={styles.point}>
+              <Text style={styles.step}>{r.label}</Text>
+              {r.refs.map((a, j) => <P key={j}>{a.note ? `${a.title} · ${a.note}` : a.title}</P>)}
+            </View>
+          ))}
+        </Sheet>
+      )}
+    </>
+  );
+}
 
 function VisitPath({ result: x }: { result: NonNullable<VisitView['decision']> }) {
   const [open, setOpen] = useState(false);
@@ -81,6 +159,12 @@ export function OutcomeScreen({ view, next, back, more }: { view: VisitView | un
         <VisitPath result={x} />
         <Text style={styles.label}>{t.outcomeLabel}</Text>
         <P testID="visit-outcome">{x.outcome}</P>
+        {x.missedCause && !view.byDoctor && (
+          <>
+            <P muted>{t.missedCause}</P>
+            <CheckPlan result={x} />
+          </>
+        )}
         {view.firstTry && <P muted testID="visit-first-try">{view.firstTry}</P>}
       </Card>
 
@@ -133,6 +217,7 @@ export function OutcomeScreen({ view, next, back, more }: { view: VisitView | un
             <Text style={styles.gradeName}>{t.grade.overall}</Text>
           </View>
         </View>
+        <Bill view={view} />
         {x.targets && (
           <>
             <Text style={styles.label}>{t.grade.targets}</Text>
@@ -161,10 +246,15 @@ export function OutcomeScreen({ view, next, back, more }: { view: VisitView | un
           <>
             <Text style={styles.label}>{t.idleLabel}</Text>
             <P>{x.idle.join(', ')}</P>
+            <P muted>{t.idleWhy}</P>
           </>
         )}
-        <Text style={styles.label}>{view.byDoctor ? t.doctorTimeline : t.timelineLabel}</Text>
-        {x.timeline.map((p, i) => <P key={i} muted>{`${p.label}: ${p.truth} · ${p.chosen}`}</P>)}
+        {!db.conditions[x.diagnosis] && (
+          <>
+            <Text style={styles.label}>{view.byDoctor ? t.doctorTimeline : t.timelineLabel}</Text>
+            {x.timeline.map((p, i) => <P key={i} muted>{`${p.label}: ${p.truth} · ${p.chosen}`}</P>)}
+          </>
+        )}
         <Text style={styles.label}>{t.causes}</Text>
         {x.causes.map((c, i) => <P key={i}>{`${c.finding} — ${c.cause}`}</P>)}
         <Text style={styles.label}>{t.pearls}</Text>
