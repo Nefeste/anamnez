@@ -233,9 +233,9 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap }: {
             <MarkPaths marks={marks} pw={pw} ph={ph} />
             {pin && (
               <Group>
-                <Circle cx={pin.x * pw} cy={pin.y * ph} r={12} style="stroke" strokeWidth={6} color={theme.colors.film} />
-                <Circle cx={pin.x * pw} cy={pin.y * ph} r={12} style="stroke" strokeWidth={3} color={theme.colors.lamp} />
-                <Circle cx={pin.x * pw} cy={pin.y * ph} r={2} color={theme.colors.lamp} />
+                <Circle cx={pin.x * pw} cy={pin.y * ph} r={marks.length ? 5 : 12} style="stroke" strokeWidth={marks.length ? 4 : 6} color={theme.colors.film} />
+                <Circle cx={pin.x * pw} cy={pin.y * ph} r={marks.length ? 5 : 12} style="stroke" strokeWidth={marks.length ? 2 : 3} color={theme.colors.lamp} />
+                {!marks.length && <Circle cx={pin.x * pw} cy={pin.y * ph} r={2} color={theme.colors.lamp} />}
               </Group>
             )}
           </Group>

@@ -1,7 +1,8 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { T } from '@/i18n';
 import { Portrait } from '@/render/Portrait';
+import type { Attempt } from '@/state/briefing';
 import { interview, type InterviewReview, otherPath, type Path } from '@/state/interview';
 import { Button, Card, H, P, Screen } from '@/ui/components';
 import { Text } from '@/ui/text';
@@ -10,16 +11,17 @@ import { makeStyles, space } from '@/ui/theme';
 const t = T.briefing;
 const paths = [0, 1] as const;
 
-interface Attempt {
-  topic?: Path;
-  guess?: Path;
-  last?: { answer: string; review: InterviewReview };
-}
-
-export function Interview({ number, next }: { number: number; next: (right: boolean | undefined) => void }) {
+export function Interview({ number, next, nextLabel, attempt, setAttempt }: {
+  number: number; next: (right: boolean | undefined) => void; nextLabel: string;
+  attempt: Attempt; setAttempt: (v: Attempt) => void;
+}) {
   const styles = useStyles();
-  const [attempt, setAttempt] = useState<Attempt>({});
-  const { topic, guess, last } = attempt;
+  const { topic, guess, previous } = attempt;
+  const last = useMemo(() => {
+    if (topic === undefined || previous === undefined) return;
+    const old = interview(number, otherPath(topic), previous);
+    if (old.review && old.reply) return { answer: old.reply.answer, review: old.review };
+  }, [number, topic, previous]);
   const v = useMemo(() => interview(number, topic, guess), [number, topic, guess]);
   const { reply, review } = v;
   // На следующем шаге у тех же координат другая роль. Второй тап не отвечает за игрока.
@@ -31,7 +33,7 @@ export function Interview({ number, next }: { number: number; next: (right: bool
   useLayoutEffect(() => {
     lastPress.current = Date.now();
   }, [topic, guess]);
-  const once = (act: () => void) => {
+  const once = useCallback((act: () => void) => {
     if (repeat.current) {
       repeat.current = false;
       return;
@@ -40,12 +42,12 @@ export function Interview({ number, next }: { number: number; next: (right: bool
     if (now - lastPress.current < 320) return;
     lastPress.current = now;
     act();
-  };
+  }, []);
   const choose = (i: Path) => once(() => setAttempt(topic === undefined ? { topic: i } : { ...attempt, guess: i }));
   const compare = () => {
     if (topic === undefined || !review || !reply) return;
     const alternative = otherPath(topic);
-    once(() => setAttempt({ topic: alternative, last: { answer: reply.answer, review } }));
+    once(() => setAttempt({ topic: alternative, previous: guess }));
   };
   const finish = () => once(() => next((last?.review ?? review)?.correct));
   const actions = (
@@ -58,7 +60,7 @@ export function Interview({ number, next }: { number: number; next: (right: bool
       {review && topic !== undefined ? (
         <>
           {!last && <Button testID="interview-other" title={t.alternative} hint={v.topics[otherPath(topic)].question} kind="plain" onPress={compare} />}
-          <Button testID="interview-next" title={t.image.next} onPress={finish} />
+          <Button testID="interview-next" title={nextLabel} onPress={finish} />
         </>
       ) : paths.map(i => (
         <Button key={i} testID={reply ? `interview-guess-${i}` : `interview-topic-${i}`} kind="plain" onPress={() => choose(i)}

@@ -37,7 +37,12 @@ export function interview(number: number, topic?: Path, guess?: Path) {
   const topics = order.map(([exam, finding]) => ({
     id: 'exam.ask_' + exam, finding, question: T.briefing.questions[finding],
   }));
-  const patient = { title, portrait, complaints: complaints.map(c => c.text), pair, topics };
+  const intro = complaints.map(c => c.text);
+  // На первой карточке два соседних высказывания про одно место читаются как два разных признака.
+  if (seed === 491 && complaints[0]?.f === 'sym.back_pain' && complaints[1]?.f === 'sym.flank_pain') {
+    intro.splice(0, 2, T.briefing.firstBack);
+  }
+  const patient = { title, portrait, complaints: intro, pair, topics };
   if (topic === undefined) return { ...patient, reply: undefined, review: undefined };
   const { id, question, finding } = topics[topic];
   const { results, differential } = clueView(seed, { exam: id, finding, pair: pair.map(h => h.id) });

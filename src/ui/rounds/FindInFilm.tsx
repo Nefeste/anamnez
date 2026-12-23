@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { T } from '@/i18n';
-import { checkFilm, filmTask, onFilm, type Pin } from '@/state/film';
+import type { PictureStep } from '@/state/briefing';
+import { checkFilm, filmTask, onFilm } from '@/state/film';
 import { ZoomPicture } from '@/ui/case/ImageViewer';
 import { viewerOf } from '@/ui/case/ResultPicture';
 import { Button, H, P, Screen } from '@/ui/components';
@@ -9,18 +10,18 @@ import { makeStyles, space } from '@/ui/theme';
 
 const t = T.briefing.image;
 
-export function FindInFilm({ number, next }: { number: number; next: (hit: boolean | undefined) => void }) {
+export function FindInFilm({ number, next, nextLabel, step, update }: {
+  number: number; next: (hit: boolean | undefined) => void; nextLabel: string;
+  step: PictureStep; update: (value: PictureStep) => void;
+}) {
   const styles = useStyles();
   const { height } = useWindowDimensions();
   const [width, setWidth] = useState(0);
-  const [pin, setPin] = useState<Pin>();
+  const { pin, answer, first } = step;
   const [outside, setOutside] = useState(false);
-  const [answer, setAnswer] = useState<'hit' | 'miss' | 'shown'>();
-  const [again, setAgain] = useState(false);
-  const [first, setFirst] = useState<boolean>();
   const shot = useMemo(() => filmTask(number), [number]);
   const picture = useMemo(() => shot && viewerOf(shot.image), [shot]);
-  const advance = <Button testID="film-next" title={T.briefing.next} onPress={() => next(first)} />;
+  const advance = <Button testID="film-next" title={nextLabel} onPress={() => next(first ?? undefined)} />;
   if (!shot || !picture) return <Screen footer={advance}><P>{t.unavailable}</P></Screen>;
 
   const h = Math.min(520, Math.max(220, Math.floor(height * 0.45)));
@@ -28,20 +29,20 @@ export function FindInFilm({ number, next }: { number: number; next: (hit: boole
     const p = { x, y };
     if (answer) return;
     setOutside(!onFilm(p));
-    if (onFilm(p)) setPin(p);
+    if (onFilm(p)) update({ ...step, pin: p });
   };
   const reveal = (skip: boolean) => {
     const hit = skip ? undefined : checkFilm(shot.mark, pin, picture.aspect);
     if (!skip && hit === undefined) return;
-    if (!again) setFirst(hit);
-    if (skip) setPin(undefined);
-    setAnswer(hit === undefined ? 'shown' : hit ? 'hit' : 'miss');
+    update({
+      pin: skip ? undefined : pin,
+      answer: hit === undefined ? 'shown' : hit ? 'hit' : 'miss',
+      first: first === undefined ? hit ?? null : first,
+    });
     setOutside(false);
   };
   const reset = () => {
-    setAgain(true);
-    setPin(undefined);
-    setAnswer(undefined);
+    update({ first });
   };
   const controls = answer ? (
     <>
