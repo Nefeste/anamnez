@@ -9,7 +9,9 @@ export const NO_SAID = 3;
 export function replyOf(lines: readonly Line[], open: boolean): { said: Line[]; more: number } {
   const yes = lines.filter(l => l.shown);
   const no = lines.filter(l => !l.shown);
-  const said = [...yes, ...(open ? no : no.slice(0, NO_SAID))];
+  // Если уже есть длинный ответ, оставляем место кнопке раскрытия на маленьком экране.
+  const limit = yes.length >= 3 && no.length > NO_SAID ? 0 : NO_SAID;
+  const said = [...yes, ...(open ? no : no.slice(0, limit))];
   return { said, more: lines.length - said.length };
 }
 

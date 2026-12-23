@@ -1134,20 +1134,43 @@ export function withoutRepeats<L extends Pick<Line, 'text' | 'shown'>>(lines: re
   });
 }
 
+// Вариант «нет» у некоторых уточнений описывает вариант уже найденного признака.
+// Не приписываем пациенту основное событие по отрицательному ответу о его деталях.
+export function replyContext(known: readonly Pick<Observation, 'f' | 'shown'>[]) {
+  const related = (f: string) => f === 'hx.vomiting_before_blood' ? 'sym.hematemesis'
+    : f === 'img.egd_stigmata' ? 'img.egd_ulcer' : undefined;
+  const confirmed = (f: string) => known.some(x => x.f === f && x.shown);
+  const localPain = ['sym.epigastric_pain', 'sym.rlq_pain', 'sym.ruq_pain', 'sym.llq_pain', 'sym.dagger_pain', 'sym.back_radiation'];
+  return {
+    visible(o: Pick<Observation, 'f' | 'shown'>) {
+      if (!o.shown && o.f === 'sym.abdominal_pain' && localPain.some(confirmed)) return false;
+      const parent = related(o.f);
+      return o.shown || ((!parent || confirmed(parent)) && (db.findings[o.f]?.texts.absent?.length ?? 0) > 0);
+    },
+    text(o: Pick<Observation, 'f' | 'shown'>, phrase: string) {
+      const parent = related(o.f);
+      if (o.shown && parent && !confirmed(parent) && known.some(x => x.f === parent)) return T.spikes.talk.conflict(phrase);
+      if (!o.shown && o.f === 'img.egd_bleeding') return T.spikes.talk.noBleedingNow;
+      return phrase;
+    },
+  };
+}
+
 export function makeCaseView(c: CaseInput): VisitView {
   const p = c.patient;
+  const obs = observationsOfCase(p, c.arrived);
+  const reply = replyContext(obs);
   const found = new Set((c.looked ?? []).filter(x => x.hit).map(x => x.f));
   const line = (o: Observation): Line => ({
     f: o.f,
     shown: o.shown,
     exam: o.exam,
-    text: o.exam === 'complaint' ? complaintText(db, o, p.sex, p.seed) : observationText(db, o, p.sex, p.seed),
+    text: o.exam === 'complaint' ? complaintText(db, o, p.sex, p.seed) : reply.text(o, observationText(db, o, p.sex, p.seed)),
     ...(o.shown && found.has(o.f) ? { self: true as const } : {}),
   });
   // уточнения, которых нет, отдельной строкой не пишутся (часть 32в): у такого признака нет текста
   // «нет» — «пневмоторакса нет» скажет основной признак, а «средостение не смещено» уже лишнее
-  const visible = (o: Observation) => o.shown || (db.findings[o.f]?.texts.absent?.length ?? 0) > 0;
-  const obs = observationsOfCase(p, c.arrived);
+  const visible = reply.visible;
   const treatments = treatmentChoices(obs, c.bedsideEquipment, c.ricu, c.rooms);
   const suggested = suggestedTreatments(c.draft.diagnosis, c.draft.treatments);
   // вывод для «Похоже на» и уверенности в гипотезах — у «Практиканта» и «Студента»; у «Врача» их нет (§14). Контекст

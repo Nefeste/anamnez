@@ -731,7 +731,9 @@ export const spikes = {
     aboutComplaints: 'О жалобах',
     aboutLife: 'О жизни',
     // в реплике — найденное и до трёх «нет», остальное — числом; касание раскрывает
-    moreNo: (n: number) => `ещё ${n} — без особенностей`,
+    moreNo: (n: number) => `Показать остальные ответы (${n})`,
+    noBleedingNow: 'При осмотре кровотечения не видно',
+    conflict: (answer: string) => `Ответы расходятся. ${answer}`,
     less: 'Свернуть',
     nothing: 'Ничего такого',
     restShow: (n: number) => `Остальные вопросы — ${n}`,

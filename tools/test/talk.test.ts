@@ -10,6 +10,14 @@ const asks = Object.values(db.exams).filter(e => e.kind === 'ask').map(e => e.id
 const line = (text: string, shown: boolean): Line => ({ f: `hx.${text}`, shown, exam: 'exam.ask_onset', text });
 
 describe('беседа', () => {
+  test('у плотного ответа сначала видны все находки, после раскрытия ни один ответ не теряется', () => {
+    const yes = [line('а', true), line('б', true), line('в', true)];
+    const no = [line('г', false), line('д', false), line('е', false), line('ж', false)];
+    expect(replyOf([...no, ...yes], false)).toEqual({ said: yes, more: 4 });
+    expect(replyOf([...no, ...yes], true)).toEqual({ said: [...yes, ...no], more: 0 });
+    expect(replyOf([...yes, ...no.slice(1)], false).more).toBe(0);
+  });
+
   test('у каждого расспроса базы — вопрос врача, лишних нет', () => {
     expect(Object.keys(T.spikes.talk.questions).sort()).toEqual(asks);
     for (const [id, q] of Object.entries(T.spikes.talk.questions)) {

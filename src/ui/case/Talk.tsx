@@ -8,7 +8,7 @@ import { examInfo, examTerm, findingInfo, lifeHistory, type TermInfo, type Visit
 import { examIcon } from '@/ui/itemIcons';
 import { RowIcon } from '@/ui/RowIcon';
 import { useReduceMotion } from '@/ui/motion';
-import { makeStyles, space } from '@/ui/theme';
+import { makeStyles, space, touch } from '@/ui/theme';
 import { Text } from '../text';
 import { joinSaid, NO_SAID, replyOf } from './reply';
 
@@ -16,7 +16,7 @@ import { joinSaid, NO_SAID, replyOf } from './reply';
 const question = (id: string) => T.spikes.talk.questions[id] ?? examInfo(id).name;
 
 /**
- * Лента беседы: заданные вопросы по порядку, у каждого — реплика пациента. Новая — целиком и выделена; в прежних
+ * Лента беседы: заданные вопросы по порядку, у каждого — реплика пациента. Новая выделена. В каждом ответе
  * найденное — первым и жирным, из «нет» — до трёх, остальное — «ещё N — без особенностей». Найденное — своим абзацем,
  * «нет» — под ним, приглушённо: стена «нет» не прячет найденное, а нужные «нет» (при стенокардии — «приступы такие же»)
  * остаются на виду (часть 97, spec 2026-10-publish-ready). Касание фразы — справка.
@@ -35,9 +35,8 @@ export function Talk({ v, asks, explain, isOpen, toggle, onRow }: {
   return (
     <View style={styles.chat}>
       {asked.map(g => {
-        // новая реплика — целиком, как новое в «Известно»; прежние — найденное и до трёх «нет»
         const k = `talk:${g.key}`;
-        const open = g.fresh || isOpen(k);
+        const open = isOpen(k);
         const { said, more } = replyOf(g.lines, open);
         const yes = said.filter(l => l.shown);
         const no = said.filter(l => !l.shown);
@@ -61,9 +60,9 @@ export function Talk({ v, asks, explain, isOpen, toggle, onRow }: {
                   </Text>
                 );
               })}
-              {!g.fresh && g.lines.filter(l => !l.shown).length > NO_SAID ? (
-                <Pressable testID={`more-${g.exam}`} accessibilityRole="button" aria-expanded={open} onPress={() => toggle(k)} hitSlop={space.s}
-                  style={styles.moreTap}>
+              {g.lines.filter(l => !l.shown).length > NO_SAID ? (
+                <Pressable testID={`more-${g.exam}`} accessibilityRole="button" aria-expanded={open} onPress={() => toggle(k)}
+                  style={({ pressed }) => [styles.moreTap, pressed && styles.pressed]}>
                   <Text style={styles.more}>{open ? t.less : t.moreNo(more)}</Text>
                 </Pressable>
               ) : null}
@@ -108,7 +107,7 @@ export function Questions({ v, ids, rest, restOpen, onRest, onAsk, explain }: {
                 const info = examInfo(id);
                 const min = v.minutes?.[id] ?? info.minutes;
                 return (
-                  <Pressable key={id} testID={`exam-${id}`} accessibilityRole="button" disabled={!!why} accessibilityHint={why ?? t.helpHint} hitSlop={5}
+                  <Pressable key={id} testID={`exam-${id}`} accessibilityRole="button" disabled={!!why} accessibilityHint={why ?? t.helpHint}
                     accessibilityActions={[{ name: 'longpress', label: p.whatIsIt }]}
                     onAccessibilityAction={e => { if (e.nativeEvent.actionName === 'longpress') explain(examTerm(id)); }}
                     onPress={() => onAsk(id)} onLongPress={() => explain(examTerm(id))}
@@ -157,9 +156,8 @@ const useStyles = makeStyles(t => ({
   found: { fontWeight: '700' },
   // «нет» — под найденным, приглушённо (часть 97)
   no: { color: t.colors.muted },
-  more: { fontSize: 13, color: t.colors.muted },
-  // строка в 17 пикселей: с полем сверху и снизу и hitSlop касание — 49 dp (NFR-ACC-1)
-  moreTap: { paddingVertical: space.s },
+  more: { fontSize: 14, fontWeight: '700', color: t.colors.accent },
+  moreTap: { minHeight: touch, justifyContent: 'center' },
   // как панель места: сжимается, если с крупным текстом места меньше, — вкладки не уходят за край (NFR-ACC-1)
   // граница с беседой — заметная (Ш4, часть 105): две прокрутки встык не должны читаться как слой поверх слоя
   panel: { flexShrink: 1, backgroundColor: t.colors.card, borderTopWidth: 2, borderTopColor: t.colors.edge },
@@ -169,7 +167,7 @@ const useStyles = makeStyles(t => ({
   label: { fontSize: 12, fontWeight: '700', letterSpacing: 1.1, color: t.colors.muted, textTransform: 'uppercase' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
   q: {
-    minHeight: 38, justifyContent: 'center', paddingHorizontal: space.m, paddingVertical: space.xs, maxWidth: '100%',
+    minHeight: touch, justifyContent: 'center', paddingHorizontal: space.m, paddingVertical: space.xs, maxWidth: '100%',
     borderRadius: 20, borderWidth: 1.5, borderColor: t.colors.accent, backgroundColor: t.colors.card,
   },
   qOff: { opacity: 0.45 },
@@ -177,7 +175,7 @@ const useStyles = makeStyles(t => ({
   qTextIcon: { flexShrink: 1 },
   qText: { fontSize: 13.5, lineHeight: 18, fontWeight: '700', color: t.shape.stamp ? t.colors.accent : t.colors.ink },
   qCost: { fontFamily: t.fonts.mono, fontSize: 11.5, fontWeight: '400', color: t.colors.muted },
-  rest: { minHeight: 40, justifyContent: 'center' },
+  rest: { minHeight: touch, justifyContent: 'center' },
   restText: { fontSize: 14, fontWeight: '700', color: t.colors.accent },
   pressed: { opacity: 0.7 },
 }));
