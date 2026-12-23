@@ -4,7 +4,10 @@ import { createVisit } from '../../src/state/visit';
 import { T } from '../../src/i18n';
 
 test('отрицательная подробность не сообщает о событии, которого в расспросе или на снимке не было', () => {
-  for (const [main, detail] of [['sym.hematemesis', 'hx.vomiting_before_blood'], ['img.egd_ulcer', 'img.egd_stigmata']]) {
+  for (const [main, detail] of [
+    ['sym.hematemesis', 'hx.vomiting_before_blood'], ['img.egd_ulcer', 'img.egd_stigmata'],
+    ['sym.chest_pain_exertion', 'hx.angina_progressive'], ['sym.chest_pain_exertion', 'hx.angina_low_threshold'],
+  ]) {
     const no = { f: detail, shown: false };
     const yes = { f: detail, shown: true };
     const denied = replyContext([{ f: main, shown: false }]);

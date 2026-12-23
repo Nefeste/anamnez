@@ -1146,8 +1146,12 @@ export function withoutRepeats<L extends Pick<Line, 'text' | 'shown'>>(lines: re
 // Вариант «нет» у некоторых уточнений описывает вариант уже найденного признака.
 // Не приписываем пациенту основное событие по отрицательному ответу о его деталях.
 export function replyContext(known: readonly Pick<Observation, 'f' | 'shown'>[]) {
-  const related = (f: string) => f === 'hx.vomiting_before_blood' ? 'sym.hematemesis'
-    : f === 'img.egd_stigmata' ? 'img.egd_ulcer' : undefined;
+  const related = (f: string) => {
+    if (f === 'hx.vomiting_before_blood') return 'sym.hematemesis';
+    if (f === 'img.egd_stigmata') return 'img.egd_ulcer';
+    // Оба «нет» в базе описывают уже известные приступы при нагрузке.
+    if (f === 'hx.angina_progressive' || f === 'hx.angina_low_threshold') return 'sym.chest_pain_exertion';
+  };
   const confirmed = (f: string) => known.some(x => x.f === f && x.shown);
   const localPain = ['sym.epigastric_pain', 'sym.rlq_pain', 'sym.ruq_pain', 'sym.llq_pain', 'sym.dagger_pain', 'sym.back_radiation'];
   return {

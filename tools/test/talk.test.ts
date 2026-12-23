@@ -18,6 +18,22 @@ describe('беседа', () => {
     expect(replyOf([...yes, ...no.slice(1)], false).more).toBe(0);
   });
 
+  test('короткий ответ о боли в груди сохраняет давность приступов и боль в покое вместе с доводом из сравнения', () => {
+    const exam = 'exam.ask_chest_pain';
+    const lines: Line[] = db.exams[exam].checks.flatMap(({ f }) => {
+      const text = db.findings[f]?.texts.absent?.[0]?.ru;
+      return text ? [{ f, exam, text, shown: false }] : [];
+    });
+    const keys = ['sym.chest_pain_pressing', 'hx.angina_progressive'];
+    for (const selected of [[], ['sym.sweating']]) {
+      const { said, more } = replyOf(lines, false, selected);
+      expect(said.map(l => l.f)).toEqual(expect.arrayContaining([...keys, ...selected]));
+      expect(said.length).toBe(NO_SAID);
+      expect(more).toBe(lines.length - said.length);
+    }
+    expect(replyOf(lines, true).said).toEqual(lines);
+  });
+
   test('у каждого расспроса базы — вопрос врача, лишних нет', () => {
     expect(Object.keys(T.spikes.talk.questions).sort()).toEqual(asks);
     for (const [id, q] of Object.entries(T.spikes.talk.questions)) {
