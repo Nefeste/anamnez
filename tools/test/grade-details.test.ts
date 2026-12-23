@@ -33,7 +33,7 @@ test('день 23.12.2026. Объяснения различают верный 
   expect(x.outOf10).toBe(3);
   expect(x.referenceSolved).toBe(false);
   const words = gradeDetails(x, mark).join(' ');
-  for (const key of ['Пальпация живота', '1 → 3', 'Для B нужно набрать 50 %', '90 %', 'при повторе']) expect(words).toContain(key);
+  for (const key of ['Пальпация живота', '1 → 3', 'Для B нужно набрать 50\u00a0%', '90\u00a0%', 'при повторе']) expect(words).toContain(key);
   for (const m of all) {
     expect(gradeDetails(x, m).length).toBeGreaterThan(0);
     expect(gradeDetails(x, m).join(' ')).not.toContain('undefined');
@@ -57,7 +57,7 @@ test('буквы сверены с движком. Ни одна граница 
     const actual = { ...x, confidence, outOf10: Math.round(10 * confidence), referenceSolved: true };
     const mark = { ...x.grades[1], grade: score.defensibility };
     const message = gradeDetails(actual, mark).join(' ');
-    expect(message).toContain(`— ${whole} %`);
+    expect(message).toContain(`— ${whole}\u00a0%`);
     expect(message).not.toContain('не достиг своей цели');
     expect(T.spikes.patient.bands[expected].replaceAll('\u00a0', ' ')).toBe(
       { A: 'от 75 %', B: 'от 50 %', C: 'от 25 %', D: 'до 25 %' }[expected],

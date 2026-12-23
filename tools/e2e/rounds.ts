@@ -208,7 +208,7 @@ async function play(page: Page, dir: string, right: boolean) {
   await snapshot('grades', 'grade-defensibility', 'visit-bill', 'grade-accuracy', 'grade-treatment', 'grade-safety', 'grade-setting', 'grade-overall');
   for (const key of ['accuracy', 'defensibility', 'treatment', 'safety', 'setting', 'overall']) {
     await tap('grade-' + key);
-    const copy = await read('grade-sheet');
+    const copy = (await read('grade-sheet')).replaceAll('\u00a0', ' ');
     assert(copy.length > 40 && !copy.includes('undefined'), key);
     if (key === 'defensibility') {
       assert.match((await read('support-scale')).replaceAll('\u00a0', ' '), /от 75 %/);
