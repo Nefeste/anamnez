@@ -22,7 +22,7 @@ import { type DoctorRun, startRational } from '@/engine/med/policy';
 import { reviewBeliefs } from '@/engine/med/review';
 import type { Patient } from '@/engine/med/types';
 import { T } from '@/i18n';
-import { candidates, DEPARTMENT } from './caseView';
+import { type AttemptSummary, candidates, DEPARTMENT } from './caseView';
 import { achievementsBy, dailyKey, type DailyRecord, profile, recordDaily } from './profile';
 import { loadSlot, type RawStore, saveSlot } from './saves';
 import { createVisit, type VisitView } from './visit';
@@ -91,7 +91,9 @@ function pickStep(day: string, base: number): boolean {
       st.k++;
       return false;
     }
-    const doctor = startRational(db, patient, Rng.seeded(seed).fork('visit').fork('review'), { candidates: [...cands], exams: Object.keys(db.exams).sort() });
+    // DAILY_PICK = 1 воспроизводим буквально. Иначе возобновление прошлых
+    // приёмов (например, 16.12.2026 на базе 88) применяет шаги к чужой карте.
+    const doctor = startRational(db, patient, Rng.seeded(seed).fork('visit').fork('review'), { candidates: [...cands], exams: Object.keys(db.exams).sort() }, 'daily-v1');
     st.trial = { seed, patient, door, doctor };
     return false;
   }
@@ -101,7 +103,7 @@ function pickStep(day: string, base: number): boolean {
   if (!trial.hard) {
     const sofar = trial.doctor.sofar();
     // весь путь из расспроса и осмотра — тогда по его решению
-    const talk = talkOf(db, trial.patient, cands, sofar.exams, sofar.observations) ?? (decided ? hardnessOf(db, trial.patient, cands, trial.door, trial.doctor.result()).talk : undefined);
+    const talk = talkOf(db, trial.patient, cands, sofar.exams, sofar.observations, undefined, 'daily-v1') ?? (decided ? hardnessOf(db, trial.patient, cands, trial.door, trial.doctor.result()).talk : undefined);
     if (talk === undefined) return false;
     // в ряду у двери — пять и больше: трудный, если расспроса и осмотра мало
     if (!talk) trial.hard = true;
@@ -244,7 +246,20 @@ export function subscribeDailyStarted(cb: () => void): () => void {
   };
 }
 
+let firstRead: Promise<void> | undefined;
+
+/** Корень и прямой вход по адресу ждут одно чтение. */
+export function ensureDailyLoaded() {
+  return firstRead ??= loadDaily();
+}
+
+/** В адресе разрешена только одна дата из тех же тридцати строк календаря. */
+export function dayForVisit(day: unknown, today = new Date()): day is string {
+  return typeof day === 'string' && DAY.test(day) && dailyDays(today).includes(day);
+}
+
 export function setDailyStore(s: RawStore) {
+  if (store !== s) firstRead = undefined;
   store = s;
 }
 
@@ -269,6 +284,10 @@ export const dailySaved = () => saving;
 
 /** Забыть начатое в памяти — как после перезапуска игры (для тестов). */
 export function forgetDaily() {
+  firstRead = undefined;
+  selected = undefined;
+  lastVisits.clear();
+  previousVisit = undefined;
   changed({});
 }
 
@@ -298,7 +317,7 @@ export function dailyRows(
     const r = done[day];
     const begun = sameCase(open[day]) && open[day].steps.length > 0;
     const hint = !r ? (begun ? t.started : t.notPlayed) : r.base === db.contentVersion ? t.played(r.grade, verdictOf(r)) : t.playedBase(r.grade, verdictOf(r), r.base);
-    return { day, title: titleOf(day, today), hint, played: !!r };
+    return { day, title: titleOf(day, today), hint: r && begun ? t.continueReplay(hint) : hint, played: !!r };
   });
 }
 
@@ -306,6 +325,7 @@ export function dailyRows(
 export function dailyMenuHint(done: Readonly<Record<string, DailyRecord>>, today: Date = new Date(), open: Readonly<Record<string, DailyStarted>> = started): string {
   const day = dayOf(today);
   const r = done[day];
+  if (r && sameCase(open[day]) && open[day].steps.length) return T.daily.menuReplay(r.grade);
   return r ? T.daily.menuToday(r.grade) : sameCase(open[day]) ? T.daily.menuStarted : T.daily.menuHint;
 }
 
@@ -313,7 +333,22 @@ export function dailyMenuHint(done: Readonly<Record<string, DailyRecord>>, today
 
 /** Открытый день и его запись в профиле до этого приёма — чтобы сказать про первую попытку. */
 let open = dayOf(new Date());
+let selected: string | undefined;
 let before: DailyRecord | undefined;
+let serial = 0;
+// Только сводка, без полного разбора и данных диагноза. Первый зачёт остаётся в профиле.
+const lastVisits = new Map<string, AttemptSummary>();
+let previousVisit: AttemptSummary | undefined;
+
+export function attemptOf(v: VisitView): AttemptSummary | undefined {
+  const d = v.decision;
+  const support = d?.grades.find(g => g.key === 'defensibility')?.grade;
+  if (!d || !support) return;
+  return {
+    minutes: v.minutesSpent, money: v.money, overall: d.overall, support,
+    confidence: Math.floor(d.confidence * 100), verdict: d.verdict,
+  };
+}
 
 const visit = createVisit(dailySeed(open), {
   season: seasonOfDay(open),
@@ -337,7 +372,10 @@ const apply = (s: DailyStep) => {
  */
 export function openDaily(day: string) {
   open = day;
+  selected = day;
   before = profile().daily[day];
+  previousVisit = before && lastVisits.get(day);
+  serial++;
   visit.start(dailyCaseSeed(day), seasonOfDay(day));
   const s = started[day];
   if (s && !sameCase(s)) {
@@ -365,8 +403,14 @@ export const dailyPlay = {
   chooseSetting: (setting: Setting) => step({ setting }),
   toggleHypothesis: (id: Id) => step({ hyp: id }),
   finish: () => {
+    if (visit.view().decision) return;
     visit.finish();
-    if (!visit.view().decision || !started[open]) return;
+    const result = attemptOf(visit.view());
+    if (!result) return;
+    lastVisits.delete(open);
+    lastVisits.set(open, result);
+    if (lastVisits.size > DAILY_DAYS) lastVisits.delete(lastVisits.keys().next().value!);
+    if (!started[open]) return;
     const { [open]: _, ...rest } = started;
     setStarted(rest);
   },
@@ -376,6 +420,16 @@ export const dailyPlay = {
 export const openDay = () => open;
 
 export const dailyVisit = visit;
+
+const attemptNumber = () => serial;
+export function useDailySerial() {
+  return useSyncExternalStore(visit.subscribe, attemptNumber, attemptNumber);
+}
+
+const opened = () => selected;
+export function useOpenedDay() {
+  return useSyncExternalStore(visit.subscribe, opened, opened);
+}
 
 let cache: { base: VisitView; view: VisitView } | null = null;
 
@@ -391,6 +445,7 @@ export function dailyView(): VisitView {
   if (cache?.base === base) return cache.view;
   const view: VisitView = !base.decision ? base : {
     ...base,
+    ...(previousVisit ? { previousVisit } : {}),
     ...(before ? { firstTry: T.daily.firstTry(before.grade, verdictOf(before)) } : {}),
     ...(before ? {} : achievementsOf(dailyKey(open))),
   };

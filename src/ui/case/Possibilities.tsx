@@ -75,6 +75,7 @@ export function Possibilities({ v, ask, board, remember }: {
           {picked && (
             <View testID="likely-reply" style={styles.fact}>
               <Text style={styles.caption}>{T.spikes.talk.questions[picked.exam]}</Text>
+              {result?.unclear && <P testID="likely-unclear">{result.unclear}</P>}
               {result && <P testID="likely-answer">{joinSaid(words.map(l => l.text)).join(' ') || labels.outside}</P>}
             </View>
           )}

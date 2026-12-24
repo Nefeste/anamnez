@@ -13,7 +13,7 @@ import type { StaffPortrait } from '@/render/look';
 import { Portrait } from '@/render/Portrait';
 import { examInfo, examsByAction, findingInfo, type Line, type ResultGroup, type TermInfo, type VisitView } from '@/state/caseView';
 import { useSettings } from '@/state/settings';
-import { Button, Card, Chip, Chips, H, P, Pane, Screen, type ScreenScroll, Tabs } from '@/ui/components';
+import { Button, Card, Chip, Chips, H, P, Pane, Screen, type ScreenScroll, Sheet, Tabs } from '@/ui/components';
 import { examIcon } from '@/ui/itemIcons';
 import { useReduceMotion } from '@/ui/motion';
 import { TermSheet } from '@/ui/TermSheet';
@@ -80,6 +80,11 @@ const lastPart = recent<CardPart>();
 /** закрытые полосы над картой (часть 105): «Похоже на» и опасные причины — у этого пациента */
 type Strip = 'likely' | 'danger';
 const lastClosed = recent<Strip[]>();
+/** Новый заход к тому же пациенту не наследует неотправленные галочки и закрытые подсказки. */
+export function clearVisitControls(key: number) {
+  for (const cache of [lastTab, lastPlace, lastMarked, lastPart, lastClosed]) cache.set(key, undefined);
+}
+
 const startTab = (v: VisitView, readOnly: boolean): CardTab => lastTab.get(v.portrait.key) ?? firstTab(v, readOnly);
 
 /**
@@ -138,7 +143,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const d = T.spikes.decision;
   const groups = examsByAction(v.portrait);
   // «Известно»: новое, то, где что-то нашли, и снимки — на виду; где ничего не нашли — одной строкой
-  const loud = v.groups.filter(g => g.fresh || found(g) || g.image);
+  const loud = v.groups.filter(g => g.fresh || g.unclear || found(g) || g.image);
   const quiet = v.groups.filter(g => !loud.includes(g));
   const firstFresh = loud.find(x => x.fresh);
 
@@ -267,6 +272,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
           decide={{ title: d.open, hint: v.draft.diagnosis ? d.diagnosis(v.draftDiagnosisName ?? '') : undefined, onPress: () => router.push(actions.routes.decision) }} />;
 
   // ждём результатов или пациента из другого кабинета — полосой над вкладками, видно с любой из них
+  const [showTimes, setShowTimes] = useState(false);
   const waiting = (v.pending.length > 0 || !!v.away) && !v.decision && !readOnly;
   // ждать нечего, а ждёт кто-то срочнее (часть 37): привезли с болью в груди — к нему
   const stepOut = !waiting && !!v.canStepOut && !!sendAway && !readOnly && !v.decision;
@@ -469,7 +475,12 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               {v.urgentWaiting ? <Text testID="visit-urgent" style={[styles.stripLine, styles.stripUrgent]}>{t.urgentWaiting}</Text> : null}
               {v.away ? <Text testID="visit-away" style={styles.stripLine}>{v.away}</Text> : null}
               {v.pending.length > 0 ? (
-                <Text testID="visit-pending" numberOfLines={2} style={styles.stripLine}>{t.waiting(v.pending.map(p => t.pendingShort(p.name, p.at)).join('; '))}</Text>
+                <Pressable testID="visit-pending" accessibilityRole="button" accessibilityLabel={t.waiting(v.pending.map(p => t.pendingShort(p.name, p.at)).join('; '))}
+                  accessibilityHint={t.pendingHelp} onPress={() => setShowTimes(true)}
+                  style={({ pressed }) => [styles.pending, pressed && styles.pressed]}>
+                  <Text style={styles.pendingHead}>{t.pendingHead(v.pending.length)}</Text>
+                  <Text numberOfLines={1} style={styles.stripLine}>{t.pendingTimes(v.pending)}</Text>
+                </Pressable>
               ) : null}
             </View>
             <View style={styles.stripButtons}>
@@ -496,6 +507,14 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         {bottom}
       </View>
 
+      {waiting && showTimes && (
+        <Sheet testID="pending-times" visible onClose={() => setShowTimes(false)} closeTitle={t.gotIt}>
+          <H>{t.pendingDetails}</H>
+          {v.pending.map((item, i) => (
+            <P key={i}>{t.pendingAt(item.at, item.name)}</P>
+          ))}
+        </Sheet>
+      )}
       <TermSheet term={term} onClose={() => setTerm(null)} label={t.whatIsIt} closeTitle={t.gotIt} />
     </Screen>
     </CaseImagesContext.Provider>
@@ -583,6 +602,7 @@ function KnownGroup({ g, open, onToggle, explain, onLayout }: {
         <Text style={styles.groupTitle}>{`${g.name} · ${t.at(g.at)}`}</Text>
         {g.fresh && <Text style={styles.badge}>{t.fresh}</Text>}
       </View>
+      {g.unclear && <P testID={`known-unclear-${g.exam}`}>{g.unclear}</P>}
       {g.image && <ResultPicture image={g.image} title={g.name} lines={g.lines} marks={g.marks} />}
       <Chips>
         {lines.map((r, i) => <Chip key={`${r.f}${i}`} text={lineText(r)} strong={r.shown} icon={lineMark(r)} onPress={() => explain(findingInfo(r.f))} />)}
@@ -639,12 +659,14 @@ const useStyles = makeStyles(t => ({
     backgroundColor: t.colors.fresh, borderTopWidth: 1, borderTopColor: t.colors.freshLine,
   },
   stripTall: { flexDirection: 'column', alignItems: 'stretch' },
-  stripText: { flexGrow: 1, flexShrink: 1, gap: 2 },
+  stripText: { flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 2 },
+  pending: { minHeight: touch, minWidth: touch, justifyContent: 'center' },
+  pendingHead: { fontSize: 13, fontWeight: '700', lineHeight: 18, color: t.colors.accent },
   stripLine: { fontSize: 13, lineHeight: 18, color: t.colors.ink },
   stripUrgent: { fontWeight: '700' },
   stripButtons: { flexDirection: 'row', justifyContent: 'flex-end', gap: space.xs },
   stripButton: {
-    minHeight: 40, justifyContent: 'center', paddingHorizontal: space.m, borderRadius: t.shape.radius, borderWidth: 1.5,
+    minHeight: touch, justifyContent: 'center', paddingHorizontal: space.m, borderRadius: t.shape.radius, borderWidth: 1.5,
     borderColor: t.colors.freshLine, backgroundColor: t.colors.card,
   },
   stripButtonText: { fontSize: 13, fontWeight: '700', color: t.colors.ink },

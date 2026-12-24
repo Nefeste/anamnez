@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
@@ -6,7 +6,7 @@ import type { PictureStep } from '@/state/briefing';
 import { checkFilm, filmTask, onFilm } from '@/state/film';
 import { ZoomPicture } from '@/ui/case/ImageViewer';
 import { viewerOf } from '@/ui/case/ResultPicture';
-import { H, P, Screen } from '@/ui/components';
+import { H, P, Screen, type ScreenScroll } from '@/ui/components';
 import { RoundButton } from './RoundButton';
 import { makeStyles, space } from '@/ui/theme';
 
@@ -17,6 +17,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
   step: PictureStep; update: (value: PictureStep) => void;
 }) {
   const styles = useStyles();
+  const pane = useRef<ScreenScroll>(null);
   const { height } = useWindowDimensions();
   const [width, setWidth] = useState(0);
   const { pin, answer, first } = step;
@@ -39,6 +40,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
   const reveal = (skip: boolean) => {
     const hit = skip ? undefined : checkFilm(shot.mark, pin, picture.aspect);
     if (aiming || (!skip && hit === undefined)) return;
+    pane.current?.center(0, 0);
     play(skip ? 'page' : 'stamp');
     update({
       pin: skip ? undefined : pin,
@@ -48,6 +50,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
     setOutside(false);
   };
   const reset = () => {
+    pane.current?.center(0, 0);
     update({ first });
   };
   const controls = answer ? (
@@ -62,12 +65,12 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
     </>
   );
   return (
-    <Screen footer={controls} resetKey={answer ?? 'find'}>
+    <Screen footer={controls} scrollRef={pane}>
       <H>{answer ? t[answer] : t.prompt(shot.mark.label)}</H>
       <P muted testID="film-hint">{answer ? shot.result : outside ? t.margin : pin ? t.adjust : t.how}</P>
       <View testID="film-field" style={[styles.window, { height: h }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
-          <ZoomPicture key={answer ?? 'find'} w={width} h={h} picture={picture} marks={answer ? [shot.mark] : []}
+          <ZoomPicture key={number} fit={!!answer} w={width} h={h} picture={picture} marks={answer ? [shot.mark] : []}
             pin={pin} onTap={answer ? undefined : place} onAiming={answer ? undefined : setAiming} />
         )}
       </View>

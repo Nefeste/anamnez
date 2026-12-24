@@ -15,10 +15,11 @@ import { openArticle } from '@/ui/encyclopedia';
 import { Loading } from '@/ui/Loading';
 import { makeStyles, space, type Theme, useTheme } from '@/ui/theme';
 import type { FooterAction } from './actions';
+import { DayRecap } from './DayRecap';
 import { CaseImagesContext } from './caseImages';
 import { ResultPicture } from './ResultPicture';
 import { turningPoint } from './turn';
-import { breakdown, gradeDetails } from './grades';
+import { breakdown, gradeDetails, gradeSum } from './grades';
 
 function points(x: number) {
   return String(Math.round(x * 10000) / 10000).replace('.', ',');
@@ -77,6 +78,7 @@ function Marks({ view, result }: { view: VisitView; result: NonNullable<VisitVie
   const theme = useTheme();
   const t = T.spikes.patient;
   const marks = breakdown(result);
+  const sum = gradeSum(result);
   // Оставляем место для «Обоснованности» с учётом обеих настроек шрифта.
   // Если три колонки не помещаются, строки сами переходят на две или одну.
   const scale = useSettings().textScale * useWindowDimensions().fontScale;
@@ -86,6 +88,7 @@ function Marks({ view, result }: { view: VisitView; result: NonNullable<VisitVie
   return (
     <>
       <Text style={styles.label}>{t.gradesLabel}</Text>
+      {sum && <P testID="score-total">{t.scoreTotal(sum.score, sum.max, sum.cap, sum.need)}</P>}
       <P muted>{t.explainGrade}</P>
       <View style={styles.grades}>
         {marks.map(g => {
@@ -216,7 +219,7 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
           <P testID="visit-chosen">{(view.byDoctor ? t.colleagueCase : t.selectedCase)(db.conditions[x.diagnosis].name.ru)}</P>
         )}
         <P testID="visit-truth">{t.truth(x.truthName)}</P>
-        {x.diagnosis ? <P muted>{view.byDoctor ? t.doctorConfidence(x.outOf10) : t.confidence(x.outOf10)}</P> : null}
+        {x.diagnosis ? <P muted>{view.byDoctor ? t.doctorConfidence(x.outOf10) : t.confidence(Math.floor(x.confidence * 100))}</P> : null}
         <VisitPath result={x} />
         <Text style={styles.label}>{t.outcomeLabel}</Text>
         <P testID="visit-outcome">{x.outcome}</P>
@@ -225,6 +228,8 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
         {view.firstTry && <P muted testID="visit-first-try">{view.firstTry}</P>}
         {daily && <P muted testID="visit-recorded">{T.daily.recorded}</P>}
       </Card>
+
+      {daily && <DayRecap view={view} />}
 
       {/* что было на снимках (spec 2026-11-xray-marks, вопрос 76): в разборе контуры находок — на любом уровне */}
       {view.groups.some(g => g.image && g.marks) && (

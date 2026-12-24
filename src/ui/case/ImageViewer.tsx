@@ -7,8 +7,9 @@
 // контуры с подписями сразу; на «Ординаторе» и «Враче» — задача «Найдите на снимке»: игрок касается места находки,
 // попал — строка отмечается «нашли сами» и копит умение «Чтение снимков»; промах — без штрафа, контур показан.
 import { Canvas, Circle, Group, Path, Picture, rect, Skia, type SkPath, type SkPicture } from '@shopify/react-native-skia';
-import { useMemo, useState } from 'react';
-import { type LayoutChangeEvent, Modal, Pressable, ScrollView, View } from 'react-native';
+import { useLayoutEffect, useMemo, useState } from 'react';
+import { useViewerBack } from './viewerBack';
+import { type LayoutChangeEvent, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { type SharedValue, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -45,6 +46,7 @@ const MAX_ZOOM = 5;
 const TAP_ZOOM = 2.5;
 
 export function ImageViewer(props: Props) {
+  useViewerBack(props.visible, props.onClose);
   return (
     <Modal visible={props.visible} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={props.onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
@@ -155,7 +157,9 @@ function MarkPaths({ marks, pw, ph }: { marks: readonly ImageMark[]; pw: number;
 }
 
 /** Снимок во всё поле: вписан целиком, жесты двигают и увеличивают его внутри холста. */
-export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming }: {
+export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit }: {
+  /** При проверке показываем и точку, и цель без замены холста. */
+  fit?: boolean;
   w: number; h: number; picture: ViewerPicture; marks: readonly ImageMark[];
   pin?: { x: number; y: number };
   /** задача: касание в долях кадра — куда показал игрок */
@@ -173,6 +177,12 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming }: {
   const zoom = useSharedValue(1);
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
+  useLayoutEffect(() => {
+    if (fit === undefined) return;
+    zoom.set(1);
+    tx.set(0);
+    ty.set(0);
+  }, [fit, zoom, tx, ty]);
   const transform = useDerivedValue(() => [
     { translateX: w / 2 + tx.value }, { translateY: h / 2 + ty.value }, { scale: zoom.value },
     { translateX: -pw / 2 }, { translateY: -ph / 2 },
@@ -204,6 +214,7 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming }: {
   const aimX = useSharedValue(-100);
   const aimY = useSharedValue(-100);
   const preview = onAiming !== undefined;
+  const webTask = fit !== undefined && Platform.OS === 'web';
   const aim = (value: boolean) => onAiming?.(value);
   const doubleTap = Gesture.Tap().numberOfTaps(2).onBegin(e => {
     'worklet';
@@ -251,8 +262,8 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming }: {
             <Group clip={rect(0, 0, pw, ph)}>
               <Picture picture={pic} />
             </Group>
-            <MarkPaths marks={marks} pw={pw} ph={ph} />
-            {pin && (
+            {!webTask && <MarkPaths marks={marks} pw={pw} ph={ph} />}
+            {!webTask && pin && (
               <Group>
                 <Circle cx={pin.x * pw} cy={pin.y * ph} r={marks.length ? 5 : 12} style="stroke" strokeWidth={marks.length ? 4 : 6} color={theme.colors.film} />
                 <Circle cx={pin.x * pw} cy={pin.y * ph} r={marks.length ? 5 : 12} style="stroke" strokeWidth={marks.length ? 2 : 3} color={theme.colors.lamp} />
@@ -267,11 +278,50 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming }: {
             </Group>
           )}
         </Canvas>
+        {webTask && <FilmInk w={w} h={h} pw={pw} ph={ph} marks={marks} pin={pin} zoom={zoom} tx={tx} ty={ty} />}
         {marks.map(m => (
           <MarkLabel key={m.f} mark={m} w={w} h={h} pw={pw} ph={ph} zoom={zoom} tx={tx} ty={ty} />
         ))}
       </View>
     </GestureDetector>
+  );
+}
+
+// В браузере обновление Skia может прийти позже текста экрана. Подпись,
+// контур и указатель в «Летучке» выводим одним обновлением без второго WebGL.
+function FilmInk({ w, h, pw, ph, marks, pin, zoom, tx, ty }: {
+  w: number; h: number; pw: number; ph: number;
+  marks: readonly ImageMark[]; pin?: { x: number; y: number };
+  zoom: SharedValue<number>; tx: SharedValue<number>; ty: SharedValue<number>;
+}) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const position = useAnimatedStyle(() => ({
+    transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: zoom.value }],
+  }));
+  const ring = marks.length ? 5 : 12;
+  return (
+    <Animated.View pointerEvents="none" aria-hidden
+      style={[styles.overlay, { width: pw, height: ph, left: (w - pw) / 2, top: (h - ph) / 2 }, position]}>
+      <svg width={pw} height={ph} fill="none" overflow="visible">
+        {marks.map(m => m.area.outlines.map((points, i) => {
+          const shape = points.map(([x, y]) => `${x * pw},${y * ph}`).join(' ');
+          return (
+            <g key={`${m.f}-${i}`}>
+              <polygon points={shape} stroke={colors.film} strokeWidth={5} opacity={0.6} />
+              <polygon points={shape} stroke={colors.onFilm} strokeWidth={2.5} />
+            </g>
+          );
+        }))}
+        {pin && (
+          <g>
+            <circle cx={pin.x * pw} cy={pin.y * ph} r={ring} stroke={colors.film} strokeWidth={marks.length ? 4 : 6} />
+            <circle cx={pin.x * pw} cy={pin.y * ph} r={ring} stroke={colors.lamp} strokeWidth={marks.length ? 2 : 3} />
+            {!marks.length && <circle cx={pin.x * pw} cy={pin.y * ph} r={2} fill={colors.lamp} />}
+          </g>
+        )}
+      </svg>
+    </Animated.View>
   );
 }
 

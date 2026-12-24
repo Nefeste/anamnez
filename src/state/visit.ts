@@ -157,7 +157,8 @@ function makeView(s: State, place?: VisitPlace): VisitView {
     money: s.money,
     step: s.step,
     arrived: s.arrived,
-    pending: s.pending,
+    pending: [...s.pending].sort((a, b) => a.readyAt - b.readyAt),
+    ...(s.pending.length ? { waitMinutes: Math.min(...s.pending.map(p => p.readyAt)) - s.clock } : {}),
     meanwhile: s.meanwhile,
     done: s.done,
     draft: s.draft,
@@ -268,7 +269,7 @@ export function createVisit(first: number, opts: { season?: Season; onFinish?: (
         plan: ev, outcome, selfLimiting: selfLimits(db, primaryOf(p)),
         redFlags: (cond.redFlags ?? []).filter(f => present.has(f)).map(f => ({ f, seen: obs.some(o => o.f === f && o.shown) })),
       });
-      s.decision = decisionOf({ patient: p, arrived: s.arrived, diagnosis: dx, verdict, confidence, plan, ev, outcome, score, review });
+      s.decision = decisionOf({ fullScoring: true, patient: p, arrived: s.arrived, diagnosis: dx, verdict, confidence, plan, ev, outcome, score, review });
       opts.onFinish?.(s.decision);
       changed();
     },

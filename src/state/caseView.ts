@@ -5,6 +5,7 @@
 import { db } from '@/content';
 import { type BodySystem, type Condition, type Id, membersOf, type Rule, type Setting, SYSTEMS, type Tactics, type TacticsByParam } from '@/content/types';
 import { fnv1a } from '@/engine/core/hash';
+import { uncertainAnswers } from '@/engine/med/answers';
 import type { Outcome } from '@/engine/med/course';
 import { complaintObservations, examFits, expectedFindings, falseRate } from '@/engine/med/exams';
 import type { CaseHardness } from '@/engine/med/difficulty';
@@ -104,6 +105,8 @@ export interface ResultGroup {
   at: string;
   fresh: boolean;
   lines: Line[];
+  /** Несовместимые ответы в расспросе не образуют ни находку, ни отрицание. */
+  unclear?: string;
   image?: ResultImage;
   /** где на снимке то, что нашёл рентгенолог (spec 2026-11-xray-marks): у рентгена груди, живота и костей */
   marks?: ImageMark[];
@@ -132,6 +135,15 @@ export interface TermInfo {
   list?: { label: string; items: string[] };
 }
 
+export interface AttemptSummary {
+  minutes: number;
+  money: number;
+  confidence: number;
+  overall: Grade;
+  support: Grade;
+  verdict: Decision['verdict'];
+}
+
 export interface Decision {
   diagnosis: Id;
   verdict: 'correct' | 'partly' | 'wrong';
@@ -150,6 +162,8 @@ export interface Decision {
   /** Порог буквы проверяется до округления шкалы до десятых. */
   confidence: number;
   referenceSolved: boolean;
+  fullScoring?: true;
+  lenient?: true;
   overall: Grade;
   notes: string[];
   /** сроки по рекомендации (часть 37): оценка — худшая из сроков, она входит в «Итог»; строки — по каждому */
@@ -315,6 +329,8 @@ export interface VisitView {
   achievements?: string[];
   /** «Случай дня», повтор: чем засчитана первая попытка */
   firstTry?: string;
+  /** Сводка предыдущего приёма того же дня до закрытия приложения. */
+  previousVisit?: AttemptSummary;
   /** приём ведёт нанятый врач — карта только для чтения, внизу «Забрать себе» (spec 2026-09-hired-doctors, часть 19) */
   colleague?: { id: string; doctor: string; away?: boolean; portrait?: StaffPortrait };
   /** закрытый приём нанятого врача — строка «Приём вёл…»; есть — на экране итога и «лечение врача» */
@@ -1146,6 +1162,7 @@ export function withoutRepeats<L extends Pick<Line, 'text' | 'shown'>>(lines: re
 // Вариант «нет» у некоторых уточнений описывает вариант уже найденного признака.
 // Не приписываем пациенту основное событие по отрицательному ответу о его деталях.
 export function replyContext(known: readonly Pick<Observation, 'f' | 'shown'>[]) {
+  const uncertain = uncertainAnswers(known);
   const related = (f: string) => {
     if (f === 'hx.vomiting_before_blood') return 'sym.hematemesis';
     if (f === 'img.egd_stigmata') return 'img.egd_ulcer';
@@ -1155,12 +1172,24 @@ export function replyContext(known: readonly Pick<Observation, 'f' | 'shown'>[])
   const confirmed = (f: string) => known.some(x => x.f === f && x.shown);
   const localPain = ['sym.epigastric_pain', 'sym.rlq_pain', 'sym.ruq_pain', 'sym.llq_pain', 'sym.dagger_pain', 'sym.back_radiation'];
   return {
+    uncertain,
     visible(o: Pick<Observation, 'f' | 'shown'>) {
+      if (uncertain?.has(o.f)) return false;
       if (!o.shown && o.f === 'sym.abdominal_pain' && localPain.some(confirmed)) return false;
       const parent = related(o.f);
       return o.shown || ((!parent || confirmed(parent)) && (db.findings[o.f]?.texts.absent?.length ?? 0) > 0);
     },
     text(o: Pick<Observation, 'f' | 'shown'>, phrase: string) {
+      // Не превращаем «не дольше недели» в утверждение «кашляю несколько дней».
+      // Положительный короткий срок не должен ограничивать более длинный сверху.
+      if (o.f === 'sym.cough_long') {
+        if (!o.shown) return T.spikes.talk.noWeek;
+        if (confirmed('sym.cough_3w') || confirmed('sym.chronic_cough')) return db.findings[o.f].name.ru;
+      }
+      if (o.f === 'sym.cough_3w') {
+        if (!o.shown) return T.spikes.talk.noThreeWeeks;
+        if (confirmed('sym.chronic_cough')) return db.findings[o.f].name.ru;
+      }
       const parent = related(o.f);
       if (o.shown && parent && !confirmed(parent) && known.some(x => x.f === parent)) return T.spikes.talk.conflict(phrase);
       if (!o.shown && o.f === 'img.egd_bleeding') return T.spikes.talk.noBleedingNow;
@@ -1205,10 +1234,12 @@ export function makeCaseView(c: CaseInput): VisitView {
       .map((a, i) => {
         const image = imageOf(a.exam, a.obs, obs, fnv1a(`${p.seed}:${a.exam}`), p.seed);
         const lines = withoutRepeats(a.obs.filter(visible).map(line));
+        const unclear = reply.uncertain && a.obs.some(o => reply.uncertain?.has(o.f))
+          ? (reply.uncertain.has('sym.cough') ? T.spikes.talk.coughUnclear : T.spikes.talk.durationUnclear) : undefined;
         const marks = image ? marksOf(a.exam, image, lines) : [];
         return {
           key: `${i}:${a.exam}`, exam: a.exam, name: a.card ? T.challenges.fromCard(resultName(a.exam)) : resultName(a.exam, a.repeat), at: hhmm(a.at),
-          fresh: c.step > 0 && a.step === c.step, lines, ...(image ? { image } : {}), ...(marks.length > 0 ? { marks } : {}),
+          fresh: c.step > 0 && a.step === c.step, lines, ...(unclear ? { unclear } : {}), ...(image ? { image } : {}), ...(marks.length > 0 ? { marks } : {}),
           ...(a.card ? { card: true as const } : {}),
         };
       })
@@ -1267,6 +1298,7 @@ export function decisionOf(x: {
   patient: Patient; arrived: readonly Arrival[]; diagnosis: Id; verdict: Decision['verdict']; confidence: number;
   plan: { treatments: Id[]; setting: Setting }; ev: PlanEval; outcome: Outcome; score: CaseScore; review: ReviewData;
   targets?: readonly TargetResult[];
+  fullScoring?: true;
   /** до решения сняли фибрилляцию желудочков разрядом под монитором (часть 39б) */
   arrest?: boolean;
 }): Decision {
@@ -1274,7 +1306,9 @@ export function decisionOf(x: {
   const p = x.patient;
   const cond = db.conditions[p.truth.conditions[0].id];
   const outOf10 = (v: number) => Math.round(v * 10);
-  const seen = x.arrived.flatMap(a => a.obs);
+  const raw = x.arrived.flatMap(a => a.obs);
+  const uncertain = uncertainAnswers(raw);
+  const seen = uncertain ? raw.filter(o => !uncertain.has(o.f)) : raw;
   const keys = ['accuracy', 'defensibility', 'thrift', 'treatment', 'setting', 'safety'] as const;
   const notes = x.score.notes.map(noteText);
   return {
@@ -1294,6 +1328,8 @@ export function decisionOf(x: {
     ...(x.plan.setting === 'home' ? { courseNote: homeEffect(x.outcome, x.ev.effective, x.score.treatment) } : {}),
     confidence: x.confidence,
     referenceSolved: x.review.hardness.solved,
+    ...(x.fullScoring ? { fullScoring: true as const } : {}),
+    ...(x.score.notes.some(n => n.code === 'level.lenient') ? { lenient: true as const } : {}),
     grades: keys.map(k => ({
       key: k, label: t.grade[k], grade: x.score[k],
       notes: x.score.notes.flatMap((n, i) => concerns(k, n.code) ? [notes[i]] : []),

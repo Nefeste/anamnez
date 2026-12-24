@@ -4,14 +4,16 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { db } from '@/content';
 import { T } from '@/i18n';
-import { dailyDays, dailyPicked, dailyRows, openDaily, pickDaily, prepareDailyEvery, useDailyStarted } from '@/state/daily';
+import { dailyDays, dailyPicked, dailyRows, ensureDailyLoaded, openDaily, pickDaily, prepareDailyEvery, useDailyStarted } from '@/state/daily';
 import { loadProfile, useProfile } from '@/state/profile';
+import { Loading } from '@/ui/Loading';
+import { DayExit } from '@/ui/case/DayRoute';
 import { Button, Card, P, Screen } from '@/ui/components';
 
 /** Открыть приём дня. */
 function go(day: string) {
   openDaily(day);
-  router.push('/daily/patient');
+  router.push({ pathname: '/daily/patient', params: { day } });
 }
 
 export default function DailyScreen() {
@@ -23,8 +25,11 @@ export default function DailyScreen() {
   useFocusEffect(useCallback(() => prepareDailyEvery(() => dailyDays(new Date())), []));
   // день, чей случай не успели подобрать: касание не ждёт — строка говорит «Подбираю случай…», приём откроется сам
   const [picking, setPicking] = useState<string>();
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    loadProfile();
+    let alive = true;
+    void Promise.all([ensureDailyLoaded(), loadProfile()]).then(() => { if (alive) setLoaded(true); });
+    return () => { alive = false; };
   }, []);
   useEffect(() => {
     if (!picking) return;
@@ -35,8 +40,10 @@ export default function DailyScreen() {
   }, [picking]);
   const t = T.daily;
   const open = (day: string) => (dailyPicked(day) ? go(day) : setPicking(day));
+  if (!loaded) return <Loading />;
   return (
     <Screen>
+      <DayExit to="home" />
       <Card>
         <P>{t.intro}</P>
         <P testID="daily-rules">{t.scoring}</P>

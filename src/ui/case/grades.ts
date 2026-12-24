@@ -13,6 +13,22 @@ export function breakdown(x: Decision): Mark[] {
   return marks;
 }
 
+/** Воспроизводим понятные игроку слагаемые по буквам уже закрытого приёма.
+ * Порог и результат в движке не меняем. Для старого архива без режима подсчёта
+ * и для незавершённого разбора не выдаём приблизительную арифметику за точную. */
+export function gradeSum(x: Decision) {
+  if (x.fullScoring !== true) return;
+  const points = { A: 3, B: 2, C: 1, D: 0 };
+  const weighted = new Set(['accuracy', 'treatment', 'safety']);
+  const terms = breakdown(x).filter(g => g.key !== 'overall').map(g => ({
+    ...g, weight: weighted.has(g.key) ? 2 : 1, value: points[g.grade] * (weighted.has(g.key) ? 2 : 1),
+  }));
+  const total = terms.reduce((n, g) => n + g.weight, 0);
+  const score = terms.reduce((n, g) => n + g.value, 0);
+  const cap = x.verdict === 'wrong' || terms.some(g => g.key === 'safety' && g.grade === 'D');
+  return { terms, score, max: 3 * total, need: Math.ceil(2.5 * total), cap };
+}
+
 export function gradeDetails(x: Decision, mark: Mark): string[] {
   const why = t.whyGrade;
   const notes = mark.notes;
@@ -40,7 +56,16 @@ export function gradeDetails(x: Decision, mark: Mark): string[] {
     case 'setting': return [why.setting, x.settingName, ...notes];
     case 'safety': return [why.safety, ...notes];
     case 'targets': return [why.targets, ...notes];
-    case 'overall': return [why.overall, ...(x.verdict === 'wrong' ? [t.wrongCap] : []), t.lenientRule];
+    case 'overall': {
+      const sum = gradeSum(x);
+      return [
+        ...(sum ? [t.scoreTotal(sum.score, sum.max, sum.cap, sum.need)] : []),
+        why.overall,
+        ...(x.verdict === 'wrong' && !x.lenient ? [t.wrongCap] : []),
+        ...(x.lenient ? [t.lenientRule] : []),
+        ...(sum ? [t.letterWeights, ...sum.terms.map(g => t.scorePart(g.label, g.grade, g.value, g.weight))] : []),
+      ];
+    }
     default: return notes;
   }
 }

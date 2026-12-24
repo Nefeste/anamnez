@@ -53,11 +53,11 @@ export function hardnessOf(db: ContentDb, patient: Patient, candidates: readonly
  * правде после этого. Известно, как только он за такое обследование взялся, — дальше его путь не нужен (подбор «Случая
  * дня» на этом останавливается); undefined — такого в пути нет.
  */
-export function talkOf(db: ContentDb, patient: Patient, candidates: readonly Id[], exams: readonly Id[], observations: readonly Observation[], prior?: Prior): boolean | undefined {
+export function talkOf(db: ContentDb, patient: Patient, candidates: readonly Id[], exams: readonly Id[], observations: readonly Observation[], prior?: Prior, selection?: 'daily-v1'): boolean | undefined {
   const k = exams.findIndex(id => !TALK.has(db.exams[id].kind));
   if (k < 0) return undefined;
   const truth = patient.truth.conditions.find(c => c.role === 'primary')!.id;
   const before = new Set(exams.slice(0, k));
   const obs = observations.filter(o => o.exam === 'complaint' || before.has(o.exam));
-  return (posterior(db, candidates, obs, contextOf(db, patient, obs, prior)).find(b => b.id === truth)?.p ?? 0) >= SURE;
+  return (posterior(db, candidates, obs, contextOf(db, patient, obs, prior), selection).find(b => b.id === truth)?.p ?? 0) >= SURE;
 }

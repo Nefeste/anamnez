@@ -87,6 +87,16 @@ export const spikes = {
     decide: 'Диагноз',
     // полоса над вкладками (0.6.0): ждём результатов или пациента из другого кабинета (0.5.12) — с любой вкладки
     waiting: (list: string) => `Ждём: ${list}`,
+    pendingHead: (n: number) => `Ждём · ${n} ›`,
+    pendingTimes: (items: readonly { name: string; at: string }[]) => {
+      const first = items[0];
+      if (!first) return '';
+      if (items.length === 1) return `${first.at} · ${first.name}`;
+      return `${first.at} · ${items[1].at}${items.length > 2 ? ' …' : ''}`;
+    },
+    pendingHelp: 'Открыть список назначений и время готовности',
+    pendingDetails: 'Когда будут результаты',
+    pendingAt: (at: string, name: string) => `${at} · ${name}`,
     pendingShort: (name: string, at: string) => `${name} — к\u00a0${at}`,
     waitShort: 'Подождать',
     // сколько ждать (замечание владельца 24.10.2026): до первого результата, до его возвращения или до приезда скорой
@@ -200,7 +210,7 @@ export const spikes = {
     // часть 41б: шкала с баллами — сколько набрано и за что
     rulePoints: (n: number, list: string) => `${n}\u00a0${pluralRu(n, 'балл', 'балла', 'баллов')}${list ? ` — ${list}` : ''}`,
     rulePointsNo: (n: number, no: string) => `${n}\u00a0${pluralRu(n, 'балл', 'балла', 'баллов')}: ${lowerFirst(no)}`,
-    outOf10: (n: number) => `${n} из 10`,
+    outOf10: (n: number) => n > 0 ? `${n} из 10` : 'меньше 1 из 10',
     similar: (n: number) => `у ${n} из 10 похожих пациентов`,
     correct: 'Верно',
     partly: 'Почти: та же тактика',
@@ -222,7 +232,7 @@ export const spikes = {
     casePoint: (n: number, name: string) => `${n}. ${name}`,
     caseValue: (name: string, value: number) => `${name} · ${value} из 10`,
     truth: (name: string) => `На самом деле: ${name}`,
-    confidence: (n: number) => `Уверенность идеального врача в вашем диагнозе: ${n} из 10`,
+    confidence: (n: number) => `Уверенность модели в вашем диагнозе · ${n}\u00a0%`,
     pearls: 'Что запомнить',
     causes: 'Откуда признаки',
     causeLeak: 'фон',
@@ -321,17 +331,22 @@ export const spikes = {
     gradesLabel: 'Оценка случая',
     explainGrade: 'Коснитесь оценки, чтобы узнать, что на неё повлияло.',
     markTitle: (name: string, letter: string) => `${name} · ${letter}`,
+    scoreTotal: (score: number, max: number, cap: boolean, need: number) =>
+      `${score} из ${max} баллов. ${cap ? 'Здесь итог не выше C.' : `Для A нужно ${need} или больше.`}`,
+    scorePart: (label: string, grade: string, value: number, weight: number) =>
+      `${label} · ${grade} · ${value} из ${weight * 3}`,
+    letterWeights: 'A даёт 3 балла, B — 2, C — 1, D — 0. С учётом веса получилось так.',
     whyGrade: {
       accuracy: 'Точность зависит от совпадения с ответом. Верный диагноз даёт A, сходная тактика — B, ошибка — D.',
-      defensibility: 'Буква зависит от собранных доводов. На короткой шкале число округляется, в процентах показана целая часть.',
+      defensibility: 'Учитываются все доводы за и против выбранной версии. Новый результат может снизить уверенность. На короткой шкале число округляется, в процентах показана целая часть.',
       thrift: 'Оценка учитывает общие затраты. По данным этого приёма точный расчёт восстановить не удалось.',
       treatment: 'Игра оценивает выбранные назначения. Исход через неделю может быть разным при одинаковой оценке плана.',
       setting: 'Учитывается, подходит ли выбранное место лечения этому игровому пациенту.',
       safety: 'Игра проверяет риски, пропущенные ограничения и опасные для этого пациента действия.',
       targets: 'В итог входит худшая оценка за соблюдение сроков.',
-      overall: 'У точности, лечения и безопасности двойной вес. Отдельная C не исключает итоговую A. При D за безопасность итог не выше C.',
+      overall: 'Точность, лечение и безопасность весят вдвое больше других оценок. При D за безопасность итог не выше C.',
     },
-    support: (n: number, pct: number) => `Уверенность при выборе — ${pct}\u00a0% по модели игры. На шкале — ${n} из 10.`,
+    support: (n: number, pct: number) => `Уверенность при выборе — ${pct}\u00a0% по модели игры. На шкале — ${n > 0 ? n : 'меньше 1'} из 10.`,
     bands: { D: 'до 25 %', C: 'от 25 %', B: 'от 50 %', A: 'от 75 %' },
     supportRule: {
       A: 'Это высшая оценка за обоснованность.',
@@ -814,6 +829,11 @@ export const spikes = {
       other: 'Другие уточнения',
     },
     noBleedingNow: 'При осмотре кровотечения не видно',
+    absentHelp: (term: string) => `Справка · ${term}. В этом ответе признак не подтверждён.`,
+    noWeek: 'Кашля дольше недели не было',
+    noThreeWeeks: 'Кашля дольше трёх недель не было',
+    coughUnclear: 'Ответы о кашле расходятся. Спорные сведения не учитываются при сравнении версий.',
+    durationUnclear: 'Срок кашля уточнить не удалось. Он не влияет на сравнение версий.',
     conflict: (answer: string) => `Ответы расходятся. ${answer}`,
     less: 'Свернуть',
     nothing: 'Ничего такого',

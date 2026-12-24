@@ -72,6 +72,7 @@ export function Talk({ v, asks, selected, onRow }: {
                 onLayout={e => place(g, 'reply', e)}
                 style={({ pressed }) => [styles.pt, g.fresh && styles.ptFresh, pressed && styles.pressed]}>
                 {compact && hint}
+                {g.unclear && <Text testID={`unclear-${g.exam}`} style={styles.ptText}>{g.unclear}</Text>}
                 {[yes, no].filter(part => part.length > 0).map((part, j) => (
                   <Text key={j} testID={part === yes ? `said-yes-${g.exam}` : `said-no-${g.exam}`}
                     style={[styles.ptText, part === yes ? styles.found : styles.no]}>
@@ -109,6 +110,7 @@ export function ReadReply(props: { close: () => void } & (
     <Sheet visible testID={fromHeader ? 'complaints-sheet' : 'reply-sheet'} onClose={props.close}
       closeTitle={fromHeader ? patient.complaintsLess : t.returnToChat}>
       <H>{fromHeader ? patient.complaints : question(props.group.exam)}</H>
+      {!fromHeader && props.group.unclear && <P testID="reply-unclear">{props.group.unclear}</P>}
       <P muted>{t.findingHelp}</P>
       {sections.map(({ name, title, lines }) => lines.length ? (
         <View key={name} testID={`reply-${name}`} style={styles.section}>
@@ -126,7 +128,7 @@ export function ReadReply(props: { close: () => void } & (
                 </Pressable>
                 {info && (
                   <View testID="reply-help" style={styles.detailHelp}>
-                    <Text style={styles.sectionName}>{info.title}</Text>
+                    <Text style={styles.sectionName}>{l.shown ? info.title : t.absentHelp(info.title)}</Text>
                     {info.text.map((x, j) => <P key={j}>{x}</P>)}
                     {info.list && <P muted>{`${info.list.label} · ${info.list.items.join(', ')}`}</P>}
                   </View>

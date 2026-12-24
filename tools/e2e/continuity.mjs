@@ -1,0 +1,211 @@
+// После веб-экспорта запустить node tools/e2e/continuity.mjs [папка]. Даты фиксированы для базы 88.
+import assert from 'node:assert/strict';
+import { readdirSync, statSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join, sep, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(process.env.BUILD ?? join(here, '../../dist-web'));
+const out = resolve(process.argv[2] ?? join(here, 'out/continuity'));
+const large = process.argv.includes('--large');
+const date = '2026-12-24';
+const js = join(root, '_expo/static/js/web');
+const fingerprint = createHash('sha256').update(readFileSync(join(js, readdirSync(js).find(n => n.startsWith('index-'))))).digest('hex');
+mkdirSync(out, { recursive: true });
+const origin = 'http://localhost/';
+const log = { fingerprint, large, samples: {}, issues: [] };
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+  args: process.env.CHROMIUM_PATH ? ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist'] : [],
+});
+const viewport = large ? { width: 360, height: 640 } : { width: 360, height: 740 };
+const p = await browser.newPage({ viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 1,
+  locale: 'ru-RU', timezoneId: 'Asia/Almaty', colorScheme: large ? 'dark' : 'light' });
+p.setDefaultTimeout(45000);
+p.on('pageerror', e => log.issues.push(e.message));
+await p.route('**/*', async request => {
+  const u = new URL(request.request().url());
+  if (u.origin !== new URL(origin).origin) return request.abort();
+  const f = resolve(root, '.' + decodeURIComponent(u.pathname));
+  if (f !== root && !f.startsWith(root + sep)) return request.abort();
+  await request.fulfill({ path: statSync(f, { throwIfNoEntry: false })?.isFile() ? f : join(root, 'index.html') });
+});
+await p.clock.setFixedTime(new Date(date + 'T09:00:00Z'));
+await p.addInitScript(({ large }) => {
+  if (large && !localStorage.getItem('anamnez:saves/settings.json')) {
+    localStorage.setItem('anamnez:saves/settings.json', JSON.stringify({
+      schemaVersion: 1, savedAt: 'e2e', data: { music: 0, sound: 0, textScale: 1.3 },
+    }));
+  }
+  // Даже промежуточную чужую карту нельзя показывать при восстановлении.
+  window.visibleTitles = [];
+  const observer = new MutationObserver(() => {
+    const el = document.querySelector('[data-testid="visit-complaints"]');
+    const title = el?.innerText?.split('\n')[0];
+    if (title && window.visibleTitles.at(-1) !== title) window.visibleTitles.push(title);
+  });
+  observer.observe(document, { childList: true, subtree: true, characterData: true });
+}, { large });
+const id = n => p.locator('[data-testid="' + n + '"]:visible').last();
+const show = n => id(n).waitFor({ state: 'visible' });
+const seen = n => id(n).count();
+const words = async n => (await id(n).innerText()).replace(/\s+/g, ' ');
+const wait = n => p.evaluate(ms => new Promise(done => setTimeout(done, ms)), n);
+const tap = async (n, delay = 490) => { await id(n).tap(); await wait(delay); };
+const shot = async n => { await p.screenshot({ path: join(out, n + '.png') }); console.log(n); };
+const order = async (exam, name) => {
+  await id('order-search').fill(name);
+  await tap('exam-exam.' + exam);
+};
+const captureVisit = async () => [await words('visit-complaints'), await words('visit-clock'), await words('visit-pending')];
+const decide = async () => {
+  await tap('visit-decide'); await tap('dx-cond.diabetes2_new'); await tap('decision-to-plan');
+  await tap('setting-home'); await tap('visit-finish'); await show('visit-truth');
+};
+const board = async () => {
+  await tap('tab-card');
+  await show('known-unclear-exam.ask_onset');
+  await shot('known');
+};
+async function calendar() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  await show('visit-clock');
+  await tap('exam-exam.ask_onset');
+  await show('done-exam.ask_onset');
+  await tap('more-exam.ask_onset');
+  const text = await words('reply-sheet');
+  assert.match(text, /Срок кашля уточнить не удалось/);
+  assert.doesNotMatch(text, /четвёртую неделю|всего несколько дней|Кашля нет/);
+  await shot('duration'); await tap('reply-sheet-close');
+  await tap('tab-order');
+  await order('hba1c', 'гликированный'); await order('glucose_lab', 'глюкоза крови натощак');
+  await tap('order-send', 850); await show('visit-pending');
+  const before = await captureVisit();
+  assert.match(before[0], /Волков Дмитрий/);
+  assert.match(before[1], /08:12.*650/);
+  assert.match(before[2], /08:52.*09:37/);
+  assert.match(await words('visit-wait'), /40 мин/);
+  await shot('before');
+  await p.reload(); await show('visit-pending');
+  assert.deepEqual(await captureVisit(), before);
+  assert.equal((await p.evaluate(() => window.visibleTitles)).every(t => t.startsWith('Волков Дмитрий')), true);
+  await show('daily-exit');
+  await wait(650);
+  await shot('restored');
+  await tap('visit-pending');
+  assert.match(await words('pending-times'), /08:52.*Глюкоза.*09:37.*Гликированный/);
+  await shot('ordered');
+  await tap('pending-times-close');
+  assert.equal(await words('visit-clock'), before[1]);
+  await tap('visit-wait');
+  assert.match(await words('visit-clock'), /08:52/);
+  assert.match(await words('visit-wait'), /45 мин/);
+  await tap('visit-wait');
+  assert.match(await words('visit-clock'), /09:37/);
+  assert.equal(await seen('visit-pending'), 0);
+  await tap('tab-ask'); await tap('exam-exam.ask_complaints');
+  assert.match(await words('unclear-exam.ask_complaints'), /Ответы о кашле расходятся/);
+  await shot('conversation'); await board();
+  await decide(); await show('day-recap');
+  const first = await words('attempt-now');
+  await id('day-recap').evaluate(e => e.scrollIntoView({ block: 'center' }));
+  await shot('attempt');
+  const grade = await words('visit-overall');
+  await tap('grade-overall');
+  assert.match(await words('grade-sheet'), /из 27 баллов/);
+  assert.doesNotMatch(await words('grade-sheet'), /Практикант/);
+  await shot('math'); await tap('grade-sheet-close');
+  await tap('daily-replay');
+  await show('visit-clock');
+  assert.match(await words('visit-clock'), /08:00.*0 мин/);
+  assert.equal(await seen('visit-pending'), 0);
+  await tap('tab-ask');
+  await tap('exam-exam.ask_complaints');
+  await tap('exam-exam.ask_onset');
+  await tap('tab-order'); await order('xray_chest', 'рентгенография');
+  await tap('order-send'); await tap('visit-wait', 1200);
+  await tap('tab-card');
+  await tap('result-open', 700);
+  await show('viewer-close');
+  await shot('full');
+  const url = p.url();
+  const time = await words('visit-clock');
+  await p.goBack({ timeout: 10000 });
+  await id('viewer-close').waitFor({ state: 'hidden' });
+  assert.equal(p.url(), url);
+  assert.equal(await words('visit-clock'), time);
+  await wait(650);
+  await shot('after-back');
+  await tap('result-open'); await tap('viewer-close');
+  assert.equal(p.url(), url);
+  await decide();
+  await id('day-recap').evaluate(e => e.scrollIntoView({ block: 'center' }));
+  assert.match(await words('visit-first-try'), new RegExp('первая попытка: ' + grade));
+  assert.equal((await words('attempt-then')).replace('Прошлая', 'Сейчас'), first);
+  assert.notEqual(await words('attempt-now'), first);
+  await shot('compare');
+  await tap('daily-to-list'); await show('daily-' + date);
+  assert.match(await words('daily-' + date), new RegExp('Сыгран: ' + grade));
+  // Посторонняя, пропущенная или просроченная дата не даёт доступа к чужой карте.
+  for (const page of ['daily/patient', 'daily/patient?day=2026-10-10', 'daily/decision?day=bad', 'daily/outcome?day=' + date]) {
+    await p.goto(origin + page); await show('daily-' + date);
+    assert.equal(await seen('visit-clock'), 0);
+    await show('daily-exit');
+  }
+  await tap('daily-exit'); await show('menu-briefing');
+}
+async function film() {
+  await tap('menu-briefing'); await tap('interview-topic-0'); await tap('interview-guess-1'); await tap('interview-next');
+  await show('viewer-picture'); await wait(1700);
+  const area = id('film-field');
+  const canvas = await area.locator('canvas').first().elementHandle();
+  assert(canvas);
+  const place = async (x, y) => {
+    const r = await area.boundingBox();
+    await p.touchscreen.tap(r.x + x * r.width, r.y + r.height / 2 + y * r.width * 0.62);
+    await wait(650);
+  };
+  const check = async (name, action) => {
+    const start = Date.now();
+    const times = [];
+    await id(action).tap();
+    for (const suffix of ['a', 'b', 'c']) {
+      const t0 = Date.now();
+      await shot(name + '-' + suffix);
+      if (name !== 'again') {
+        const overlay = await area.locator('svg').evaluate(svg => [svg.querySelectorAll('polygon').length, svg.querySelectorAll('circle').length]);
+        assert(overlay[0] >= 2 && overlay[1] === 2, 'контур и метка должны выводиться вместе');
+      }
+      assert(await canvas.evaluate(n => n.isConnected), 'холст сменился ' + name);
+      times.push([t0 - start, Date.now() - start]);
+      await wait(80);
+    }
+    log.samples[name] = times;
+    assert(await area.locator('canvas').first().evaluate((c, old) => c === old, canvas));
+  };
+  await place(0.24, 0);
+  await check('miss', 'film-check');
+  await show('film-retry');
+  await check('again', 'film-retry');
+  await place(0.59, -0.09);
+  await check('hit', 'film-check');
+  assert.equal(await seen('film-retry'), 0);
+  await show('film-next');
+}
+try {
+  console.log(fingerprint);
+  await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2'); await tap('doctor-submit');
+  if (!process.argv.includes('--film-only')) await calendar();
+  await film();
+  assert.deepEqual(log.issues, []);
+  console.log('Проверено', log);
+} catch (error) {
+  await shot('failure').catch(() => {});
+  console.error('Экран', p.url(), (await p.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 565));
+  throw error;
+} finally {
+  writeFileSync(join(out, 'proof.json'), JSON.stringify(log, null, 2));
+  await browser.close();
+}
