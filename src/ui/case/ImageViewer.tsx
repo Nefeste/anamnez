@@ -8,8 +8,9 @@
 // попал — строка отмечается «нашли сами» и копит умение «Чтение снимков»; промах — без штрафа, контур показан.
 import { Canvas, Circle, Group, Path, Picture, rect, Skia, type SkPath, type SkPicture } from '@shopify/react-native-skia';
 import { useLayoutEffect, useMemo, useState } from 'react';
+import { type FilmState, useFilmSurface } from './useFilmSurface';
 import { useViewerBack } from './viewerBack';
-import { type LayoutChangeEvent, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { type LayoutChangeEvent, Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { type SharedValue, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -157,7 +158,9 @@ function MarkPaths({ marks, pw, ph }: { marks: readonly ImageMark[]; pw: number;
 }
 
 /** Снимок во всё поле: вписан целиком, жесты двигают и увеличивают его внутри холста. */
-export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit }: {
+export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit, loadId, onPaint }: {
+  loadId?: string;
+  onPaint?: (state: FilmState) => void;
   /** При проверке показываем и точку, и цель без замены холста. */
   fit?: boolean;
   w: number; h: number; picture: ViewerPicture; marks: readonly ImageMark[];
@@ -170,6 +173,8 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit }:
   const motion = useReduceMotion();
   const theme = useTheme();
   // вписать целиком: по ширине, а если не помещается по высоте — по высоте
+  const webTask = fit !== undefined && Platform.OS === 'web';
+  const canvas = useFilmSurface(w, h, webTask ? undefined : loadId, onPaint);
   const pw = Math.min(w, h / picture.aspect);
   const ph = pw * picture.aspect;
   const { record } = picture;
@@ -214,7 +219,6 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit }:
   const aimX = useSharedValue(-100);
   const aimY = useSharedValue(-100);
   const preview = onAiming !== undefined;
-  const webTask = fit !== undefined && Platform.OS === 'web';
   const aim = (x?: number, y?: number) => onAiming?.(x !== undefined && y !== undefined ? { x, y } : undefined);
   const doubleTap = Gesture.Tap().numberOfTaps(2).onBegin(e => {
     'worklet';
@@ -260,29 +264,33 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit }:
     <GestureDetector gesture={gesture}>
       {/* холст в вебе testID не передаёт — его несёт обёртка */}
       <View testID="viewer-picture" style={{ width: w, height: h }}>
-        <Canvas style={{ width: w, height: h }}>
-          <Group transform={transform}>
-            {/* рисунок местами выходит за свой кадр (тело ниже края, размытие) — в поле шире снимка это видно */}
-            <Group clip={rect(0, 0, pw, ph)}>
-              <Picture picture={pic} />
+        {webTask ? (
+          <WebFilm w={w} h={h} pw={pw} ph={ph} marks={marks} pin={pin} zoom={zoom} tx={tx} ty={ty}
+            pic={pic} loadId={loadId} onPaint={onPaint} />
+        ) : (
+          <Canvas ref={canvas} style={{ width: w, height: h }}>
+            <Group transform={transform}>
+              {/* рисунок местами выходит за свой кадр (тело ниже края, размытие) — в поле шире снимка это видно */}
+              <Group clip={rect(0, 0, pw, ph)}>
+                <Picture picture={pic} />
+              </Group>
+              <MarkPaths marks={marks} pw={pw} ph={ph} />
+              {pin && (
+                <Group>
+                  <Circle cx={pin.x * pw} cy={pin.y * ph} r={marks.length ? 5 : 12} style="stroke" strokeWidth={marks.length ? 4 : 6} color={theme.colors.film} />
+                  <Circle cx={pin.x * pw} cy={pin.y * ph} r={marks.length ? 5 : 12} style="stroke" strokeWidth={marks.length ? 2 : 3} color={theme.colors.lamp} />
+                  {!marks.length && <Circle cx={pin.x * pw} cy={pin.y * ph} r={2} color={theme.colors.lamp} />}
+                </Group>
+              )}
             </Group>
-            {!webTask && <MarkPaths marks={marks} pw={pw} ph={ph} />}
-            {!webTask && pin && (
+            {preview && (
               <Group>
-                <Circle cx={pin.x * pw} cy={pin.y * ph} r={marks.length ? 5 : 12} style="stroke" strokeWidth={marks.length ? 4 : 6} color={theme.colors.film} />
-                <Circle cx={pin.x * pw} cy={pin.y * ph} r={marks.length ? 5 : 12} style="stroke" strokeWidth={marks.length ? 2 : 3} color={theme.colors.lamp} />
-                {!marks.length && <Circle cx={pin.x * pw} cy={pin.y * ph} r={2} color={theme.colors.lamp} />}
+                <Circle cx={aimX} cy={aimY} r={15} style="stroke" strokeWidth={5} color={theme.colors.film} />
+                <Circle cx={aimX} cy={aimY} r={15} style="stroke" strokeWidth={2} color={theme.colors.lamp} />
               </Group>
             )}
-          </Group>
-          {preview && !webTask && (
-            <Group>
-              <Circle cx={aimX} cy={aimY} r={15} style="stroke" strokeWidth={5} color={theme.colors.film} />
-              <Circle cx={aimX} cy={aimY} r={15} style="stroke" strokeWidth={2} color={theme.colors.lamp} />
-            </Group>
-          )}
-        </Canvas>
-        {webTask && <FilmInk w={w} h={h} pw={pw} ph={ph} marks={marks} pin={pin} zoom={zoom} tx={tx} ty={ty} />}
+          </Canvas>
+        )}
         {marks.map(m => (
           <MarkLabel key={m.f} mark={m} w={w} h={h} pw={pw} ph={ph} zoom={zoom} tx={tx} ty={ty} />
         ))}
@@ -291,9 +299,11 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit }:
   );
 }
 
-// В браузере обновление Skia может прийти позже текста экрана. Подпись,
-// контур и указатель в «Летучке» выводим одним обновлением без второго WebGL.
-function FilmInk({ w, h, pw, ph, marks, pin, zoom, tx, ty }: {
+// В браузере при тяжёлом рисунке новый кадр Skia может отстать от указателя.
+// Проявляем плёнку один раз, затем двигаем её и разметку одним преобразованием.
+// В нативной версии и та и другая уже рисуются на одном холсте.
+function WebFilm({ w, h, pw, ph, marks, pin, zoom, tx, ty, pic, loadId, onPaint }: {
+  pic: SkPicture; loadId?: string; onPaint?: (state: FilmState) => void;
   w: number; h: number; pw: number; ph: number;
   marks: readonly ImageMark[]; pin?: { x: number; y: number };
   zoom: SharedValue<number>; tx: SharedValue<number>; ty: SharedValue<number>;
@@ -303,10 +313,22 @@ function FilmInk({ w, h, pw, ph, marks, pin, zoom, tx, ty }: {
   const position = useAnimatedStyle(() => ({
     transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: zoom.value }],
   }));
+  // Запас резкости для приближения. Плотность самого экрана уже учтена Skia.
+  const { scale } = useWindowDimensions();
+  const density = Math.max(1, Math.min(TAP_ZOOM, 1280 / Math.max(pw, ph)) / scale);
+  const width = pw * density;
+  const height = ph * density;
+  const canvas = useFilmSurface(width, height, loadId, onPaint);
   const ring = marks.length ? 5 : 12;
   return (
     <Animated.View pointerEvents="none" aria-hidden
       style={[styles.overlay, { width: pw, height: ph, left: (w - pw) / 2, top: (h - ph) / 2 }, position]}>
+      <View style={[styles.overlay, { width, height, left: (pw - width) / 2, top: (ph - height) / 2,
+        transform: [{ scale: 1 / density }] }]}>
+        <Canvas ref={canvas} style={{ width, height }}>
+          <Group transform={[{ scale: density }]}><Picture picture={pic} /></Group>
+        </Canvas>
+      </View>
       <svg width={pw} height={ph} fill="none" overflow="visible">
         {marks.map(m => m.area.outlines.map((points, i) => {
           const shape = points.map(([x, y]) => `${x * pw},${y * ph}`).join(' ');

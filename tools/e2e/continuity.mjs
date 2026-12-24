@@ -48,7 +48,7 @@ await p.addInitScript(({ large, carried, date }) => {
   }
   if (large && !localStorage.getItem('anamnez:saves/settings.json')) {
     localStorage.setItem('anamnez:saves/settings.json', JSON.stringify({
-      schemaVersion: 1, savedAt: 'e2e', data: { music: 0, sound: 0, textScale: 1.3 },
+      schemaVersion: 1, savedAt: 'e2e', data: { music: 0, sound: 0, textScale: 1.3, lessMotion: true },
     }));
   }
   // Даже промежуточную чужую карту нельзя показывать при восстановлении.
@@ -443,6 +443,134 @@ async function schedule() {
   await shot('retained');
 }
 
+// Две завершённые попытки 24.12. Начинаем с расспроса и с направления.
+// Сверяем не только полную расшифровку, но и точные слова до её открытия.
+async function topics() {
+  // Нужные слова должны попадать в саму видимую часть ленты, а не только в разметку.
+  const visibleWords = async (test, phrase, key) => {
+    const sample = await id(test).evaluate((el, text) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let item;
+      while ((item = walker.nextNode())) {
+        const offset = item.textContent.indexOf(text);
+        if (offset < 0) continue;
+        const range = document.createRange();
+        range.setStart(item, offset);
+        range.setEnd(item, offset + text.length);
+        const b = range.getBoundingClientRect();
+        const pane = document.querySelector('[data-testid="pane-ask"]').getBoundingClientRect();
+        return { first: b.top, last: b.bottom, top: pane.top, bottom: pane.bottom };
+      }
+    }, phrase);
+    log.samples[key] = sample;
+    assert(sample && sample.first >= sample.top - 1 && sample.last <= sample.bottom + 1,
+      key + ' вне ленты ' + JSON.stringify(sample));
+  };
+  const compare = async topic => {
+    await tap('likely-open');
+    await tap('likely-ask-exam.ask_' + topic);
+    await show('likely-answer');
+    const answer = await words('likely-answer');
+    if (topic === 'general') await shot('compared');
+    await tap('likely-sheet-close');
+    return answer;
+  };
+  const plan = async both => {
+    await tap('visit-decide'); await tap('dx-cond.diabetes2_new'); await tap('decision-to-plan');
+    await tap('setting-home'); await tap('tx-tx.lifestyle');
+    if (both) await tap('tx-tx.metformin');
+    await tap('visit-finish'); await show('day-recap');
+    assert.equal(await words('visit-overall'), 'A');
+  };
+  const frame = async (test, name) => {
+    await id(test).evaluate(e => e.scrollIntoView({ block: 'start' }));
+    await wait(350); await shot(name);
+  };
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('exam-exam.ask_onset');
+  await compare('abdomen');
+  assert.match(await compare('complaints'), /Кашля нет.*Насморка нет.*Температура.*Одышка/);
+  await tap('exam-exam.ask_chest_pain');
+  const chest = await words('more-exam.ask_chest_pain');
+  const pair = /Ответы расходятся.*втором пролёте.*Боли за грудиной при нагрузке нет/;
+  assert.match(chest, pair);
+  await shot('paired');
+  await visibleWords('more-exam.ask_chest_pain', 'Ответы расходятся', 'alert');
+  await visibleWords('more-exam.ask_chest_pain', 'при нагрузке нет', 'both');
+  await tap('more-exam.ask_chest_pain');
+  assert.match(await words('reply-subject'), pair);
+  await shot('full');
+  await tap('reply-sheet-close');
+  await tap('tab-examine'); await tap('body-whole'); await tap('exam-exam.general_exam');
+  const question = /Жажды нет.*Вес не снижался.*Не поправлялся/;
+  const first = await compare('general');
+  assert.match(first, question);
+  await tap('tab-ask');
+  assert.match(await words('more-exam.ask_general'), question);
+  const clock = await words('visit-clock');
+  await tap('talk-compare');
+  assert.match(await words('entry-exam.ask_general'), question);
+  assert.match(await words('entry-exam.ask_chest_pain'), pair);
+  await shot('history'); await tap('talk-history-close');
+  assert.equal(await words('visit-clock'), clock);
+  await tap('tab-examine'); await tap('body-bedside'); await tap('exam-exam.glucometer');
+  await tap('tab-order');
+  await order('ft4', 'свободный'); await order('tsh', 'ттг'); await order('cbc', 'общий анализ крови');
+  await tap('order-send');
+  for (let i = 0; i < 3; i++) await tap('visit-wait');
+  await tap('tab-examine');
+  if (!await seen('exam-exam.vitals')) await tap('body-bedside');
+  await tap('exam-exam.vitals');
+  await tap('tab-order'); await order('ecg', 'экг'); await tap('order-send'); await tap('visit-wait');
+  await compare('back');
+  await plan(false);
+  const prior = await words('attempt-now');
+  assert.match(prior, /175 мин.*1 700.*C · 43 %/);
+  assert.equal(await seen('goal-previous'), 0);
+  const target = await words('goal-target');
+  assert.match(target, /выше 43 %/);
+  await tap('daily-replay'); await show('retry-objective');
+  assert.equal(await words('retry-objective'), target);
+  await tap('tab-order'); await order('hba1c', 'гликированный'); await tap('order-send');
+  await tap('tab-ask'); await tap('exam-exam.ask_general');
+  const prompt = await words('more-exam.ask_general');
+  assert.match(prompt, question);
+  await shot('direct');
+  await visibleWords('more-exam.ask_general', 'Жажды нет', 'thirst');
+  await visibleWords('more-exam.ask_general', 'Не поправлялся', 'weight');
+  assert.equal(await words('said-no-exam.ask_general'), 'Жажды нет. Вес не снижался. Не поправлялся');
+  await tap('more-exam.ask_general'); assert.match(await words('reply-subject'), question);
+  await tap('reply-sheet-close'); await tap('visit-wait');
+  await plan(true);
+  const now = await words('attempt-now');
+  assert.match(now, /95 мин.*500.*B · 74 %/);
+  assert.match(await words('goal-previous'), /выше 43 %/);
+  assert.equal(await words('goal-result'), 'Цель достигнута');
+  assert.match(await words('goal-next'), /следующей попытки/);
+  assert.match(await words('goal-target'), /выше 74 %/);
+  assert.match(await words('goal-grade'), /Для A нужно набрать 75 %/);
+  await frame('day-recap', 'recap');
+  await tap('goal-time');
+  assert.match(await words('goal-previous'), /выше 43 %/);
+  assert.match(await words('goal-target'), /95 мин/);
+  await tap('goal-support'); await frame('goal-previous', 'previous');
+  await tap('grade-defensibility');
+  const explanation = await words('grade-sheet');
+  assert.match(explanation, /74 %.*Для A нужно набрать 75 %.*Виртуальный врач.*90 %/);
+  await shot('grade');
+  await frame('grade-reference', 'example-link');
+  await tap('grade-reference');
+  const path = await words('grade-example');
+  assert.match(path, /Сахарный диабет.*221 мин.*1 900/);
+  assert.match(await words('grade-exam-0'), /Хронические болезни/);
+  await shot('example');
+  await tap('grade-sheet-close');
+  assert.equal(await words('grade-sheet'), explanation);
+  await tap('grade-sheet-close');
+  assert.equal(await words('attempt-now'), now);
+  log.samples.twoAttempts = { chest, first, prompt, prior, now, path };
+}
+
 // Один пациент, одинаковые вопросы, но во второй попытке уже отправлены анализы.
 async function sameDay() {
   await tap('menu-daily'); await tap('daily-' + date);
@@ -756,9 +884,130 @@ async function calendar() {
   }
   await tap('daily-exit'); await show('menu-briefing');
 }
+// Используем настоящий холст и экран. Ни задержка, ни появление рамки не означают готовность.
+async function firstPaint(name, trigger) {
+  await p.evaluate(() => {
+    const rows = [];
+    const lookup = id => document.querySelector('[data-testid="' + id + '"]');
+    const lock = elem => !!elem && (elem.disabled || elem.getAttribute('aria-disabled') === 'true');
+    const observer = new MutationObserver(() => {
+      if (!lookup('film-field')) return;
+      const state = lookup('film-failed') ? 'failed' : lookup('film-loading') ? 'loading' : lookup('film-ready') ? 'ready' : 'empty';
+      const value = [state, lock(lookup('film-check')), lock(lookup('film-show'))];
+      if (JSON.stringify(value) !== JSON.stringify(rows.at(-1))) rows.push(value);
+      if (state === 'ready' || state === 'failed' || state === 'empty') observer.disconnect();
+    });
+    window.exposure = rows;
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+  });
+  await id(trigger).tap();
+  await show('film-field');
+  await shot(name + '-enter');
+  await p.waitForFunction(() => ['ready', 'failed', 'empty'].includes(window.exposure.at(-1)?.[0]));
+  const states = await p.evaluate(() => window.exposure);
+  log.samples[name] = states;
+  assert(states.length >= 2, JSON.stringify(states));
+  assert(states.slice(0, -1).every(([phase, check, skip]) => phase === 'loading' && check && skip), 'ответ доступен до рисунка');
+  assert.deepEqual(states.at(-1), ['ready', true, false]);
+  await show('film-ready');
+  await shot(name + '-image');
+  const png = await id('viewer-picture').screenshot({ type: 'png' });
+  const contrast = await p.evaluate(async data => {
+    const img = new Image();
+    img.src = data;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 24;
+    const context = canvas.getContext('2d');
+    context.drawImage(img, 0, 0, 24, 24);
+    const row = context.getImageData(0, 8, 24, 8).data.filter((_, i) => i % 4 === 1);
+    return Math.max(...row) - Math.min(...row);
+  }, 'data:image/png;base64,' + png.toString('base64'));
+  log.samples[name + '-contrast'] = contrast;
+  assert(contrast > 32, 'рисунок не виден');
+}
+async function exposure() {
+  await tap('menu-briefing'); await tap('interview-topic-0'); await tap('interview-guess-1');
+  await firstPaint('first-film', 'interview-next');
+  const box = await id('viewer-picture').boundingBox();
+  const ink = id('viewer-picture').locator('svg').first();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await p.touchscreen.tap(x, box.y + 8);
+  await p.waitForFunction(() => document.querySelector('[data-testid="film-hint"]')?.innerText.includes('самого снимка'));
+  assert(await id('film-check').isDisabled(), 'касание поля поставило метку');
+  assert.equal(await ink.locator('circle').count(), 0);
+  await shot('margin');
+  const tops = [box.y, (await id('viewer-picture').boundingBox()).y];
+  log.samples.fieldTop = tops;
+  assert(Math.abs(tops[1] - tops[0]) <= 1, 'касание поля сдвинуло снимок ' + tops.join(' → '));
+  const widths = [(await ink.boundingBox()).width];
+  for (const stage of ['zoom', 'fit']) {
+    await p.touchscreen.tap(x, y);
+    await p.touchscreen.tap(x, y);
+    await wait(680);
+    widths.push((await ink.boundingBox()).width);
+    assert.equal(await ink.locator('circle').count(), 0, 'двойное касание поставило метку');
+    assert(await id('film-check').isDisabled());
+    await shot(stage);
+  }
+  log.samples.zoom = widths;
+  // Размер SVG меняется раньше, чем тяжёлый холст может успеть перерисоваться.
+  // Сверяем пиксели самого изображения в тех же трёх сохранённых кадрах.
+  const shots = ['margin', 'zoom', 'fit'].map(stage =>
+    'data:image/png;base64,' + readFileSync(join(out, stage + '.png')).toString('base64'));
+  const scaleCheck = await p.evaluate(async ({ shots, box }) => {
+    // Читаем кадр в исходном разрешении, без масштабирования фильтрами GPU.
+    const read = async url => {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      return ctx.getImageData(0, 0, c.width, c.height);
+    };
+    const sample = (image, scale = 1) => Array.from({ length: 1600 }, (_, i) => {
+      const sx = (i % 40 + 0.5) / 40;
+      const sy = (Math.floor(i / 40) + 0.5) / 40;
+      const x = Math.floor(box.x + box.width * (0.5 + (sx - 0.5) / scale));
+      const y = Math.floor(box.y + box.height * (0.5 + (sy - 0.5) / scale));
+      return image.data[(y * image.width + x) * 4 + 1];
+    });
+    const difference = (a, b) => a.reduce((sum, x, i) => sum + Math.abs(x - b[i]), 0) / a.length;
+    const [before, during, after] = await Promise.all(shots.map(read));
+    const start = sample(before);
+    const expected = sample(before, 2.5);
+    const zoom = sample(during);
+    const fit = sample(after);
+    return { moved: difference(start, zoom), projected: difference(expected, zoom), restored: difference(start, fit) };
+  }, { shots, box });
+  log.samples.picture = scaleCheck;
+  assert(scaleCheck.moved > 14 && scaleCheck.projected < 12 && scaleCheck.restored < 3,
+    'изменился только указатель или снимок отстаёт ' + JSON.stringify(scaleCheck));
+  assert(widths[1] > widths[0] * 2 && Math.abs(widths[2] - widths[0]) < 1, 'масштаб ' + widths.join(' → '));
+  for (const delta of [-0.2, 0.12]) {
+    await p.touchscreen.tap(x + box.width * delta, y);
+    await wait(680);
+    assert.equal(await ink.locator('circle').count(), 3);
+    assert(!await id('film-check').isDisabled());
+    tops.push((await id('viewer-picture').boundingBox()).y);
+  }
+  assert(Math.max(...tops) - Math.min(...tops) <= 1, 'постановка метки сдвинула снимок ' + tops.join(' → '));
+  await shot('fixed-pin');
+  await tap('film-show'); await tap('film-next');
+  for (const pos of [0, 1, 2]) await tap('lab-' + pos);
+  await tap('lab-check'); await tap('lab-next');
+  await firstPaint('second-film', 'briefing-again');
+  assert.equal(await seen('film-next'), 0);
+  await tap('film-show'); await show('film-next');
+}
+
 async function film() {
   await tap('menu-briefing'); await tap('interview-topic-0'); await tap('interview-guess-1'); await tap('interview-next');
-  await show('viewer-picture'); await wait(1700);
+  await show('viewer-picture'); await show('film-ready');
   const area = id('film-field');
   const canvas = await area.locator('canvas').first().elementHandle();
   assert(canvas);
@@ -823,7 +1072,9 @@ async function film() {
 try {
   console.log(fingerprint);
   await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2'); await tap('doctor-submit');
-  if (process.argv.includes('--same-day')) await sameDay();
+  if (process.argv.includes('--film-entry')) await exposure();
+  else if (process.argv.includes('--topics')) await topics();
+  else if (process.argv.includes('--same-day')) await sameDay();
   else if (process.argv.includes('--clarify')) await clarify();
   else if (process.argv.includes('--reading')) await reading();
   else if (process.argv.includes('--schedule')) await schedule();

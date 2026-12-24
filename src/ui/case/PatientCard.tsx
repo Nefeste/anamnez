@@ -108,7 +108,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const [term, setTerm] = useState<TermInfo | null>(null);
   // что раскрыл игрок — у этого пациента; новый пациент начинается свёрнутым
   const [opened, setOpened] = useState<{ patient: number; keys: string[] }>({ patient: key, keys: [] });
-  const [selected, setSelected] = useState<{ patient: number; exam: string; ids: string[] }>();
+  const [selected, setSelected] = useState<{ patient: number; exam: string; ids: string[]; focus?: string }>();
   const openKeys = opened.patient === key ? opened.keys : [];
   const isOpen = (k: string) => openKeys.includes(k);
   const toggle = (k: string) => setOpened({ patient: key, keys: isOpen(k) ? openKeys.filter(x => x !== k) : [...openKeys, k] });
@@ -310,7 +310,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         {v.hints.length > 0 && !v.decision && !readOnly && shown('likely') ? (
           <View testID="likely-strip" style={styles.likely}>
             <Possibilities key={key} v={v} ask={id => { setTab('ask'); doExam(id); }}
-              remember={(exam, ids) => setSelected({ patient: key, exam, ids })}
+              remember={(exam, ids, focus) => setSelected({ patient: key, exam, ids, focus })}
               board={() => { setTab('card'); setPart('board'); }} />
             <CloseStrip testID="likely-close" label={t.closeStrip(t.likelyShort)} onPress={() => closeStrip('likely')} />
           </View>

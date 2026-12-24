@@ -182,6 +182,7 @@ export interface Decision {
   plan: { name: string; role: string }[];
   settingName: string;
   rational: string;
+  referencePath?: { exams: string[]; diagnosis: string };
   reference: { minutes: number; money: number; cost: number };
   missedCause: boolean;
   /** трудность случая (часть 92): ряд у двери и хватило ли разумному врачу расспроса и осмотра */
@@ -1375,6 +1376,10 @@ export function decisionOf(x: {
   const seen = uncertain ? raw.filter(o => !uncertain.has(o.f)) : raw;
   const keys = ['accuracy', 'defensibility', 'thrift', 'treatment', 'setting', 'safety'] as const;
   const notes = x.score.notes.map(noteText);
+  const referencePath = {
+    exams: x.review.rational.exams.map(e => db.exams[e].name.ru),
+    diagnosis: db.conditions[x.review.rational.diagnosis].name.ru,
+  };
   return {
     diagnosis: x.diagnosis,
     verdict: x.verdict,
@@ -1410,9 +1415,9 @@ export function decisionOf(x: {
     hardness: hardnessText(x.review.hardness),
     reference: { minutes: x.review.rational.minutes, money: x.review.rational.money, cost: x.review.rational.cost },
     missedCause: x.score.notes.some(note => note.code === 'tx.noCure'),
-    rational: t.rationalLine(
-      x.review.rational.exams.length > 0 ? x.review.rational.exams.map(e => db.exams[e].name.ru).join(', ') : t.rationalNone,
-      x.review.rational.minutes, T.common.rub(x.review.rational.money), db.conditions[x.review.rational.diagnosis].name.ru),
+    referencePath,
+    rational: t.rationalLine(referencePath.exams.join(', ') || t.rationalNone,
+      x.review.rational.minutes, T.common.rub(x.review.rational.money), referencePath.diagnosis),
     idle: x.review.idle.map(e => db.exams[e].name.ru),
     timeline: x.review.timeline.map(v => ({
       exam: v.exam, label: v.exam === 'complaint' ? t.timelineComplaints : db.exams[v.exam].name.ru,

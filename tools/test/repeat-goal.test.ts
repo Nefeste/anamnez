@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { AttemptSummary } from '../../src/state/caseView';
-import { availableAims, checkAim, targetOf } from '../../src/state/replay';
+import { availableAims, checkAim, pastTarget, targetOf } from '../../src/state/replay';
 import { createVisit } from '../../src/state/visit';
 import { biggestSwings, visitChanges } from '../../src/ui/case/changes';
 import { gradeDetails } from '../../src/ui/case/grades';
@@ -63,3 +63,50 @@ test('два анализа. Порядок прихода, фактически
   for (const p of swings) expect(explanation).toContain(T.spikes.patient.changedBy(p.label, p.before, p.after));
   expect(visitChanges({ ...c, groups: c.groups.slice(1) }).at(-1)?.details).toEqual([]);
 });
+
+test('личная цель и следующий ориентир не переезжают при смене вкладки', () => {
+  const a = { ...before, confidence: 43, money: 1700, minutes: 175 };
+  const b = { ...before, confidence: 74, support: 'B' as const, money: 500, minutes: 95 };
+  expect(checkAim('support', a, b)).toBe('met');
+  expect(pastTarget('support', a)).toContain('43\u00a0%');
+  expect(pastTarget('time', a)).toContain('175\u00a0мин');
+  expect(pastTarget('money', a)).toContain(T.common.rub(1700));
+  expect(pastTarget('diagnosis', a)).toContain('верный диагноз');
+  expect(targetOf('support', b)).toContain('74\u00a0%');
+  expect(T.spikes.patient.supportRule[b.support]).toContain('Для A нужно набрать 75\u00a0%');
+  expect(T.spikes.patient.notCertain).toMatch(/Виртуальный врач.*поставить верный диагноз.*90\s%/);
+});
+
+test('в примере врача показаны его диагноз и порядок проверок, пороги и оценка игрока прежние', () => {
+  const play = (actions: string[], extra: boolean) => {
+    const v = createVisit(3705885060, { season: 'winter', draw: 'exam' });
+    for (const a of actions) {
+      if (a === 'wait') v.waitForResults();
+      else v.act('exam.' + a);
+    }
+    v.chooseDiagnosis('cond.diabetes2_new');
+    v.toggleTreatment('tx.lifestyle');
+    if (extra) v.toggleTreatment('tx.metformin');
+    v.finish();
+    return v.view().decision!;
+  };
+  const a = play(['ask_onset', 'ask_abdomen', 'ask_complaints', 'ask_chest_pain', 'general_exam', 'ask_general',
+    'glucometer', 'ft4', 'tsh', 'cbc', 'wait', 'wait', 'wait', 'vitals', 'ecg', 'wait', 'ask_back'], false);
+  const b = play(['hba1c', 'ask_general', 'wait'], true);
+  expect(a.overall).toBe('A');
+  expect(b.overall).toBe('A');
+  expect(a.referenceSolved).toBe(false);
+  expect(b.referenceSolved).toBe(false);
+  expect([a, b].map(d => Math.floor(100 * d.confidence))).toEqual([43, 74]);
+  expect([a, b].map(d => d.grades.find(g => g.key === 'defensibility')?.grade)).toEqual(['C', 'B']);
+  expect(a.referencePath).toEqual(b.referencePath);
+  const path = b.referencePath!;
+  expect(path.exams.length).toBeGreaterThan(1);
+  expect(b.rational).toContain(path.exams.join(', '));
+  expect(b.rational).toContain(path.diagnosis);
+  expect(b.reference.minutes).toBe(221);
+  expect(b.reference.money).toBe(1900);
+  const mark = b.grades.find(g => g.key === 'defensibility')!;
+  expect(gradeDetails(b, mark)).toContain(T.spikes.patient.notCertain);
+  expect(gradeDetails({ ...b, referenceSolved: true }, mark)).not.toContain(T.spikes.patient.notCertain);
+}, 30000);

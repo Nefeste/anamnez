@@ -75,6 +75,7 @@ async function play(page: Page, dir: string, right: boolean) {
   // У CanvasKit есть и аппаратная поверхность. Проверяем показанный кадр, не перехватывая его контекст.
   const filmReady = async () => {
     await shown('viewer-picture');
+    await shown('film-ready');
     for (let i = 0; i < 25; i++) {
       const png = await el('viewer-picture').screenshot({ type: 'png' });
       const contrast = await page.evaluate(async src => {

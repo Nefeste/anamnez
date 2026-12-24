@@ -15,7 +15,7 @@ import { makeStyles, space, touch } from '@/ui/theme';
 import { Text, TextInput } from '../text';
 import { matchesQuery } from '@/state/encyclopedia';
 import { H, P, Sheet } from '../components';
-import { joinSaid, replyOf, sectionsOf } from './reply';
+import { directAnswers, joinSaid, paragraphs, replyOf, sectionsOf } from './reply';
 
 /** Вопрос врача — живой речью; нет такого — названием расспроса. */
 const question = (id: string) => T.spikes.talk.questions[id] ?? examInfo(id).name;
@@ -23,14 +23,12 @@ const question = (id: string) => T.spikes.talk.questions[id] ?? examInfo(id).nam
 type RowBox = { y: number; height: number };
 
 /**
- * Лента беседы: заданные вопросы по порядку, у каждого — реплика пациента. Новая выделена. В каждом ответе
- * найденное — первым и жирным, из «нет» — до трёх, остальное — «Весь ответ». Найденное — своим абзацем,
- * «нет» — под ним, приглушённо: стена «нет» не прячет найденное, а нужные «нет» (при стенокардии — «приступы такие же»)
- * остаются на виду (часть 97, spec 2026-10-publish-ready). Вся реплика открывает лист со справками.
+ * Лента заданных вопросов. Сохраняем порядок фраз, в том числе отрицание
+ * рядом с расходящимся уточнением. Вся реплика открывает лист со справками.
  */
 export function Talk({ v, asks, selected, onRow }: {
   v: VisitView; asks: ReadonlySet<string>;
-  selected?: { exam: string; ids: string[] }; onRow: (exam: string, box: RowBox) => void;
+  selected?: { exam: string; ids: string[]; focus?: string }; onRow: (exam: string, box: RowBox) => void;
 }) {
   const [full, setFull] = useState<string>();
   const styles = useStyles();
@@ -57,9 +55,7 @@ export function Talk({ v, asks, selected, onRow }: {
     <View style={styles.chat}>
       {asked.map(g => {
         const highlights = selected?.exam === g.exam ? selected.ids : [];
-        const { said, more } = replyOf(g.lines, false, highlights);
-        const yes = said.filter(l => l.shown);
-        const no = said.filter(l => !l.shown);
+        const { said, more } = replyOf(g.lines, false, highlights, selected?.exam === g.exam ? selected.focus : undefined);
         const hint = <Text testID={`reply-hint-${g.exam}`} style={styles.more}>{more > 0 ? t.moreNo(more) : t.explainReply}</Text>;
         return (
           <View key={g.key} testID={`done-${g.exam}`} onLayout={e => place(g, 'pair', e)} style={styles.pair}>
@@ -70,12 +66,12 @@ export function Talk({ v, asks, selected, onRow }: {
             {g.lines.length || g.conflict?.length ? (
               <Pressable testID={`more-${g.exam}`} accessibilityRole="button" aria-expanded={full === g.key} onPress={() => setFull(g.key)}
                 onLayout={e => place(g, 'reply', e)}
-                style={({ pressed }) => [styles.pt, g.fresh && styles.ptFresh, pressed && styles.pressed]}>
+                style={({ pressed }) => [styles.pt, compact && styles.room, g.fresh && styles.ptFresh, pressed && styles.pressed]}>
                 {compact && hint}
                 {g.fresh && <ArrivalMark />}
-                {[yes, no].filter(part => part.length > 0).map((part, j) => (
-                  <Text key={j} testID={part === yes ? `said-yes-${g.exam}` : `said-no-${g.exam}`}
-                    style={[styles.ptText, part === yes ? styles.found : styles.no]}>
+                {paragraphs(said).map((part, j) => (
+                  <Text key={j} testID={`said-${part[0].shown ? 'yes' : 'no'}-${g.exam}${j > 1 ? '-' + j : ''}`}
+                    style={[styles.ptText, compact && styles.closeText, part[0].shown ? styles.found : styles.no]}>
                     {joinSaid(part.map(l => l.text)).join(' ')}
                   </Text>
                 ))}
@@ -95,9 +91,11 @@ export function Talk({ v, asks, selected, onRow }: {
 
 function replySections(group: ResultGroup, selected: string[]) {
   const first = group.exam === 'exam.ask_onset' ? group.lines.filter(l => l.f === 'sym.abrupt_onset') : [];
-  const groups = sectionsOf(group.lines.filter(l => !first.includes(l)), selected);
+  const topics = directAnswers(group.lines);
+  const groups = sectionsOf(group.lines.filter(l => !first.includes(l) && !topics.includes(l)), selected);
   const titles = T.spikes.talk.sections;
   const rest = (Object.keys(groups) as (keyof typeof groups)[]).map(k => ({ name: k, title: titles[k], lines: groups[k] }));
+  if (topics.length) return [{ name: 'subject', title: T.spikes.talk.subject, lines: topics }, ...rest];
   return first.length ? [{ name: 'onset', title: T.choices.onTime, lines: first }, ...rest] : rest;
 }
 
@@ -299,10 +297,13 @@ const useStyles = makeStyles(t => ({
     minWidth: touch, minHeight: touch, alignSelf: 'flex-start', maxWidth: '90%', paddingHorizontal: space.m, paddingVertical: space.s, gap: space.xs,
     backgroundColor: t.colors.card, borderWidth: 1, borderColor: t.colors.edge, borderRadius: 14, borderBottomLeftRadius: 4,
   },
+  // Оставляем обе части ответа на экране при крупном шрифте.
+  room: { maxWidth: '100%', paddingHorizontal: space.s, paddingVertical: space.xs, gap: 2 },
+  closeText: { lineHeight: 19 },
   ptFresh: { backgroundColor: t.colors.fresh, borderColor: t.colors.freshLine, borderLeftWidth: 3 },
   ptText: { fontFamily: t.fonts.title, fontStyle: 'italic', fontSize: 15, lineHeight: 21, color: t.colors.ink },
   found: { fontWeight: '700' },
-  // «нет» — под найденным, приглушённо (часть 97)
+  // Отрицание отличается от находки независимо от места в реплике.
   no: { color: t.colors.muted },
   more: { fontSize: 14, fontWeight: '700', color: t.colors.accent },
   // как панель места: сжимается, если с крупным текстом места меньше, — вкладки не уходят за край (NFR-ACC-1)

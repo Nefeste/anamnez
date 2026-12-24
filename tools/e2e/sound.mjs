@@ -114,6 +114,7 @@ async function pass(mute) {
     await tap('interview-next');
     await show('film-show');
     await show('viewer-picture');
+    await show('film-ready');
     await wait(1100);
     const film = await frame();
     await tap('viewer-picture', 720);

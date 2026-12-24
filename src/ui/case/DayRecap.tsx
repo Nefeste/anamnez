@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { T } from '@/i18n';
 import { attemptOf, openDay } from '@/state/daily';
 import type { AttemptSummary, VisitView } from '@/state/caseView';
-import { type Aim, availableAims, checkAim, targetOf } from '@/state/replay';
+import { type Aim, availableAims, checkAim, pastTarget, targetOf } from '@/state/replay';
 import { Button, Card, H, P, Tabs } from '@/ui/components';
 import { Text } from '@/ui/text';
 import { makeStyles, space } from '@/ui/theme';
@@ -56,10 +56,12 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
       {previous && <Row title={t.previous} entry={previous} />}
       <Row title={t.now} entry={current} fresh />
       {!!diff && <P testID="attempt-change">{diff}</P>}
-      {previousGoal && result && (
-        <Text style={styles.goal} testID="goal-result">
-          {t.goalReport(t.goals[previousGoal], t.result[result])}
-        </Text>
+      {previous && previousGoal && result && (
+        <View style={styles.report}>
+          <P testID="goal-previous">{pastTarget(previousGoal, previous)}</P>
+          <Text style={styles.goal} testID="goal-result">{t.result[result]}</Text>
+          {previousGoal === 'support' && <P muted testID="goal-grade">{t.markRule(T.spikes.patient.supportRule[current.support])}</P>}
+        </View>
       )}
       {previous && result === 'quality' && (
         <P testID="goal-quality">{t.qualityChange(previous.treatment, current.treatment, previous.safety, current.safety)}</P>
@@ -67,7 +69,7 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
       {view.legacyDay && <P testID="prior-day">{t.priorDay}</P>}
       {goal && (
         <>
-          <P muted>{t.pickGoal}</P>
+          <Text style={styles.top} testID="goal-next">{t.pickGoal}</Text>
           {goals.length > 1 && <Tabs<Aim> items={goals.map(key => ({ key, title: t.goals[key] }))}
             testPrefix="goal" value={goal} onChange={select} />}
           <P testID="goal-target">{targetOf(goal, current)}</P>
@@ -88,6 +90,7 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
 const useStyles = makeStyles(t => ({
   row: { backgroundColor: t.colors.bg, borderRadius: t.shape.radius, padding: space.m, gap: space.xs },
   new: { borderLeftWidth: 4, borderLeftColor: t.colors.accent, backgroundColor: t.colors.accentSoft },
+  report: { gap: space.xs, paddingBottom: space.m, borderBottomWidth: 1, borderBottomColor: t.colors.edge },
   goal: { fontSize: 16, fontWeight: '700', color: t.colors.accent },
   top: { fontSize: 16, fontWeight: '700', color: t.colors.ink },
   details: { fontSize: 15, color: t.colors.ink },

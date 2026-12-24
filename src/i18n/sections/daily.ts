@@ -41,7 +41,14 @@ export const daily = {
   evidence: (mark: string, percent: number, small = false) => `Обоснованность ${mark} · ${small ? '<1' : percent}\u00a0%`,
   replay: 'Пройти этот день иначе',
   replayHint: 'Первый зачёт сохранится. Сравните два подхода на одних и тех же данных, пока игра открыта.',
-  pickGoal: 'Цель повтора',
+  markRule: (rule: string) => `Обоснованность · ${rule}`,
+  pickGoal: 'Цель следующей попытки',
+  objective: {
+    diagnosis: () => 'Нужно было выбрать верный диагноз.',
+    support: (n: number) => `Нужно было поднять уверенность выше ${n}\u00a0%.`,
+    time: (n: number) => `Нужно было уложиться меньше чем в ${n}\u00a0мин.`,
+    money: (price: string) => `Нужно было потратить меньше ${price}.`,
+  },
   goals: { support: 'Доводы', time: 'Время', money: 'Цена', diagnosis: 'Диагноз' },
   target: {
     diagnosis: () => 'Поставьте верный диагноз.',
@@ -60,7 +67,6 @@ export const daily = {
   },
   qualityChange: (tx: string, nextTx: string, safety: string, nextSafety: string) =>
     `Лечение ${tx} → ${nextTx} · Безопасность ${safety} → ${nextSafety}`,
-  goalReport: (name: string, message: string) => `${name} · ${message}`,
   moreThan: (n: number) => `На ${n}\u00a0мин дольше`,
   faster: (n: number) => `На ${n}\u00a0мин быстрее`,
   saved: (amount: string) => `Экономия ${amount}`,

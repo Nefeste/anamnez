@@ -17,7 +17,7 @@ const t = T.spikes.patient;
 const labels = t.possibilities;
 
 export function Possibilities({ v, ask, board, remember }: {
-  remember: (exam: string, ids: string[]) => void;
+  remember: (exam: string, ids: string[], focus?: string) => void;
   v: VisitView; ask: (id: string) => void; board: () => void;
 }) {
   const styles = useStyles();
@@ -40,9 +40,9 @@ export function Possibilities({ v, ask, board, remember }: {
   const result = picked && v.groups.find(g => g.exam === picked.exam);
   const rows = result && before ? replyEvidence(v, before, result) : [];
   const highlights = highlighted(rows).map(l => l.f);
-  const words = result ? replyOf(result.lines, false, highlights).said : [];
+  const words = result ? replyOf(result.lines, false, highlights, picked?.finding).said : [];
   const close = () => {
-    if (result) remember(result.exam, highlights);
+    if (result) remember(result.exam, highlights, picked?.finding);
     setBefore(undefined);
   };
   // Сначала виден сдвиг и ближайшее возражение. Остальные версии остаются на листе.

@@ -73,8 +73,28 @@ function ConfidenceScale({ grade }: { grade: keyof typeof T.spikes.patient.bands
   );
 }
 
+function ReferencePath({ example }: { example: NonNullable<VisitView['decision']> }) {
+  const t = T.spikes.patient;
+  const styles = useStyles();
+  const path = example.referencePath;
+  if (!path) return <P testID="grade-example">{example.rational}</P>;
+  return (
+    <>
+      <H>{t.referenceTitle}</H>
+      <View testID="grade-example" style={[styles.point, styles.pointOn]}>
+        <Text style={styles.step}>{path.diagnosis}</Text>
+        <P>{t.billLine(example.reference.minutes, T.common.rub(example.reference.money))}</P>
+      </View>
+      <P muted>{t.referenceNote}</P>
+      {path.exams.length === 0 && <P>{t.rationalNone}</P>}
+      {path.exams.map((name, i) => <P key={i} testID={`grade-exam-${i}`}>{t.referenceExam(i + 1, name)}</P>)}
+    </>
+  );
+}
+
 function Marks({ view, result }: { view: VisitView; result: NonNullable<VisitView['decision']> }) {
   const [selected, select] = useState<string>();
+  const [example, showExample] = useState(false);
   const styles = useStyles();
   const theme = useTheme();
   const t = T.spikes.patient;
@@ -108,9 +128,10 @@ function Marks({ view, result }: { view: VisitView; result: NonNullable<VisitVie
       </View>
       {chosen && (
         <Sheet testID={chosen.key === 'thrift' ? 'visit-bill-sheet' : 'grade-sheet'}
-          visible onClose={() => select(undefined)} closeTitle={t.caseBack}>
-          <H>{t.markTitle(chosen.label, chosen.grade)}</H>
-          {chosen.key === 'thrift' && bill ? (
+          visible resetKey={example ? 'example' : chosen.key}
+          onClose={() => example ? showExample(false) : select(undefined)} closeTitle={example ? t.backToGrade : t.caseBack}>
+          {!example && <H>{t.markTitle(chosen.label, chosen.grade)}</H>}
+          {example ? <ReferencePath example={result} /> : chosen.key === 'thrift' && bill ? (
             <>
               <Bill view={view} info={bill} />
               {chosen.notes.map((note, i) => <P key={i}>{note}</P>)}
@@ -121,7 +142,12 @@ function Marks({ view, result }: { view: VisitView; result: NonNullable<VisitVie
                 <P>{note}</P>
                 {chosen.key === 'defensibility' && result.diagnosis ? <ConfidenceScale grade={chosen.grade} /> : null}
               </View>
-            ) : <P key={i}>{note}</P>
+            ) : chosen.key === 'defensibility' && note === t.notCertain
+              ? <View key={i} style={styles.point}>
+                <P>{note}</P>
+                <Button testID="grade-reference" title={t.showReference} kind="plain" onPress={() => showExample(true)} />
+              </View>
+              : <P key={i}>{note}</P>
           ))}
         </Sheet>
       )}

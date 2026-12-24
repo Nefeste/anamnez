@@ -27,3 +27,12 @@ export function targetOf(aim: Aim, entry: AttemptSummary, progress?: Pick<VisitV
   if (progress && aim === 'money' && progress.money >= entry.money) return T.daily.moneySpent(progress.money);
   return T.daily.target[aim](aim === 'money' ? entry.money : aim === 'time' ? entry.minutes : entry.confidence);
 }
+
+/** Завершённая попытка сравнивается с выбранным тогда ориентиром. */
+export function pastTarget(aim: Aim, entry: AttemptSummary) {
+  const t = T.daily.objective;
+  if (aim === 'money') return t.money(T.common.rub(entry.money));
+  if (aim === 'time') return t.time(entry.minutes);
+  if (aim === 'support') return t.support(entry.confidence);
+  return t.diagnosis();
+}

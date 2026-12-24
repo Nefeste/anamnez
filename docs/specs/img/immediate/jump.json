@@ -1,0 +1,25 @@
+{
+  "fingerprint": "64448de0d9d33842ef6284160e7f2dd2715bd7cd37ae05b878e2a73ad4f634e5",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "first-film": [
+      [
+        "loading",
+        true,
+        true
+      ],
+      [
+        "ready",
+        true,
+        false
+      ]
+    ],
+    "first-film-contrast": 145,
+    "fieldTop": [
+      177,
+      156
+    ]
+  },
+  "issues": []
+}

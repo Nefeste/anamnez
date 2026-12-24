@@ -1,14 +1,18 @@
 import { useMemo, useRef, useState } from 'react';
-import { Platform, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Platform, useWindowDimensions, View } from 'react-native';
 import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { PictureStep } from '@/state/briefing';
+import { useSettings } from '@/state/settings';
 import { checkFilm, filmTask, onFilm } from '@/state/film';
+import type { FilmState } from '@/ui/case/useFilmSurface';
+import { useLessMotion } from '@/ui/motion';
+import { Text } from '@/ui/text';
 import { ZoomPicture } from '@/ui/case/ImageViewer';
 import { viewerOf } from '@/ui/case/ResultPicture';
-import { H, P, Screen, type ScreenScroll } from '@/ui/components';
+import { Button, H, P, Screen, type ScreenScroll } from '@/ui/components';
 import { RoundButton } from './RoundButton';
-import { makeStyles, space } from '@/ui/theme';
+import { makeStyles, space, useTheme } from '@/ui/theme';
 
 const t = T.briefing.image;
 
@@ -18,20 +22,28 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
 }) {
   const styles = useStyles();
   const pane = useRef<ScreenScroll>(null);
-  const { height } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
+  const hintHeight = Math.ceil(2 * 21 * fontScale * useSettings().textScale);
   const [width, setWidth] = useState(0);
   const { pin, answer, first } = step;
+  const [observed, painted] = useState<FilmState>();
+  const [attempt, setAttempt] = useState(0);
+  const reduced = useLessMotion();
+  const theme = useTheme();
+  const h = Math.min(520, Math.max(220, Math.floor(height * 0.45)));
+  const loadId = `${number}:${width}:${h}:${attempt}`;
+  const ready = observed?.id === loadId && observed.ready;
+  const failed = observed?.id === loadId && !observed.ready;
   const [outside, setOutside] = useState(false);
   const [aiming, setAiming] = useState<{ x: number; y: number }>();
   const shot = useMemo(() => filmTask(number), [number]);
   const picture = useMemo(() => shot && viewerOf(shot.image), [shot]);
-  const advance = <RoundButton testID="film-next" title={nextLabel} onPress={() => next(first ?? undefined, answer === 'hit')} />;
+  const advance = <RoundButton testID="film-next" title={nextLabel} disabled={!!picture && !ready} onPress={() => next(first ?? undefined, answer === 'hit')} />;
   if (!shot || !picture) return <Screen footer={advance}><P>{t.unavailable}</P></Screen>;
 
-  const h = Math.min(520, Math.max(220, Math.floor(height * 0.45)));
   const place = (x: number, y: number) => {
     const p = { x, y };
-    if (answer) return;
+    if (answer || !ready) return;
     setOutside(!onFilm(p));
     if (!onFilm(p)) return;
     play('tap');
@@ -39,7 +51,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
   };
   const reveal = (skip: boolean) => {
     const hit = skip ? undefined : checkFilm(shot.mark, pin, picture.aspect);
-    if (aiming || (!skip && hit === undefined)) return;
+    if (!ready || aiming || (!skip && hit === undefined)) return;
     pane.current?.center(0, 0);
     play(skip ? 'page' : 'stamp');
     update({
@@ -56,23 +68,36 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
   const hovering = Platform.OS === 'web' && aiming && onFilm(aiming) ? aiming : undefined;
   const controls = answer ? (
     <>
-      {answer !== 'hit' && <RoundButton testID="film-retry" title={t.reset} kind="plain" onPress={reset} />}
+      {answer !== 'hit' && <RoundButton testID="film-retry" title={t.reset} disabled={!ready} kind="plain" onPress={reset} />}
       {advance}
     </>
   ) : (
     <>
-      <RoundButton testID="film-show" title={t.show} disabled={!!aiming} kind="plain" onPress={() => reveal(true)} />
-      <RoundButton testID="film-check" title={t.check} disabled={!!aiming || !pin} onPress={() => reveal(false)} />
+      <RoundButton testID="film-show" title={t.show} disabled={!ready || !!aiming} kind="plain" onPress={() => reveal(true)} />
+      <RoundButton testID="film-check" title={t.check} disabled={!ready || !!aiming || !pin} onPress={() => reveal(false)} />
     </>
   );
   return (
     <Screen footer={controls} scrollRef={pane}>
       <H>{answer ? t[answer] : t.prompt(shot.mark.label)}</H>
-      <P muted testID="film-hint">{answer ? shot.result : outside ? t.margin : pin ? t.adjust : t.how}</P>
+      {/* Резерв под две строки сохраняет координаты снимка после касания полей. */}
+      <View style={{ minHeight: hintHeight }}>
+        <P muted testID="film-hint">{failed ? t.waitAgain : !ready ? t.wait : answer ? shot.result : outside ? t.margin : pin ? t.adjust : t.how}</P>
+      </View>
       <View testID="film-field" style={[styles.window, { height: h }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
-          <ZoomPicture key={number} fit={!!answer} w={width} h={h} picture={picture} marks={answer ? [shot.mark] : []}
-            pin={aiming && !answer ? hovering : pin} onTap={answer ? undefined : place} onAiming={answer ? undefined : setAiming} />
+          <View testID={ready ? 'film-ready' : 'film-preparing'} pointerEvents={ready ? 'auto' : 'none'}>
+            <ZoomPicture key={loadId} loadId={loadId} onPaint={painted} fit={!!answer} w={width} h={h} picture={picture}
+              marks={answer ? [shot.mark] : []} pin={aiming && !answer ? hovering : pin}
+              onTap={answer || !ready ? undefined : place} onAiming={answer || !ready ? undefined : setAiming} />
+          </View>
+        )}
+        {!ready && (
+          <View testID={failed ? 'film-failed' : 'film-loading'} accessibilityLiveRegion="polite" style={styles.cover}>
+            {!failed && !reduced && <ActivityIndicator size="large" color={theme.colors.accent} />}
+            <Text style={styles.status}>{failed ? t.failed : t.preparing}</Text>
+            {failed && <Button testID="film-reload" title={t.retry} onPress={() => setAttempt(attempt + 1)} />}
+          </View>
         )}
       </View>
       {answer && pin && <P>{t.compare}</P>}
@@ -84,5 +109,8 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
 }
 
 const useStyles = makeStyles(t => ({
+  cover: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: t.colors.card, padding: space.l, gap: space.m, borderWidth: 1, borderColor: t.colors.edge, borderRadius: space.s },
+  status: { color: t.colors.ink, fontFamily: t.fonts.title, fontSize: 18, fontWeight: '700', textAlign: 'center' },
   window: { backgroundColor: t.colors.film, borderRadius: space.s, overflow: 'hidden' },
 }));
