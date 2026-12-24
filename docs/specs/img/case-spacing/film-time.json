@@ -1,0 +1,44 @@
+{
+  "js": "16a941a640adbd196c2e84c0d28c87e9782fbe3e48da6fdf9529558b74eb83c0",
+  "browser": "159.0.8154.112",
+  "viewport": {
+    "width": 360,
+    "height": 740
+  },
+  "during": false,
+  "png": [
+    {
+      "path": "/briefing/v1-b4f24595.png",
+      "status": 200,
+      "type": "image/png"
+    }
+  ],
+  "inputMs": 239,
+  "hostMs": 1577,
+  "events": [],
+  "captures": [],
+  "timeline": {
+    "start": 12957.5,
+    "status": 213,
+    "canvas": 307,
+    "ready": 1457,
+    "paint": 1469,
+    "after": 1549
+  },
+  "frames": 6,
+  "largestGap": 1111,
+  "longTasks": [
+    [
+      3,
+      214
+    ],
+    [
+      228,
+      79
+    ],
+    [
+      434,
+      985
+    ]
+  ]
+}

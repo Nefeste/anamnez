@@ -1833,7 +1833,13 @@ try {
   // в амбулатории хирургии нет (часть 30): среди диагнозов — ни холецистита, ни панкреатита
   const surgicalHere = await page.locator('[data-testid="dx-cond.cholecystitis"], [data-testid="dx-cond.pancreatitis"], [data-testid="dx-cond.biliary_colic"]').count();
   check(surgicalHere === 0 && (await page.getByTestId('dx-cond.appendicitis').count()) === 1, `смена: в амбулатории хирургических диагнозов нет (${surgicalHere}), аппендицит — есть`);
-  await page.locator('[data-testid^="hint-"]').first().click();
+  // Ранее сохранённое предположение остаётся в своём ряду. Если оно одно,
+  // второго списка больше нет. Выбираем именно его после возврата с анализом.
+  const savedDiagnosis = page.getByTestId(`row-${firstLikely}`);
+  await savedDiagnosis.click();
+  check((await page.getByTestId(`hint-${firstLikely}`).count()) === 0 && (await page.getByTestId(`dx-${firstLikely}`).count()) === 1
+    && (await savedDiagnosis.getAttribute('aria-checked')) === 'true' && (await page.locator('[role="radio"][aria-checked="true"]:visible').count()) === 1,
+    'смена: возвращённый пациент, сохранённый вариант диагноза и одна отметка');
   await page.getByTestId('decision-to-plan').click();
   await page.getByTestId('setting-home').click();
   await page.getByTestId('visit-finish').click();

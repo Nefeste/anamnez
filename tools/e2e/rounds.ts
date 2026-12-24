@@ -8,7 +8,6 @@ import { chromium, type Page } from 'playwright';
 const root = resolve(import.meta.dir, '../../dist-web');
 const origin = 'http://localhost/';
 const url = new URL(origin);
-const browser = await chromium.launch();
 const large = process.argv.includes('--large');
 const carried = process.argv.includes('--legacy');
 const cases = large ? [
@@ -20,6 +19,15 @@ const cases = large ? [
   { width: 360, height: 740, dark: true, right: false },
   { width: 412, height: 915, dark: false, right: true },
 ];
+
+// Все проверки сохраняются. После прерывания стенда можно повторить
+// один самостоятельный профиль, например --large --profile=360-dark-large.
+const profile = process.argv.find(x => x.startsWith('--profile='))?.slice('--profile='.length);
+const runs = cases.map(c => ({
+  ...c, key: `${c.width}-${c.dark ? 'dark' : 'light'}${large ? '-large' : ''}`,
+})).filter(c => profile === undefined || c.key === profile);
+assert.equal(runs.length, profile === undefined ? cases.length : 1, 'Профиль не входит в выбранный набор');
+const browser = await chromium.launch();
 
 async function play(page: Page, dir: string, right: boolean) {
   const errors: string[] = [];
@@ -456,8 +464,7 @@ async function play(page: Page, dir: string, right: boolean) {
 }
 
 try {
-  for (const { width, height, dark, right } of cases) {
-    const key = `${width}-${dark ? 'dark' : 'light'}${large ? '-large' : ''}`;
+  for (const { width, height, dark, right, key } of runs) {
     const dir = join(import.meta.dir, carried ? 'out/rounds-history' : 'out/rounds', key);
     mkdirSync(dir, { recursive: true });
     const page = await browser.newPage({

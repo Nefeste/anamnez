@@ -1,0 +1,144 @@
+{
+  "beforeSpacingAdjustment": {
+    "sha256": "7091f3e61dd795482795a6c397a93af22340050e0de905d45e04608c14583681",
+    "checks": [
+      {
+        "flags": "--one-choice",
+        "proofSha256": "0b32aab246e4462be956ee361171027a6b457ab22b5f9cbdc883c1348f77a11c"
+      },
+      {
+        "flags": "--one-choice --large",
+        "proofSha256": "43551a3eec179282df3e582595ca970185929c0699d574d1b21c005b13dada21"
+      },
+      {
+        "flags": "--two-visits",
+        "proofSha256": "ce14bbac08113ef5c016b5ee337e13bba0b911cd78a4fd23836a6911e171d993"
+      },
+      {
+        "flags": "--two-visits --large",
+        "proofSha256": "a53f8666f15c45208f9d5c6f54188ad7ae0e02f45c5a8a3107ff16a28064e997"
+      },
+      {
+        "flags": "--film-entry",
+        "proofSha256": "ef102b81ccbcc0920f229afa82ace96549409e20bfda5cc7597c963bf5ac15fc"
+      },
+      {
+        "flags": "--film-entry --large",
+        "proofSha256": "663272ef445f0d36f64ee9ae6425b4e87e48fd8a33f91ace9c205733c90e3888"
+      },
+      {
+        "flags": "--film-only",
+        "proofSha256": "acb4ef20f5fcb20bdd62a9509be62085b28b2a90d196cb85231a7af2f51d05c2"
+      },
+      {
+        "flags": "--film-only --large",
+        "proofSha256": "69209879341aa57e7eb2871b912fec534e20ac63b37f064b58656d10ea7ce66c"
+      },
+      {
+        "flags": "--first-grade",
+        "proofSha256": "a2f86625dfd68a49549f9e0932febf7cdcfd32850fa6dd4236d6bf7ffe679d74"
+      },
+      {
+        "flags": "--first-grade --large",
+        "proofSha256": "81db848360525c907228b4dd8ef62b41e6294abb961fed4aa3e331d6bc5ef980"
+      },
+      {
+        "flags": "--topics",
+        "proofSha256": "b0822c03853feb219cd6a6bc42a1a5e54bbef87c9488fe98e8b1f1dd262622d0"
+      },
+      {
+        "flags": "--topics --large",
+        "proofSha256": "6dbf87095dbdf00102f2440d4619d6e044bdff38b5b87448f1c86bbbb4cd7335"
+      }
+    ]
+  },
+  "sha256": "16a941a640adbd196c2e84c0d28c87e9782fbe3e48da6fdf9529558b74eb83c0",
+  "browser": "Chrome",
+  "smoke": {
+    "script": "tools/e2e/smoke.ts",
+    "withStorageCheckpoints": true,
+    "result": "smoke.json",
+    "exit": 0,
+    "passed": 471
+  },
+  "onDec23": {
+    "command": "bun tools/e2e/rounds.ts",
+    "checks": [
+      {
+        "options": "--profile=360-light",
+        "exit": 0,
+        "profiles": [
+          "360-light"
+        ]
+      },
+      {
+        "options": "--profile=412-dark",
+        "exit": 0,
+        "profiles": [
+          "412-dark"
+        ]
+      },
+      {
+        "options": "--profile=360-dark",
+        "exit": 0,
+        "profiles": [
+          "360-dark"
+        ]
+      },
+      {
+        "options": "--profile=412-light",
+        "exit": 0,
+        "profiles": [
+          "412-light"
+        ]
+      },
+      {
+        "options": "--large --profile=360-light-large",
+        "exit": 0,
+        "profiles": [
+          "360-light-large"
+        ]
+      },
+      {
+        "options": "--large --profile=360-dark-large",
+        "exit": 0,
+        "profiles": [
+          "360-dark-large"
+        ]
+      }
+    ]
+  },
+  "onDec24": {
+    "command": "node tools/e2e/continuity.mjs <folder>",
+    "checks": [
+      {
+        "options": "--compare-routes",
+        "exit": 0,
+        "profile": "light",
+        "proofSha256": "2de40e9d29fd1aa24aedc8d4c02a1a673110cf9b279fbe0f3494a1806da67a1e",
+        "measurements": 3
+      },
+      {
+        "options": "--compare-routes --large",
+        "exit": 0,
+        "profile": "dark-130",
+        "proofSha256": "a46b1794162f1b8502f9bc43ca09702ca686f8441e98a6cf14916dba0b298dc7",
+        "measurements": 3
+      },
+      {
+        "options": "--topics",
+        "exit": 0,
+        "profile": "light",
+        "proofSha256": "c0ecd7a5af810e3905c70d9f9c2eb8b7da0e344be61fad0e13085325931ac212",
+        "measurements": 5
+      },
+      {
+        "options": "--topics --large",
+        "exit": 0,
+        "profile": "dark-130",
+        "proofSha256": "4f220992977e503b0553443eb69fe3c95fcf6e0b88c2710cd4e1f627f6f93aed",
+        "measurements": 5
+      }
+    ]
+  }
+}
