@@ -262,6 +262,12 @@ async function play(page: Page, dir: string, right: boolean) {
         assert(copy.includes(phrase), phrase);
       }
       await snapshot('confidence', 'grade-sheet-close');
+      // Врач не достиг своей цели. Пример должен открываться и в таком случае.
+      await tap('grade-reference');
+      await shown('grade-example');
+      await snapshot('example', 'grade-sheet-close');
+      await tap('grade-sheet-close');
+      assert.equal((await read('grade-sheet')).replaceAll('\u00a0', ' '), copy);
     }
     await tap('grade-sheet-close');
     assert.equal(await read('visit-overall'), score);

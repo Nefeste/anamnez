@@ -1,0 +1,30 @@
+{
+  "platform": "android",
+  "command": "npx expo export --platform android --max-workers 2 --dump-assetmap --output-dir <output> --clear",
+  "jsWeb": "7091f3e61dd795482795a6c397a93af22340050e0de905d45e04608c14583681",
+  "hermesSha256": "b50dfee7cdebdd2af9dd628d773ad671e3df5d4e6860d6d980807232f05ccb31",
+  "hermesBytes": 9052815,
+  "assets": 43,
+  "wav": 13,
+  "mp3": 3,
+  "audioBytes": 8321764,
+  "audio": {
+    "alarm.wav": "4c867663677c6746203e4e5ae8c569b92b176e5e496f0218881d8656bb42c432",
+    "ambient.wav": "84457db82a41cda22917a55841e256c5c1587a33cbac46477049e5bf1f20c8be",
+    "arrived.wav": "97997fe58882cbdcf27ce7483eb66cd879b4a29fcc2b9235b04a73942fe6c7be",
+    "cuff.wav": "822921953bae497824d3917d642952f1bad3ad96445eec9c3b990de8f179ccf4",
+    "monitor.wav": "48358d488123eb38c3068cb10c1d7e172340f93c17564d8cc27e8c544117a305",
+    "music-briefing.mp3": "79a8a06b29a999efdbedb8960c04ddade698373978367b9765da7d50439d9597",
+    "music-menu.mp3": "f0908310465cf13b75428c6768c041a7ab35f28db1619193efeaaff639e10864",
+    "music-shift.mp3": "5bb06e87862cc71c09c253377ebe725eb0da3576b761ebcc08005643c01ee839",
+    "page.wav": "baf42b2225fda74d70996184d1059feda142ea78a1926cd417675a21bb1884aa",
+    "phone.wav": "1ae6b1038289498daa297ae0ff8133d2c2e8a637236830bc2333ab36b22eb55d",
+    "ready.wav": "40e2bd0f4af38f9942b317d5ed80eb0980b2cbbead76530f7e5c086791c04f8b",
+    "stamp.wav": "ff9eb96b5cdfbe24efdf15a660ef87fbffb37f59004a1abe551d44115befbf0d",
+    "tap.wav": "64956588bd1fdc432a1c262778fc0f72244ebd646044f357bb6ec0643b23aa73",
+    "tubes.wav": "3922e9f5179b398093e5d006823e5ef06c5c6756d858ee5b7e61dccbb7f629cd",
+    "urgent.wav": "bff6bf626dc0bc040a087c57da0c367d56d134dc952d535173535471d923af31",
+    "xray.wav": "3b03f60115e841a8655f3bde48d6dcd93148fec6b6107b9602bfba31b3306d12"
+  },
+  "matchesWebAudio": true
+}

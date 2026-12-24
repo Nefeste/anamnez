@@ -144,13 +144,11 @@ function Marks({ view, result }: { view: VisitView; result: NonNullable<VisitVie
                 <P>{note}</P>
                 {chosen.key === 'defensibility' && result.diagnosis ? <ConfidenceScale grade={chosen.grade} /> : null}
               </View>
-            ) : chosen.key === 'defensibility' && note === t.notCertain
-              ? <View key={i} style={styles.point}>
-                <P>{note}</P>
-                <Button testID="grade-reference" title={t.showReference} kind="plain" onPress={() => showExample(true)} />
-              </View>
-              : <P key={i}>{note}</P>
+            ) : <P key={i}>{note}</P>
           ))}
+          {!example && chosen.key === 'defensibility' && result.diagnosis && (
+            <Button testID="grade-reference" title={t.showReference} kind="plain" onPress={() => showExample(true)} />
+          )}
         </Sheet>
       )}
     </>
