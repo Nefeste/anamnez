@@ -109,6 +109,8 @@ export interface ResultGroup {
   lines: Line[];
   /** Несовместимые ответы в расспросе не образуют ни находку, ни отрицание. */
   unclear?: string;
+  /** Слова из расспроса, исключённые из расчёта. Не входят в lines или results. */
+  conflict?: Line[];
   image?: ResultImage;
   /** где на снимке то, что нашёл рентгенолог (spec 2026-11-xray-marks): у рентгена груди, живота и костей */
   marks?: ImageMark[];
@@ -238,6 +240,7 @@ export interface VisitView {
   /** кто пациент; жалобы — кому какой расспрос (часть 32г: о травме головы — при травме головы) */
   portrait: { key: number; sex: 'm' | 'f'; age: number; complaints: Id[] };
   clock: string;
+  clockMinutes: number;
   minutesSpent: number;
   money: number;
   complaints: Line[];
@@ -1224,6 +1227,12 @@ export function makeCaseView(c: CaseInput): VisitView {
   const p = c.patient;
   const obs = observationsOfCase(p, c.arrived);
   const reply = replyContext(obs);
+  // Только реплики, которые игрок уже получил. Для разбора расхождения
+  // воспроизводим исходную фразу без сокращения и отдельным списком.
+  const conflict: Line[] = reply.uncertain ? obs.filter(o => reply.uncertain?.has(o.f)).map(o => ({
+    f: o.f, shown: o.shown, exam: o.exam, text: o.exam === 'complaint'
+      ? complaintText(db, o, p.sex, p.seed) : observationText(db, o, p.sex, p.seed),
+  })) : [];
   const found = new Set((c.looked ?? []).filter(x => x.hit).map(x => x.f));
   const line = (o: Observation): Line => ({
     f: o.f,
@@ -1252,7 +1261,7 @@ export function makeCaseView(c: CaseInput): VisitView {
     title: `${patientName(p)}, ${T.spikes.patient.years(p.age)}, ${p.sex === 'm' ? T.spikes.patient.male : T.spikes.patient.female}`,
     ...(p.job ? { job: jobName(db, p.job, p.sex) } : {}),
     portrait: { key: fnv1a(`${p.seed}:portrait`), sex: p.sex, age: p.age, complaints: p.complaints },
-    clock: hhmm(c.clock),
+    clock: hhmm(c.clock), clockMinutes: c.clock,
     minutesSpent: c.minutesSpent,
     money: c.money,
     complaints: complaintObservations(p).map(line),
@@ -1267,6 +1276,7 @@ export function makeCaseView(c: CaseInput): VisitView {
         const marks = image ? marksOf(a.exam, image, lines) : [];
         return {
           key: `${i}:${a.exam}`, exam: a.exam, name: a.card ? T.challenges.fromCard(resultName(a.exam)) : resultName(a.exam, a.repeat), at: hhmm(a.at),
+          ...(duration && conflict.length >= 2 ? { conflict } : {}),
           fresh: c.step > 0 && a.step === c.step, lines, ...(unclear ? { unclear } : {}), ...(image ? { image } : {}), ...(marks.length > 0 ? { marks } : {}),
           ...(a.card ? { card: true as const } : {}),
         };

@@ -310,6 +310,94 @@ async function review() {
   await show('menu-briefing');
 }
 
+async function schedule() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('exam-exam.ask_onset'); await tap('more-exam.ask_onset');
+  const start = await words('reply-sheet');
+  assert(start.indexOf('Развивалось постепенно') < start.indexOf('Срок кашля'));
+  assert.match(await words('reply-conflict'), /не влияет.*всего несколько дней.*четвёртую неделю/i);
+  await shot('onset');
+  await tap('reply-sheet-close');
+  await tap('likely-open'); await shot('focus');
+  await tap('likely-ask-exam.ask_complaints'); await tap('likely-sheet-close');
+  await tap('talk-compare');
+  assert.match(await words('history-conflict'), /не учитываются.*всего несколько дней.*четвёртую неделю.*Кашля нет/);
+  await shot('clash'); await tap('talk-history-close');
+  await tap('more-exam.ask_complaints');
+  assert.match(await words('reply-conflict'), /всего несколько дней.*четвёртую неделю.*Кашля нет/);
+  await tap('reply-sheet-close'); await tap('exam-exam.ask_general');
+  await tap('tab-examine'); await tap('body-bedside'); await tap('exam-exam.glucometer');
+  await tap('tab-ask'); await tap('exam-exam.ask_abdomen');
+  const before = await words('visit-clock');
+  assert.match(before, /08:12.*50/);
+  await tap('tab-order');
+  await tap('order-sec-xray'); await tap('exam-exam.xray_chest');
+  await tap('order-sec-lab'); await tap('exam-exam.cbc'); await tap('exam-exam.sputum_afb');
+  const bill = await words('order-sum');
+  assert.match(bill, /Отмечено 3 .*1 ?850/);
+  assert.match(await words('order-free'), /08:37/);
+  assert.match(await words('order-last'), /09:37/);
+  await shot('before');
+  await tap('order-timing');
+  assert.match(await words('preview-first'), /08:47/);
+  await shot('original');
+  await tap('preview-first-exam.sputum_afb');
+  assert.match(await words('preview-difference'), /позже на 5 мин.*раньше на 20 мин/);
+  assert.match(await words('preview-free'), /08:37/);
+  assert.match(await words('preview-first'), /08:52/);
+  assert.match(await words('preview-last'), /09:17/);
+  await promptInView(id('preview-difference'), 'new-timing');
+  await promptInView(id('preview-apply'), 'apply');
+  await shot('proposed');
+  await tap('preview-sheet-close');
+  assert.match(await words('order-last'), /09:37/);
+  assert.equal(await words('visit-clock'), before);
+  await tap('order-timing'); await tap('preview-first-exam.sputum_afb'); await tap('preview-apply');
+  await tap('tab-card'); await tap('tab-order');
+  assert.match(await words('order-last'), /09:17/);
+  assert.equal(await words('order-sum'), bill);
+  assert.equal(await words('visit-clock'), before);
+  await shot('after'); await tap('order-send', 1150);
+  await show('visit-pending'); await tap('visit-pending');
+  assert.match(await words('pending-times'), /08:52.*09:17.*09:17/);
+  await shot('ordered'); await tap('pending-times-close');
+  assert.match(await words('visit-clock'), /08:37.*1 ?900/);
+  const snapshot = await captureVisit();
+  await p.reload(); await show('visit-pending');
+  assert.deepEqual(await captureVisit(), snapshot);
+  for (const [i, stamp] of ['08:52', '09:17'].entries()) {
+    await tap('visit-wait', 1150);
+    assert((await words('visit-clock')).includes(stamp), 'готовность ' + i);
+  }
+  assert.equal(await seen('visit-pending'), 0);
+  await shot('final-time');
+  await tap('visit-decide');
+  const items = p.locator('[data-testid^="hint-cond."]:visible');
+  assert(await items.count() >= 2, 'нужны разные версии');
+  const [a, b] = [items.first(), items.nth(1)];
+  assert(await id('decision-to-plan').isDisabled());
+  for (const l of [a, b]) {
+    assert.equal(await l.getAttribute('role'), 'radio');
+    assert.equal(await l.getAttribute('aria-checked'), 'false');
+    assert((await l.boundingBox()).height >= 48);
+  }
+  await shot('choices');
+  await a.tap(); await wait(440);
+  assert.equal(await a.getAttribute('aria-checked'), 'true');
+  const first = await words('decision-to-plan');
+  const target = (await b.innerText()).split('\n')[0].trim();
+  await b.tap(); await wait(430);
+  assert.equal(await a.getAttribute('aria-checked'), 'false');
+  assert.equal(await b.getAttribute('aria-checked'), 'true');
+  const next = await words('decision-to-plan');
+  assert.notEqual(first, next); assert(next.includes(target));
+  await shot('selected');
+  await tap('decision-to-plan'); assert((await words('decision-diagnosis')).includes(target));
+  await tap('decision-change'); assert.equal(await b.getAttribute('aria-checked'), 'true');
+  assert.equal(await words('decision-to-plan'), next);
+  await shot('retained');
+}
+
 async function calendar() {
   await tap('menu-daily'); await tap('daily-' + date);
   await show('visit-clock');
@@ -318,7 +406,9 @@ async function calendar() {
   await tap('more-exam.ask_onset');
   const text = await words('reply-sheet');
   assert.match(text, /Срок кашля уточнить не удалось/);
-  assert.doesNotMatch(text, /четвёртую неделю|всего несколько дней|Кашля нет/);
+  assert.match(await words('reply-conflict'), /всего несколько дней.*четвёртую неделю/);
+  assert.doesNotMatch(await words('reply-cough'), /четвёртую неделю|всего несколько дней|Кашля нет/);
+  assert.doesNotMatch(text, /Кашля нет/);
   await shot('duration'); await tap('reply-sheet-close');
   await tap('tab-order');
   await order('hba1c', 'гликированный'); await order('glucose_lab', 'глюкоза крови натощак');
@@ -464,7 +554,8 @@ async function film() {
 try {
   console.log(fingerprint);
   await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2'); await tap('doctor-submit');
-  if (process.argv.includes('--review')) await review();
+  if (process.argv.includes('--schedule')) await schedule();
+  else if (process.argv.includes('--review')) await review();
   else if (process.argv.includes('--dialogue')) await dialogue();
   else {
     if (!process.argv.includes('--film-only')) await calendar();

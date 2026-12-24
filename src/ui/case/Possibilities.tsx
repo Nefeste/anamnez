@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
+import { db } from '@/content';
 import type { VisitView } from '@/state/caseView';
 import { type Hint, type Lead, highlighted, openQuestions, replyEvidence, shiftOf } from '@/state/leads';
 import { Button, H, P, Sheet } from '@/ui/components';
@@ -68,7 +69,7 @@ export function Possibilities({ v, ask, board, remember }: {
               <P muted>{leads.length ? labels.explain : labels.none}</P>
               {leads.map(q => (
                 <Button key={q.exam} testID={`likely-ask-${q.exam}`} title={T.spikes.talk.questions[q.exam]}
-                  hint={labels.price(q.minutes)} kind="plain" onPress={() => send(q)} />
+                  hint={T.choices.focus(db.findings[q.finding].name.ru, q.minutes)} kind="plain" onPress={() => send(q)} />
               ))}
             </>
           )}

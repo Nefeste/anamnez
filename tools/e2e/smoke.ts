@@ -1489,7 +1489,9 @@ try {
   await mark(page, 'exam.cbc');
   check((await page.getByTestId('exam-exam.cbc').getByTestId('ic-unknown').count()) === 1, 'П4: в бланке у не сделанного — значок «неизвестно»');
   const sum = await text(page, 'order-sum');
-  check(closed >= 5 && /^Отмечено 2 · [\d\s]+₽ · дольше всего — \d+\sмин$/.test(sum) && (await page.getByTestId('exam-exam.cbc').getAttribute('aria-checked')) === 'true',
+  const orderFree = (await text(page, 'order-free')).match(/\d{2}:\d{2}/)?.[0];
+  const orderLast = (await text(page, 'order-last')).match(/\d{2}:\d{2}/)?.[0];
+  check(closed >= 5 && /^Отмечено 2 · [\d\s]+₽$/.test(sum) && !!orderFree && !!orderLast && (await page.getByTestId('exam-exam.cbc').getAttribute('aria-checked')) === 'true',
     `П4: бланк направления — разделов свёрнуто ${closed}, «${sum}»`);
   await page.screenshot({ path: join(OUT, '04-referral.png') });
   await page.getByTestId('order-send').click();
@@ -1497,6 +1499,8 @@ try {
   check((await page.getByTestId('order-bar').count()) === 0 && (await text(page, 'done-exam.xray_chest')).includes('Будет в'),
     `П4: «Отправить» — назначено разом: «${(await text(page, 'done-exam.xray_chest')).replace(/\n/g, ' · ')}»`);
   const clockBefore = await text(page, 'visit-clock');
+  check(!!orderFree && clockBefore.includes(orderFree) && !!orderLast && (await text(page, 'done-exam.cbc')).includes(orderLast),
+    `П4: конец процедур ${orderFree}, последний ответ ${orderLast} совпали с прогнозом`);
   for (let i = 0; i < 5 && (await page.getByTestId('visit-wait').count()) > 0; i++) await page.getByTestId('visit-wait').click();
   const clockAfter = await text(page, 'visit-clock');
   check(clockBefore !== clockAfter, `П4: ожидание результатов двигает часы (${clockBefore} → ${clockAfter})`);

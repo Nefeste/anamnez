@@ -11,7 +11,7 @@ import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import { conditionTerm, type TermInfo, treatmentTerm, type VisitView } from '@/state/caseView';
 import { matchesQuery } from '@/state/encyclopedia';
-import { Button, Card, Chip, Chips, H, P, Screen, Sheet } from '@/ui/components';
+import { Button, Card, H, P, Screen, Sheet } from '@/ui/components';
 import { Icon } from '@/ui/Icon';
 import { SYSTEM_ICONS } from '@/ui/iconShapes';
 import { treatmentIcon } from '@/ui/itemIcons';
@@ -77,7 +77,7 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
       }} />
   ));
   const footer = step === 'diagnosis'
-    ? <Button testID="decision-to-plan" title={d.toPlan} hint={v.draft.diagnosis ? undefined : d.needDiagnosis} disabled={!v.draft.diagnosis} onPress={() => setStep('plan')} />
+    ? <Button testID="decision-to-plan" title={d.toPlan} hint={v.draftDiagnosisName ? T.choices.chosen(v.draftDiagnosisName) : d.needDiagnosis} disabled={!v.draft.diagnosis} onPress={() => setStep('plan')} />
     : (
       <>
         <Pressable testID="edit-setting" accessibilityRole="button" aria-expanded={where}
@@ -109,23 +109,22 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
           {v.differential.length > 0 && (
             <Card testID="decision-row">
               <Text style={styles.label}>{T.spikes.differential.fromRow}</Text>
-              <Chips>
-                {v.differential.map(h => (
-                  <Chip key={h.id} testID={`row-${h.id}`} strong={v.draft.diagnosis === h.id}
-                    text={h.outOf10 !== undefined ? `${h.name} · ${t.outOf10(h.outOf10)}` : h.word ? `${h.name} · ${h.word}` : h.name}
-                    onPress={() => actions.chooseDiagnosis(h.id)} />
-                ))}
-              </Chips>
+              <P muted>{T.choices.choose}</P>
+              {v.differential.map(h => (
+                <CheckRow key={h.id} radio testID={`row-${h.id}`} on={v.draft.diagnosis === h.id}
+                  title={h.name} hint={h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word}
+                  onPress={() => actions.chooseDiagnosis(h.id)} />
+              ))}
             </Card>
           )}
           {v.hints.length > 0 && (
             <Card>
               <Text style={styles.label}>{d.likely}</Text>
-              <Chips>
-                {v.hints.map(h => (
-                  <Chip key={h.id} testID={`hint-${h.id}`} strong={v.draft.diagnosis === h.id} text={`${h.name} · ${h.word ?? t.outOf10(h.outOf10)}`} onPress={() => actions.chooseDiagnosis(h.id)} />
-                ))}
-              </Chips>
+              {!v.differential.length && <P muted>{T.choices.choose}</P>}
+              {v.hints.map(h => (
+                <CheckRow key={h.id} radio testID={`hint-${h.id}`} on={v.draft.diagnosis === h.id}
+                  title={h.name} hint={h.word ?? t.outOf10(h.outOf10)} onPress={() => actions.chooseDiagnosis(h.id)} />
+              ))}
             </Card>
           )}
           {v.diagnoses.map(g => (

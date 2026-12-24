@@ -28,6 +28,7 @@ import { Possibilities } from './Possibilities';
 import { CaseImagesContext } from './caseImages';
 import { lineMark, lineText } from './marks';
 import type { ExamPlace } from './places';
+import { OrderPreview } from './OrderPreview';
 import { longestOf, partsOf, Referral } from './Referral';
 import { ResultPicture } from './ResultPicture';
 import { examSound } from './sounds';
@@ -468,13 +469,18 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
             explain={explain} onClose={() => pickPlace(place)} />
         ) : null}
         {tab === 'order' && marked.length > 0 ? (
-          // бланк: сколько отмечено, во что обойдётся, сколько ждать самого долгого — и «Отправить»; «Скупой главврач»
+          // При записи через диспетчера смены точный срок зависит от очереди. «Скупой главврач»
           // (часть 91): отмечено дороже, чем осталось на пациента, — отправить нельзя, сказано, сколько осталось
           <View testID="order-bar" style={[styles.strip, styles.orderBar]}>
             <View style={styles.stripText}>
-              <Text testID="order-sum" style={styles.stripLine}>
-                {T.spikes.referral.marked(marked.length, T.common.rub(markedCost), longestOf(v, marked))}
-              </Text>
+              {actions.actAll ? (
+                <>
+                  <Text testID="order-sum" style={styles.stripLine}>{T.choices.marked(marked.length, T.common.rub(markedCost))}</Text>
+                  <Text style={styles.stripLine}>{T.choices.duringShift(longestOf(v, marked))}</Text>
+                </>
+              ) : (
+                <OrderPreview key={key} start={v.clockMinutes} ids={marked} cost={markedCost} save={setMarked} />
+              )}
               {over ? <Text testID="order-over" style={[styles.stripLine, styles.stripUrgent]}>{T.challenges.overBudget(T.common.rub(v.budget!.left))}</Text> : null}
             </View>
             <Pressable testID="order-send" accessibilityRole="button" accessibilityHint={T.spikes.referral.sendHint} onPress={send} disabled={over}

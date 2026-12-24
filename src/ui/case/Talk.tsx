@@ -65,7 +65,7 @@ export function Talk({ v, asks, selected, onRow }: {
               <Text style={styles.when}>{g.at}</Text>
               <Text style={styles.docText}>{question(g.exam)}</Text>
             </View>
-            {g.lines.length ? (
+            {g.lines.length || g.conflict?.length ? (
               <Pressable testID={`more-${g.exam}`} accessibilityRole="button" aria-expanded={full === g.key} onPress={() => setFull(g.key)}
                 onLayout={e => place(g, 'reply', e)}
                 style={({ pressed }) => [styles.pt, g.fresh && styles.ptFresh, pressed && styles.pressed]}>
@@ -91,10 +91,32 @@ export function Talk({ v, asks, selected, onRow }: {
   );
 }
 
+function ReplyConflict({ group, prefix }: { group: ResultGroup; prefix: string }) {
+  const styles = useStyles();
+  const rows = group.conflict;
+  if (!rows?.length) return null;
+  return (
+    <View testID={`${prefix}-conflict`} style={styles.conflict}>
+      <Text style={styles.sectionName}>{T.choices.disputed}</Text>
+      <P testID={`${prefix}-unclear`}>{group.unclear ?? T.choices.uncertain}</P>
+      {rows.map((entry, i) => (
+        <View key={entry.exam + entry.f} style={styles.section}>
+          {rows[i - 1]?.exam !== entry.exam && (
+            <Text style={styles.more}>{entry.exam === 'complaint' ? T.choices.byPatient : question(entry.exam)}</Text>
+          )}
+          <P>{T.choices.quoted(entry.text)}</P>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function replySections(group: ResultGroup, selected: string[]) {
-  const groups = sectionsOf(group.lines, selected);
+  const first = group.exam === 'exam.ask_onset' ? group.lines.filter(l => l.f === 'sym.abrupt_onset') : [];
+  const groups = sectionsOf(group.lines.filter(l => !first.includes(l)), selected);
   const titles = T.spikes.talk.sections;
-  return (Object.keys(groups) as (keyof typeof groups)[]).map(k => ({ name: k, title: titles[k], lines: groups[k] }));
+  const rest = (Object.keys(groups) as (keyof typeof groups)[]).map(k => ({ name: k, title: titles[k], lines: groups[k] }));
+  return first.length ? [{ name: 'onset', title: T.choices.onTime, lines: first }, ...rest] : rest;
 }
 
 /** Длинный ответ открывается поверх беседы. Вкладка, оставшееся ожидание и место в ленте сохраняются. */
@@ -106,12 +128,14 @@ export function ReadReply(props: { close: () => void } & (
   const [shown, setShown] = useState<string>();
   const patient = T.spikes.patient;
   const fromHeader = 'complaints' in props;
+  const onset = !fromHeader && props.group.exam === 'exam.ask_onset';
   const sections = fromHeader ? [{ name: 'complaints', title: '', lines: props.complaints }] : replySections(props.group, props.selected);
   return (
     <Sheet visible testID={fromHeader ? 'complaints-sheet' : 'reply-sheet'} onClose={props.close}
       closeTitle={fromHeader ? patient.complaintsLess : t.returnToChat}>
       <H>{fromHeader ? patient.complaints : question(props.group.exam)}</H>
-      {!fromHeader && props.group.unclear && <P testID="reply-unclear">{props.group.unclear}</P>}
+      {!fromHeader && props.group.unclear && !props.group.conflict && <P testID="reply-unclear">{props.group.unclear}</P>}
+      {!fromHeader && !onset && <ReplyConflict group={props.group} prefix="reply" />}
       <P muted>{t.findingHelp}</P>
       {sections.map(({ name, title, lines }) => lines.length ? (
         <View key={name} testID={`reply-${name}`} style={styles.section}>
@@ -139,6 +163,7 @@ export function ReadReply(props: { close: () => void } & (
           })}
         </View>
       ) : null)}
+      {!fromHeader && onset && <ReplyConflict group={props.group} prefix="reply" />}
     </Sheet>
   );
 }
@@ -151,6 +176,7 @@ function AnswerHistory({ groups, close }: { groups: ResultGroup[]; close: () => 
   const [open, setOpen] = useState<string>();
   const styles = useStyles();
   const t = T.spikes.talk;
+  const conflict = groups.find(g => g.conflict);
   return (
     <Sheet visible testID="talk-history" onClose={close} closeTitle={t.returnToChat}>
       <H>{t.historyHeading}</H>
@@ -160,7 +186,8 @@ function AnswerHistory({ groups, close }: { groups: ResultGroup[]; close: () => 
           <View key={g.key} testID={`entry-${g.exam}`} style={styles.entry}>
             <Text style={styles.sectionName}>{t.entry(g.at, question(g.exam))}</Text>
             <P>{joinSaid(said.map(l => l.text)).join(' ') || t.nothing}</P>
-            {g.unclear && <P muted>{g.unclear}</P>}
+            {g.unclear && !g.conflict && <P muted>{g.unclear}</P>}
+            {g === conflict && <ReplyConflict group={g} prefix="history" />}
             {(more > 0 || open === g.key) && (
               <Pressable testID={`entry-toggle-${g.exam}`} accessibilityRole="button" aria-expanded={open === g.key}
                 style={({ pressed }) => [styles.rest, pressed && styles.pressed]}
@@ -252,6 +279,7 @@ const useStyles = makeStyles(t => ({
   empty: { fontSize: 15, lineHeight: 21, color: t.colors.ink, backgroundColor: t.colors.bg, borderRadius: t.shape.radius, padding: space.s },
   chat: { gap: space.m },
   compare: { minHeight: touch, paddingHorizontal: space.l, justifyContent: 'center', backgroundColor: t.colors.accentSoft },
+  conflict: { gap: space.s, padding: space.m, borderRadius: t.shape.radius, backgroundColor: t.colors.accentSoft },
   entry: { gap: space.xs, borderRadius: t.shape.radius, backgroundColor: t.colors.bg, padding: space.m },
   advice: { fontSize: 13, lineHeight: 18, color: t.colors.muted },
   section: { gap: space.xs },

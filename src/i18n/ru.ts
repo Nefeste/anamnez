@@ -4,6 +4,7 @@ import { briefing } from './sections/briefing';
 import { campaign } from './sections/campaign';
 import { challenges } from './sections/challenges';
 import { scenarios } from './sections/scenarios';
+import { choices } from './sections/choices';
 import { review } from './sections/review';
 import { daily } from './sections/daily';
 import { single } from './sections/single';
@@ -20,4 +21,4 @@ import { spikes } from './sections/spikes';
 import { study } from './sections/study';
 import { transfer } from './sections/transfer';
 
-export const ru = { common, menu, settings, about, briefing, encyclopedia, spikes, shift, names, profile, report, review, sandbox, campaign, daily, single, challenges, scenarios, transfer, study };
+export const ru = { common, menu, settings, about, briefing, encyclopedia, spikes, shift, names, profile, report, review, choices, sandbox, campaign, daily, single, challenges, scenarios, transfer, study };
