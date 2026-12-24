@@ -75,7 +75,7 @@ export function Possibilities({ v, ask, board, remember }: {
             </>
           )}
           {picked && (
-            <View testID="likely-reply" style={styles.fact}>
+            <View testID="likely-reply" style={[styles.fact, !!extra && !!result?.unclear && styles.withNote]}>
               <Text style={styles.caption}>{T.spikes.talk.questions[picked.exam]}</Text>
               {result && <P testID="likely-answer">{joinSaid(said.map(l => l.text)).join(' ') || labels.outside}</P>}
               {extra && <Text style={styles.why} testID="likely-focus">{T.choices.forComparison(extra.text)}</Text>}
@@ -135,5 +135,8 @@ const useStyles = makeStyles(t => ({
   box: { gap: space.m, padding: space.m, backgroundColor: t.colors.accentSoft, borderRadius: t.shape.radius },
   item: { gap: space.xs },
   why: { fontSize: 14, lineHeight: 20, color: t.colors.ink },
+  // У ответа с отдельным доводом и пояснением сохраняем всю кнопку
+  // «Сверить реплики» над нижней панелью при крупном тексте.
+  withNote: { gap: space.xs, paddingHorizontal: space.s, paddingVertical: space.xs },
   fact: { gap: space.s, padding: space.m, backgroundColor: t.colors.fresh, borderLeftWidth: 3, borderColor: t.colors.freshLine },
 }));

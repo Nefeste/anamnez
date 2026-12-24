@@ -2,11 +2,12 @@
   "version": "1.1.16",
   "versionCode": 157,
   "base": 88,
-  "web": "7091f3e61dd795482795a6c397a93af22340050e0de905d45e04608c14583681",
+  "web": "16a941a640adbd196c2e84c0d28c87e9782fbe3e48da6fdf9529558b74eb83c0",
   "lastAssessed": "eb53191b105aa8040c84642fbde636c2bf7ee0c7bb444134146ecabc725d8bd7",
   "afterReview": true,
   "controlsBeforeIsolation": "fb436034d98a9570ad8afe4ad7ff4d6a2ea5bc1e78b1e48e3ab9a0b589f64f96",
   "beforeExampleLink": "bc05bacc185ecd5af274aee50c66920a1e3a53fa57c62f312de9a8660bd273fc",
+  "beforeSpacingAdjustment": "7091f3e61dd795482795a6c397a93af22340050e0de905d45e04608c14583681",
   "engineTree": "3374c6ab73c5013f1f46e30bf249007fbd2ce03d",
   "films": {
     "v1-05221527.png": "ab5cd04dbe27d55d7780a215f20c69f22d6080f5d7a4c2ecee0ec2a5be78332d",

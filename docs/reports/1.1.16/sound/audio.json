@@ -1,0 +1,695 @@
+{
+  "js": "16a941a640adbd196c2e84c0d28c87e9782fbe3e48da6fdf9529558b74eb83c0",
+  "version": "159.0.8154.112",
+  "errors": [],
+  "runs": [
+    {
+      "mute": false,
+      "clips": [
+        {
+          "file": "on-menu.wav",
+          "start": 0,
+          "end": 153600,
+          "peak": 0.14676980674266815,
+          "rate": 24000,
+          "rms": 0.020860556387479134
+        },
+        {
+          "file": "on-music-stop.wav",
+          "start": 204800,
+          "end": 221184,
+          "peak": 0,
+          "rate": 24000,
+          "rms": 0
+        },
+        {
+          "file": "on-quiet.wav",
+          "start": 221184,
+          "end": 245760,
+          "peak": 0.08881374448537827,
+          "rate": 24000,
+          "rms": 0.017781008681279416
+        },
+        {
+          "file": "on-loud.wav",
+          "start": 247808,
+          "end": 274432,
+          "peak": 0.2539833188056946,
+          "rate": 24000,
+          "rms": 0.04880982901233025
+        },
+        {
+          "file": "on-stopped.wav",
+          "start": 288768,
+          "end": 305152,
+          "peak": 0,
+          "rate": 24000,
+          "rms": 0
+        },
+        {
+          "file": "on-choice.wav",
+          "start": 413696,
+          "end": 475136,
+          "peak": 0.2358647733926773,
+          "rate": 24000,
+          "rms": 0.01776158345433844
+        },
+        {
+          "file": "on-picture.wav",
+          "start": 534528,
+          "end": 571392,
+          "peak": 0.23155513405799866,
+          "rate": 24000,
+          "rms": 0.01779497429417647
+        },
+        {
+          "file": "on-lab.wav",
+          "start": 587776,
+          "end": 696320,
+          "peak": 0.3500644564628601,
+          "rate": 24000,
+          "rms": 0.019482912894988443
+        },
+        {
+          "file": "on-retry.wav",
+          "start": 714752,
+          "end": 786432,
+          "peak": 0.31343933939933777,
+          "rate": 24000,
+          "rms": 0.013496909038174805
+        },
+        {
+          "file": "on-clinic.wav",
+          "start": 937984,
+          "end": 972800,
+          "peak": 0.07549197226762772,
+          "rate": 24000,
+          "rms": 0.019004508125745025
+        }
+      ],
+      "outcomes": {
+        "result": "Опоздание на 6 мин\nПоследний ответ · Борис, 23-я минута",
+        "faster": "Все ответы за 17 мин\nПоследний ответ · Вера, 17-я минута",
+        "score": "С первой попытки · 1 из 3\nВ списке ниже можно повторить задание. Счёт и карьера не изменятся.\n1\nОдин вопрос\nПервая попытка с ошибкой\nПовторить расспрос\nСравните обе версии. Иногда один ответ ослабляет только одну из них.\n✓\nСнимок\nПолучилось\n3\nОчередь\nПервая попытка с ошибкой\nПолучилось на тренировке"
+      },
+      "playback": {
+        "frames": 983040,
+        "rate": 24000,
+        "context": "running",
+        "log": [
+          {
+            "ms": 7928,
+            "frame": 59392,
+            "file": "music-menu.ac9abf45f513e5333aa99bbf754ef341.mp3",
+            "event": "playing",
+            "gain": 0.301
+          },
+          {
+            "ms": 13694,
+            "frame": 192512,
+            "file": "music-menu.ac9abf45f513e5333aa99bbf754ef341.mp3",
+            "event": "pause",
+            "gain": 0
+          },
+          {
+            "ms": 14992,
+            "frame": 225280,
+            "file": "ready.5eb1316d487332b5129af3cd3eb9ecf5.wav",
+            "event": "playing",
+            "gain": 0.2065
+          },
+          {
+            "ms": 15674,
+            "frame": 241664,
+            "file": "ready.5eb1316d487332b5129af3cd3eb9ecf5.wav",
+            "event": "pause",
+            "gain": 0.2065
+          },
+          {
+            "ms": 15674,
+            "frame": 241664,
+            "file": "ready.5eb1316d487332b5129af3cd3eb9ecf5.wav",
+            "event": "ended",
+            "gain": 0.2065
+          },
+          {
+            "ms": 16116,
+            "frame": 251904,
+            "file": "ready.5eb1316d487332b5129af3cd3eb9ecf5.wav",
+            "event": "playing",
+            "gain": 0.59
+          },
+          {
+            "ms": 16746,
+            "frame": 266240,
+            "file": "ready.5eb1316d487332b5129af3cd3eb9ecf5.wav",
+            "event": "pause",
+            "gain": 0.59
+          },
+          {
+            "ms": 16746,
+            "frame": 266240,
+            "file": "ready.5eb1316d487332b5129af3cd3eb9ecf5.wav",
+            "event": "ended",
+            "gain": 0.59
+          },
+          {
+            "ms": 18511,
+            "frame": 307200,
+            "file": "music-menu.ac9abf45f513e5333aa99bbf754ef341.mp3",
+            "event": "playing",
+            "gain": 0.301
+          },
+          {
+            "ms": 19086,
+            "frame": 321536,
+            "file": "ready.5eb1316d487332b5129af3cd3eb9ecf5.wav",
+            "event": "playing",
+            "gain": 0.59
+          },
+          {
+            "ms": 19752,
+            "frame": 337920,
+            "file": "ready.5eb1316d487332b5129af3cd3eb9ecf5.wav",
+            "event": "pause",
+            "gain": 0.59
+          },
+          {
+            "ms": 19752,
+            "frame": 337920,
+            "file": "ready.5eb1316d487332b5129af3cd3eb9ecf5.wav",
+            "event": "ended",
+            "gain": 0.59
+          },
+          {
+            "ms": 21167,
+            "frame": 370688,
+            "file": "music-menu.ac9abf45f513e5333aa99bbf754ef341.mp3",
+            "event": "playing",
+            "gain": 0.20300101801174997
+          },
+          {
+            "ms": 21167,
+            "frame": 370688,
+            "file": "music-briefing.14e2b717b73f2a9a3c561c8be0ffc6eb.mp3",
+            "event": "playing",
+            "gain": 0.07955856132885616
+          },
+          {
+            "ms": 21791,
+            "frame": 385024,
+            "file": "music-menu.ac9abf45f513e5333aa99bbf754ef341.mp3",
+            "event": "pause",
+            "gain": 0
+          },
+          {
+            "ms": 23641,
+            "frame": 428032,
+            "file": "page.d11d0ff87af88b670eab958cd24196e7.wav",
+            "event": "playing",
+            "gain": 0.67
+          },
+          {
+            "ms": 24039,
+            "frame": 438272,
+            "file": "page.d11d0ff87af88b670eab958cd24196e7.wav",
+            "event": "pause",
+            "gain": 0.67
+          },
+          {
+            "ms": 24039,
+            "frame": 438272,
+            "file": "page.d11d0ff87af88b670eab958cd24196e7.wav",
+            "event": "ended",
+            "gain": 0.67
+          },
+          {
+            "ms": 24799,
+            "frame": 454656,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "playing",
+            "gain": 0.54
+          },
+          {
+            "ms": 25214,
+            "frame": 464896,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "pause",
+            "gain": 0.54
+          },
+          {
+            "ms": 25214,
+            "frame": 464896,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "ended",
+            "gain": 0.54
+          },
+          {
+            "ms": 30324,
+            "frame": 550912,
+            "file": "tap.32f175e51fb2bcd78d2ad07719aad9b9.wav",
+            "event": "playing",
+            "gain": 0.55
+          },
+          {
+            "ms": 30428,
+            "frame": 555008,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "playing",
+            "gain": 0.54
+          },
+          {
+            "ms": 30500,
+            "frame": 555008,
+            "file": "tap.32f175e51fb2bcd78d2ad07719aad9b9.wav",
+            "event": "pause",
+            "gain": 0.55
+          },
+          {
+            "ms": 30500,
+            "frame": 555008,
+            "file": "tap.32f175e51fb2bcd78d2ad07719aad9b9.wav",
+            "event": "ended",
+            "gain": 0.55
+          },
+          {
+            "ms": 30808,
+            "frame": 563200,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "pause",
+            "gain": 0.54
+          },
+          {
+            "ms": 30809,
+            "frame": 563200,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "ended",
+            "gain": 0.54
+          },
+          {
+            "ms": 31979,
+            "frame": 591872,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "playing",
+            "gain": 0.78
+          },
+          {
+            "ms": 32485,
+            "frame": 602112,
+            "file": "tap.32f175e51fb2bcd78d2ad07719aad9b9.wav",
+            "event": "playing",
+            "gain": 0.55
+          },
+          {
+            "ms": 32555,
+            "frame": 604160,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "pause",
+            "gain": 0.78
+          },
+          {
+            "ms": 32555,
+            "frame": 604160,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "ended",
+            "gain": 0.78
+          },
+          {
+            "ms": 32654,
+            "frame": 606208,
+            "file": "tap.32f175e51fb2bcd78d2ad07719aad9b9.wav",
+            "event": "pause",
+            "gain": 0.55
+          },
+          {
+            "ms": 32654,
+            "frame": 606208,
+            "file": "tap.32f175e51fb2bcd78d2ad07719aad9b9.wav",
+            "event": "ended",
+            "gain": 0.55
+          },
+          {
+            "ms": 33018,
+            "frame": 616448,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "playing",
+            "gain": 0.78
+          },
+          {
+            "ms": 33579,
+            "frame": 628736,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "pause",
+            "gain": 0.78
+          },
+          {
+            "ms": 33579,
+            "frame": 628736,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "ended",
+            "gain": 0.78
+          },
+          {
+            "ms": 33702,
+            "frame": 632832,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "playing",
+            "gain": 0.78
+          },
+          {
+            "ms": 34293,
+            "frame": 645120,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "pause",
+            "gain": 0.78
+          },
+          {
+            "ms": 34293,
+            "frame": 645120,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "ended",
+            "gain": 0.78
+          },
+          {
+            "ms": 34454,
+            "frame": 649216,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "playing",
+            "gain": 0.78
+          },
+          {
+            "ms": 35027,
+            "frame": 663552,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "pause",
+            "gain": 0.78
+          },
+          {
+            "ms": 35027,
+            "frame": 663552,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "ended",
+            "gain": 0.78
+          },
+          {
+            "ms": 35310,
+            "frame": 669696,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "playing",
+            "gain": 0.54
+          },
+          {
+            "ms": 35684,
+            "frame": 679936,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "pause",
+            "gain": 0.54
+          },
+          {
+            "ms": 35684,
+            "frame": 679936,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "ended",
+            "gain": 0.54
+          },
+          {
+            "ms": 37303,
+            "frame": 716800,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "playing",
+            "gain": 0.78
+          },
+          {
+            "ms": 37874,
+            "frame": 731136,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "pause",
+            "gain": 0.78
+          },
+          {
+            "ms": 37874,
+            "frame": 731136,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "ended",
+            "gain": 0.78
+          },
+          {
+            "ms": 38028,
+            "frame": 733184,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "playing",
+            "gain": 0.78
+          },
+          {
+            "ms": 38553,
+            "frame": 747520,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "pause",
+            "gain": 0.78
+          },
+          {
+            "ms": 38553,
+            "frame": 747520,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "ended",
+            "gain": 0.78
+          },
+          {
+            "ms": 38720,
+            "frame": 751616,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "playing",
+            "gain": 0.78
+          },
+          {
+            "ms": 39287,
+            "frame": 763904,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "pause",
+            "gain": 0.78
+          },
+          {
+            "ms": 39287,
+            "frame": 763904,
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "event": "ended",
+            "gain": 0.78
+          },
+          {
+            "ms": 39388,
+            "frame": 765952,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "playing",
+            "gain": 0.54
+          },
+          {
+            "ms": 39761,
+            "frame": 776192,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "pause",
+            "gain": 0.54
+          },
+          {
+            "ms": 39761,
+            "frame": 776192,
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "event": "ended",
+            "gain": 0.54
+          },
+          {
+            "ms": 41353,
+            "frame": 811008,
+            "file": "music-menu.ac9abf45f513e5333aa99bbf754ef341.mp3",
+            "event": "playing",
+            "gain": 9.029396923647793e-9
+          },
+          {
+            "ms": 42356,
+            "frame": 835584,
+            "file": "music-briefing.14e2b717b73f2a9a3c561c8be0ffc6eb.mp3",
+            "event": "pause",
+            "gain": 0
+          },
+          {
+            "ms": 43320,
+            "frame": 860160,
+            "file": "music-shift.0e74325d72e0781752fb0006a346f478.mp3",
+            "event": "playing",
+            "gain": 0.015417472361489278
+          },
+          {
+            "ms": 45257,
+            "frame": 878592,
+            "file": "music-menu.ac9abf45f513e5333aa99bbf754ef341.mp3",
+            "event": "pause",
+            "gain": 0
+          },
+          {
+            "ms": 45400,
+            "frame": 909312,
+            "file": "ambient.a613a78ff47699a4b5649618bbbe0375.wav",
+            "event": "playing",
+            "gain": 0.00968512946531427
+          }
+        ],
+        "media": [
+          {
+            "file": "",
+            "duration": null,
+            "time": 0,
+            "gain": 0.301,
+            "paused": true,
+            "loop": true,
+            "ready": 0
+          },
+          {
+            "file": "",
+            "duration": null,
+            "time": 0,
+            "gain": 0.59,
+            "paused": true,
+            "loop": false,
+            "ready": 0
+          },
+          {
+            "file": "music-menu.ac9abf45f513e5333aa99bbf754ef341.mp3",
+            "duration": 121.55,
+            "time": 4.478667,
+            "gain": 0,
+            "paused": true,
+            "loop": true,
+            "ready": 4
+          },
+          {
+            "file": "music-briefing.14e2b717b73f2a9a3c561c8be0ffc6eb.mp3",
+            "duration": 84.825,
+            "time": 19.36,
+            "gain": 0,
+            "paused": true,
+            "loop": true,
+            "ready": 4
+          },
+          {
+            "file": "page.d11d0ff87af88b670eab958cd24196e7.wav",
+            "duration": 0.4,
+            "time": 0.4,
+            "gain": 0.67,
+            "paused": true,
+            "loop": false,
+            "ready": 4
+          },
+          {
+            "file": "stamp.3598cbcf355d58f86f3b7168930490ae.wav",
+            "duration": 0.402041,
+            "time": 0.402041,
+            "gain": 0.54,
+            "paused": true,
+            "loop": false,
+            "ready": 4
+          },
+          {
+            "file": "tap.32f175e51fb2bcd78d2ad07719aad9b9.wav",
+            "duration": 0.156009,
+            "time": 0.156009,
+            "gain": 0.55,
+            "paused": true,
+            "loop": false,
+            "ready": 4
+          },
+          {
+            "file": "tubes.b6c91d0374fc11d8dfb57b2c7040cb11.wav",
+            "duration": 0.578005,
+            "time": 0.578005,
+            "gain": 0.78,
+            "paused": true,
+            "loop": false,
+            "ready": 4
+          },
+          {
+            "file": "music-shift.0e74325d72e0781752fb0006a346f478.mp3",
+            "duration": 140,
+            "time": 5.186667,
+            "gain": 0.196,
+            "paused": false,
+            "loop": true,
+            "ready": 4
+          },
+          {
+            "file": "ambient.a613a78ff47699a4b5649618bbbe0375.wav",
+            "duration": 40,
+            "time": 3.117279,
+            "gain": 0.235,
+            "paused": false,
+            "loop": true,
+            "ready": 4
+          }
+        ]
+      }
+    },
+    {
+      "mute": true,
+      "clips": [
+        {
+          "file": "off-menu.wav",
+          "start": 0,
+          "end": 104448,
+          "peak": 0,
+          "rate": 24000,
+          "rms": 0
+        },
+        {
+          "file": "off-choice.wav",
+          "start": 178176,
+          "end": 231424,
+          "peak": 0,
+          "rate": 24000,
+          "rms": 0
+        },
+        {
+          "file": "off-picture.wav",
+          "start": 276480,
+          "end": 317440,
+          "peak": 0,
+          "rate": 24000,
+          "rms": 0
+        },
+        {
+          "file": "off-lab.wav",
+          "start": 329728,
+          "end": 430080,
+          "peak": 0,
+          "rate": 24000,
+          "rms": 0
+        },
+        {
+          "file": "off-retry.wav",
+          "start": 444416,
+          "end": 509952,
+          "peak": 0,
+          "rate": 24000,
+          "rms": 0
+        },
+        {
+          "file": "off-clinic.wav",
+          "start": 628736,
+          "end": 690176,
+          "peak": 0,
+          "rate": 24000,
+          "rms": 0
+        }
+      ],
+      "outcomes": {
+        "result": "Опоздание на 6 мин\nПоследний ответ · Борис, 23-я минута",
+        "faster": "Все ответы за 17 мин\nПоследний ответ · Вера, 17-я минута",
+        "score": "С первой попытки · 1 из 3\nВ списке ниже можно повторить задание. Счёт и карьера не изменятся.\n1\nОдин вопрос\nПервая попытка с ошибкой\nПовторить расспрос\nСравните обе версии. Иногда один ответ ослабляет только одну из них.\n✓\nСнимок\nПолучилось\n3\nОчередь\nПервая попытка с ошибкой\nПолучилось на тренировке"
+      },
+      "playback": {
+        "frames": 692224,
+        "rate": 24000,
+        "context": "running",
+        "log": [],
+        "media": []
+      }
+    }
+  ]
+}

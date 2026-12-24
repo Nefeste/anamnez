@@ -1,9 +1,9 @@
 {
   "platform": "android",
   "command": "npx expo export --platform android --max-workers 2 --dump-assetmap --output-dir <output> --clear",
-  "jsWeb": "7091f3e61dd795482795a6c397a93af22340050e0de905d45e04608c14583681",
-  "hermesSha256": "b50dfee7cdebdd2af9dd628d773ad671e3df5d4e6860d6d980807232f05ccb31",
-  "hermesBytes": 9052815,
+  "jsWeb": "16a941a640adbd196c2e84c0d28c87e9782fbe3e48da6fdf9529558b74eb83c0",
+  "hermesSha256": "4e529c93b6cdda67f3fdb47f266858bb86a6a02cf93621018c9a154ebfe80e5c",
+  "hermesBytes": 9052912,
   "assets": 43,
   "wav": 13,
   "mp3": 3,
