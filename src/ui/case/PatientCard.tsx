@@ -5,7 +5,7 @@
 // Общая для прототипа П4, смены, «Случая дня» и «Разобрать случай»: вид и действия приходят снаружи.
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { type LayoutChangeEvent, Pressable, View } from 'react-native';
+import { type LayoutChangeEvent, Pressable, ScrollView, View } from 'react-native';
 import { buzz, play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { StaffPortrait } from '@/render/look';
@@ -30,7 +30,8 @@ import { lineMark, lineText } from './marks';
 import type { ExamPlace } from './places';
 import { OrderPreview } from './OrderPreview';
 import { longestOf, partsOf, Referral } from './Referral';
-import { ResultPicture } from './ResultPicture';
+import { ReadyResult, ResultPicture } from './ResultPicture';
+import { readyLinks } from './ready';
 import { examSound } from './sounds';
 import { Questions, ReadReply, Talk } from './Talk';
 
@@ -130,6 +131,9 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   };
   const shown = (x: Strip) => hintStrips && !closedNow.includes(x);
   const [heard, setHeard] = useState<readonly string[]>();
+  const [openedResult, setOpenedResult] = useState<{ patient: number; row: string }>();
+  const openedGroup = openedResult?.patient === key ? v.groups.find(g => g.key === openedResult.row) : undefined;
+  const ready = readyLinks(v);
   // отмеченное в бланке направления, по порядку отметки, — у этого пациента; сделанное и недоступное — не в счёт
   const [marks, setMarks] = useState<{ patient: number; ids: string[] }>(() => ({ patient: key, ids: lastMarked.get(key) ?? [] }));
   const marked = (marks.patient === key ? marks.ids : lastMarked.get(key) ?? []).filter(id => !v.done.includes(id) && !v.unavailable[id]);
@@ -185,11 +189,11 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         if (!positions.length) return;
         const top = Math.min(...positions.map(r => r.y));
         const bottom = Math.max(...positions.map(r => r.y + r.height));
-        scroll.current?.center(cardY.current.list + top, bottom - top);
+        scroll.current?.center(cardY.current.list + top, bottom - top, true);
         return;
       }
       const r = rows.current.get(w.key);
-      if (r && !(w.skip && r.id === w.skip)) scroll.current?.center(cardY.current[r.card] + r.y, r.height);
+      if (r && !(w.skip && r.id === w.skip)) scroll.current?.center(cardY.current[r.card] + r.y, r.height, w.key === FIRST_FRESH || (r.card === 'list' && tab === 'order'));
     }, 40);
   };
   const follow = (k: string, ms = CENTER_MS, skip?: string, batch?: string[]) => {
@@ -326,14 +330,25 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         {/* за это время (смена): пришёл срочный, у больного в смотровой остановилось сердце — сразу, с любой вкладки */}
         {v.meanwhile.length > 0 && v.meanwhile !== heard ? (
           <View style={styles.meanwhile}>
-            <View style={styles.stripMain}>
-              {v.meanwhile.map((m, i) => (
-                <Text key={i} testID={`meanwhile-${i}`} style={styles.stripLine}>
-                  {i === 0 ? <Text style={styles.meanwhileLabel}>{`${t.meanwhile}: `}</Text> : null}
-                  {m}
-                </Text>
-              ))}
-            </View>
+            <ScrollView style={styles.messages} contentContainerStyle={styles.messageList} nestedScrollEnabled>
+              {v.meanwhile.map((m, i) => {
+                const group = ready[i];
+                return group ? (
+                  <Pressable key={group.key} testID={`ready-${group.exam}`}
+                    accessibilityRole="button" accessibilityLabel={m} accessibilityHint={T.choices.reportHint}
+                    style={({ pressed }) => [styles.openReport, pressed && styles.pressed]}
+                    onPress={() => setOpenedResult({ patient: key, row: group.key })}>
+                    <Text testID={`meanwhile-${i}`} style={[styles.stripLine, styles.subject]}>{m}</Text>
+                    <Text style={styles.openLabel}>{T.choices.reportOpen}</Text>
+                  </Pressable>
+                ) : (
+                  <Text key={i} testID={`meanwhile-${i}`} style={styles.stripLine}>
+                    {i === 0 ? <Text style={styles.meanwhileLabel}>{`${t.meanwhile}: `}</Text> : null}
+                    {m}
+                  </Text>
+                );
+              })}
+            </ScrollView>
             <CloseStrip testID="meanwhile-close" label={t.closeStrip(t.meanwhile)} onPress={() => setHeard(v.meanwhile)} />
           </View>
         ) : null}
@@ -529,6 +544,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         {bottom}
       </View>
 
+      {openedGroup && <ReadyResult group={openedGroup} close={() => setOpenedResult(undefined)} />}
       {waiting && showTimes && (
         <Sheet testID="pending-times" visible onClose={() => setShowTimes(false)} closeTitle={t.gotIt}>
           <H>{t.pendingDetails}</H>
@@ -675,6 +691,11 @@ const useStyles = makeStyles(t => ({
   stripClose: { alignSelf: 'center', width: touch, height: touch, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   stripCloseText: { fontSize: 23, lineHeight: 26, color: t.colors.muted },
   meanwhileLabel: { fontWeight: '700' },
+  messages: { flex: 1, maxHeight: touch * 3 },
+  messageList: { gap: space.xs, justifyContent: 'center', minHeight: touch },
+  openReport: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: space.s },
+  subject: { flex: 1, fontWeight: '700' },
+  openLabel: { fontSize: 14, fontWeight: '700', color: t.colors.accent },
   footer: { paddingHorizontal: space.l, paddingVertical: space.s, borderTopWidth: 1, borderTopColor: t.colors.edge, backgroundColor: t.colors.bg },
   strip: {
     flexDirection: 'row', alignItems: 'center', gap: space.s, paddingLeft: space.l, paddingRight: space.s, paddingVertical: space.xs + 2,

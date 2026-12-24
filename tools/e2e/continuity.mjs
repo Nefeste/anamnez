@@ -398,6 +398,134 @@ async function schedule() {
   await shot('retained');
 }
 
+async function clarify() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('exam-exam.ask_onset');
+  await tap('likely-open'); await tap('likely-ask-exam.ask_complaints');
+  assert.match(await words('likely-unclear'), /отрицает кашель.*не учитываются/);
+  await tap('likely-proof');
+  const same = await words('likely-conflict');
+  assert.match(same, /Когда и как всё началось.*всего несколько дней.*четвёртую неделю.*Кашель, насморк.*Кашля нет/);
+  assert.match(same, /одно значение/);
+  await shot('one');
+  await tap('likely-sheet-close');
+  await tap('tab-examine'); await tap('body-whole'); await tap('exam-exam.general_exam');
+  await tap('likely-open'); await tap('likely-ask-exam.ask_abdomen'); await tap('likely-sheet-close');
+  // На маленьком экране прежний лист осмотра занимает всё свободное место.
+  // Закрываем его видимой кнопкой, как при выборе другой области тела.
+  await tap('tab-examine'); await tap('body-close');
+  await tap('body-belly'); await tap('exam-exam.abdomen_palpation');
+  await tap('tab-order'); await order('us_abdomen', 'УЗИ брюшной');
+  await tap('order-send');
+  await tap('tab-ask'); await tap('exam-exam.ask_general');
+  await tap('tab-examine'); await tap('body-close'); await tap('body-bedside'); await tap('exam-exam.glucometer');
+  await tap('visit-wait', 800);
+  assert.match(await words('visit-clock'), /08:39.*1 ?350/);
+  await shot('notice');
+  await tap('ready-exam.us_abdomen', 1100);
+  assert.match(await words('viewer'), /УЗИ брюшной полости/);
+  await shot('image'); await tap('viewer-close');
+  assert.match(await words('body-panel'), /Глюкометр/);
+  await tap('likely-open'); await tap('likely-ask-exam.ask_urinary'); await tap('likely-sheet-close');
+  await tap('exam-exam.ask_back'); await tap('more-exam.ask_back');
+  const mixed = await words('reply-conflict');
+  assert.match(mixed, /Общий признак.*отдельно.*учитываются оба ответа/);
+  assert.match(mixed, /Общий вопрос.*нижней части спины · нет.*Уточнение.*Боль в поясничной области с обеих сторон/i);
+  assert.match(mixed, /своя точность/);
+  assert.doesNotMatch(mixed, /этой партии|спорные фразы не учитываются/i);
+  await shot('both');
+  await tap('reply-sheet-close'); await tap('talk-compare');
+  const button = p.locator('[data-testid^="history-"][data-testid$="-proof"]:visible').first();
+  await button.tap(); await wait(470);
+  assert.match(await words('talk-history'), /своя точность/);
+  await shot('evidence'); await tap('talk-history-close');
+  assert.match(await words('visit-clock'), /08:43.*1 ?350/);
+}
+
+async function reading() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('exam-exam.ask_general');
+  await tap('tab-order'); await tap('order-sec-lab');
+  await tap('exam-exam.hba1c'); await tap('exam-exam.glucose_lab');
+  await tap('order-send', 1250);
+  await show('stamp-exam.hba1c');
+  const panel = id('pane-order');
+  const follow = async (exam, name, action) => {
+    const timer = await panel.evaluateHandle((node, exam) => {
+      const data = { active: true, samples: [] };
+      let start;
+      const watch = time => {
+        if (!data.active) return;
+        const line = node.querySelector('[data-testid="done-exam.' + exam + '"]');
+        if (line?.innerText.includes('Новое')) {
+          start ??= time;
+          const p = node.getBoundingClientRect();
+          const r = line.getBoundingClientRect();
+          data.samples.push([Math.round(time - start), r.top, r.bottom, p.top, p.bottom, node.scrollTop]);
+        }
+        requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+      return data;
+    }, exam);
+    await id(action).tap();
+    await id('done-exam.' + exam).getByText('Новое', { exact: true }).waitFor({ state: 'visible' });
+    await shot(name + '-first'); await wait(1300); await shot(name + '-last');
+    const samples = await timer.evaluate(o => { o.active = false; return o.samples; });
+    await timer.dispose();
+    log.samples[name] = samples;
+    assert(samples.length > 1);
+    return samples;
+  };
+  // Результат скрыт. Возврат должен показать его автоматически.
+  await panel.evaluate(el => el.scrollTo(0, 0));
+  await wait(450);
+  const jump = await follow('glucose_lab', 'hidden', 'visit-wait');
+  const [, top, bottom, pt, pb] = jump.at(-1);
+  assert(top >= pt - 1 && top < pb - 32 && bottom > pt + 32, 'скрытый результат не показан');
+  // Второй штамп уже виден. Оставляем его у верхнего края, как у игрока.
+  await panel.evaluate(el => {
+    const r = el.querySelector('[data-testid="done-exam.hba1c"]').getBoundingClientRect();
+    el.scrollTop += r.top - el.getBoundingClientRect().top - 30;
+  });
+  await wait(450);
+  const stayed = await follow('hba1c', 'reading', 'visit-wait');
+  const [, t, b, start, end] = stayed[0];
+  assert(t >= start - 1 && b <= end + 1, 'в начале строка должна быть видна');
+  const offset = stayed.map(row => row[1]);
+  const movement = Math.max(...offset) - Math.min(...offset);
+  log.readingMotion = movement;
+  assert(movement <= 1, 'движение видимой строки ' + movement);
+  const time = await words('visit-clock');
+  await tap('ready-exam.hba1c');
+  assert.match(await words('ready-sheet'), /Гликированный гемоглобин.*11,1/);
+  await shot('report'); await tap('ready-sheet-close');
+  assert.equal(await words('visit-clock'), time);
+  await tap('meanwhile-close'); assert.equal(await seen('ready-exam.hba1c'), 0);
+  // Переход из вкладки осмотра к пришедшему снимку и назад.
+  await order('us_abdomen', 'УЗИ брюшной');
+  await tap('order-send'); await tap('tab-examine');
+  await tap('body-bedside'); await tap('exam-exam.glucometer');
+  await tap('visit-wait', 1050);
+  await show('ready-exam.us_abdomen'); await shot('notification');
+  const original = [await words('visit-clock'), await words('body-panel')];
+  const position = await id('done-exam.glucometer').boundingBox();
+  await id('ready-exam.us_abdomen').tap();
+  await show('viewer-close'); await wait(1200);
+  assert.match(await words('viewer'), /УЗИ брюшной полости/);
+  await shot('open');
+  await p.goBack({ timeout: 12000 });
+  await id('viewer-close').waitFor({ state: 'hidden' });
+  await wait(640); await shot('return');
+  assert.deepEqual([await words('visit-clock'), await words('body-panel')], original);
+  const restored = await id('done-exam.glucometer').boundingBox();
+  assert(Math.abs(restored.y - position.y) <= 1, 'потеряно место осмотра');
+  await tap('ready-exam.us_abdomen'); await tap('viewer-close');
+  await tap('meanwhile-close');
+  assert.equal(await seen('ready-exam.us_abdomen'), 0);
+  assert.equal(await words('visit-clock'), original[0]);
+}
+
 async function calendar() {
   await tap('menu-daily'); await tap('daily-' + date);
   await show('visit-clock');
@@ -554,7 +682,9 @@ async function film() {
 try {
   console.log(fingerprint);
   await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2'); await tap('doctor-submit');
-  if (process.argv.includes('--schedule')) await schedule();
+  if (process.argv.includes('--clarify')) await clarify();
+  else if (process.argv.includes('--reading')) await reading();
+  else if (process.argv.includes('--schedule')) await schedule();
   else if (process.argv.includes('--review')) await review();
   else if (process.argv.includes('--dialogue')) await dialogue();
   else {

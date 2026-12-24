@@ -9,6 +9,7 @@ import { AWARD_ICON } from './iconShapes';
 import type { ItemIcon } from './itemIcons';
 import { RowIcon, type RowState } from './RowIcon';
 import { Text } from './text';
+import { alreadyVisible } from './position';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeStyles, space, touch, useTheme } from './theme';
 
@@ -18,7 +19,7 @@ import { makeStyles, space, touch, useTheme } from './theme';
  * листает сам.
  */
 export interface ScreenScroll {
-  center: (y: number, height: number) => void;
+  center: (y: number, height: number, preserveVisible?: boolean) => void;
 }
 
 /** Место листа — посередине видимой части; выше видимой высоты — к верху. */
@@ -71,7 +72,13 @@ export function Pane({ children, startAt, onScrollY, scrollRef, onDrag, testID }
   const box = useRef(0);
   // на прежнее место — один раз, когда лист разложился
   const placed = useRef(false);
-  useImperativeHandle(scrollRef, () => ({ center: (y, height) => centerIn(view.current, box.current, y, height) }), []);
+  const offset = useRef(0);
+  useImperativeHandle(scrollRef, () => ({
+    center: (y, height, preserveVisible) => {
+      if (preserveVisible && alreadyVisible(offset.current, box.current, y, height)) return;
+      centerIn(view.current, box.current, y, height);
+    },
+  }), []);
   return (
     <ScrollView ref={view} testID={testID} style={styles.fill} contentContainerStyle={styles.content}
       onLayout={e => { box.current = e.nativeEvent.layout.height; }}
@@ -82,7 +89,10 @@ export function Pane({ children, startAt, onScrollY, scrollRef, onDrag, testID }
         if (y === Infinity) view.current?.scrollToEnd({ animated: false });
         else if (y > 0) view.current?.scrollTo({ y, animated: false });
       }}
-      onScroll={e => onScrollY?.(e.nativeEvent.contentOffset.y)} scrollEventThrottle={100} onScrollBeginDrag={onDrag}>
+      onScroll={e => {
+        offset.current = e.nativeEvent.contentOffset.y;
+        onScrollY?.(offset.current);
+      }} scrollEventThrottle={32} onScrollBeginDrag={onDrag}>
       {children}
     </ScrollView>
   );

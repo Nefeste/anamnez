@@ -23,9 +23,11 @@ import { recordBoneXray } from '@/render/xray/bones';
 import { recordChestXray, XRAY_ASPECT } from '@/render/xray/chest';
 import { XrayAbdomen } from '@/render/XrayAbdomen';
 import { XrayBone } from '@/render/XrayBone';
-import { abdomenFindingsOf, chestFindingsOf, type ImageMark, type Line, type ResultImage } from '@/state/caseView';
+import { abdomenFindingsOf, chestFindingsOf, type ImageMark, type Line, type ResultGroup, type ResultImage } from '@/state/caseView';
 import { space } from '@/ui/theme';
-import { CaseImagesContext } from './caseImages';
+import { type CaseImages, CaseImagesContext } from './caseImages';
+import { H, P, Sheet } from '@/ui/components';
+import { useViewerBack } from './viewerBack';
 import { ImageViewer, MarksOverlay, type ViewerPicture, ZoomBadge } from './ImageViewer';
 
 /** Что рисует УЗИ по результату: вид и что нашли; вены ноги — линейным датчиком (часть 33а). */
@@ -71,6 +73,32 @@ export function viewerOf(image: ResultImage): ViewerPicture | undefined {
  * `marks` — где на снимке находки (spec 2026-11-xray-marks); `overlay` — контуры видны и на самом снимке в строке: в
  * разборе.
  */
+// Просмотр из уведомления не меняет открытую вкладку, положение прокрутки или шаг.
+// Для снимка используем то же задание и состояние разметки, что и в самой карте.
+function viewerMarks(marks: readonly ImageMark[] | undefined, how: CaseImages) {
+  return marks && marks.length > 0
+    ? { marks, mode: how.mode, looked: how.looked, ...(how.look ? { onLook: how.look } : {}) }
+    : undefined;
+}
+
+export function ReadyResult({ group, close }: { group: ResultGroup; close: () => void }) {
+  const how = useContext(CaseImagesContext);
+  const viewer = useMemo(() => group.image && viewerOf(group.image), [group.image]);
+  useViewerBack(!viewer, close);
+  if (viewer) return (
+    <ImageViewer visible onClose={close} title={group.name} picture={viewer} lines={group.lines}
+      marks={viewerMarks(group.marks, how)} />
+  );
+  return (
+    <Sheet testID="ready-sheet" visible onClose={close} closeTitle={T.spikes.patient.gotIt}>
+      <H>{T.spikes.patient.pendingAt(group.at, group.name)}</H>
+      {group.image && <ResultPicture image={group.image} title={group.name} lines={group.lines} />}
+      {group.lines.map((l, i) => <P key={i}>{T.choices.measurement(l.text)}</P>)}
+      {!group.lines.length && !group.image && <P>{T.choices.reportEmpty}</P>}
+    </Sheet>
+  );
+}
+
 export function ResultPicture({ image, title, lines, marks, overlay }: {
   image: ResultImage; title: string; lines: readonly Line[]; marks?: readonly ImageMark[]; overlay?: boolean;
 }) {
@@ -94,7 +122,7 @@ export function ResultPicture({ image, title, lines, marks, overlay }: {
         <ZoomBadge />
       </Pressable>
       <ImageViewer visible={open} onClose={() => setOpen(false)} title={title} picture={viewer} lines={lines}
-        marks={marks && marks.length > 0 ? { marks, mode: how.mode, looked: how.looked, ...(how.look ? { onLook: how.look } : {}) } : undefined} />
+        marks={viewerMarks(marks, how)} />
     </>
   );
 }

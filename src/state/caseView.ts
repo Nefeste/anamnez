@@ -111,6 +111,8 @@ export interface ResultGroup {
   unclear?: string;
   /** Слова из расспроса, исключённые из расчёта. Не входят в lines или results. */
   conflict?: Line[];
+  /** Сопоставление общего и частного вопросов. Только по уже полученным репликам. */
+  paired?: { general: Line; details: Line[] }[];
   image?: ResultImage;
   /** где на снимке то, что нашёл рентгенолог (spec 2026-11-xray-marks): у рентгена груди, живота и костей */
   marks?: ImageMark[];
@@ -1189,9 +1191,9 @@ export function replyContext(known: readonly Pick<Observation, 'f' | 'shown'>[])
   };
   const confirmed = (f: string) => known.some(x => x.f === f && x.shown);
   return {
-    uncertain, conflicts,
+    uncertain, conflicts, qualifications,
     caution(rows: readonly Pick<Observation, 'f' | 'shown'>[]) {
-      const names = qualifications(rows).map(id => lowerFirst(db.findings[id].name.ru));
+      const names = qualifications(rows).map(id => db.findings[id].name.ru);
       return names.length ? T.spikes.talk.inconsistent(names.join('», «')) : undefined;
     },
     visible(o: Pick<Observation, 'f' | 'shown'>) {
@@ -1273,10 +1275,19 @@ export function makeCaseView(c: CaseInput): VisitView {
         const duration = reply.uncertain && a.obs.some(o => reply.uncertain?.has(o.f))
           ? (reply.uncertain.has('sym.cough') ? T.spikes.talk.coughUnclear : T.spikes.talk.durationUnclear) : undefined;
         const unclear = [duration, reply.caution(a.obs)].filter(Boolean).join(' ');
+        const paired = reply.qualifications(a.obs).flatMap(f => {
+          const no = obs.find(o => o.f === f && !o.shown);
+          const details = obs.filter(o => o.shown && reply.conflicts.get(f)?.has(o.f)).map(line);
+          if (!no || !details.length) return [];
+          // Название проверяемого признака с ответом «нет» не выдаём
+          // за действительное отсутствие признака в карте.
+          return [{ general: { f, shown: false, exam: no.exam, text: db.findings[f].name.ru }, details }];
+        });
         const marks = image ? marksOf(a.exam, image, lines) : [];
         return {
           key: `${i}:${a.exam}`, exam: a.exam, name: a.card ? T.challenges.fromCard(resultName(a.exam)) : resultName(a.exam, a.repeat), at: hhmm(a.at),
           ...(duration && conflict.length >= 2 ? { conflict } : {}),
+          ...(paired.length ? { paired } : {}),
           fresh: c.step > 0 && a.step === c.step, lines, ...(unclear ? { unclear } : {}), ...(image ? { image } : {}), ...(marks.length > 0 ? { marks } : {}),
           ...(a.card ? { card: true as const } : {}),
         };

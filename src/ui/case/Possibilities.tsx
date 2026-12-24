@@ -10,6 +10,7 @@ import { type Hint, type Lead, highlighted, openQuestions, replyEvidence, shiftO
 import { Button, H, P, Sheet } from '@/ui/components';
 import { Text } from '@/ui/text';
 import { makeStyles, space, touch } from '@/ui/theme';
+import { AnswerNotes } from './AnswerNotes';
 import { joinSaid, replyOf } from './reply';
 
 const t = T.spikes.patient;
@@ -76,8 +77,8 @@ export function Possibilities({ v, ask, board, remember }: {
           {picked && (
             <View testID="likely-reply" style={styles.fact}>
               <Text style={styles.caption}>{T.spikes.talk.questions[picked.exam]}</Text>
-              {result?.unclear && <P testID="likely-unclear">{result.unclear}</P>}
               {result && <P testID="likely-answer">{joinSaid(words.map(l => l.text)).join(' ') || labels.outside}</P>}
+              {result?.unclear && <AnswerNotes key={result.key} group={result} prefix="likely" compact />}
             </View>
           )}
           <View style={styles.box}>
