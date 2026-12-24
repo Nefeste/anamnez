@@ -7,6 +7,7 @@ import { router, Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import type { Difficulty, Mode } from '@/engine/shift/types';
 import { T } from '@/i18n';
+import { useBriefingHint } from '@/state/briefingSession';
 import { dailyMenuHint, useDailyStarted } from '@/state/daily';
 import { useProfile } from '@/state/profile';
 import { type GameSummary, loadShift, sandboxLock, savedGames, startShift } from '@/state/session';
@@ -22,6 +23,7 @@ export default function QuickGame() {
   // песочница открывается после главы 2 — по достижениям профиля
   const p = useProfile();
   const begun = useDailyStarted();
+  const training = useBriefingHint();
   useFocusEffect(
     useCallback(() => {
       let live = true;
@@ -65,6 +67,7 @@ export default function QuickGame() {
   return (
     <Screen>
       <Stack.Screen options={{ title: T.campaign.quick }} />
+      <Button testID="quick-briefing" title={T.briefing.title} hint={training} kind="plain" onPress={() => router.push('/briefing')} />
       <Button
         testID="menu-shift"
         title={t.practice}

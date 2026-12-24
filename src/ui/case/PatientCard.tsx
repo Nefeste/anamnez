@@ -25,13 +25,14 @@ import { Dangers, dangerLine } from './Dangers';
 import { Differential } from './Differential';
 import { BodyMap, PlacePanel } from './Examine';
 import { FirstMeasures } from './FirstMeasures';
+import { Possibilities } from './Possibilities';
 import { CaseImagesContext } from './caseImages';
 import { lineMark, lineText } from './marks';
 import type { ExamPlace } from './places';
 import { longestOf, partsOf, Referral } from './Referral';
 import { ResultPicture } from './ResultPicture';
 import { examSound } from './sounds';
-import { Questions, Talk } from './Talk';
+import { Questions, ReadReply, Talk } from './Talk';
 
 /** Звук прибора или процедуры по обследованию (spec 2026-10-premium-polish); у расспроса и осмотра руками его нет. */
 function sound(exam: string) {
@@ -101,6 +102,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const [term, setTerm] = useState<TermInfo | null>(null);
   // что раскрыл игрок — у этого пациента; новый пациент начинается свёрнутым
   const [opened, setOpened] = useState<{ patient: number; keys: string[] }>({ patient: key, keys: [] });
+  const [selected, setSelected] = useState<{ patient: number; exam: string; ids: string[] }>();
   const openKeys = opened.patient === key ? opened.keys : [];
   const isOpen = (k: string) => openKeys.includes(k);
   const toggle = (k: string) => setOpened({ patient: key, keys: isOpen(k) ? openKeys.filter(x => x !== k) : [...openKeys, k] });
@@ -186,8 +188,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     cardY.current[card] = e.nativeEvent.layout.y;
     centerSoon();
   };
-  const placeRow = (k: string, card: Where, e: LayoutChangeEvent, id?: string) => {
-    const { y, height } = e.nativeEvent.layout;
+  const placeRow = (k: string, card: Where, { y, height }: { y: number; height: number }, id?: string) => {
     rows.current.set(k, { card, y, height, id });
     if (want.current?.key === k) centerSoon();
   };
@@ -277,12 +278,13 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     <CaseImagesContext.Provider value={images}>
     <Screen scroll={false}>
       <View style={styles.page}>
-        <Head v={v} readOnly={readOnly} open={isOpen('complaints')} onToggle={() => toggle('complaints')} explain={explain} />
+        <Head v={v} readOnly={readOnly} open={isOpen('complaints')} onToggle={() => toggle('complaints')} />
         {/* «Похоже на» — полосой под шапкой: видно с любой вкладки; в ряд — на «Карте» */}
         {v.hints.length > 0 && !v.decision && !readOnly && shown('likely') ? (
           <View testID="likely-strip" style={styles.likely}>
-            <Text style={styles.likelyLabel}>{t.likelyShort}</Text>
-            <Text numberOfLines={2} style={styles.likelyText}>{v.hints.map(h => `${h.name} — ${h.word ?? t.outOf10(h.outOf10)}`).join(' · ')}</Text>
+            <Possibilities key={key} v={v} ask={id => { setTab('ask'); doExam(id); }}
+              remember={(exam, ids) => setSelected({ patient: key, exam, ids })}
+              board={() => { setTab('card'); setPart('board'); }} />
             <CloseStrip testID="likely-close" label={t.closeStrip(t.likelyShort)} onPress={() => closeStrip('likely')} />
           </View>
         ) : null}
@@ -359,7 +361,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
                     {/* новые результаты — сверху, выделены и целиком; прежние — что нашли, остальное свёрнуто */}
                     {loud.map(g => (
                       <KnownGroup key={g.key} g={g} open={g.fresh || isOpen(g.key)} onToggle={() => toggle(g.key)} explain={explain}
-                        onLayout={g === firstFresh ? e => placeRow(FIRST_FRESH, 'known', e, g.key) : undefined} />
+                        onLayout={g === firstFresh ? e => placeRow(FIRST_FRESH, 'known', e.nativeEvent.layout, g.key) : undefined} />
                     ))}
                     {quiet.length > 0 && (
                       <Pressable testID="visit-quiet" accessibilityRole="button" aria-expanded={isOpen('quiet')} onPress={() => toggle('quiet')}
@@ -409,10 +411,10 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
             <View onLayout={e => placeCard('list', e)}>
               {/* «Нелюдимый врач» (часть 91): расспроса нет — что известно и откуда */}
               {v.challenges?.includes('mute') ? <P muted testID="challenge-ask-note">{T.challenges.askNote}</P> : null}
-              <Talk v={v} asks={new Set(groups.ask)} explain={explain} isOpen={isOpen} toggle={toggle}
-                onRow={(id, e) => {
-                  placeRow(`done:${id}`, 'list', e);
-                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', e, id);
+              <Talk key={key} v={v} asks={new Set(groups.ask)} selected={selected?.patient === key ? selected : undefined}
+                onRow={(id, box) => {
+                  placeRow(`done:${id}`, 'list', box);
+                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', box, id);
                 }} />
             </View>
           ) : tab === 'examine' ? (
@@ -424,8 +426,8 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               {v.challenges?.includes('rural') ? <P muted testID="challenge-order-note">{T.challenges.orderNote}</P> : null}
               <Referral v={v} ids={groups.order} focus={focus} marked={marked} onMark={mark} isOpen={isOpen} toggle={toggle} explain={explain}
                 onRow={(id, e) => {
-                  placeRow(`done:${id}`, 'list', e);
-                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', e, id);
+                  placeRow(`done:${id}`, 'list', e.nativeEvent.layout);
+                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', e.nativeEvent.layout, id);
                 }} />
             </View>
           )}
@@ -505,28 +507,46 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
  * 37) — строкой: срочное видно с любой вкладки. Жалобы — со слов пациента, в две строки; касание раскрывает их целиком,
  * а у раскрытых — справка о каждой.
  */
-function Head({ v, readOnly, open, onToggle, explain }: {
-  v: VisitView; readOnly?: { note: string; portrait?: StaffPortrait }; open: boolean; onToggle: () => void; explain: (info: TermInfo) => void;
+function Head({ v, readOnly, open, onToggle }: {
+  v: VisitView; readOnly?: { note: string; portrait?: StaffPortrait }; open: boolean; onToggle: () => void;
 }) {
   const styles = useStyles();
   const t = T.spikes.patient;
+  const identity = (
+    <View style={styles.row}>
+      <Portrait seed={v.portrait.key} sex={v.portrait.sex} age={v.portrait.age} size={48} />
+      <View style={styles.headText}>
+        <Text style={styles.title}>{v.title}</Text>
+        <Text style={styles.meta}>
+          {/* кем работает — с регистратуры (0.5.10) */}
+          {v.job ? <Text testID="visit-job">{v.job}</Text> : null}
+          {v.job ? ' · ' : null}
+          {/* «Скупой главврач» (часть 91): потрачено — из скольких */}
+          <Text testID="visit-clock" style={styles.mono}>
+            {`${v.clock} · ${t.spentShort(v.minutesSpent, v.budget ? T.challenges.budget(T.common.rub(v.money), T.common.rub(v.budget.of)) : T.common.rub(v.money))}`}
+          </Text>
+        </Text>
+      </View>
+    </View>
+  );
   return (
     <View style={styles.head}>
-      <View style={styles.row}>
-        <Portrait seed={v.portrait.key} sex={v.portrait.sex} age={v.portrait.age} size={48} />
-        <View style={styles.headText}>
-          <Text style={styles.title}>{v.title}</Text>
-          <Text style={styles.meta}>
-            {/* кем работает — с регистратуры (0.5.10) */}
-            {v.job ? <Text testID="visit-job">{v.job}</Text> : null}
-            {v.job ? ' · ' : null}
-            {/* «Скупой главврач» (часть 91): потрачено — из скольких */}
-            <Text testID="visit-clock" style={styles.mono}>
-              {`${v.clock} · ${t.spentShort(v.minutesSpent, v.budget ? T.challenges.budget(T.common.rub(v.money), T.common.rub(v.budget.of)) : T.common.rub(v.money))}`}
-            </Text>
-          </Text>
-        </View>
-      </View>
+      {v.complaints.length ? (
+        <Pressable testID="visit-complaints" accessibilityRole="button" aria-expanded={open} accessibilityHint={t.complaintsMore}
+          onPress={onToggle} style={({ pressed }) => [styles.patient, pressed && styles.pressed]}>
+          {identity}
+          <View style={styles.row}>
+            <Text numberOfLines={2} style={styles.said}>{v.complaints.map(c => `«${c.text}»`).join(' · ')}</Text>
+            <Text style={styles.toggle}>{`${t.complaints} ›`}</Text>
+          </View>
+        </Pressable>
+      ) : (
+        <>
+          {identity}
+          <Text testID="visit-checkup" style={styles.meta}>{t.checkup(v.portrait.sex === 'f')}</Text>
+        </>
+      )}
+      {open && v.complaints.length > 0 && <ReadReply complaints={v.complaints} close={onToggle} />}
       {/* срок по рекомендации, который ещё идёт, — справка: ЭКГ при боли в груди в первые 10 минут; сделанные — на «Карте» */}
       {v.targets?.map((x, i) => (x.done ? null : <Text key={i} testID={`visit-target-${i}`} style={styles.target}>{x.text}</Text>))}
       {/* приём ведёт нанятый врач — строкой во всю ширину, с его портретом (0.5.7) */}
@@ -538,24 +558,6 @@ function Head({ v, readOnly, open, onToggle, explain }: {
           </View>
         </View>
       ) : null}
-      {v.complaints.length === 0 ? <Text testID="visit-checkup" style={styles.meta}>{t.checkup(v.portrait.sex === 'f')}</Text>
-        : open ? (
-          <View style={styles.complaints}>
-            {v.complaints.map(c => (
-              <Pressable key={c.f} testID={`complaint-${c.f}`} accessibilityRole="button" onPress={() => explain(findingInfo(c.f))} style={({ pressed }) => pressed && styles.pressed}>
-                <Text style={styles.said}>{`«${c.text}»`}</Text>
-              </Pressable>
-            ))}
-            <Pressable testID="visit-complaints" accessibilityRole="button" aria-expanded onPress={onToggle} hitSlop={8}>
-              <Text style={styles.toggle}>{t.complaintsLess}</Text>
-            </Pressable>
-          </View>
-        ) : (
-          <Pressable testID="visit-complaints" accessibilityRole="button" aria-expanded={false} accessibilityHint={t.complaintsMore} onPress={onToggle}
-            style={({ pressed }) => pressed && styles.pressed}>
-            <Text numberOfLines={2} style={styles.said}>{v.complaints.map(c => `«${c.text}»`).join(' · ')}</Text>
-          </Pressable>
-        )}
     </View>
   );
 }
@@ -595,7 +597,7 @@ function KnownGroup({ g, open, onToggle, explain, onLayout }: {
 function CloseStrip({ testID, label, onPress }: { testID: string; label: string; onPress: () => void }) {
   const styles = useStyles();
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} hitSlop={14} onPress={onPress}
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       style={({ pressed }) => [styles.stripClose, pressed && styles.pressed]}>
       <Text style={styles.stripCloseText}>×</Text>
     </Pressable>
@@ -613,24 +615,23 @@ const useStyles = makeStyles(t => ({
   mono: { fontFamily: t.fonts.mono, color: t.shape.ruled ? t.colors.muted : t.colors.info },
   target: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: t.colors.ink },
   colleague: { flexDirection: 'row', gap: space.s, alignItems: 'center' },
-  complaints: { gap: 2 },
-  said: { fontFamily: t.fonts.title, fontStyle: 'italic', fontSize: 15, lineHeight: 20, color: t.colors.ink },
+  patient: { minHeight: touch, gap: space.xs },
+  said: { flex: 1, fontFamily: t.fonts.title, fontStyle: 'italic', fontSize: 15, lineHeight: 20, color: t.colors.ink },
   toggle: { fontSize: 13, lineHeight: 20, color: t.colors.accent, fontWeight: '700' },
   likely: {
-    flexDirection: 'row', gap: space.s, alignItems: 'baseline', paddingLeft: space.l, paddingRight: space.xs, paddingVertical: space.xs + 2,
+    flexDirection: 'row', gap: space.s, alignItems: 'center', paddingLeft: space.l, paddingRight: space.xs,
     backgroundColor: t.colors.accentSoft, borderBottomWidth: 1, borderBottomColor: t.colors.edge,
   },
-  likelyLabel: { fontSize: 13, fontWeight: '700', color: t.colors.accent },
   parts: { paddingHorizontal: space.l, paddingTop: space.s },
   likelyText: { flex: 1, fontSize: 13, lineHeight: 18, color: t.colors.ink },
   meanwhile: {
     flexDirection: 'row', alignItems: 'center', gap: space.s, paddingLeft: space.l, paddingRight: space.xs, paddingVertical: space.xs + 2,
     backgroundColor: t.colors.fresh, borderBottomWidth: 1, borderBottomColor: t.colors.freshLine,
   },
-  stripMain: { flex: 1, gap: 2 },
+  stripMain: { flex: 1, gap: 2, minHeight: touch, justifyContent: 'center' },
   // «×» полосы (часть 105): в строку высотой — полоса от него не растёт; касание с hitSlop — 56 × 48 dp (NFR-ACC-1)
-  stripClose: { alignSelf: 'center', width: 28, height: 20, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
-  stripCloseText: { fontSize: 18, lineHeight: 20, color: t.colors.muted },
+  stripClose: { alignSelf: 'center', width: touch, height: touch, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  stripCloseText: { fontSize: 23, lineHeight: 26, color: t.colors.muted },
   meanwhileLabel: { fontWeight: '700' },
   footer: { paddingHorizontal: space.l, paddingVertical: space.s, borderTopWidth: 1, borderTopColor: t.colors.edge, backgroundColor: t.colors.bg },
   strip: {

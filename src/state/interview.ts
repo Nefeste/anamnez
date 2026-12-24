@@ -1,0 +1,95 @@
+// Каждая карточка — две разные подсказки того же пациента. Отобраны по базе 88.
+// При обновлении базы проверяются обе ветви каждой карточки. Секрет диагноза не нужен.
+import { T } from '@/i18n';
+import { clueView } from './visit';
+
+type Clue = [string, string];
+// У записанной партии нельзя менять пациента и расположение вопросов.
+const questions = {
+  491: [['back', 'sym.pain_movement'], ['complaints', 'sym.chills']],
+  156: [['headache', 'sym.photophobia'], ['complaints', 'sym.myalgia']],
+  594: [['onset', 'sym.cough_long'], ['complaints', 'sym.dyspnea']],
+  128: [['chest_pain', 'sym.sweating'], ['general', 'sym.appetite_high']],
+  85: [['abdomen', 'sym.anorexia'], ['abdomen', 'sym.bloating']],
+  3: [['nose', 'sym.nasal_long'], ['onset', 'sym.abrupt_onset']],
+  506: [['general', 'sym.polyuria'], ['abdomen', 'sym.anorexia']],
+  117: [['general', 'sym.fatigue'], ['onset', 'sym.abrupt_onset']],
+  559: [['abdomen', 'sym.nausea'], ['back', 'sym.pain_movement']],
+  70: [['onset', 'sym.abrupt_onset'], ['complaints', 'sym.dyspnea']],
+  90: [['complaints', 'sym.chills'], ['general', 'sym.fatigue']],
+  39: [['nose', 'sym.purulent_nasal'], ['nose', 'sym.anosmia']],
+  44: [['complaints', 'sym.rhinorrhea'], ['complaints', 'sym.myalgia']],
+  356: [['abdomen', 'sym.anorexia'], ['general', 'sym.fatigue']],
+  29: [['back', 'sym.sciatica'], ['complaints', 'sym.headache']],
+  72: [['nose', 'sym.double_worsening'], ['nose', 'sym.nasal_congestion']],
+  473: [['complaints', 'sym.rhinorrhea'], ['nose', 'sym.nasal_long']],
+  13: [['back', 'sym.pain_movement'], ['back', 'sym.sciatica']],
+  2: [['abdomen', 'sym.nausea'], ['general', 'sym.fatigue']],
+  184: [['complaints', 'sym.headache'], ['abdomen', 'sym.nausea']],
+  221: [['complaints', 'sym.chills'], ['complaints', 'sym.headache']],
+  126: [['general', 'sym.fatigue'], ['abdomen', 'sym.nausea']],
+  503: [['nose', 'sym.purulent_nasal'], ['nose', 'sym.double_worsening']],
+  563: [['nose', 'sym.anosmia'], ['complaints', 'sym.dyspnea']],
+} satisfies Record<number, [Clue, Clue]>;
+
+const decks = {
+  initial: [491, 156, 594, 128, 85, 3, 506, 117, 559, 70, 90, 39, 44, 356, 29, 72],
+  // Иногда второй факт помогает той же версии, но с другой силой. Чередуем
+  // такие задачи с прежними. Выбор противоположной кнопки срабатывает не всегда.
+  mixed: [
+    491, 156, 473, 128, 90, 184, 70, 506, 3, 126, 85, 503,
+    44, 559, 563, 117, 13, 356, 72, 221, 39, 594, 29, 2,
+  ],
+} as const;
+
+export type InterviewDeck = keyof typeof decks;
+export const interviewCount = decks.mixed.length;
+
+export type Path = 0 | 1;
+export const otherPath = (n: Path) => n === 0 ? 1 : 0;
+
+export function interview(number: number, topic?: Path, guess?: Path, deck: InterviewDeck = 'mixed') {
+  const seeds = decks[deck];
+  const pass = Math.floor(number / seeds.length);
+  const seed = seeds[number % seeds.length];
+  const [left, right] = questions[seed];
+  const { title, portrait, complaints, hints } = clueView(seed);
+  const pair = hints.slice(0, 2);
+  // После полного круга меняются местами вопросы, ещё через круг и сами версии.
+  const flip = deck === 'mixed' && Math.floor(pass / 2) % 2 === 1;
+  if ((number % 3 === 1) !== flip) pair.reverse();
+  const order = pass % 2 === 0 ? [left, right] : [right, left];
+  const topics = order.map(([exam, finding]) => ({
+    id: 'exam.ask_' + exam, finding, question: T.briefing.questions[finding],
+  }));
+  const intro = complaints.map(c => c.text);
+  // На первой карточке два соседних высказывания про одно место читаются как два разных признака.
+  if (seed === 491 && complaints[0]?.f === 'sym.back_pain' && complaints[1]?.f === 'sym.flank_pain') {
+    intro.splice(0, 2, T.briefing.firstBack);
+  }
+  const patient = { title, portrait, complaints: intro, pair, topics };
+  if (topic === undefined) return { ...patient, reply: undefined, review: undefined };
+  const { id, question, finding } = topics[topic];
+  const { results, differential } = clueView(seed, { exam: id, finding, pair: pair.map(h => h.id) });
+  const reply = { question, answer: results.map(l => l.text).join('. ') };
+  if (guess === undefined) return { ...patient, reply, review: undefined };
+  const moves = pair.map(h => {
+    const post = differential.find(d => d.id === h.id)!;
+    const after = post.outOf10 ?? h.outOf10;
+    return { name: h.name, before: h.outOf10, after, delta: after - h.outOf10, post };
+  });
+  const winner: Path = moves[0].delta > moves[1].delta ? 0 : 1;
+  const rival = otherPath(winner);
+  const evidence = moves[winner].post.pro.find(e => e.f === finding);
+  const against = moves[rival].delta < 0 ? moves[rival].post.con.find(e => e.f === finding) : undefined;
+  const scored = moves[winner].delta > 0 && moves[rival].delta <= 0 && !!(evidence || against);
+  const review = {
+    correct: scored ? guess === winner : undefined, winner, guess,
+    values: moves.map(({ name, before, after }) => ({ name, before, after })),
+    evidence: evidence ? { name: moves[winner].name, text: evidence.text } : undefined,
+    against: against ? { name: moves[rival].name, text: against.text } : undefined,
+  };
+  return { ...patient, reply, review };
+}
+
+export type InterviewReview = NonNullable<ReturnType<typeof interview>['review']>;

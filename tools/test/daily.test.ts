@@ -9,6 +9,7 @@ import {
   forgetDaily, loadDaily, openDaily, sanitizeDaily, seasonOfDay, setDailyStore, subscribeDailyStarted,
 } from '../../src/state/daily';
 import { achievementsBy, DAILY_KEEP, dailyKey, forgetProfile, loadProfile, PROFILE_SLOT, profile, profileSaved, recordDaily, sanitizeProfile, setProfileStore } from '../../src/state/profile';
+import { playedDays } from '../../src/state/profileView';
 import { memoryStore, saveSlot } from '../../src/state/saves';
 
 let store = memoryStore();
@@ -59,6 +60,10 @@ describe('случай дня: первая попытка', () => {
     const rec = profile().daily['2026-09-28'];
     expect(rec).toMatchObject({ base: db.contentVersion, verdict: dailyView().decision!.verdict, grade: dailyView().decision!.overall });
     expect(dailyView().firstTry).toBeUndefined();
+    expect(profile().stats.cases).toBe(0);
+    expect(profile().archive).toEqual([]);
+    expect(profile().achievements.daily).toBe(1);
+    expect(playedDays(profile())).toBe(1);
     const today = dailyRows(profile().daily, new Date(2026, 8, 28))[0];
     expect([today.title, today.played, today.hint.startsWith('Сыгран: ')]).toEqual(['Сегодня', true, true]);
     openDaily('2026-09-28');
@@ -70,6 +75,9 @@ describe('случай дня: первая попытка', () => {
     forgetProfile();
     await loadProfile();
     expect(profile().daily['2026-09-28']).toEqual(rec);
+    expect(profile().stats.cases).toBe(0);
+    expect(profile().archive).toEqual([]);
+    expect(profile().achievements.daily).toBe(1);
   });
 
   test('«семь случаев дня» — любые семь, не подряд; строка — на итоге седьмого', async () => {
@@ -98,9 +106,11 @@ describe('случай дня: первая попытка', () => {
     } }, 1, 'x');
     await loadProfile();
     expect(Object.keys(profile().daily)).toEqual(['2026-09-27']);
+    expect(playedDays(profile())).toBe(1);
     expect(dailyRows(profile().daily, new Date(2026, 8, 28))[1].hint).toBe('Сыгран: A · верно · база 3');
     for (let i = 0; i < DAILY_KEEP + 5; i++) recordDaily(dayOf(new Date(2026, 5, 1 + i)), { verdict: 'wrong', grade: 'D', base: 14 });
     expect(Object.keys(profile().daily).length).toBe(DAILY_KEEP);
+    expect(playedDays(profile())).toBeGreaterThan(DAILY_KEEP);
     expect(sanitizeProfile({ daily: 'мусор' }).daily).toEqual({});
   });
 });

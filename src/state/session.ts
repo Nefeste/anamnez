@@ -2609,7 +2609,7 @@ function decisionFor(meta: ReviewMeta, p: ShiftPatient, arrived: Arrival[], know
     score: { ...c.grades, notes: c.notes }, review, ...(c.targets ? { targets: c.targets } : {}),
     ...(c.arrest ? { arrest: true } : {}),
   });
-  const out = known ? d : { ...d, outcome: T.shift.outcomeLater };
+  const out = known ? d : { ...d, outcome: T.shift.outcomeLater, courseNote: undefined };
   decisions.set(key, out);
   return out;
 }

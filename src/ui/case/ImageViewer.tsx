@@ -6,7 +6,7 @@
 // Разметка находок (spec 2026-11-xray-marks, вопрос 76): на «Практиканте» и «Студенте», в разборе и у чужого приёма —
 // контуры с подписями сразу; на «Ординаторе» и «Враче» — задача «Найдите на снимке»: игрок касается места находки,
 // попал — строка отмечается «нашли сами» и копит умение «Чтение снимков»; промах — без штрафа, контур показан.
-import { Canvas, Group, Path, Picture, rect, Skia, type SkPath, type SkPicture } from '@shopify/react-native-skia';
+import { Canvas, Circle, Group, Path, Picture, rect, Skia, type SkPath, type SkPicture } from '@shopify/react-native-skia';
 import { useMemo, useState } from 'react';
 import { type LayoutChangeEvent, Modal, Pressable, ScrollView, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -155,12 +155,16 @@ function MarkPaths({ marks, pw, ph }: { marks: readonly ImageMark[]; pw: number;
 }
 
 /** Снимок во всё поле: вписан целиком, жесты двигают и увеличивают его внутри холста. */
-function ZoomPicture({ w, h, picture, marks, onTap }: {
+export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming }: {
   w: number; h: number; picture: ViewerPicture; marks: readonly ImageMark[];
+  pin?: { x: number; y: number };
   /** задача: касание в долях кадра — куда показал игрок */
   onTap?: (x: number, y: number) => void;
+  /** У «Летучки» есть отдельная проверка. Не даём проверить старую точку во время нового жеста. */
+  onAiming?: (value: boolean) => void;
 }) {
   const motion = useReduceMotion();
+  const theme = useTheme();
   // вписать целиком: по ширине, а если не помещается по высоте — по высоте
   const pw = Math.min(w, h / picture.aspect);
   const ph = pw * picture.aspect;
@@ -195,7 +199,26 @@ function ZoomPicture({ w, h, picture, marks, onTap }: {
     tx.set(clamp(tx.get() + e.changeX, zoom.get(), w, pw));
     ty.set(clamp(ty.get() + e.changeY, zoom.get(), h, ph));
   });
-  const doubleTap = Gesture.Tap().numberOfTaps(2).onEnd(e => {
+  // На время распознавания жеста — кольцо в координатах экрана, без записи в партию.
+  // Окончательная метка остаётся в координатах снимка и движется вместе с ним.
+  const aimX = useSharedValue(-100);
+  const aimY = useSharedValue(-100);
+  const preview = onAiming !== undefined;
+  const aim = (value: boolean) => onAiming?.(value);
+  const doubleTap = Gesture.Tap().numberOfTaps(2).onBegin(e => {
+    'worklet';
+    if (preview) {
+      aimX.set(e.x);
+      aimY.set(e.y);
+      scheduleOnRN(aim, true);
+    }
+  }).onFinalize(() => {
+    'worklet';
+    if (preview) {
+      aimX.set(-100);
+      scheduleOnRN(aim, false);
+    }
+  }).onEnd(e => {
     'worklet';
     const options = { duration: 220, reduceMotion: motion };
     if (zoom.get() > 1.2) {
@@ -229,7 +252,20 @@ function ZoomPicture({ w, h, picture, marks, onTap }: {
               <Picture picture={pic} />
             </Group>
             <MarkPaths marks={marks} pw={pw} ph={ph} />
+            {pin && (
+              <Group>
+                <Circle cx={pin.x * pw} cy={pin.y * ph} r={marks.length ? 5 : 12} style="stroke" strokeWidth={marks.length ? 4 : 6} color={theme.colors.film} />
+                <Circle cx={pin.x * pw} cy={pin.y * ph} r={marks.length ? 5 : 12} style="stroke" strokeWidth={marks.length ? 2 : 3} color={theme.colors.lamp} />
+                {!marks.length && <Circle cx={pin.x * pw} cy={pin.y * ph} r={2} color={theme.colors.lamp} />}
+              </Group>
+            )}
           </Group>
+          {preview && (
+            <Group>
+              <Circle cx={aimX} cy={aimY} r={15} style="stroke" strokeWidth={5} color={theme.colors.film} />
+              <Circle cx={aimX} cy={aimY} r={15} style="stroke" strokeWidth={2} color={theme.colors.lamp} />
+            </Group>
+          )}
         </Canvas>
         {marks.map(m => (
           <MarkLabel key={m.f} mark={m} w={w} h={h} pw={pw} ph={ph} zoom={zoom} tx={tx} ty={ty} />

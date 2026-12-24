@@ -113,6 +113,23 @@ const venueOf = (place: VisitPlace | undefined): Venue => (place ? { bedside: pl
 
 const resultsOf = (s: State): Observation[] => s.arrived.flatMap(a => a.obs);
 
+/**
+ * Один уточняющий ответ для «Летучки». У обычного расспроса аргументов много.
+ * Здесь у обеих версий ровно то свидетельство, которое увидел игрок.
+ * Пациент, ответ и шкала — те же, что при первом расспросе в обычной игре.
+ */
+export function clueView(seed: number, step?: { exam: Id; finding: Id; pair: Id[] }): VisitView {
+  const s = begin(seed, 'winter', 0);
+  if (step) {
+    const { exam, finding, pair } = step;
+    const obs = runExam(db, s.patient, exam, s.rng.fork(`order:1:${exam}`)).filter(o => o.f === finding);
+    s.step = 1;
+    s.draft.hypotheses = pair;
+    s.arrived.push({ exam, step: s.step, at: s.clock, obs });
+  }
+  return makeView(s);
+}
+
 function flush(s: State) {
   const ready = s.pending.filter(p => p.readyAt <= s.clock).sort((a, b) => a.readyAt - b.readyAt);
   for (const p of ready) {

@@ -1,5 +1,6 @@
 // Русский словарь — исходный: остальные языки объявляются с его типом (docs/02-architecture.md §9).
 import { about } from './sections/about';
+import { briefing } from './sections/briefing';
 import { campaign } from './sections/campaign';
 import { challenges } from './sections/challenges';
 import { scenarios } from './sections/scenarios';
@@ -18,4 +19,4 @@ import { spikes } from './sections/spikes';
 import { study } from './sections/study';
 import { transfer } from './sections/transfer';
 
-export const ru = { common, menu, settings, about, encyclopedia, spikes, shift, names, profile, report, sandbox, campaign, daily, single, challenges, scenarios, transfer, study };
+export const ru = { common, menu, settings, about, briefing, encyclopedia, spikes, shift, names, profile, report, sandbox, campaign, daily, single, challenges, scenarios, transfer, study };

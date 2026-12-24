@@ -51,18 +51,22 @@ export function MenuFoot({ version }: { version: string }) {
  * Сводка карьеры между бейджем и пунктами (часть 102, spec 2026-10-publish-ready; ответ владельца на вопрос 69): на высоком
  * экране там была пустота. Карьера идёт — глава, день, основные задания полосой; нет — путь кампании. Касание — в кампанию.
  */
-export function CareerStrip({ title, line, progress, onPress }: {
+export function CareerStrip({ title, line, progress, onPress, primary }: {
+  primary: boolean;
   title: string; line: string; progress?: { label: string; value: number; max: number; text: string }; onPress: () => void;
 }) {
   const styles = useStyles();
   const t = useTheme();
   return (
-    <Pressable testID="menu-career" accessibilityRole="button" accessibilityLabel={`${title}. ${line}${progress ? `. ${progress.label}: ${progress.text}` : ''}`}
-      onPress={onPress} style={({ pressed }) => [styles.career, pressed && styles.pressed]}>
-      <Text style={t.shape.ruled ? styles.title : styles.panelTitle}>{title}</Text>
-      <Text style={styles.hint}>{line}</Text>
-      {progress ? <Meter label={progress.label} value={progress.value} max={progress.max} text={progress.text} /> : null}
-    </Pressable>
+    <Key testID="menu-campaign" accessibilityRole="button" accessibilityLabel={`${title}. ${line}${progress ? `. ${progress.label}: ${progress.text}` : ''}`}
+      accent={primary} radius={t.shape.card} onPress={onPress} face={styles.career}>
+      <View testID="menu-career" style={styles.route}>
+        <Text style={[t.shape.ruled ? styles.title : styles.panelTitle, primary && styles.coverInk]}>{title}</Text>
+        <Text style={[styles.hint, primary && styles.coverHint]}>{line}</Text>
+        {progress ? <Meter label={progress.label} value={progress.value} max={progress.max} text={progress.text} /> : null}
+      </View>
+      <Text aria-hidden style={[styles.routeArrow, primary && styles.coverInk]}>›</Text>
+    </Key>
   );
 }
 
@@ -77,6 +81,7 @@ export interface BadgeData {
   first: string;
   last: string;
   cases: number;
+  hasDaily?: boolean;
   /** доля верных диагнозов, %; приёмов нет — нет и доли */
   correctPct?: number;
   seed: number;
@@ -92,7 +97,7 @@ export function Badge({ d, onPress }: { d: BadgeData; onPress: () => void }) {
   const styles = useStyles();
   const t = useTheme();
   const m = T.menu;
-  const stats = d.correctPct === undefined ? m.badgeEmpty : m.badgeStats(d.cases, d.correctPct);
+  const stats = d.correctPct === undefined ? (d.hasDaily ? m.badgeShifts : m.badgeEmpty) : m.badgeStats(d.cases, d.correctPct, d.hasDaily);
   const label = m.badgeLabel(d.name, d.rank, stats);
   if (t.shape.ruled) {
     return (
@@ -128,14 +133,20 @@ export function Badge({ d, onPress }: { d: BadgeData; onPress: () => void }) {
       </View>
       {/* цифры — цветами каналов монитора: принято — зелёным, как ЭКГ, верный диагноз — голубым, как сатурация */}
       <View style={styles.readouts}>
-        <View style={styles.readout}>
-          <Text style={styles.readLabel}>{m.readCases}</Text>
-          <Text style={[styles.readValue, styles.readCases]}>{String(d.cases)}</Text>
-        </View>
-        <View style={[styles.readout, styles.readoutNext]}>
-          <Text style={styles.readLabel}>{m.readCorrect}</Text>
-          <Text style={[styles.readValue, styles.readCorrect]}>{d.correctPct === undefined ? '—' : `${d.correctPct} %`}</Text>
-        </View>
+        {d.hasDaily && d.correctPct === undefined ? (
+          <Text style={styles.badgeStats}>{stats}</Text>
+        ) : (
+          <>
+            <View style={styles.readout}>
+              <Text style={styles.readLabel}>{d.hasDaily ? m.readShiftCases : m.readCases}</Text>
+              <Text style={[styles.readValue, styles.readCases]}>{String(d.cases)}</Text>
+            </View>
+            <View style={[styles.readout, styles.readoutNext]}>
+              <Text style={styles.readLabel}>{m.readCorrect}</Text>
+              <Text style={[styles.readValue, styles.readCorrect]}>{d.correctPct === undefined ? '—' : `${d.correctPct} %`}</Text>
+            </View>
+          </>
+        )}
       </View>
     </Pressable>
   );
@@ -256,7 +267,7 @@ const useStyles = makeStyles(t => ({
     backgroundColor: t.colors.card, borderWidth: 1, borderColor: t.colors.edge, borderRadius: t.shape.card,
   },
   leaf: {
-    width: 52, alignItems: 'center', paddingVertical: space.xs, borderWidth: 1, borderColor: t.colors.edge, borderTopWidth: 5,
+    minWidth: 52, alignItems: 'center', padding: space.xs, borderWidth: 1, borderColor: t.colors.edge, borderTopWidth: 5,
     borderTopColor: t.shape.ruled ? t.colors.margin : t.colors.info, borderRadius: t.shape.ruled ? 3 : 8,
   },
   leafDay: { fontFamily: t.shape.ruled ? t.fonts.title : t.fonts.mono, fontSize: 22, lineHeight: 26, fontWeight: '700', color: t.colors.ink },
@@ -271,10 +282,11 @@ const useStyles = makeStyles(t => ({
   hint: { fontSize: 14, lineHeight: 19, color: t.colors.muted },
   pressed: { opacity: 0.8 },
   // сводка карьеры (часть 102)
-  career: {
-    backgroundColor: t.colors.card, borderWidth: 1, borderColor: t.colors.edge, borderRadius: t.shape.card,
-    paddingVertical: space.m, paddingHorizontal: space.m + 2, gap: space.xs,
-  },
+  career: { flexDirection: 'row', alignItems: 'center', padding: space.m, gap: space.s },
+  route: { flex: 1, gap: space.xs },
+  routeArrow: { color: t.colors.accent, fontSize: 25, fontWeight: '700' },
+  coverInk: { color: t.colors.onAccent },
+  coverHint: { color: t.colors.onAccentHint },
   // «Монитор»
   monitor: { paddingTop: space.l, gap: space.xs },
   monitorTitle: { fontSize: 34, lineHeight: 42, fontWeight: '700', letterSpacing: 6, color: t.colors.ink },

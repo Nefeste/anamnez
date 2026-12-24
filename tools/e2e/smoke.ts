@@ -51,6 +51,16 @@ const text = async (page: Page, id: string) => (await page.getByTestId(id).inner
 /** Только видимое: в веб-стеке предыдущий экран может остаться в DOM (статья поверх статьи). */
 const visible = (page: Page, id: string) => page.locator(`[data-testid="${id}"]:visible`);
 const visibleText = async (page: Page, id: string) => (await visible(page, id).first().innerText()).trim();
+
+/** Буква и название стоят на одной кнопке. В тексте страницы рядом могла оказаться буква другой оценки. */
+async function checkGrade(page: Page, key: 'setting' | 'defensibility', name: string, expected: string[], scene: string) {
+  const cell = visible(page, 'grade-' + key);
+  const shown = (await cell.innerText()).trim().replace(/\s+/g, ' ');
+  const label = await cell.getAttribute('aria-label');
+  const grade = shown.charAt(0);
+  check(expected.includes(grade) && shown.includes(name) && label === `${name} · ${grade}`,
+    `${scene}: ${name}, ждём ${expected.join(' или ')}, на кнопке «${shown}», для диктора «${label}»`);
+}
 /**
  * Очистить поле ввода. `fill('')` выделяет текст и стирает его нажатием Delete — на машине сборки стирание до поля
  * доходило не всегда: в сборках тегов v0.6.0, v0.6.4 и v0.6.6 поиск в листе назначений остался «тромбол», строки
@@ -2577,6 +2587,7 @@ try {
   await pa.getByTestId('done-exam.ask_chest_pain').waitFor({ timeout: 5000 });
   const anginaAsk = await text(pa, 'done-exam.ask_chest_pain');
   check(anginaAsk.includes('Приступы такие же') && anginaAsk.includes('Давящей боли за грудиной в покое нет'), `стенокардия напряжения: расспрос — «${anginaAsk.replace(/\n/g, ' · ').slice(0, 240)}»`);
+  await pa.screenshot({ path: join(OUT, '19-angina-reply.png') });
   await visible(pa, 'visit-decide').click();
   await pa.getByTestId('dx-cond.angina_stable').click();
   await pa.getByTestId('decision-to-plan').click();
@@ -2632,7 +2643,7 @@ try {
   check(tbReview.includes('Туберкулёз лёгких') && /Направлена? в противотуберкулёзный диспансер/.test(tbReview),
     `туберкулёз: исход — направлен в противотуберкулёзный диспансер («${tbReview.replace(/\n/g, ' · ').slice(0, 300)}»)`);
   // «ничего не назначено» — сам лист: лечит фтизиатр; замечание «не назначено» — о пропущенном обязательном
-  check(tbReview.includes('Место лечения · A') || /Место лечения\s+A/.test(tbReview), 'туберкулёз: «К фтизиатру» — место лечения A');
+  await checkGrade(ptb, 'setting', 'Место лечения', ['A'], 'туберкулёз, «К фтизиатру»');
   check(!/Нужно было|Хватило бы|вредно/.test(tbReview) && !/(?<!ничего )не назначено/.test(tbReview), 'туберкулёз: «К фтизиатру» — без замечаний о месте и лечении');
   await ptb.screenshot({ path: join(OUT, '19-tb-review.png'), fullPage: true });
   await ptb.goto(`${base}/encyclopedia/article/cond.pulmonary_tb`);
@@ -3370,7 +3381,8 @@ try {
   await page.getByTestId('visit-finish').click();
   await page.getByTestId('visit-truth').waitFor({ timeout: 10_000 });
   const htnReview = await page.locator('body').innerText();
-  check(htnReview.includes('Гипертонический криз') && !/[Нн]е назначено|не показано|вредно|Недооценили тяжесть|Обоснованность [CD]/.test(htnReview),
+  await checkGrade(page, 'defensibility', 'Обоснованность', ['A', 'B'], 'криз');
+  check(htnReview.includes('Гипертонический криз') && !/[Нн]е назначено|не показано|вредно|Недооценили тяжесть/.test(htnReview),
     `Криз с энцефалопатией: препарат в вену и ПИТ, разбор — «${htnReview.replace(/\n/g, ' · ').slice(0, 300)}»`);
   await page.screenshot({ path: join(OUT, '27-crisis-review.png'), fullPage: true });
   await page.goto(`${base}/encyclopedia/article/cond.hypertensive_crisis`);
@@ -3419,7 +3431,8 @@ try {
   await page.getByTestId('visit-finish').click();
   await page.getByTestId('visit-truth').waitFor({ timeout: 10_000 });
   const periReview = await page.locator('body').innerText();
-  check(periReview.includes('Острый перикардит') && !/[Нн]е назначено|не показано|вредно|Недооценили тяжесть|Обоснованность [CD]/.test(periReview),
+  await checkGrade(page, 'defensibility', 'Обоснованность', ['A', 'B'], 'перикардит');
+  check(periReview.includes('Острый перикардит') && !/[Нн]е назначено|не показано|вредно|Недооценили тяжесть/.test(periReview),
     `Перикардит низкого риска: ибупрофен, колхицин, ИПП и домой, разбор — «${periReview.replace(/\n/g, ' · ').slice(0, 300)}»`);
   await page.screenshot({ path: join(OUT, '28-peri-review.png'), fullPage: true });
   await page.goto(`${base}/encyclopedia/article/cond.pericarditis`);
@@ -3458,7 +3471,8 @@ try {
   await page.getByTestId('visit-finish').click();
   await page.getByTestId('visit-truth').waitFor({ timeout: 10_000 });
   const hypoReview = await page.locator('body').innerText();
-  check(hypoReview.includes('Гипогликемия') && !/[Нн]е назначено|не показано|вредно|Недооценили тяжесть|Обоснованность [CD]/.test(hypoReview),
+  await checkGrade(page, 'defensibility', 'Обоснованность', ['A', 'B'], 'гипогликемия');
+  check(hypoReview.includes('Гипогликемия') && !/[Нн]е назначено|не показано|вредно|Недооценили тяжесть/.test(hypoReview),
     `Гипогликемия от сульфонилмочевины: декстроза струйно и капельно, ПИТ, разбор — «${hypoReview.replace(/\n/g, ' · ').slice(0, 300)}»`);
   await page.screenshot({ path: join(OUT, '29-hypo-review.png'), fullPage: true });
   await page.goto(`${base}/encyclopedia/article/cond.hypoglycemia`);
@@ -3501,7 +3515,8 @@ try {
   await page.getByTestId('visit-finish').click();
   await page.getByTestId('visit-truth').waitFor({ timeout: 10_000 });
   const bellReview = await page.locator('body').innerText();
-  check(bellReview.includes('Невропатия лицевого нерва') && !/[Нн]е назначено|не показано|вредно|Недооценили тяжесть|Обоснованность [CD]|КТ (или МРТ )?при подозрении на инсульт/.test(bellReview),
+  await checkGrade(page, 'defensibility', 'Обоснованность', ['A', 'B'], 'невропатия');
+  check(bellReview.includes('Невропатия лицевого нерва') && !/[Нн]е назначено|не показано|вредно|Недооценили тяжесть|КТ (или МРТ )?при подозрении на инсульт/.test(bellReview),
     `Невропатия лицевого нерва: преднизолон внутрь, искусственная слеза, домой — разбор «${bellReview.replace(/\n/g, ' · ').slice(0, 300)}»`);
   const bellLine = await text(page, 'visit-target-line-0');
   check((await text(page, 'visit-targets-grade')) === 'A' && /^• Осмотр при подозрении на инсульт: через \d+\u00a0мин после прихода — в срок$/.test(bellLine)
@@ -3546,7 +3561,8 @@ try {
   await page.getByTestId('visit-finish').click();
   await page.getByTestId('visit-truth').waitFor({ timeout: 10_000 });
   const statusReview = await page.locator('body').innerText();
-  check(statusReview.includes('Эпилептический статус') && !/[Нн]е назначено|не показано|вредно|Недооценили тяжесть|Обоснованность [CD]/.test(statusReview),
+  await checkGrade(page, 'defensibility', 'Обоснованность', ['A', 'B'], 'эпилептический статус');
+  check(statusReview.includes('Эпилептический статус') && !/[Нн]е назначено|не показано|вредно|Недооценили тяжесть/.test(statusReview),
     `Эпилептический статус: бензодиазепин и ПИТ — разбор «${statusReview.replace(/\n/g, ' · ').slice(0, 300)}»`);
   const statusLine = await text(page, 'visit-target-line-0');
   check((await text(page, 'visit-targets-grade')) === 'A' && /^• Противосудорожное при эпилептическом статусе: через \d+\u00a0мин после прихода — в срок$/.test(statusLine),

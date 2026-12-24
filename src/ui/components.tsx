@@ -178,7 +178,7 @@ export function P({ children, muted, testID }: { children: ReactNode; muted?: bo
  * пояснения: портрет сотрудника (0.5.7).
  */
 export function Button({ title, onPress, hint, kind = 'primary', disabled, testID, onInfo, infoLabel, lamp, hintMono, picture, checked }: {
-  title: string; onPress: () => void; hint?: string; kind?: 'primary' | 'plain'; disabled?: boolean; testID?: string;
+  title: string; onPress: NonNullable<PressableProps['onPress']>; hint?: string; kind?: 'primary' | 'plain'; disabled?: boolean; testID?: string;
   onInfo?: () => void; infoLabel?: string; lamp?: boolean;
   /** пояснение — минуты и рубли: моноширинным, в «Мониторе» — цветом времени */
   hintMono?: boolean;
@@ -263,7 +263,11 @@ export function Lamp() {
   return <View style={styles.lamp} aria-hidden importantForAccessibility="no" />;
 }
 
-type SheetProps = { visible: boolean; onClose: () => void; closeTitle: string; children: ReactNode; testID?: string };
+type SheetProps = {
+  visible: boolean; onClose: () => void; closeTitle: string; children: ReactNode; testID?: string;
+  /** Как в Screen. Новый шаг в том же листе начинается сверху, окно остаётся на месте. */
+  resetKey?: string | number;
+};
 
 /**
  * Карточка поверх экрана: закрывается кнопкой, касанием фона и «назад» Android.
@@ -273,11 +277,11 @@ type SheetProps = { visible: boolean; onClose: () => void; closeTitle: string; c
  * верх длинного листа (выбор помещения — девять типов) уходил за край, и выбрать первые
  * типы было нельзя.
  */
-export function Sheet({ visible, onClose, closeTitle, children, testID }: SheetProps) {
+export function Sheet({ visible, onClose, closeTitle, children, testID, resetKey }: SheetProps) {
   return (
     <Modal visible={visible} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <SafeAreaProvider>
-        <SheetBody visible={visible} onClose={onClose} closeTitle={closeTitle} testID={testID}>{children}</SheetBody>
+        <SheetBody visible={visible} onClose={onClose} closeTitle={closeTitle} testID={testID} resetKey={resetKey}>{children}</SheetBody>
       </SafeAreaProvider>
     </Modal>
   );
@@ -285,14 +289,14 @@ export function Sheet({ visible, onClose, closeTitle, children, testID }: SheetP
 
 // Фон — отдельный слой под листом, а не его родитель: касание листа фон не закрывает, и
 // прокрутке листа ничто не мешает.
-function SheetBody({ onClose, closeTitle, children, testID }: SheetProps) {
+function SheetBody({ onClose, closeTitle, children, testID, resetKey }: SheetProps) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.backdrop, { paddingTop: space.xl + insets.top }]}>
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} />
       <View testID={testID} style={[styles.sheet, { paddingBottom: space.xl + insets.bottom }]}>
-        <ScrollView style={styles.sheetScroll} contentContainerStyle={styles.sheetContent} keyboardShouldPersistTaps="handled">
+        <ScrollView key={resetKey} style={styles.sheetScroll} contentContainerStyle={styles.sheetContent} keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
         <Button testID={testID ? `${testID}-close` : undefined} title={closeTitle} onPress={onClose} />
