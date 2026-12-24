@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { db } from '../../src/content';
 import { T } from '../../src/i18n';
 import { examsByAction, type Line, lifeHistory, withoutRepeats } from '../../src/state/caseView';
-import { joinSaid, NO_SAID, replyOf } from '../../src/ui/case/reply';
+import { comparisonReply, joinSaid, NO_SAID, replyOf } from '../../src/ui/case/reply';
 
 const asks = Object.values(db.exams).filter(e => e.kind === 'ask').map(e => e.id).sort();
 const line = (text: string, shown: boolean): Line => ({ f: `hx.${text}`, shown, exam: 'exam.ask_onset', text });
@@ -26,8 +26,10 @@ describe('беседа', () => {
     });
     const keys = ['sym.chest_pain_pressing', 'hx.angina_progressive'];
     for (const selected of [[], ['sym.sweating']]) {
-      const { said, more } = replyOf(lines, false, selected);
-      expect(said.map(l => l.f)).toEqual(expect.arrayContaining([...keys, ...selected]));
+      const { said, more, extra } = comparisonReply(lines, selected[0]);
+      expect(said).toEqual(replyOf(lines, false).said);
+      const answer = extra ? [...said, extra] : said;
+      expect(answer.map(l => l.f)).toEqual(expect.arrayContaining([...keys, ...selected]));
       expect(said.length).toBe(NO_SAID);
       expect(more).toBe(lines.length - said.length);
     }

@@ -252,7 +252,16 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     actions.act(id);
   };
   // бланк: галочка — отметить или снять; «Отправить» — отмеченное разом, по порядку отметки; к первому — ответ
-  const mark = (id: string) => setMarked(marked.includes(id) ? marked.filter(x => x !== id) : [...marked, id]);
+  const mark = (id: string) => {
+    if (marked.includes(id)) {
+      want.current = null;
+      setMarked(marked.filter(x => x !== id));
+    } else {
+      // Панель меняет высоту листа. Уже видимую строку оставляем на месте.
+      follow(`mark:${id}`);
+      setMarked([...marked, id]);
+    }
+  };
   // «Скупой главврач» (часть 91): сколько стоит отмеченное и не больше ли оставшегося на пациента
   const markedCost = marked.reduce((a, id) => a + examInfo(id).cost, 0);
   const over = v.budget !== undefined && markedCost > v.budget.left;
@@ -470,7 +479,8 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               {v.challenges?.includes('rural') ? <P muted testID="challenge-order-note">{T.challenges.orderNote}</P> : null}
               <Referral v={v} ids={groups.order} focus={focus} marked={marked} onMark={mark} isOpen={isOpen} toggle={toggle} explain={explain}
                 onRow={(id, e) => {
-                  placeRow(`done:${id}`, 'list', e.nativeEvent.layout);
+                  const key = v.done.includes(id) ? `done:${id}` : `mark:${id}`;
+                  placeRow(key, 'list', e.nativeEvent.layout);
                   if (id === freshRow) placeRow(FIRST_FRESH, 'list', e.nativeEvent.layout, freshKey);
                 }} />
             </View>
@@ -493,7 +503,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         {tab === 'order' && marked.length > 0 ? (
           // При записи через диспетчера смены точный срок зависит от очереди. «Скупой главврач»
           // (часть 91): отмечено дороже, чем осталось на пациента, — отправить нельзя, сказано, сколько осталось
-          <View testID="order-bar" style={[styles.strip, styles.orderBar]}>
+          <View testID="order-bar" onLayout={centerSoon} style={[styles.strip, styles.orderBar]}>
             <View style={styles.stripText}>
               {actions.actAll ? (
                 <>

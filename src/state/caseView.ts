@@ -141,6 +141,13 @@ export interface TermInfo {
   list?: { label: string; items: string[] };
 }
 
+/** Краткий итог прошлой попытки. Показывать только после следующего решения. */
+export interface CareSummary {
+  plan: readonly string[];
+  setting: string;
+  outcome: string;
+}
+
 export interface AttemptSummary {
   minutes: number;
   money: number;
@@ -348,6 +355,7 @@ export interface VisitView {
   firstTry?: string;
   /** Сводка предыдущего приёма того же дня до закрытия приложения. */
   previousVisit?: AttemptSummary;
+  previousCare?: CareSummary;
   replayAim?: Aim;
   legacyDay?: true;
   /** приём ведёт нанятый врач — карта только для чтения, внизу «Забрать себе» (spec 2026-09-hired-doctors, часть 19) */

@@ -1,0 +1,46 @@
+{
+  "fingerprint": "eb53191b105aa8040c84642fbde636c2bf7ee0c7bb444134146ecabc725d8bd7",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "entry": {
+      "top": 0,
+      "bottom": 640,
+      "from": 387,
+      "to": 435
+    },
+    "space": {
+      "small": 83,
+      "room": 387.703125,
+      "shownBefore": 1,
+      "expanded": 5
+    },
+    "clear": {
+      "x": 288,
+      "end": 336,
+      "limit": 360,
+      "height": 48,
+      "width": 48,
+      "tap": true
+    },
+    "option": {
+      "top": 313.703125,
+      "bottom": 552,
+      "from": 484,
+      "to": 552
+    },
+    "answer": {
+      "top": 244.921875,
+      "bottom": 385,
+      "from": 276.140625,
+      "to": 325.546875
+    },
+    "entire": {
+      "top": 244.921875,
+      "bottom": 385,
+      "from": 247.140625,
+      "to": 381.953125
+    }
+  },
+  "issues": []
+}

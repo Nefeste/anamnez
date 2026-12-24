@@ -1,7 +1,7 @@
 // Строки бланка (0.6.0, вопрос 45): бланк направления в «Назначить» и лист назначений в «Решении» — одного вида.
 // Обследование или лечение отмечают галочкой, место лечения — кружком; «?» — что это; разделы — свёрнуты. Со значком строки
 // (0.6.8, вопрос 49): обследование — рисунок способа, ещё не сделано — серым пунктиром с «?»; лечение — путь введения.
-import { Pressable, View } from 'react-native';
+import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 import { InfoButton } from '@/ui/components';
 import type { ItemIcon } from '@/ui/itemIcons';
 import { RowIcon, type RowState } from '@/ui/RowIcon';
@@ -9,7 +9,7 @@ import { makeStyles, space, touch } from '@/ui/theme';
 import { Text } from '../text';
 
 /** Строка с галочкой (`radio` — с кружком: одно из нескольких). Не сделать — серым, с причиной в `hint`. */
-export function CheckRow({ testID, title, hint, hintMono, on, disabled, onPress, onInfo, infoLabel, radio, indent, icon }: {
+export function CheckRow({ testID, title, hint, hintMono, on, disabled, onPress, onInfo, infoLabel, radio, indent, icon, onLayout }: {
   testID: string; title: string; hint?: string;
   /** значок строки: рисунок и что известно */
   icon?: { icon: ItemIcon; state: RowState };
@@ -18,10 +18,11 @@ export function CheckRow({ testID, title, hint, hintMono, on, disabled, onPress,
   on: boolean; disabled?: boolean; onPress: () => void; onInfo?: () => void; infoLabel?: string; radio?: boolean;
   /** строка раздела — с отступом под заголовком */
   indent?: boolean;
+  onLayout?: (e: LayoutChangeEvent) => void;
 }) {
   const styles = useStyles();
   return (
-    <View style={[styles.row, indent && styles.indent]}>
+    <View onLayout={onLayout} style={[styles.row, indent && styles.indent]}>
       <Pressable testID={testID} accessibilityRole={radio ? 'radio' : 'checkbox'} aria-checked={on} disabled={disabled} onPress={onPress}
         style={({ pressed }) => [styles.check, on && styles.checkOn, disabled && styles.disabled, pressed && styles.pressed]}>
         <View style={[radio ? styles.round : styles.box, on && styles.boxOn]}>

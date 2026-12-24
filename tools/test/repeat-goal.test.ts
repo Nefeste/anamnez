@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { AttemptSummary } from '../../src/state/caseView';
-import { availableAims, checkAim, pastTarget, targetOf } from '../../src/state/replay';
+import { availableAims, canChooseAim, careChange, checkAim, costChange, nextGrade, pastTarget, targetOf } from '../../src/state/replay';
 import { createVisit } from '../../src/state/visit';
 import { biggestSwings, visitChanges } from '../../src/ui/case/changes';
 import { gradeDetails } from '../../src/ui/case/grades';
@@ -110,3 +110,39 @@ test('в примере врача показаны его диагноз и п�
   expect(gradeDetails(b, mark)).toContain(T.spikes.patient.notCertain);
   expect(gradeDetails({ ...b, referenceSolved: true }, mark)).not.toContain(T.spikes.patient.notCertain);
 }, 30000);
+
+test('один процентный пункт и новая буква — разные добровольные цели, проверка на границе', () => {
+  const first = { ...before, confidence: 44, minutes: 187, money: 2150 };
+  const second = { ...before, confidence: 45, minutes: 101, money: 650 };
+  expect(costChange(first, second)).toMatch(/86\sмин быстрее.*1\s500/);
+  expect(costChange(first, first)).toBe('');
+  expect(checkAim('support', first, second)).toBe('met');
+  expect(checkAim('grade', first, second)).toBe('missed');
+  expect(canChooseAim(first, 'grade')).toBe(true);
+  expect(canChooseAim({ ...second, support: 'A' }, 'grade')).toBe(false);
+  expect(canChooseAim({ ...second, verdict: 'partly' }, 'grade')).toBe(false);
+  for (const [old, grade, minimum] of [['D', 'C', 25], ['C', 'B', 50], ['B', 'A', 75]] as const) {
+    const prior = { ...first, confidence: minimum - 1, support: old };
+    const improved = { ...second, confidence: minimum, support: grade };
+    expect(nextGrade(prior)?.grade).toBe(grade);
+    expect(nextGrade(prior)?.minimum).toBe(minimum);
+    expect(targetOf('grade', prior)).toContain(grade);
+    expect(pastTarget('grade', prior)).toContain(minimum + '\u00a0%');
+    expect(checkAim('grade', prior, prior)).toBe('missed');
+    expect(checkAim('grade', prior, improved)).toBe('met');
+    expect(checkAim('grade', prior, { ...improved, safety: 'D' })).toBe('quality');
+    expect(checkAim('grade', prior, { ...improved, verdict: 'wrong' })).toBe('diagnosis');
+    expect(checkAim('grade', prior, { ...improved, treatment: 'B' })).toBe('quality');
+  }
+  expect(checkAim('grade', first, { ...second, confidence: 80, support: 'A' })).toBe('met');
+});
+
+test('изменение назначений, их перестановка, отсутствие и другая тактика', () => {
+  const item = (name: string) => ({ name, role: 'a' });
+  const prior = { setting: 'x', plan: ['a', 'b'], outcome: 'y' };
+  const same = { moved: false, added: [], removed: [] };
+  expect(careChange(prior, { plan: ['b', 'a'].map(item), settingName: 'x' })).toEqual(same);
+  expect(careChange({ ...prior, plan: [] }, { plan: [], settingName: 'x' })).toEqual(same);
+  expect(careChange(prior, { plan: ['a', 'c'].map(item), settingName: 'z' }))
+    .toEqual({ moved: true, removed: ['b'], added: ['c'] });
+});

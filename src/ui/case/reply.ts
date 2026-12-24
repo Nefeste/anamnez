@@ -2,7 +2,7 @@
 // проверяют тесты в Bun, где нет React Native.
 import type { Line } from '@/state/caseView';
 
-/** Обычный предел для дополнений. Прямые вопросы и явно выбранная тема сохраняются. */
+/** Обычный предел для дополнений. Прямые вопросы сохраняются. */
 export const NO_SAID = 3;
 
 // Уточнения одной жалобы. Не теряем ни одного ответа, включая разные сроки кашля.
@@ -32,7 +32,7 @@ export function sectionsOf(lines: readonly Line[], selected: readonly string[]) 
 // расспросов базы. Их порядок не меняет данные и вес доводов. Названные в
 // вопросе уточнения нужны, даже если по другим пунктам много находок.
 export const subjects: Record<string, readonly string[]> = {
-  'exam.ask_abdomen': ['sym.abdominal_pain', 'sym.fatty_food', 'sym.dagger_pain'],
+  'exam.ask_abdomen': ['sym.diarrhea', 'sym.abdominal_pain', 'sym.fatty_food', 'sym.dagger_pain', 'sym.anorexia'],
   'exam.ask_allergies': ['hx.allergy_penicillin', 'hx.allergy_nsaid', 'hx.atopy'],
   'exam.ask_back': ['sym.back_pain', 'sym.pain_movement', 'sym.sciatica'],
   'exam.ask_chest_pain': ['sym.chest_pain_pressing', 'hx.angina_progressive', 'sym.chest_pain_exertion'],
@@ -87,33 +87,35 @@ export function directAnswers(lines: readonly Line[]) {
   return exam === 'exam.ask_onset' || broad.has(exam) ? [] : bySubject(lines);
 }
 
-/** Все находки и краткие ответы на сам вопрос. При сравнении сохраняем и
- * отдельно названный признак, даже если он не попал в первую тройку доводов. */
-export function replyOf(lines: readonly Line[], open: boolean, selected: readonly string[] = [], focus?: string): { said: Line[]; more: number } {
+/** Краткая реплика зависит только от открытых строк. Версии врача меняются,
+ * поэтому выделенный для сравнения довод показываем после реплики отдельно. */
+export function replyOf(lines: readonly Line[], open: boolean): { said: Line[]; more: number } {
   const yes = lines.filter(l => l.shown);
   const no = lines.filter(l => !l.shown);
   if (open) return { said: [...yes, ...no], more: 0 };
   const exam = lines[0]?.exam;
   const direct = bySubject(lines);
   const about = direct.filter(l => !l.shown);
-  const denials = no.filter(l => selected.includes(l.f));
   const brief = broad.has(exam);
   const dense = yes.length >= 3 && no.length > NO_SAID;
-  const start = exam === 'exam.ask_onset';
-  const skipCough = start || no.filter(l => duration.has(l.f)).length >= 2;
+  const skipCough = exam === 'exam.ask_onset' || no.filter(l => duration.has(l.f)).length >= 2;
   const rest = no.filter(l => !skipCough || !duration.has(l.f));
-  // Давность и боль в покое должны остаться рядом с доводом из сравнения.
   const withAttacks = exam === 'exam.ask_chest_pain' && lines.some(l => l.f === 'hx.angina_progressive');
-  const front = withAttacks ? [...about.slice(0, 2), ...denials, ...about]
-    : brief ? [...denials.filter(l => l.f === selected[0]), ...about, ...denials] : [...about, ...denials];
-  const cap = dense && !withAttacks ? Math.max(brief ? 0 : about.length, denials.length)
-    : Math.max(NO_SAID, brief ? 0 : about.length);
-  const short = [...new Set([...front, ...rest])].slice(0, cap);
-  const subject = focus && no.find(l => l.f === focus);
-  if (subject && !short.includes(subject)) short.push(subject);
+  // Когда боль уже была жалобой, вопрос уточняет её характер, стул и аппетит.
+  // Сохраняем обе особенности боли, даже если нужно четвёртое уточнение.
+  const details = exam === 'exam.ask_abdomen' && !lines.some(l => l.f === 'sym.abdominal_pain');
+  const required = brief && !details ? 0 : about.length;
+  const cap = dense && !withAttacks ? required : Math.max(NO_SAID, required);
+  const short = [...new Set([...about, ...rest])].slice(0, cap);
   const first = brief ? [] : direct.filter(l => l.shown || short.includes(l));
   const said = [...new Set([...first, ...yes, ...short])];
   return { said, more: lines.length - said.length };
+}
+
+export function comparisonReply(lines: readonly Line[], finding?: string) {
+  const { said, more } = replyOf(lines, false);
+  const extra = finding ? lines.find(l => l.f === finding && !said.includes(l)) : undefined;
+  return { said, more, extra };
 }
 
 // Один абзац на соседние фразы с одинаковым акцентом, порядок реплики сохраняется.

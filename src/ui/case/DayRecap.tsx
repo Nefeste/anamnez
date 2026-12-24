@@ -4,20 +4,33 @@ import { View } from 'react-native';
 import { T } from '@/i18n';
 import { attemptOf, openDay } from '@/state/daily';
 import type { AttemptSummary, VisitView } from '@/state/caseView';
-import { type Aim, availableAims, checkAim, pastTarget, targetOf } from '@/state/replay';
+import { type AimTab, availableAims, careChange, checkAim, costChange, nextGrade, pastTarget, targetOf } from '@/state/replay';
 import { Button, Card, H, P, Tabs } from '@/ui/components';
 import { Text } from '@/ui/text';
 import { makeStyles, space } from '@/ui/theme';
+import { CheckRow } from './FormRow';
 import { replayDay } from './daily';
 
 const t = T.daily;
 
-function change(a: AttemptSummary, b: AttemptSummary) {
-  const dt = b.minutes - a.minutes, dm = b.money - a.money;
-  return [
-    dt > 0 ? t.moreThan(dt) : dt < 0 ? t.faster(-dt) : undefined,
-    dm > 0 ? t.extra(T.common.rub(dm)) : dm < 0 ? t.saved(T.common.rub(-dm)) : undefined,
-  ].filter(Boolean).join(' · ');
+/** Рядом с расходами видны назначения и фактический исход каждой партии.
+ * Из двух наблюдений нельзя выводить причину различия. */
+function CareComparison({ view }: { view: VisitView }) {
+  const styles = useStyles();
+  const before = view.previousCare;
+  const now = view.decision;
+  if (!before || !now) return null;
+  const { added, removed, moved } = careChange(before, now);
+  return (
+    <View style={styles.report} testID="care-compare">
+      <Text style={styles.top}>{t.afterVisit} · {t.setting(now.settingName, moved ? before.setting : undefined)}</Text>
+      {added.length > 0 && <Text style={styles.goal} testID="care-add">{t.extraCare(added.join(', '))}</Text>}
+      {removed.length > 0 && <Text style={styles.goal} testID="care-drop">{t.droppedCare(removed.join(', '))}</Text>}
+      {!added.length && !removed.length && <Text style={styles.goal} testID="care-same">{now.plan.length ? t.sameCare : t.noCare}</Text>}
+      <Text style={styles.details} testID="care-then">{t.outcomeOf(t.previous, before.outcome)}</Text>
+      <Text style={styles.details} testID="care-now">{t.outcomeOf(t.now, now.outcome)}</Text>
+    </View>
+  );
 }
 
 function Row({ title, entry, fresh }: { title: string; entry: AttemptSummary; fresh?: boolean }) {
@@ -36,19 +49,22 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
   const previous = view.previousVisit;
   const current = attemptOf(view);
   const repeating = useRef(false);
-  const [selected, select] = useState<Aim>();
+  const [selected, select] = useState<AimTab>();
+  const [challenge, setChallenge] = useState(false);
   if (!current) return null;
   const goals = view.legacyDay ? [] : availableAims(current);
   const goal = selected && goals.includes(selected)
     ? selected
     : current.support === 'A' && goals.includes('time') ? 'time' : goals[0];
+  const step = goal === 'support' && nextGrade(current);
+  const aim = step && challenge ? 'grade' : goal;
   const previousGoal = view.replayAim;
   const result = previous && previousGoal && checkAim(previousGoal, previous, current);
-  const diff = previous && change(previous, current);
+  const diff = previous && costChange(previous, current);
   const tryAgain = () => {
     if (repeating.current) return;
     repeating.current = true;
-    replayDay(openDay(), view.portrait.key, goal);
+    replayDay(openDay(), view.portrait.key, aim);
   };
   return (
     <Card testID="day-recap">
@@ -56,11 +72,12 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
       {previous && <Row title={t.previous} entry={previous} />}
       <Row title={t.now} entry={current} fresh />
       {!!diff && <P testID="attempt-change">{diff}</P>}
+      {previous && <CareComparison view={view} />}
       {previous && previousGoal && result && (
         <View style={styles.report}>
           <P testID="goal-previous">{pastTarget(previousGoal, previous)}</P>
           <Text style={styles.goal} testID="goal-result">{t.result[result]}</Text>
-          {previousGoal === 'support' && <P muted testID="goal-grade">{t.markRule(T.spikes.patient.supportRule[current.support])}</P>}
+          {(previousGoal === 'support' || previousGoal === 'grade') && <P muted testID="goal-grade">{t.markRule(T.spikes.patient.supportRule[current.support])}</P>}
         </View>
       )}
       {previous && result === 'quality' && (
@@ -70,9 +87,10 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
       {goal && (
         <>
           <Text style={styles.top} testID="goal-next">{t.pickGoal}</Text>
-          {goals.length > 1 && <Tabs<Aim> items={goals.map(key => ({ key, title: t.goals[key] }))}
+          {goals.length > 1 && <Tabs<AimTab> items={goals.map(key => ({ key, title: t.goals[key] }))}
             testPrefix="goal" value={goal} onChange={select} />}
-          <P testID="goal-target">{targetOf(goal, current)}</P>
+          {step && <CheckRow testID="goal-grade-choice" title={t.gradeChoice(step.grade)} on={challenge} onPress={() => setChallenge(!challenge)} />}
+          <P testID="goal-target">{targetOf(aim, current)}</P>
           {goal === 'diagnosis' && view.correctHypothesis && explain && (
             <Button testID="goal-diagnosis" kind="plain" title={T.review.correctGoal} onPress={explain} />
           )}

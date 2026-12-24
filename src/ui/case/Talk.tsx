@@ -56,7 +56,7 @@ export function Talk({ v, asks, selected, onRow }: {
     <View style={styles.chat}>
       {asked.map(g => {
         const highlights = selected?.exam === g.exam ? selected.ids : [];
-        const { said, more } = replyOf(g.lines, false, highlights, selected?.exam === g.exam ? selected.focus : undefined);
+        const { said, more } = replyOf(g.lines, false);
         const hint = <Text testID={`reply-hint-${g.exam}`} style={styles.more}>{more > 0 ? t.moreNo(more) : t.explainReply}</Text>;
         return (
           <View key={g.key} testID={`done-${g.exam}`} onLayout={e => place(g, 'pair', e)} style={styles.pair}>
@@ -114,10 +114,11 @@ type ChapterInfo = { name: string; title: string; lines: ResultGroup['lines']; f
 function replySections(group: ResultGroup, selected: string[], focus?: string): ChapterInfo[] {
   const first = group.exam === 'exam.ask_onset' ? group.lines.filter(l => l.f === 'sym.abrupt_onset') : [];
   const topics = directAnswers(group.lines);
-  const { said } = replyOf(group.lines, false, selected, focus);
+  const { said } = replyOf(group.lines, false);
+  const highlights = focus ? [focus, ...selected] : selected;
   const extra = group.lines.length > 12
-    ? group.lines.filter(l => !l.shown && !said.includes(l) && !selected.includes(l.f) && !topics.includes(l)) : [];
-  const groups = sectionsOf(group.lines.filter(l => !first.includes(l) && !topics.includes(l) && !extra.includes(l)), selected);
+    ? group.lines.filter(l => !l.shown && !said.includes(l) && !highlights.includes(l.f) && !topics.includes(l)) : [];
+  const groups = sectionsOf(group.lines.filter(l => !first.includes(l) && !topics.includes(l) && !extra.includes(l)), highlights);
   const titles = T.spikes.talk.sections;
   const rest: ChapterInfo[] = (Object.keys(groups) as (keyof typeof groups)[]).map(k => ({ name: k, title: titles[k], lines: groups[k] }));
   for (const topic of byTopic(extra)) {

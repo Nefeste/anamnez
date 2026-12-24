@@ -8,7 +8,7 @@ import { T } from '@/i18n';
 import { ChestSlice } from '@/render/ChestSlice';
 import { recordChestSlice } from '@/render/ct/chest';
 import { recordHeadSlice } from '@/render/ct/head';
-import { Ecg12 } from '@/render/Ecg12';
+import { EcgCard } from './EcgCard';
 import { recordEgdView } from '@/render/egd/view';
 import { EgdView } from '@/render/EgdView';
 import { HeadSlice } from '@/render/HeadSlice';
@@ -194,10 +194,5 @@ function pictureOf(image: ResultImage, w: number) {
       </View>
     );
   }
-  return (
-    <View testID="result-ecg" style={{ borderRadius: 6, overflow: 'hidden' }}>
-      {/* двенадцать отведений во всю ширину: шесть строк по два и полоса ритма (часть 36) */}
-      <Ecg12 width={w} findings={image.ecg} seed={image.seed} />
-    </View>
-  );
+  return <EcgCard width={w} findings={image.ecg} seed={image.seed} />;
 }

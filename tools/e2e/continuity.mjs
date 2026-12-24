@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto';
 import { join, sep, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { markEdge, seeTape } from './result-controls.mjs';
+import { twoVisits } from './two-visits.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(process.env.BUILD ?? join(here, '../../dist-web'));
@@ -205,6 +207,46 @@ async function followReport() {
   assert.equal(await id('order-search').inputValue(), 'гликированный');
   await shot('next-result');
 }
+async function compareRoutes() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('exam-exam.ask_onset'); await tap('likely-open');
+  await tap('likely-ask-exam.ask_abdomen');
+  const response = await words('likely-answer');
+  assert.match(response, /Частого жидкого стула нет/);
+  await shot('in-comparison');
+  await tap('likely-sheet-close');
+  const key = 'said-no-exam.ask_abdomen';
+  const check = async (route) => {
+    const short = await words(key);
+    await shot(route);
+    await tap('talk-compare');
+    const recorded = await words('entry-main-exam.ask_abdomen');
+    await id('entry-main-exam.ask_abdomen').evaluate(e => e.scrollIntoView({ block: 'center' }));
+    await wait(340); await shot(route + '-history');
+    await tap('talk-history-close');
+    log.samples[route] = { response, short, recorded };
+    assert.equal(short, response, route);
+    assert.equal(recorded, response, route + ' в истории');
+    assert.equal(await words(key), response);
+  };
+  await check('compared');
+  await tap('exam-exam.ask_general');
+  assert.equal(await words(key), response, 'после смены ведущей версии');
+  await decide();
+  await tap('daily-to-list'); await tap('daily-' + date);
+  await tap('tab-order'); await order('hba1c', 'гликированный'); await tap('order-send');
+  await tap('tab-ask'); await tap('exam-exam.ask_abdomen');
+  await check('direct');
+  await tap('visit-wait'); await decide();
+  await tap('daily-replay'); await tap('exam-exam.ask_onset'); await tap('question-list');
+  await id('question-search').fill('пищеварение');
+  await tap('choose-exam.ask_abdomen');
+  await check('searched');
+  await tap('more-exam.ask_abdomen');
+  await id('reply-search').fill('жидкого стула нет');
+  assert.equal(await seen('detail-sym.diarrhea'), 1);
+  await shot('in-details');
+}
 async function historyNotes() {
   await tap('menu-daily'); await tap('daily-' + date);
   for (const topic of ['onset', 'abdomen', 'complaints', 'chest_pain']) await tap('exam-exam.ask_' + topic);
@@ -227,12 +269,14 @@ async function historyNotes() {
     short.slice(short.indexOf('Ответы расходятся.'), short.indexOf('Все уточнения ›')).trim());
   await tap('entry-toggle-exam.ask_abdomen');
   const body = await words('entry-exam.ask_abdomen');
-  assert.doesNotMatch(body, /32 «нет»|Частого жидкого стула нет/);
+  assert.match(body, /Частого жидкого стула нет/);
+  assert.doesNotMatch(body, /32 «нет»|Чёрного дёгтеобразного стула/);
   await show('entry-exam.ask_abdomen-stool-toggle');
   await id('entry-exam.ask_abdomen-stool-toggle').evaluate(el => el.scrollIntoView({ block: 'center' }));
   await wait(310); await shot('digest-topics');
   await tap('entry-exam.ask_abdomen-stool-toggle');
-  assert.match(await words('entry-exam.ask_abdomen-stool'), /Частого жидкого стула нет/);
+  assert.match(await words('entry-exam.ask_abdomen-stool'), /Чёрного дёгтеобразного стула не было/);
+  assert.equal((await words('entry-exam.ask_abdomen')).split('Частого жидкого стула нет').length, 2);
   await shot('digest-detail');
   await tap('talk-history-close');
   assert.equal(original, await words('visit-clock'));
@@ -1499,6 +1543,10 @@ try {
   else if (process.argv.includes('--first-grade')) await firstGrade();
   else if (process.argv.includes('--film-entry')) await exposure();
   else if (process.argv.includes('--follow')) await followReport();
+  else if (process.argv.includes('--tape')) await seeTape({ p, id, show, tap, words, wait, shot, date, log, promptInView });
+  else if (process.argv.includes('--mark')) await markEdge({ id, show, seen, tap, words, wait, shot, date, log, promptInView });
+  else if (process.argv.includes('--two-visits')) await twoVisits({ id, show, seen, tap, words, wait, shot, order, date, log, promptInView });
+  else if (process.argv.includes('--compare-routes')) await compareRoutes();
   else if (process.argv.includes('--notes')) await historyNotes();
   else if (process.argv.includes('--topics')) await topics();
   else if (process.argv.includes('--same-day')) await sameDay();

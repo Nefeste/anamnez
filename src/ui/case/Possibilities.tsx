@@ -11,7 +11,7 @@ import { Button, H, P, Sheet } from '@/ui/components';
 import { Text } from '@/ui/text';
 import { makeStyles, space, touch } from '@/ui/theme';
 import { AnswerNotes } from './AnswerNotes';
-import { joinSaid, replyOf } from './reply';
+import { comparisonReply, joinSaid } from './reply';
 
 const t = T.spikes.patient;
 const labels = t.possibilities;
@@ -40,7 +40,7 @@ export function Possibilities({ v, ask, board, remember }: {
   const result = picked && v.groups.find(g => g.exam === picked.exam);
   const rows = result && before ? replyEvidence(v, before, result) : [];
   const highlights = highlighted(rows).map(l => l.f);
-  const words = result ? replyOf(result.lines, false, highlights, picked?.finding).said : [];
+  const { said, extra } = comparisonReply(result?.lines ?? [], picked?.finding);
   const close = () => {
     if (result) remember(result.exam, highlights, picked?.finding);
     setBefore(undefined);
@@ -77,7 +77,8 @@ export function Possibilities({ v, ask, board, remember }: {
           {picked && (
             <View testID="likely-reply" style={styles.fact}>
               <Text style={styles.caption}>{T.spikes.talk.questions[picked.exam]}</Text>
-              {result && <P testID="likely-answer">{joinSaid(words.map(l => l.text)).join(' ') || labels.outside}</P>}
+              {result && <P testID="likely-answer">{joinSaid(said.map(l => l.text)).join(' ') || labels.outside}</P>}
+              {extra && <Text style={styles.why} testID="likely-focus">{T.choices.forComparison(extra.text)}</Text>}
               {result?.unclear && <AnswerNotes key={result.key} group={result} prefix="likely" compact />}
             </View>
           )}

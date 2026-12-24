@@ -7,6 +7,8 @@ import { Text } from '../text';
 import { db } from '@/content';
 import { T } from '@/i18n';
 import type { VisitView } from '@/state/caseView';
+import { attemptOf } from '@/state/daily';
+import { costChange, nextGrade } from '@/state/replay';
 import { expenses } from '@/state/expenses';
 import { useSettings } from '@/state/settings';
 import { article } from '@/state/encyclopedia';
@@ -302,6 +304,9 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
   }
 
   const treatment = x.grades.find(g => g.key === 'treatment');
+  const current = daily && !view.legacyDay ? attemptOf(view) : undefined;
+  const step = current && nextGrade(current);
+  const difference = current && view.previousVisit && costChange(view.previousVisit, current);
   return (
     <Screen scrollRef={pane} footer={<Button testID={next.testID} title={next.title} onPress={next.run} />}>
       <Card>
@@ -319,6 +324,12 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
                 {t.grade.treatment}{' '}<Text style={[styles.letter, gradeColor(theme, treatment.grade)]}>{treatment.grade}</Text>
               </Text>
             </View>
+            {current && step && (
+              <Text style={styles.target} testID="summary-support">
+                {T.daily.gradeLine(current.support, current.confidence, !!current.underOne, step.grade, step.minimum)}
+              </Text>
+            )}
+            {!!difference && <Text style={styles.target} testID="summary-change">{difference}</Text>}
             <View testID="summary-credit">
               {view.firstTry ? <P testID="visit-first-try">{view.firstTry}</P> : <P>{T.daily.credit(x.overall)}</P>}
             </View>
@@ -440,6 +451,7 @@ export function gradeColor(t: Theme, g: string) {
 }
 
 const useStyles = makeStyles(t => ({
+  target: { fontSize: 15, lineHeight: 21, color: t.colors.ink },
   standing: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.s },
   letter: { fontSize: 21, fontWeight: '800' },
   jump: { minHeight: touch, justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.colors.edge, marginTop: space.xs },

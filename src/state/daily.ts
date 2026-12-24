@@ -22,10 +22,10 @@ import { type DoctorRun, startRational } from '@/engine/med/policy';
 import { reviewBeliefs } from '@/engine/med/review';
 import type { Patient } from '@/engine/med/types';
 import { T } from '@/i18n';
-import { type AttemptSummary, candidates, DEPARTMENT } from './caseView';
+import { type AttemptSummary, type CareSummary, candidates, DEPARTMENT } from './caseView';
 import { achievementsBy, dailyKey, type DailyRecord, profile, recordDaily } from './profile';
 import { loadSlot, type RawStore, saveSlot } from './saves';
-import { availableAims, type Aim } from './replay';
+import { canChooseAim, type Aim } from './replay';
 import { createVisit, type VisitView } from './visit';
 
 /** Сколько последних дней можно сыграть. */
@@ -293,6 +293,8 @@ export function forgetDaily() {
   goals.clear();
   aim = undefined;
   previousVisit = undefined;
+  previousCare = undefined;
+  cache = null;
   changed({});
 }
 
@@ -343,7 +345,8 @@ let selected: string | undefined;
 let before: DailyRecord | undefined;
 let serial = 0;
 // Только сводка, без полного разбора и данных диагноза. Первый зачёт остаётся в профиле.
-const lastVisits = new Map<string, AttemptSummary>();
+const lastVisits = new Map<string, { summary: AttemptSummary; care: CareSummary }>();
+let previousCare: CareSummary | undefined;
 let previousVisit: AttemptSummary | undefined;
 const goals = new Map<string, Aim>();
 let aim: Aim | undefined;
@@ -387,8 +390,10 @@ export function openDaily(day: string, goal?: Aim) {
   before = profile().daily[day];
   const s = started[day];
   replayVersion = sameCase(s) && s.pick === BY_ORDER ? BY_ORDER : DAILY_PICK;
-  previousVisit = replayVersion === DAILY_PICK ? before && lastVisits.get(day) : undefined;
-  if (goal && previousVisit && availableAims(previousVisit).includes(goal)) goals.set(day, goal);
+  const prior = replayVersion === DAILY_PICK ? before && lastVisits.get(day) : undefined;
+  previousVisit = prior?.summary;
+  previousCare = prior?.care;
+  if (goal && previousVisit && canChooseAim(previousVisit, goal)) goals.set(day, goal);
   aim = previousVisit && goals.get(day);
   serial++;
   visit.start(dailyCaseSeed(day), seasonOfDay(day), undefined, replayVersion === DAILY_PICK ? 'exam' : 'order');
@@ -419,12 +424,18 @@ export const dailyPlay = {
   finish: () => {
     if (visit.view().decision) return;
     visit.finish();
-    const result = attemptOf(visit.view());
-    if (!result) return;
+    const closed = visit.view();
+    const result = attemptOf(closed);
+    const d = closed.decision;
+    if (!result || !d) return;
     goals.delete(open);
     lastVisits.delete(open);
     // Цель сравнивает только приёмы с одинаковыми правилами наблюдения.
-    if (replayVersion === DAILY_PICK) lastVisits.set(open, result);
+    if (replayVersion === DAILY_PICK) {
+      lastVisits.set(open, {
+        summary: result, care: { plan: d.plan.map(p => p.name), setting: d.settingName, outcome: d.outcome },
+      });
+    }
     if (lastVisits.size > DAILY_DAYS) {
       const expired = lastVisits.keys().next().value!;
       goals.delete(expired);
@@ -467,6 +478,7 @@ export function dailyView(): VisitView {
     : previousVisit ? { ...base, previousVisit, ...(aim ? { replayAim: aim } : {}) } : base;
   const view: VisitView = !base.decision ? current : {
     ...current,
+    ...(previousCare ? { previousCare } : {}),
     ...(before ? { firstTry: T.daily.firstTry(before.grade, verdictOf(before)) } : {}),
     ...(before ? {} : achievementsOf(dailyKey(open))),
   };

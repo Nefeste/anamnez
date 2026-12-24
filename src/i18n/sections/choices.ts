@@ -3,6 +3,7 @@ export const choices = {
   bounds: (n: number) => `Дополнительные пороги · ${n} ›`,
   collapse: 'Скрыть пороги',
   pendingOne: (when: string) => `К ${when} ›`,
+  forComparison: (text: string) => `Для сравнения · ${text}`,
   searchReply: 'Найти в ответе',
   noReplyMatch: 'В этом ответе такого слова нет.',
   reportOpen: 'Открыть ›',
@@ -10,6 +11,9 @@ export const choices = {
   measurement: (text: string) => text
     .replace(/(\d)\s+(%|ммоль\/л|мм рт\. ст\.|мг\/л|г\/л|мл\/мин|фл|мМЕ\/л|пмоль\/л|×10⁹\/л)/g, '$1\u00a0$2')
     .replace(/×10⁹\/л/g, '×10⁹/\u2060л'),
+  ecgLoading: 'Готовим ленту ЭКГ…',
+  ecgFailed: 'Лента ЭКГ не открылась.',
+  ecgRetry: 'Показать ленту ещё раз',
   reportEmpty: 'Результат без отдельных записей.',
   reportYes: (name: string) => `Выявлен признак «${name}».`,
   reportNo: (name: string) => `Признак «${name}» не выявлен.`,
