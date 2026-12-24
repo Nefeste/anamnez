@@ -241,6 +241,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const rowsOfTab = tab === 'order' ? partsOf(groups.order, focus).flatMap(x => x.ids) : tab === 'ask' ? groups.ask : [];
   const freshRow = rowsOfTab.find(id => v.done.includes(id) && v.groups.some(g => g.exam === id && g.fresh));
 
+  const freshKey = v.groups.find(g => g.fresh && g.exam === freshRow)?.key;
   // касание — вибрацией: звук касания на телефоне не понравился (отзыв на 0.0.2)
   const doExam = (id: string) => {
     buzz('tap');
@@ -268,7 +269,10 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const wait = () => {
     // новое придёт в журнал: с доски гипотез — к нему
     if (tab === 'card' && part === 'board') setPart('results');
-    follow(FIRST_FRESH, WAIT_MS, tab === 'card' ? firstFresh?.key : freshRow);
+    // На прошлом шаге в этом месте могла быть ЭКГ. Нельзя начинать прокрутку
+    // к старой строке, пока новый результат ещё не получил свой onLayout.
+    rows.current.delete(FIRST_FRESH);
+    follow(FIRST_FRESH, WAIT_MS, tab === 'card' ? firstFresh?.key : freshKey);
     actions.waitForResults();
   };
   const explain = (info: TermInfo) => {
@@ -452,7 +456,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               <Talk key={key} v={v} asks={new Set(groups.ask)} selected={selected?.patient === key ? selected : undefined}
                 onRow={(id, box) => {
                   placeRow(`done:${id}`, 'list', box);
-                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', box, id);
+                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', box, freshKey);
                 }} />
             </View>
           ) : tab === 'examine' ? (
@@ -465,7 +469,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               <Referral v={v} ids={groups.order} focus={focus} marked={marked} onMark={mark} isOpen={isOpen} toggle={toggle} explain={explain}
                 onRow={(id, e) => {
                   placeRow(`done:${id}`, 'list', e.nativeEvent.layout);
-                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', e.nativeEvent.layout, id);
+                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', e.nativeEvent.layout, freshKey);
                 }} />
             </View>
           )}

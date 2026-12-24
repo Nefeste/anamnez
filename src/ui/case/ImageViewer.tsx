@@ -329,7 +329,9 @@ function WebFilm({ w, h, pw, ph, marks, pin, zoom, tx, ty, pic, loadId, onPaint 
           <Group transform={[{ scale: density }]}><Picture picture={pic} /></Group>
         </Canvas>
       </View>
-      <svg width={pw} height={ph} fill="none" overflow="visible">
+      {/* У холста своё преобразование. Явно размещаем линии поверх этого слоя. */}
+      <svg width={pw} height={ph} fill="none" overflow="visible"
+        style={{ position: 'absolute', left: 0, top: 0, zIndex: 1 }}>
         {marks.map(m => m.area.outlines.map((points, i) => {
           const shape = points.map(([x, y]) => `${x * pw},${y * ph}`).join(' ');
           return (

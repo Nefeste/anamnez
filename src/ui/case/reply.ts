@@ -131,3 +131,52 @@ export function paragraphs(said: Line[]) {
 export function joinSaid(texts: readonly string[]): string[] {
   return texts.map((x, i) => (i === texts.length - 1 || /[.!?…]$/.test(x) ? x : `${x}.`));
 }
+
+// В кратком ответе и при раскрытии оставляем одну и ту же первую часть.
+// Уточнения группируем по формулировкам вопросов, без сведений о диагнозе.
+const categories = {
+  pain: ['sym.abdominal_pain', 'sym.epigastric_pain', 'sym.perianal_pain', 'sym.groin_bulge', ...[...pain].filter(f => f !== 'sym.fatty_food' && f !== 'sym.hunger_pain' && f !== 'sym.pain_with_stool')],
+  food: ['sym.fatty_food', 'sym.anorexia', 'sym.early_satiety', 'sym.hunger_pain', 'sym.hunger', 'sym.appetite_high',
+    'sym.heartburn', 'sym.regurgitation', 'sym.thirst', 'sym.weight_gain', 'sym.weight_loss'],
+  stomach: ['sym.nausea', 'sym.vomiting', 'sym.hematemesis', 'hx.vomiting_before_blood', 'sym.abdomen_enlarged', 'sym.bloating'],
+  stool: ['sym.diarrhea', 'sym.bloody_diarrhea', 'sym.green_stool', 'sym.tenesmus', 'sym.melena', 'sym.mucus_blood_stool',
+    'sym.no_stool_gas', 'sym.stool_blood', 'sym.constipation_long', 'sym.constipation', 'sym.pain_with_stool'],
+  heart: ['sym.palpitations', 'sym.syncope', 'sym.high_bp_readings', 'sym.bp_surge', 'sym.dizziness', 'sym.headache',
+    'sym.vision_loss', 'sym.vision_blurred'],
+  breath: ['sym.cough', 'sym.dyspnea', 'sym.dyspnea_sudden', 'sym.hemoptysis', 'sym.orthopnea', 'sym.purulent_sputum',
+    'sym.wheezing', 'sym.chest_tightness', 'sym.pleuritic_pain', 'sym.smoke_inhaled', 'sym.rhinorrhea', 'sym.sore_throat'],
+  body: ['sym.perioral_paresthesia', 'sym.neck_weakness', 'sym.hand_spasm', 'sym.tremor', 'sym.myalgia', 'sym.leg_cramps',
+    'sym.fatigue', 'sym.fatigue_evening'],
+  temperature: ['sym.night_sweats', 'sym.sweating', 'sym.heat_intolerance', 'sym.cold_intolerance', 'sym.fever_hx', 'sym.chills'],
+  sleep: ['sym.confusion', 'sym.strange_behavior', 'sym.anxiety', 'sym.insomnia', 'sym.daytime_sleepiness', 'sym.night_symptoms',
+    'sym.hallucinations'],
+  injury: ['sym.wrist_pain', 'sym.ankle_pain', 'sym.foot_pain', 'sym.hip_pain', 'sym.shoulder_pain', 'sym.knee_pain',
+    'sym.knee_instability', 'hx.knee_blow', 'hx.knee_twist', 'sym.leg_pain'],
+  history: ['hx.abdominal_surgery', 'hx.gallstones', 'hx.ulcer', 'hx.hernia', 'hx.uc', 'hx.cirrhosis', 'hx.kidney_stones'],
+  conditions: ['hx.stroke_tia', 'hx.hypertension', 'hx.vascular', 'hx.atrial_fibrillation', 'hx.heart_failure', 'hx.copd', 'hx.asthma'],
+};
+
+type Topic = keyof typeof categories | 'other';
+const topics = new Map<string, Topic>();
+for (const name of Object.keys(categories) as (keyof typeof categories)[]) {
+  for (const k of categories[name]) topics.set(k, name);
+}
+
+export function byTopic(lines: readonly Line[]) {
+  const parts = new Map<Topic, Line[]>();
+  for (const line of lines) {
+    const name = topics.get(line.f) ?? 'other';
+    const set = parts.get(name);
+    if (set) set.push(line);
+    else parts.set(name, [line]);
+  }
+  return [...parts].map(([name, rows]) => ({ name, rows }))
+    .sort((a, b) => Number(a.name === 'other') - Number(b.name === 'other'));
+}
+
+export function historyReply(lines: readonly Line[]) {
+  const { said } = replyOf(lines, false);
+  const additional = lines.filter(l => !said.includes(l));
+  const groups = additional.length > 6 ? byTopic(additional) : [];
+  return { said, additional, groups };
+}

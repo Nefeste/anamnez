@@ -128,6 +128,149 @@ async function promptInView(locator, key) {
   log.samples[key] = visible;
   assert(visible.from >= visible.top - 1 && visible.to <= visible.bottom + 1, key + ' частично скрыт');
 }
+// Бланк с уже просмотренной ЭКГ. Перед «Подождать» игрок находится у нового штампа.
+async function followReport() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('tab-order'); await tap('order-sec-rapid'); await tap('exam-exam.ecg');
+  await tap('order-send'); await tap('visit-wait', 1300);
+  await show('ready-exam.ecg');
+  await tap('order-sec-lab'); await tap('exam-exam.cbc');
+  await tap('order-send', 1100);
+  const exam = id('done-exam.cbc');
+  const panel = id('pane-order');
+  const measure = async (name) => {
+    const data = await panel.evaluate(node => {
+      const bounds = el => {
+        const row = el.getBoundingClientRect();
+        return [row.top, row.bottom];
+      };
+      return {
+        cbc: bounds(node.querySelector('[data-testid="done-exam.cbc"]')),
+        tape: bounds(node.querySelector('[data-testid="done-exam.ecg"]')),
+        viewport: bounds(node), offset: node.scrollTop,
+      };
+    });
+    log.samples[name] = data;
+    await shot(name);
+    return data;
+  };
+  await show('stamp-exam.cbc');
+  await panel.evaluate(node => {
+    const r = node.querySelector('[data-testid="done-exam.cbc"]').getBoundingClientRect();
+    node.scrollTop += r.top - node.getBoundingClientRect().top - 70;
+  });
+  await wait(550);
+  const before = await measure('pending');
+  assert(before.cbc[0] >= before.viewport[0] && before.cbc[1] <= before.viewport[1], 'штамп не виден');
+  await id('visit-wait').tap();
+  await show('ready-exam.cbc');
+  await measure('first');
+  await wait(1300); const after = await measure('arrived');
+  const time = await words('visit-clock');
+  await tap('ready-exam.cbc'); await shot('report');
+  assert.match(await words('ready-sheet'), /Общий анализ крови.*Лейкоциты/);
+  await tap('ready-sheet-close');
+  await wait(700);
+  const back = await measure('returned');
+  assert.equal(await words('visit-clock'), time);
+  assert.match(await exam.innerText(), /Новое/);
+  for (const row of [after, back]) {
+    assert(row.cbc[0] >= row.viewport[0] - 1 && row.cbc[0] + 110 <= row.viewport[1] + 1,
+      'на экране должен быть анализ, а не лента ' + JSON.stringify(row));
+  }
+  assert(Math.abs(after.cbc[0] - back.cbc[0]) <= 1);
+  await promptInView(exam.getByText(/Лейкоциты/).first(), 'leukocytes');
+  // Поиск в бланке принадлежит игроку. При фильтре на другую строку
+  // новый результат всё равно открывается из уведомления и не стирает запрос.
+  await order('hba1c', 'гликированный');
+  await order('glucose_lab', 'глюкоза крови натощак');
+  await tap('order-send');
+  await id('order-search').fill('ЭКГ');
+  await wait(350);
+  await tap('visit-wait');
+  await show('ready-exam.glucose_lab');
+  assert.equal(await id('order-search').inputValue(), 'ЭКГ');
+  assert.equal(await seen('done-exam.glucose_lab'), 0);
+  await shot('filtered');
+  await tap('ready-exam.glucose_lab');
+  assert.match(await words('ready-sheet'), /Глюкоза 5,5/);
+  await tap('ready-sheet-close');
+  assert.equal(await id('order-search').inputValue(), 'ЭКГ');
+  await id('order-search').fill('гликированный');
+  await show('stamp-exam.hba1c');
+  await tap('visit-wait');
+  await show('ready-exam.hba1c');
+  await wait(750);
+  await promptInView(id('done-exam.hba1c').getByText('Новое'), 'last-assay');
+  assert.equal(await id('order-search').inputValue(), 'гликированный');
+  await shot('next-result');
+}
+async function historyNotes() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  for (const topic of ['onset', 'abdomen', 'complaints', 'chest_pain']) await tap('exam-exam.ask_' + topic);
+  const original = await words('visit-clock');
+  await tap('talk-compare');
+  const short = await words('entry-exam.ask_chest_pain');
+  const start = short.indexOf('Ответы расходятся.');
+  assert(start >= 0);
+  const quoted = short.slice(start, short.indexOf('при нагрузке нет') + 'при нагрузке нет'.length);
+  await shot('closed');
+  await tap('entry-toggle-exam.ask_chest_pain');
+  const expanded = await words('entry-exam.ask_chest_pain');
+  log.samples.history = { short, expanded };
+  await shot('expanded');
+  assert.equal(expanded.split('Боли за грудиной при нагрузке нет').length, 2, 'двойное отрицание');
+  assert(expanded.includes(quoted), 'порядок первой части ответа поменялся');
+  await tap('entry-toggle-exam.ask_chest_pain');
+  assert.equal(short, await words('entry-exam.ask_chest_pain'));
+  assert.equal(await words('entry-main-exam.ask_chest_pain'),
+    short.slice(short.indexOf('Ответы расходятся.'), short.indexOf('Все уточнения ›')).trim());
+  await tap('entry-toggle-exam.ask_abdomen');
+  const body = await words('entry-exam.ask_abdomen');
+  assert.doesNotMatch(body, /32 «нет»|Частого жидкого стула нет/);
+  await show('entry-exam.ask_abdomen-stool-toggle');
+  await id('entry-exam.ask_abdomen-stool-toggle').evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await wait(310); await shot('digest-topics');
+  await tap('entry-exam.ask_abdomen-stool-toggle');
+  assert.match(await words('entry-exam.ask_abdomen-stool'), /Частого жидкого стула нет/);
+  await shot('digest-detail');
+  await tap('talk-history-close');
+  assert.equal(original, await words('visit-clock'));
+  await tap('exam-exam.ask_general');
+  await tap('more-exam.ask_general');
+  const scrollTo = async key => {
+    await id(key).evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await wait(320);
+  };
+  const q = 'reply-topic-sleep-toggle';
+  const note = 'detail-sym.insomnia';
+  assert.equal(await seen(note), 0);
+  assert.match(await words('reply-subject'), /Жажды нет.*Вес не снижался.*Не поправлялся/);
+  await scrollTo(q); await shot('extra');
+  await tap(q);
+  await show(note); await scrollTo(note); await shot('extra-open');
+  await tap(note);
+  await show('reply-help');
+  await tap(note); await tap(q);
+  assert.equal(await seen(note), 0);
+  await id('reply-search').fill('ночами');
+  await show(note); await shot('search');
+  assert.equal(await seen(q), 0);
+  await id('reply-search').fill('');
+  assert.equal(await seen(note), 0);
+  await tap('reply-sheet-close');
+  await tap('talk-compare');
+  const after = await words('entry-exam.ask_general');
+  assert.match(after, /Жажды нет.*Вес не снижался.*Не поправлялся/);
+  assert.doesNotMatch(after, /23 «нет»/);
+  await tap('entry-toggle-exam.ask_general');
+  await tap('entry-exam.ask_general-sleep-toggle');
+  assert.equal((await words('entry-exam.ask_general')).split('Жажды нет').length, 2);
+  await shot('reviewed');
+  await tap('talk-history-close');
+  assert.match(await words('visit-clock'), /08:12/);
+}
+
 async function dialogue() {
   await tap('menu-daily'); await tap('daily-' + date); await show('visit-clock'); await wait(450);
   const visible = await id('talk-questions').evaluate(list => {
@@ -926,6 +1069,57 @@ async function firstPaint(name, trigger) {
   log.samples[name + '-contrast'] = contrast;
   assert(contrast > 32, 'рисунок не виден');
 }
+// Одной геометрии недостаточно. Сопоставляем точки обводки с цветом
+// пикселей сохранённого кадра браузера, включая положение после зума.
+async function visibleInk(name, contour = false) {
+  const uri = 'data:image/png;base64,' + readFileSync(join(out, name + '.png')).toString('base64');
+  const sample = await id('viewer-picture').locator('svg').evaluate(async (svg, { uri, contour }) => {
+    const img = new Image();
+    img.src = uri;
+    await img.decode();
+    const temp = document.createElement('canvas');
+    temp.width = img.width;
+    temp.height = img.height;
+    const ctx = temp.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    const pixels = ctx.getImageData(0, 0, img.width, img.height).data;
+    const testStroke = shape => {
+      const ink = getComputedStyle(shape).stroke;
+      ctx.fillStyle = ink;
+      ctx.fillRect(0, 0, 1, 1);
+      const expected = ctx.getImageData(0, 0, 1, 1).data;
+      const matrix = shape.getScreenCTM();
+      const length = shape.getTotalLength();
+      let hits = 0;
+      for (let i = 0; i < 32; i++) {
+        const point = shape.getPointAtLength(length * (i + 0.5) / 32).matrixTransform(matrix);
+        let delta = 255;
+        for (let x = Math.floor(point.x) - 1; x <= Math.floor(point.x) + 1; x++) {
+          for (let y = Math.floor(point.y) - 1; y <= Math.floor(point.y) + 1; y++) {
+            if (x < 0 || y < 0 || x >= img.width || y >= img.height) continue;
+            const index = 4 * (y * img.width + x);
+            delta = Math.min(delta, Math.max(...[0, 1, 2].map(c => Math.abs(pixels[index + c] - expected[c]))));
+          }
+        }
+        if (delta < 26) hits++;
+      }
+      return { ink, hits };
+    };
+    const circle = svg.querySelectorAll('circle[stroke]')[1];
+    const area = circle.getBoundingClientRect();
+    const outlines = [...svg.querySelectorAll('polygon')].filter((_, i) => i % 2 === 1);
+    return {
+      x: area.x + area.width / 2, y: area.y + area.height / 2, diameter: area.width,
+      ring: testStroke(circle), contours: contour ? outlines.map(testStroke) : [],
+    };
+  }, { uri, contour });
+  log.samples['ink-' + name] = sample;
+  assert(sample.ring.hits >= 24, name + ' · кольцо скрыто ' + JSON.stringify(sample));
+  if (contour) assert(sample.contours.length > 0 && sample.contours.every(s => s.hits >= 20),
+    name + ' · контур скрыт ' + JSON.stringify(sample));
+  return sample;
+}
+
 async function exposure() {
   await tap('menu-briefing'); await tap('interview-topic-0'); await tap('interview-guess-1');
   await firstPaint('first-film', 'interview-next');
@@ -997,12 +1191,37 @@ async function exposure() {
   }
   assert(Math.max(...tops) - Math.min(...tops) <= 1, 'постановка метки сдвинула снимок ' + tops.join(' → '));
   await shot('fixed-pin');
+  const pin = await visibleInk('fixed-pin');
+  assert(Math.abs(pin.x - x - box.width * 0.12) <= 2 && Math.abs(pin.y - y) <= 2);
+  for (const [key, factor] of [['pin-zoom', 2.5], ['pin-fit', 1]]) {
+    await p.touchscreen.tap(x, y); await p.touchscreen.tap(x, y); await wait(710);
+    await shot(key);
+    const moved = await visibleInk(key);
+    assert(Math.abs(moved.x - x - (pin.x - x) * factor) < 2 && Math.abs(moved.y - y - (pin.y - y) * factor) < 2);
+    assert(Math.abs(moved.diameter - pin.diameter * factor) < 2);
+  }
   await tap('film-show'); await tap('film-next');
   for (const pos of [0, 1, 2]) await tap('lab-' + pos);
   await tap('lab-check'); await tap('lab-next');
   await firstPaint('second-film', 'briefing-again');
   assert.equal(await seen('film-next'), 0);
-  await tap('film-show'); await show('film-next');
+  const back = await id('viewer-picture').boundingBox();
+  const bx = back.x + back.width / 2 + 80 * back.height / 333;
+  const by = back.y + back.height / 2 + 20 * back.height / 333;
+  await p.touchscreen.tap(bx, by); await wait(740);
+  assert(!await id('film-check').isDisabled(), 'второе задание не поставило метку');
+  await shot('chest');
+  const before = await visibleInk('chest');
+  assert(Math.abs(before.x - bx) <= 2 && Math.abs(before.y - by) <= 2);
+  await p.reload(); await show('film-ready');
+  await shot('chest-return');
+  const returned = await visibleInk('chest-return');
+  assert(Math.abs(returned.x - before.x) <= 1 && Math.abs(returned.y - before.y) <= 1);
+  await tap('film-check'); await show('film-next');
+  assert.equal(await seen('film-retry'), 0, 'проверяем попадание на втором снимке');
+  await shot('chest-checked');
+  const both = await visibleInk('chest-checked', true);
+  assert(both.contours.length >= 2, 'на втором снимке должны быть видны оба контура');
 }
 
 async function film() {
@@ -1026,6 +1245,7 @@ async function film() {
       if (name !== 'again') {
         const overlay = await area.locator('svg').evaluate(svg => [svg.querySelectorAll('polygon').length, svg.querySelectorAll('circle').length]);
         assert(overlay[0] >= 2 && overlay[1] === 2, 'контур и метка должны выводиться вместе');
+        if (suffix === 'c') await visibleInk(name + '-' + suffix, true);
       }
       assert(await canvas.evaluate(n => n.isConnected), 'холст сменился ' + name);
       times.push([t0 - start, Date.now() - start]);
@@ -1061,6 +1281,7 @@ async function film() {
   assert(tentative.every(([n, , x, y]) => n === 3 && x > 0 && y > 0), 'пропала предварительная метка');
   assert(new Set(tentative.map(s => s[2])).size === 2, 'не видно переноса метки');
   await shot('prior');
+  await visibleInk('prior');
   await check('miss', 'film-check');
   await show('film-retry');
   await check('again', 'film-retry');
@@ -1073,6 +1294,8 @@ try {
   console.log(fingerprint);
   await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2'); await tap('doctor-submit');
   if (process.argv.includes('--film-entry')) await exposure();
+  else if (process.argv.includes('--follow')) await followReport();
+  else if (process.argv.includes('--notes')) await historyNotes();
   else if (process.argv.includes('--topics')) await topics();
   else if (process.argv.includes('--same-day')) await sameDay();
   else if (process.argv.includes('--clarify')) await clarify();

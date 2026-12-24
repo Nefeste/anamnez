@@ -1,7 +1,7 @@
 // «Спросить» беседой (spec 2026-10-patient-card, 0.6.0; решение владельца по вопросу 43): «чтобы было похоже на диалог,
 // где врач выбирает что спросить и далее пациент рассказывает». Лента — вопрос врача и реплика пациента, по порядку;
 // вопросы — внизу, над вкладками: «О жалобах» и «О жизни».
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { T } from '@/i18n';
 import { targetOf } from '@/state/replay';
@@ -15,7 +15,7 @@ import { makeStyles, space, touch } from '@/ui/theme';
 import { Text, TextInput } from '../text';
 import { matchesQuery } from '@/state/encyclopedia';
 import { H, P, Sheet } from '../components';
-import { directAnswers, joinSaid, paragraphs, replyOf, sectionsOf } from './reply';
+import { byTopic, directAnswers, historyReply, joinSaid, paragraphs, replyOf, sectionsOf } from './reply';
 
 /** Вопрос врача — живой речью; нет такого — названием расспроса. */
 const question = (id: string) => T.spikes.talk.questions[id] ?? examInfo(id).name;
@@ -81,7 +81,7 @@ export function Talk({ v, asks, selected, onRow }: {
                 {!compact && hint}
               </Pressable>
             ) : <Text style={styles.ptText}>{t.nothing}</Text>}
-            {full === g.key && <ReadReply group={g} selected={highlights} close={() => setFull(undefined)} />}
+            {full === g.key && <ReadReply group={g} selected={highlights} focus={selected?.exam === g.exam ? selected.focus : undefined} close={() => setFull(undefined)} />}
           </View>
         );
       })}
@@ -89,19 +89,46 @@ export function Talk({ v, asks, selected, onRow }: {
   );
 }
 
-function replySections(group: ResultGroup, selected: string[]) {
+function Chapter({ title, fold, testID, children }: {
+  title: string; fold?: boolean; testID: string; children: ReactNode;
+}) {
+  const [open, change] = useState(false);
+  const styles = useStyles();
+  return (
+    <View testID={testID} style={styles.section}>
+      {fold ? (
+        <Pressable accessibilityRole="button" aria-expanded={open} testID={testID + '-toggle'}
+          onPress={() => change(!open)} style={({ pressed }) => [styles.topic, pressed && styles.pressed]}>
+          <Text style={[styles.sectionName, styles.grow]}>{title}</Text>
+          <Text aria-hidden style={styles.symbol}>{open ? '−' : '+'}</Text>
+        </Pressable>
+      ) : !!title && <Text style={styles.sectionName}>{title}</Text>}
+      {(!fold || open) && children}
+    </View>
+  );
+}
+
+type ChapterInfo = { name: string; title: string; lines: ResultGroup['lines']; fold?: boolean };
+
+function replySections(group: ResultGroup, selected: string[], focus?: string): ChapterInfo[] {
   const first = group.exam === 'exam.ask_onset' ? group.lines.filter(l => l.f === 'sym.abrupt_onset') : [];
   const topics = directAnswers(group.lines);
-  const groups = sectionsOf(group.lines.filter(l => !first.includes(l) && !topics.includes(l)), selected);
+  const { said } = replyOf(group.lines, false, selected, focus);
+  const extra = group.lines.length > 12
+    ? group.lines.filter(l => !l.shown && !said.includes(l) && !selected.includes(l.f) && !topics.includes(l)) : [];
+  const groups = sectionsOf(group.lines.filter(l => !first.includes(l) && !topics.includes(l) && !extra.includes(l)), selected);
   const titles = T.spikes.talk.sections;
-  const rest = (Object.keys(groups) as (keyof typeof groups)[]).map(k => ({ name: k, title: titles[k], lines: groups[k] }));
+  const rest: ChapterInfo[] = (Object.keys(groups) as (keyof typeof groups)[]).map(k => ({ name: k, title: titles[k], lines: groups[k] }));
+  for (const topic of byTopic(extra)) {
+    rest.push({ name: 'topic-' + topic.name, title: T.spikes.talk.topics[topic.name], lines: topic.rows, fold: true });
+  }
   if (topics.length) return [{ name: 'subject', title: T.spikes.talk.subject, lines: topics }, ...rest];
   return first.length ? [{ name: 'onset', title: T.choices.onTime, lines: first }, ...rest] : rest;
 }
 
 /** Длинный ответ открывается поверх беседы. Вкладка, оставшееся ожидание и место в ленте сохраняются. */
 export function ReadReply(props: { close: () => void } & (
-  { group: ResultGroup; selected: string[] } | { complaints: VisitView['complaints']; fullName?: string; job?: string }
+  { group: ResultGroup; selected: string[]; focus?: string } | { complaints: VisitView['complaints']; fullName?: string; job?: string }
 )) {
   const t = T.spikes.talk;
   const styles = useStyles();
@@ -110,7 +137,8 @@ export function ReadReply(props: { close: () => void } & (
   const patient = T.spikes.patient;
   const fromHeader = 'complaints' in props;
   const onset = !fromHeader && props.group.exam === 'exam.ask_onset';
-  const groups = fromHeader ? [{ name: 'complaints', title: '', lines: props.complaints }] : replySections(props.group, props.selected);
+  const groups: ChapterInfo[] = fromHeader ? [{ name: 'complaints', title: '', lines: props.complaints }]
+    : replySections(props.group, props.selected, props.focus);
   const searchable = !fromHeader && props.group.lines.length > 12;
   const key = query.trim();
   const sections = !searchable || !key ? groups : groups.map(section => ({
@@ -129,9 +157,8 @@ export function ReadReply(props: { close: () => void } & (
       )}
       {!fromHeader && !onset && !key && <AnswerNotes group={props.group} prefix="reply" />}
       <P muted>{sections.some(s => s.lines.length) ? t.findingHelp : T.choices.noReplyMatch}</P>
-      {sections.map(({ name, title, lines }) => lines.length ? (
-        <View key={name} testID={`reply-${name}`} style={styles.section}>
-          {!!title && <Text style={styles.sectionName}>{title}</Text>}
+      {sections.map(({ name, title, lines, fold }) => lines.length ? (
+        <Chapter key={name} testID={`reply-${name}`} title={title} fold={fold && !key}>
           {lines.map((l, i) => {
             const expanded = shown === l.f;
             const info = expanded ? findingInfo(l.f) : undefined;
@@ -153,7 +180,7 @@ export function ReadReply(props: { close: () => void } & (
               </View>
             );
           })}
-        </View>
+        </Chapter>
       ) : null)}
       {!fromHeader && onset && <AnswerNotes group={props.group} prefix="reply" />}
     </Sheet>
@@ -173,20 +200,28 @@ function AnswerHistory({ groups, close }: { groups: ResultGroup[]; close: () => 
     <Sheet visible testID="talk-history" onClose={close} closeTitle={t.returnToChat}>
       <H>{t.historyHeading}</H>
       {groups.map(g => {
-        const { said, more } = replyOf(g.lines, open === g.key);
+        const { said, additional, groups: topics } = historyReply(g.lines);
+        const expanded = open === g.key;
         return (
           <View key={g.key} testID={`entry-${g.exam}`} style={styles.entry}>
             <Text style={styles.sectionName}>{t.entry(g.at, question(g.exam))}</Text>
-            <P>{joinSaid(said.map(l => l.text)).join(' ') || t.nothing}</P>
+            <P testID={`entry-main-${g.exam}`}>{joinSaid(said.map(l => l.text)).join(' ') || t.nothing}</P>
             {g.paired && g !== conflict && <AnswerNotes group={g} prefix={`history-${g.key}`} compact />}
             {g === conflict && <AnswerNotes group={g} prefix="history" />}
-            {(more > 0 || open === g.key) && (
+            {additional.length > 0 && (
               <Pressable testID={`entry-toggle-${g.exam}`} accessibilityRole="button" aria-expanded={open === g.key}
                 style={({ pressed }) => [styles.rest, pressed && styles.pressed]}
                 onPress={() => setOpen(open === g.key ? undefined : g.key)}>
-                <Text style={styles.restText}>{open === g.key ? t.less : t.moreNo(more)}</Text>
+                <Text style={styles.restText}>{expanded ? t.less : t.moreNo(additional.length)}</Text>
               </Pressable>
             )}
+            {expanded && (topics.length ? topics.map(part => (
+              <Chapter key={part.name} title={t.topics[part.name]} fold testID={`entry-${g.exam}-${part.name}`}>
+                {part.rows.map((l, i) => <P key={i}>{l.text}</P>)}
+              </Chapter>
+            )) : <View testID={`entry-more-${g.exam}`} style={styles.section}>
+              {additional.map((l, i) => <P key={i}>{l.text}</P>)}
+            </View>)}
           </View>
         );
       })}
@@ -277,6 +312,9 @@ const useStyles = makeStyles(t => ({
   search: { minHeight: touch, paddingHorizontal: space.m, borderWidth: 1, borderColor: t.colors.line,
     borderRadius: t.shape.radius, backgroundColor: t.colors.bg, fontSize: 16, color: t.colors.ink },
   section: { gap: space.xs },
+  grow: { flex: 1 },
+  topic: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: space.s,
+    backgroundColor: t.colors.accentSoft, paddingHorizontal: space.m, borderRadius: t.shape.radius },
   sectionName: { fontSize: 15, lineHeight: 20, color: t.colors.accent, fontWeight: '700' },
   detail: {
     flexDirection: 'row', alignItems: 'center', minHeight: touch, gap: space.s, padding: space.s,

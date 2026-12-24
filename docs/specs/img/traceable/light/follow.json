@@ -1,0 +1,80 @@
+{
+  "fingerprint": "724d4ee5362f3dd99ea45260f8549340bbf6dd782a8e25e3659bb498c142450b",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "pending": {
+      "cbc": [
+        278,
+        349
+      ],
+      "tape": [
+        -2032,
+        -1626
+      ],
+      "viewport": [
+        208,
+        622
+      ],
+      "offset": 2439
+    },
+    "first": {
+      "cbc": [
+        339,
+        541
+      ],
+      "tape": [
+        -1971,
+        -1565
+      ],
+      "viewport": [
+        269,
+        683
+      ],
+      "offset": 2439
+    },
+    "arrived": {
+      "cbc": [
+        339,
+        541
+      ],
+      "tape": [
+        -1971,
+        -1565
+      ],
+      "viewport": [
+        269,
+        683
+      ],
+      "offset": 2439
+    },
+    "returned": {
+      "cbc": [
+        339,
+        541
+      ],
+      "tape": [
+        -1971,
+        -1565
+      ],
+      "viewport": [
+        269,
+        683
+      ],
+      "offset": 2439
+    },
+    "leukocytes": {
+      "top": 269,
+      "bottom": 683,
+      "from": 383,
+      "to": 401
+    },
+    "last-assay": {
+      "top": 269,
+      "bottom": 683,
+      "from": 354.5,
+      "to": 373.5
+    }
+  },
+  "issues": []
+}

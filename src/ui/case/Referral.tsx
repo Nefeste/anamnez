@@ -51,7 +51,10 @@ export function Referral({ v, ids, focus, marked, onMark, isOpen, toggle, explai
   const p = T.spikes.patient;
   const row = (id: string) => {
     if (v.done.includes(id)) {
-      return <ExamRow key={id} v={v} id={id} open={isOpen(`done:${id}`)} onToggle={() => toggle(`done:${id}`)} onExam={onMark} explain={explain} onLayout={e => onRow(id, e)}
+      // Собственная раскладка нужна и при той же высоте строки,
+      // например при повторном заборе одной пробы.
+      const record = v.groups.find(g => g.exam === id);
+      return <ExamRow key={record?.key ?? id} v={v} id={id} open={isOpen(`done:${id}`)} onToggle={() => toggle(`done:${id}`)} onExam={onMark} explain={explain} onLayout={e => onRow(id, e)}
         indent={!found} />;
     }
     // не сделать здесь — серым, с причиной; у постели — так и сказано
