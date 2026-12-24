@@ -1,0 +1,224 @@
+{
+  "fingerprint": "fb436034d98a9570ad8afe4ad7ff4d6a2ea5bc1e78b1e48e3ab9a0b589f64f96",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "first-summary-overall": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "first-summary-treatment": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "first-summary-support": {
+      "top": 70,
+      "bottom": 675,
+      "from": 233,
+      "to": 254
+    },
+    "first-day-options": {
+      "top": 70,
+      "bottom": 675,
+      "from": 287,
+      "to": 335
+    },
+    "first-summary-credit": {
+      "top": 70,
+      "bottom": 675,
+      "from": 258,
+      "to": 279
+    },
+    "first-points": {
+      "top": 70,
+      "bottom": 675,
+      "from": 188,
+      "to": 229
+    },
+    "first-results": {
+      "top": 70,
+      "bottom": 675,
+      "from": 135,
+      "to": 225
+    },
+    "first": {
+      "outcome": "Через неделю без изменений — придёт снова",
+      "attempt": "Сейчас · A · верно 187 мин · 2 150 ₽ Обоснованность C · 44 %",
+      "action": "Доводы C · 44 % · для B нужно 50 %",
+      "points": "Всего 25 из 27 баллов · A от 23 Из них за доводы 1 из 3"
+    },
+    "second-summary-overall": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "second-summary-treatment": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "second-summary-support": {
+      "top": 70,
+      "bottom": 675,
+      "from": 233,
+      "to": 254
+    },
+    "second-day-options": {
+      "top": 70,
+      "bottom": 675,
+      "from": 312,
+      "to": 360
+    },
+    "second-summary-credit": {
+      "top": 70,
+      "bottom": 675,
+      "from": 283,
+      "to": 304
+    },
+    "second-points": {
+      "top": 70,
+      "bottom": 675,
+      "from": 188,
+      "to": 229
+    },
+    "second-gain": {
+      "top": 70,
+      "bottom": 675,
+      "from": 258,
+      "to": 279
+    },
+    "second-results": {
+      "top": 70,
+      "bottom": 675,
+      "from": 218,
+      "to": 308
+    },
+    "second": {
+      "outcome": "Через неделю ему лучше, но болезнь ещё не прошла",
+      "attempt": "Сейчас · A · верно 101 мин · 650 ₽ Обоснованность C · 45 %",
+      "action": "Доводы C · 45 % · для B нужно 50 %",
+      "points": "Всего 25 из 27 баллов · A от 23 Из них за доводы 1 из 3"
+    },
+    "outcomes": {
+      "top": 70,
+      "bottom": 675,
+      "from": 302,
+      "to": 443
+    },
+    "objective": {
+      "top": 208,
+      "bottom": 683,
+      "from": 216,
+      "to": 253
+    },
+    "third-summary-overall": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "third-summary-treatment": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "third-summary-support": {
+      "top": 70,
+      "bottom": 675,
+      "from": 233,
+      "to": 254
+    },
+    "third-day-options": {
+      "top": 70,
+      "bottom": 675,
+      "from": 312,
+      "to": 360
+    },
+    "third-summary-credit": {
+      "top": 70,
+      "bottom": 675,
+      "from": 283,
+      "to": 304
+    },
+    "third-points": {
+      "top": 70,
+      "bottom": 675,
+      "from": 188,
+      "to": 229
+    },
+    "third-gain": {
+      "top": 70,
+      "bottom": 675,
+      "from": 258,
+      "to": 279
+    },
+    "third-results": {
+      "top": 70,
+      "bottom": 675,
+      "from": 218,
+      "to": 308
+    },
+    "third": {
+      "outcome": "Через неделю ему лучше, но болезнь ещё не прошла",
+      "attempt": "Сейчас · A · верно 95 мин · 500 ₽ Обоснованность B · 74 %",
+      "action": "Доводы B · 74 % · для A нужно 75 %",
+      "points": "Всего 26 из 27 баллов · A от 23 Из них за доводы 2 из 3"
+    },
+    "fourth-summary-overall": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "fourth-summary-treatment": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "fourth-summary-support": {
+      "top": 70,
+      "bottom": 675,
+      "from": 233,
+      "to": 254
+    },
+    "fourth-day-options": {
+      "top": 70,
+      "bottom": 675,
+      "from": 287,
+      "to": 335
+    },
+    "fourth-summary-credit": {
+      "top": 70,
+      "bottom": 675,
+      "from": 258,
+      "to": 279
+    },
+    "fourth-points": {
+      "top": 70,
+      "bottom": 675,
+      "from": 188,
+      "to": 229
+    },
+    "fourth-results": {
+      "top": 70,
+      "bottom": 675,
+      "from": 218,
+      "to": 308
+    },
+    "fourth": {
+      "outcome": "Через неделю без изменений — придёт снова",
+      "attempt": "Сейчас · A · верно 95 мин · 500 ₽ Обоснованность B · 74 %",
+      "action": "Доводы B · 74 % · для A нужно 75 %",
+      "points": "Всего 26 из 27 баллов · A от 23 Из них за доводы 2 из 3"
+    }
+  },
+  "issues": []
+}

@@ -1,0 +1,430 @@
+{
+  "purpose": "Дополнительное измерение по событиям. Профилировщик и параллельная нагрузка влияют на время. В критерии приёмки идут отдельные замеры без профилировщика.",
+  "engineSource": "4455588d56b5c6d4356613b87d956cc1333608edbd1f34351e45f26b28df50a1",
+  "host": "Linux x86_64, Intel Xeon E5649, Bun 1.3.11",
+  "mode": "--stall --runs 1 --days 3",
+  "intervalUs": 4000,
+  "filter": "12 самых длинных команд. Внутри команды перечислены вызовы handle от 2 мс.",
+  "times": [
+    {
+      "chapter": "chapter.city",
+      "day": 3,
+      "journalLength": 159,
+      "kind": "waitResults",
+      "simulationSeconds": 686,
+      "ms": 1111.988,
+      "recordedEventMs": 1108.739,
+      "events": [
+        {
+          "kind": "colleague",
+          "second": 28,
+          "ms": 85.727
+        },
+        {
+          "kind": "colleague",
+          "second": 76,
+          "ms": 106.119
+        },
+        {
+          "kind": "colleague",
+          "second": 82,
+          "ms": 103.644
+        },
+        {
+          "kind": "colleague",
+          "second": 193,
+          "ms": 30.994
+        },
+        {
+          "kind": "colleague",
+          "second": 202,
+          "ms": 45.049
+        },
+        {
+          "kind": "colleague",
+          "second": 244,
+          "ms": 30.641
+        },
+        {
+          "kind": "colleague",
+          "second": 298,
+          "ms": 32.62
+        },
+        {
+          "kind": "colleague",
+          "second": 340,
+          "ms": 567.623
+        },
+        {
+          "kind": "colleague",
+          "second": 433,
+          "ms": 33.247
+        },
+        {
+          "kind": "colleague",
+          "second": 466,
+          "ms": 73.074
+        }
+      ]
+    },
+    {
+      "chapter": "chapter.city",
+      "day": 3,
+      "journalLength": 61,
+      "kind": "waitResults",
+      "simulationSeconds": 1513,
+      "ms": 424.914,
+      "recordedEventMs": 401.171,
+      "events": [
+        {
+          "kind": "colleague",
+          "second": 37,
+          "ms": 31.856
+        },
+        {
+          "kind": "colleague",
+          "second": 175,
+          "ms": 49.277
+        },
+        {
+          "kind": "colleague",
+          "second": 187,
+          "ms": 22.05
+        },
+        {
+          "kind": "colleague",
+          "second": 309,
+          "ms": 24.376
+        },
+        {
+          "kind": "colleague",
+          "second": 391,
+          "ms": 24.703
+        },
+        {
+          "kind": "colleague",
+          "second": 473,
+          "ms": 22.934
+        },
+        {
+          "kind": "colleague",
+          "second": 484,
+          "ms": 35.889
+        },
+        {
+          "kind": "colleague",
+          "second": 595,
+          "ms": 54.474
+        },
+        {
+          "kind": "colleague",
+          "second": 691,
+          "ms": 17.774
+        },
+        {
+          "kind": "colleague",
+          "second": 737,
+          "ms": 25.388
+        },
+        {
+          "kind": "colleague",
+          "second": 916,
+          "ms": 20.95
+        },
+        {
+          "kind": "colleague",
+          "second": 1002,
+          "ms": 12.81
+        },
+        {
+          "kind": "colleague",
+          "second": 1123,
+          "ms": 26.158
+        },
+        {
+          "kind": "colleague",
+          "second": 1447,
+          "ms": 2.037
+        },
+        {
+          "kind": "colleague",
+          "second": 1510,
+          "ms": 30.497
+        }
+      ]
+    },
+    {
+      "chapter": "chapter.city",
+      "day": 2,
+      "journalLength": 287,
+      "kind": "waitResults",
+      "simulationSeconds": 1539,
+      "ms": 415.398,
+      "recordedEventMs": 412.248,
+      "events": [
+        {
+          "kind": "colleague",
+          "second": 238,
+          "ms": 37.715
+        },
+        {
+          "kind": "colleague",
+          "second": 380,
+          "ms": 74.597
+        },
+        {
+          "kind": "colleague",
+          "second": 397,
+          "ms": 48.506
+        },
+        {
+          "kind": "colleague",
+          "second": 471,
+          "ms": 60.251
+        },
+        {
+          "kind": "colleague",
+          "second": 639,
+          "ms": 46.196
+        },
+        {
+          "kind": "colleague",
+          "second": 747,
+          "ms": 45.718
+        },
+        {
+          "kind": "colleague",
+          "second": 909,
+          "ms": 45.239
+        },
+        {
+          "kind": "colleague",
+          "second": 1077,
+          "ms": 54.027
+        }
+      ]
+    },
+    {
+      "chapter": "chapter.city",
+      "day": 3,
+      "journalLength": 166,
+      "kind": "sendAway",
+      "simulationSeconds": 60,
+      "ms": 346.353,
+      "recordedEventMs": 344.983,
+      "events": [
+        {
+          "kind": "colleague",
+          "second": 56,
+          "ms": 344.983
+        }
+      ]
+    },
+    {
+      "chapter": "chapter.city",
+      "day": 1,
+      "journalLength": 43,
+      "kind": "exam",
+      "simulationSeconds": 300,
+      "ms": 305.645,
+      "recordedEventMs": 304.693,
+      "events": [
+        {
+          "kind": "colleague",
+          "second": 37,
+          "ms": 38.028
+        },
+        {
+          "kind": "colleague",
+          "second": 64,
+          "ms": 28.016
+        },
+        {
+          "kind": "colleague",
+          "second": 199,
+          "ms": 215.112
+        },
+        {
+          "kind": "colleague",
+          "second": 202,
+          "ms": 21.384
+        },
+        {
+          "kind": "arrive",
+          "second": 240,
+          "ms": 2.154
+        }
+      ]
+    },
+    {
+      "chapter": "chapter.city",
+      "day": 3,
+      "journalLength": 37,
+      "kind": "exam",
+      "simulationSeconds": 180,
+      "ms": 287.22,
+      "recordedEventMs": 285.063,
+      "events": [
+        {
+          "kind": "colleague",
+          "second": 91,
+          "ms": 285.063
+        }
+      ]
+    },
+    {
+      "chapter": "chapter.city",
+      "day": 1,
+      "journalLength": 296,
+      "kind": "nextDay",
+      "simulationSeconds": 49288,
+      "ms": 264.927,
+      "recordedEventMs": 0,
+      "events": []
+    },
+    {
+      "chapter": "chapter.city",
+      "day": 2,
+      "journalLength": 321,
+      "kind": "nextDay",
+      "simulationSeconds": 52568,
+      "ms": 238.276,
+      "recordedEventMs": 0,
+      "events": []
+    },
+    {
+      "chapter": "chapter.city",
+      "day": 3,
+      "journalLength": 44,
+      "kind": "exam",
+      "simulationSeconds": 120,
+      "ms": 233.822,
+      "recordedEventMs": 212.892,
+      "events": [
+        {
+          "kind": "colleague",
+          "second": 10,
+          "ms": 29.8
+        },
+        {
+          "kind": "colleague",
+          "second": 92,
+          "ms": 85.733
+        },
+        {
+          "kind": "colleague",
+          "second": 115,
+          "ms": 88.157
+        },
+        {
+          "kind": "opEnd",
+          "second": 120,
+          "ms": 9.202
+        }
+      ]
+    },
+    {
+      "chapter": "chapter.city",
+      "day": 3,
+      "journalLength": 81,
+      "kind": "exam",
+      "simulationSeconds": 300,
+      "ms": 219.991,
+      "recordedEventMs": 209.315,
+      "events": [
+        {
+          "kind": "colleague",
+          "second": 3,
+          "ms": 33.013
+        },
+        {
+          "kind": "colleague",
+          "second": 21,
+          "ms": 30.865
+        },
+        {
+          "kind": "colleague",
+          "second": 141,
+          "ms": 36.624
+        },
+        {
+          "kind": "colleague",
+          "second": 159,
+          "ms": 63.694
+        },
+        {
+          "kind": "colleague",
+          "second": 168,
+          "ms": 2.661
+        },
+        {
+          "kind": "colleague",
+          "second": 222,
+          "ms": 2.238
+        },
+        {
+          "kind": "colleague",
+          "second": 279,
+          "ms": 40.22
+        }
+      ]
+    },
+    {
+      "chapter": "chapter.city",
+      "day": 1,
+      "journalLength": 5,
+      "kind": "exam",
+      "simulationSeconds": 180,
+      "ms": 219.602,
+      "recordedEventMs": 218.027,
+      "events": [
+        {
+          "kind": "colleague",
+          "second": 37,
+          "ms": 207.496
+        },
+        {
+          "kind": "colleague",
+          "second": 139,
+          "ms": 10.531
+        }
+      ]
+    },
+    {
+      "chapter": "chapter.city",
+      "day": 3,
+      "journalLength": 158,
+      "kind": "exam",
+      "simulationSeconds": 120,
+      "ms": 211.895,
+      "recordedEventMs": 209.071,
+      "events": [
+        {
+          "kind": "lab",
+          "second": 3,
+          "ms": 3.264
+        },
+        {
+          "kind": "colleague",
+          "second": 40,
+          "ms": 69.785
+        },
+        {
+          "kind": "colleague",
+          "second": 106,
+          "ms": 29.6
+        },
+        {
+          "kind": "colleague",
+          "second": 114,
+          "ms": 68.751
+        },
+        {
+          "kind": "colleague",
+          "second": 115,
+          "ms": 37.672
+        }
+      ]
+    }
+  ]
+}

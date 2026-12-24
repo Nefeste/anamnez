@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { db } from '../../src/content';
-import { uncertainAnswers } from '../../src/engine/med/answers';
+import { interviewFacts, uncertainAnswers } from '../../src/state/answerScope';
 import { evidenceFor } from '../../src/engine/med/differential';
 import { contextOf, posterior } from '../../src/engine/med/infer';
 import type { Observation } from '../../src/engine/med/types';
@@ -54,11 +54,13 @@ test('все сочетания сроков. Расхождение симме�
     const visible = replyContext(raw);
     const facts = raw.filter(o => !both.has(o.f));
     expect(raw.filter(visible.visible)).toEqual(facts);
-    const a = contextOf(db, ctx, raw);
+    const available = interviewFacts(raw);
+    expect(available).toEqual(facts);
+    const a = contextOf(db, ctx, available);
     const b = contextOf(db, ctx, facts);
-    expect(posterior(db, cands, raw, a)).toEqual(posterior(db, cands, facts, b));
+    expect(posterior(db, cands, available, a)).toEqual(posterior(db, cands, facts, b));
     for (const id of ['cond.diabetes2_new', 'cond.pulmonary_tb', 'cond.acute_bronchitis']) {
-      const seen = evidenceFor(db, id, raw, a, ctx, ['exam.ask_onset', 'exam.ask_complaints']);
+      const seen = evidenceFor(db, id, available, a, ctx, ['exam.ask_onset', 'exam.ask_complaints']);
       expect([...seen.pro, ...seen.con].every(f => !both.has(f.f))).toBe(true);
     }
   }

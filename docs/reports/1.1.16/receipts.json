@@ -117,6 +117,166 @@
       ]
     },
     {
+      "type": "district",
+      "command": "bun tools/sim/district.ts --jobs 4 --json --chapter hospital",
+      "file": "hospital.json",
+      "reportSha256": "c6107126802b85791e40e85b56e5d6798a80cd0a96e183c851e805ec73acee8c",
+      "tasks": 20,
+      "checkpoints": "b2f33c5980d1c5c6",
+      "launches": 3,
+      "exit": 0,
+      "gates": 13,
+      "passed": true,
+      "restoredDayBoundaries": [
+        [
+          "career-3500.v8.trace",
+          "resume 45"
+        ],
+        [
+          "career-3501.v8.trace",
+          "resume 57"
+        ],
+        [
+          "career-3502.v8.trace",
+          "resume 48"
+        ],
+        [
+          "career-3503.v8.trace",
+          "resume 57"
+        ],
+        [
+          "career-3503.v8.trace",
+          "resume 81"
+        ],
+        [
+          "month-chapter.hospital-rational-3502.v8.trace",
+          "resume 18"
+        ]
+      ],
+      "days": 30,
+      "runs": 8
+    },
+    {
+      "type": "district",
+      "command": "bun tools/sim/district.ts --jobs 4 --json --chapter vascular --no-career",
+      "file": "district-vascular.json",
+      "reportSha256": "3727c64d783685dfa654f70b9aa34538e48e3ca66d925138d837bc0467243040",
+      "tasks": 16,
+      "checkpoints": "f2b70cf1ddd1e751",
+      "launches": 2,
+      "exit": 0,
+      "gates": 12,
+      "passed": true,
+      "restoredDayBoundaries": [
+        [
+          "month-chapter.vascular-lazy-3504.v8.trace",
+          "resume 6"
+        ],
+        [
+          "month-chapter.vascular-lazy-3505.v8.trace",
+          "resume 9"
+        ],
+        [
+          "month-chapter.vascular-lazy-3506.v8.trace",
+          "resume 9"
+        ],
+        [
+          "month-chapter.vascular-lazy-3507.v8.trace",
+          "resume 18"
+        ]
+      ],
+      "days": 30,
+      "runs": 8
+    },
+    {
+      "type": "district",
+      "command": "bun tools/sim/district.ts --jobs 4 --json --chapter city --no-career",
+      "file": "district-city.json",
+      "reportSha256": "856eeb13ad193ec78450c18e0c3d8b697430a0e36a330fa896b1017c12099e3a",
+      "tasks": 16,
+      "checkpoints": "6382cca98ad2e5b6",
+      "launches": 7,
+      "exit": 0,
+      "gates": 15,
+      "passed": true,
+      "restoredDayBoundaries": [
+        [
+          "month-chapter.city-lazy-3505.v8.trace",
+          "resume 24"
+        ],
+        [
+          "month-chapter.city-rational-3501.v8.trace",
+          "resume 27"
+        ],
+        [
+          "month-chapter.city-rational-3504.v8.trace",
+          "resume 6"
+        ],
+        [
+          "month-chapter.city-rational-3504.v8.trace",
+          "resume 15"
+        ],
+        [
+          "month-chapter.city-rational-3504.v8.trace",
+          "resume 18"
+        ],
+        [
+          "month-chapter.city-rational-3504.v8.trace",
+          "resume 18"
+        ],
+        [
+          "month-chapter.city-rational-3505.v8.trace",
+          "resume 3"
+        ],
+        [
+          "month-chapter.city-rational-3505.v8.trace",
+          "resume 12"
+        ],
+        [
+          "month-chapter.city-rational-3505.v8.trace",
+          "resume 15"
+        ],
+        [
+          "month-chapter.city-rational-3505.v8.trace",
+          "resume 15"
+        ],
+        [
+          "month-chapter.city-rational-3506.v8.trace",
+          "resume 6"
+        ],
+        [
+          "month-chapter.city-rational-3506.v8.trace",
+          "resume 15"
+        ],
+        [
+          "month-chapter.city-rational-3506.v8.trace",
+          "resume 21"
+        ],
+        [
+          "month-chapter.city-rational-3506.v8.trace",
+          "resume 21"
+        ],
+        [
+          "month-chapter.city-rational-3507.v8.trace",
+          "resume 3"
+        ],
+        [
+          "month-chapter.city-rational-3507.v8.trace",
+          "resume 12"
+        ],
+        [
+          "month-chapter.city-rational-3507.v8.trace",
+          "resume 18"
+        ],
+        [
+          "month-chapter.city-rational-3507.v8.trace",
+          "resume 18"
+        ]
+      ],
+      "days": 30,
+      "runs": 8
+    },
+    {
       "type": "economy",
       "command": "bun tools/sim/economy.ts --jobs 4 --json",
       "file": "budget.json",

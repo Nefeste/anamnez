@@ -154,6 +154,7 @@ function makeView(s: State, place?: VisitPlace): VisitView {
   };
   return makeCaseView({
     ...at,
+    single: true,
     version: s.version,
     patient: s.patient,
     clock: s.clock,
@@ -255,8 +256,15 @@ export function createVisit(first: number, opts: { season?: Season; draw?: Draw;
       const p = s.patient;
       const truth = p.truth.conditions[0].id;
       const cond = db.conditions[truth];
-      const obs = [...complaintObservations(p), ...resultsOf(s)];
-      const confidence = beliefsOf(p, obs, place?.departments).find(x => x.id === dx)?.p ?? 0;
+      // В начале каждого шага разбора доступны только пришедшие к нему
+      // ответы. Поздняя оговорка не переписывает предыдущую уверенность.
+      const obs = complaintObservations(p);
+      const beliefs = [beliefsOf(p, obs, place?.departments)];
+      for (const a of s.arrived) {
+        obs.push(...a.obs);
+        beliefs.push(beliefsOf(p, obs, place?.departments));
+      }
+      const confidence = beliefs.at(-1)!.find(x => x.id === dx)?.p ?? 0;
       // в операционную — операцией поставленного диагноза (часть 28), как при закрытии случая на смене
       const op = s.draft.setting === 'surgery' ? place?.operation?.(dx, obs, p) : undefined;
       const plan = { treatments: op ? [...new Set([...s.draft.treatments, op])].sort() : s.draft.treatments, setting: s.draft.setting };
@@ -268,7 +276,7 @@ export function createVisit(first: number, opts: { season?: Season; draw?: Draw;
         : evaluatePlan(db, p, plan, obs, { done: s.done });
       const outcome = (place && examHarmOutcome(db, plan, ev, s.rng.fork('outcome'))) || observe(db, p, plan, ev, s.rng.fork('outcome'));
       const exams = Object.keys(db.exams).filter(id => !place?.unavailable?.[id]).sort();
-      const review = buildReview(db, p, s.arrived.map(a => ({ exam: a.exam, obs: a.obs })), dx, candidates(place?.departments), exams, s.rng.fork('review'));
+      const review = buildReview(db, p, s.arrived.map(a => ({ exam: a.exam, obs: a.obs })), dx, candidates(place?.departments), exams, s.rng.fork('review'), { beliefs });
       const verdict = verdictOf(db, dx, p);
       const present = new Set(p.truth.findings.map(f => f.f));
       const score = scoreCase({

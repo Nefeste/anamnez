@@ -1,7 +1,33 @@
 // Отдельные вопросы могут дать разные ответы. Сохраняем обе проверки в расчёте.
 // На экране вместо двух взаимоисключающих утверждений — уточнение и оговорка.
 import type { Observation } from '@/engine/med/types';
-import { uncertainAnswers } from '@/engine/med/answers';
+
+// В расспросе четыре независимых ответа об одном симптоме. Если назван
+// большой срок, а меньший отрицается, ни один из этих двух ответов нельзя
+// использовать как надёжный довод. Другие признаки и сам журнал сохраняем.
+
+const cough = ['sym.cough', 'sym.cough_long', 'sym.cough_3w', 'sym.chronic_cough'] as const;
+const rank = new Map<string, number>(cough.map((f, i) => [f, i]));
+
+export function uncertainAnswers(answers: readonly Pick<Observation, 'f' | 'shown'>[]): ReadonlySet<string> | undefined {
+  let earliestNo = cough.length as number;
+  let latestYes = -1;
+  for (const a of answers) {
+    const i = rank.get(a.f);
+    if (i === undefined) continue;
+    if (a.shown) latestYes = Math.max(latestYes, i);
+    else earliestNo = Math.min(earliestNo, i);
+  }
+  if (earliestNo >= latestYes) return;
+  // Любой ответ между ними противоречит хотя бы одной из границ.
+  return new Set(cough.slice(earliestNo, latestYes + 1));
+}
+
+/** Только личный приём. У врачей смены остаётся исходный журнал наблюдений. */
+export function interviewFacts(rows: readonly Observation[]) {
+  const uncertain = uncertainAnswers(rows);
+  return uncertain ? rows.filter(o => !uncertain.has(o.f)) : rows;
+}
 
 // Идентификаторы взяты из формулировок content/findings и связей follows базы 88.
 // Здесь нет связи симптомов с диагнозами. Частная находка перекрывает только

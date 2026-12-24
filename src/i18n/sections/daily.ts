@@ -44,8 +44,11 @@ export const daily = {
   evidence: (mark: string, percent: number, small = false) => `Обоснованность ${mark} · ${small ? '<1' : percent}\u00a0%`,
   gradeLine: (mark: string, percent: number, small: boolean, grade: string, minimum: number) =>
     `Доводы ${mark} · ${small ? '<1' : percent} % · для ${grade} нужно ${minimum} %`,
-  gradeChoice: (grade: string) => `Дойти до оценки ${grade}`,
-  gradeTarget: (grade: string, min: number) => `Обоснуйте диагноз на ${grade}${grade === 'A' ? '' : ' или выше'}. Нужно от ${min} %.`,
+  totalPoints: (n: number, max: number, need: number) => `Всего ${n} из ${max} баллов · A от ${need}`,
+  capped: (n: number, max: number, unsafe: boolean) =>
+    `${n} из ${max}. ${unsafe ? 'Безопасность D' : 'Диагноз неверен'}, итог не выше C.`,
+  reasonPoints: (n: number) => `Из них за доводы ${n} из 3`,
+  gradeTarget: (grade: string, min: number) => `Дойти до ${grade} · от ${min}\u00a0%`,
   gradePast: (grade: string, min: number) => `Цель по доводам · ${grade} от ${min} %.`,
   afterVisit: 'После приёма',
   outcomeOf: (which: string, result: string) => `${which} · ${result}`,

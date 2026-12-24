@@ -18,9 +18,7 @@ import { recordUsSector } from '@/render/us/sector';
 import { type UsImage, UsSector } from '@/render/UsSector';
 import { Xray } from '@/render/Xray';
 import { ABDOMEN_ASPECT, recordAbdomenXray } from '@/render/xray/abdomen';
-import { BONE_ASPECT } from '@/render/xray/boneGeometry';
-import { recordBoneXray } from '@/render/xray/bones';
-import { recordChestXray, XRAY_ASPECT } from '@/render/xray/chest';
+import { radiograph } from './radiograph';
 import { XrayAbdomen } from '@/render/XrayAbdomen';
 import { XrayBone } from '@/render/XrayBone';
 import { abdomenFindingsOf, chestFindingsOf, type ImageMark, type Line, type ResultGroup, type ResultImage } from '@/state/caseView';
@@ -43,16 +41,12 @@ function usImageOf(image: Extract<ResultImage, { kind: 'us' }>): UsImage {
 /** Тот же рисунок для просмотра крупно: запись по ширине и высота к ширине. ЭКГ — без просмотра. */
 export function viewerOf(image: ResultImage): ViewerPicture | undefined {
   switch (image.kind) {
-    case 'xray': {
-      const f = chestFindingsOf(image);
-      return { record: w => recordChestXray(w, f, image.seed), aspect: XRAY_ASPECT, sideMark: true };
-    }
+    case 'xray':
+    case 'bone': return radiograph(image);
     case 'abdomen': {
       const f = abdomenFindingsOf(image);
       return { record: w => recordAbdomenXray(w, f, image.seed), aspect: ABDOMEN_ASPECT };
     }
-    case 'bone':
-      return { record: w => recordBoneXray(w, image, image.seed), aspect: BONE_ASPECT[image.view] };
     case 'head':
       return { record: w => recordHeadSlice(w, image.findings, image.seed, image.mode ?? 'ct'), aspect: 1 };
     case 'chestCt':

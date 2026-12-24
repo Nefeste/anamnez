@@ -9,7 +9,7 @@ import { scoreBase, scoreThrift } from '../../src/engine/med/score';
 import { T } from '../../src/i18n';
 import { DEPARTMENT } from '../../src/state/caseView';
 import { createVisit } from '../../src/state/visit';
-import { breakdown, gradeDetails, gradeSum } from '../../src/ui/case/grades';
+import { breakdown, firstScore, gradeDetails, gradeSum } from '../../src/ui/case/grades';
 
 const seed = 2845749426;
 function closed() {
@@ -78,6 +78,12 @@ test('за слабое обоснование теряются три балл�
   expect(explanation).not.toContain('Практикант');
   const lenient = { ...day, fullScoring: undefined, lenient: true as const };
   expect(gradeSum(lenient)).toBeUndefined();
+  expect(firstScore(lenient)).toBeUndefined();
+  expect(firstScore(day)?.total).toMatch(/24 из 27.*A от 23/);
+  expect(firstScore(day)?.support).toContain('0 из 3');
+  expect(firstScore({ ...day, verdict: 'wrong' })?.total).toContain('не выше C');
+  const unsafe = { ...day, grades: day.grades.map(g => g.key === 'safety' ? { ...g, grade: 'D' as const } : g) };
+  expect(firstScore(unsafe)?.total).toMatch(/Безопасность D.*не выше C/);
   expect(gradeDetails(lenient, total)).toContain(T.spikes.patient.lenientRule);
 }, 30000);
 

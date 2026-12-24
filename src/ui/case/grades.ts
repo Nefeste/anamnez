@@ -31,6 +31,18 @@ export function gradeSum(x: Decision) {
   return { terms, score, max: 3 * total, need: Math.ceil(2.5 * total), cap };
 }
 
+/** В шапке те же числа, что в разборе оценки. У старых записей расчёт мог быть другим. */
+export function firstScore(x: Decision) {
+  const sum = gradeSum(x);
+  const support = sum?.terms.find(t => t.key === 'defensibility');
+  if (!sum || !support) return;
+  const unsafe = sum.terms.some(t => t.key === 'safety' && t.grade === 'D');
+  return {
+    total: sum.cap ? T.daily.capped(sum.score, sum.max, unsafe) : T.daily.totalPoints(sum.score, sum.max, sum.need),
+    support: T.daily.reasonPoints(support.value),
+  };
+}
+
 export function gradeDetails(x: Decision, mark: Mark): string[] {
   const why = t.whyGrade;
   const notes = mark.notes;

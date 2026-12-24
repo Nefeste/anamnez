@@ -18,6 +18,7 @@ import { treatmentIcon } from '@/ui/itemIcons';
 import { TermSheet } from '@/ui/TermSheet';
 import { makeStyles, space, touch, useTheme } from '@/ui/theme';
 import type { CaseActions } from './actions';
+import { diagnosisChoices } from './diagnosisChoices';
 import { CheckRow, SectionHead } from './FormRow';
 
 type Step = 'diagnosis' | 'plan';
@@ -53,6 +54,7 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
     router.replace(actions.routes.outcome);
   };
 
+  const choices = diagnosisChoices(v);
   const top = new Set(v.suggested.map(x => x.id));
   // «Выбор при этом диагнозе» — теми же группами и в том же порядке, что весь лист (часть 101, ответ владельца на вопрос 68):
   // порядок от диагноза не зависит и не подсказывает, а длинный лист читается быстрее
@@ -106,28 +108,30 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
       {step === 'diagnosis' ? (
         <>
           {/* дифференциальный ряд игрока (spec 2026-10-differential) — первым: из него и выбирают */}
-          {v.differential.length > 0 && (
+          {choices.row.length > 0 && (
             <Card testID="decision-row">
               <Text style={styles.label}>{T.spikes.differential.fromRow}</Text>
               <P muted>{T.choices.choose}</P>
-              {v.differential.map(h => (
+              {choices.row.map(h => (
                 <CheckRow key={h.id} radio testID={`row-${h.id}`} on={v.draft.diagnosis === h.id}
+                  titleTestID={`dx-${h.id}`} onInfo={() => setTerm(conditionTerm(h.id))} infoLabel={t.whatIsIt}
                   title={h.name} hint={h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word}
                   onPress={() => actions.chooseDiagnosis(h.id)} />
               ))}
             </Card>
           )}
-          {v.hints.length > 0 && (
+          {choices.hints.length > 0 && (
             <Card>
               <Text style={styles.label}>{d.likely}</Text>
-              {!v.differential.length && <P muted>{T.choices.choose}</P>}
-              {v.hints.map(h => (
+              {!choices.row.length && <P muted>{T.choices.choose}</P>}
+              {choices.hints.map(h => (
                 <CheckRow key={h.id} radio testID={`hint-${h.id}`} on={v.draft.diagnosis === h.id}
+                  titleTestID={`dx-${h.id}`} onInfo={() => setTerm(conditionTerm(h.id))} infoLabel={t.whatIsIt}
                   title={h.name} hint={h.word ?? t.outOf10(h.outOf10)} onPress={() => actions.chooseDiagnosis(h.id)} />
               ))}
             </Card>
           )}
-          {v.diagnoses.map(g => (
+          {choices.groups.map(g => (
             <Card key={g.key}>
               {/* группа — со значком, как плитки «Своих больных» в настройках (0.5.20) */}
               <View style={styles.groupHead}>
@@ -135,7 +139,7 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
                 <Text style={[styles.label, styles.groupLabel]}>{g.title}</Text>
               </View>
               {g.items.map(c => (
-                <Button key={c.id} testID={`dx-${c.id}`} kind={v.draft.diagnosis === c.id ? 'primary' : 'plain'} title={c.name}
+                <CheckRow key={c.id} radio testID={`dx-${c.id}`} on={v.draft.diagnosis === c.id} title={c.name}
                   onPress={() => actions.chooseDiagnosis(c.id)} onInfo={() => setTerm(conditionTerm(c.id))} infoLabel={t.whatIsIt} />
               ))}
             </Card>

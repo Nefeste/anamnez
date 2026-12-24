@@ -1,0 +1,172 @@
+{
+  "days": 30,
+  "runs": 8,
+  "careerRuns": 4,
+  "season": "winter",
+  "contentVersion": 88,
+  "chapters": {
+    "chapter.hospital": {
+      "rational": {
+        "profit": 1101897,
+        "profitMin": 788575,
+        "profitMax": 1253370,
+        "minCash": 495260,
+        "reputation": 60,
+        "unitIncome": 1536750,
+        "unitCosts": 1052650,
+        "unitCostsAll": 1135675,
+        "opSurcharge": 736900,
+        "orIncome": 1133900,
+        "orCosts": 814450,
+        "ctIncome": 19263,
+        "ctCosts": 1725,
+        "wingIncome": 19263,
+        "wingCosts": 1725,
+        "icuIncome": 0,
+        "icuCosts": 0,
+        "ricuIncome": 0,
+        "ricuCosts": 0,
+        "boxIncome": 0,
+        "boxCosts": 0,
+        "endoIncome": 0,
+        "endoCosts": 0,
+        "mriIncome": 0,
+        "mriCosts": 0,
+        "mortality": 0.5235602094240838,
+        "heavyMortality": 0,
+        "heavyLost": 0,
+        "heavyWeeks": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "mortalityDone": 0,
+        "opsOnTime": 96.49122807017544,
+        "waited": 0,
+        "complicated": 0,
+        "stayRatio": 0.849551414768806,
+        "early": 0,
+        "triageErrors": 0,
+        "returnsWorse": 0,
+        "died": 0.25,
+        "harmed": 4.261622607110301,
+        "targetsOnTime": 95.95959595959596,
+        "targetsTotal": 99
+      },
+      "lazy": {
+        "profit": -277111,
+        "profitMin": -669904,
+        "profitMax": 303435,
+        "minCash": -93737,
+        "reputation": 7,
+        "unitIncome": 969225,
+        "unitCosts": 1609575,
+        "unitCostsAll": 1657675,
+        "opSurcharge": 373113,
+        "orIncome": 616413,
+        "orCosts": 1370475,
+        "ctIncome": 17353,
+        "ctCosts": 1350,
+        "wingIncome": 17353,
+        "wingCosts": 1350,
+        "icuIncome": 0,
+        "icuCosts": 0,
+        "ricuIncome": 0,
+        "ricuCosts": 0,
+        "boxIncome": 0,
+        "boxCosts": 0,
+        "endoIncome": 0,
+        "endoCosts": 0,
+        "mriIncome": 0,
+        "mriCosts": 0,
+        "mortality": 0.5363984674329502,
+        "heavyMortality": 0,
+        "heavyLost": 90.3225806451613,
+        "heavyWeeks": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "mortalityDone": 0,
+        "opsOnTime": 91.08108108108108,
+        "waited": 0,
+        "complicated": 0,
+        "stayRatio": 0.16099391743237998,
+        "early": 94.61414790996784,
+        "triageErrors": 79.58477508650519,
+        "returnsWorse": 136.375,
+        "died": 0.875,
+        "harmed": 27.528789293495176,
+        "targetsOnTime": 19.718309859154928,
+        "targetsTotal": 71
+      }
+    }
+  },
+  "careers": [
+    {
+      "chapters": [
+        4,
+        12,
+        27,
+        10
+      ],
+      "minCash": 219318,
+      "days": 53
+    },
+    {
+      "chapters": [
+        4,
+        6,
+        52,
+        7
+      ],
+      "minCash": 211221,
+      "days": 69
+    },
+    {
+      "chapters": [
+        4,
+        12,
+        27,
+        8
+      ],
+      "minCash": 212835,
+      "days": 51
+    },
+    {
+      "chapters": [
+        3,
+        9,
+        67,
+        7
+      ],
+      "minCash": 213355,
+      "days": 86
+    }
+  ],
+  "criteria": {
+    "hospital.cashNeverNegative": true,
+    "hospital.unitsPay": true,
+    "hospital.orPays": true,
+    "hospital.opsOnTime": true,
+    "hospital.waitedRare": true,
+    "hospital.stayWithinNorm": true,
+    "hospital.triageClean": true,
+    "hospital.targetsOnTime": true,
+    "hospital.lazyEarly": true,
+    "hospital.lazyComplications": true,
+    "hospital.lazyEarnsLess": true,
+    "careerComplete": true,
+    "careerSolvent": true
+  }
+}

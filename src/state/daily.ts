@@ -94,9 +94,9 @@ function pickStep(day: string, base: number): boolean {
       st.k++;
       return false;
     }
-    // Подбор версии 1 воспроизводим буквально. Иначе возобновление прошлых
+    // При подборе используем обычный расчёт врача. Иначе возобновление прошлых
     // приёмов (например, 16.12.2026 на базе 88) применяет шаги к чужой карте.
-    const doctor = startRational(db, patient, Rng.seeded(seed).fork('visit').fork('review'), { candidates: [...cands], exams: Object.keys(db.exams).sort() }, 'daily-v1');
+    const doctor = startRational(db, patient, Rng.seeded(seed).fork('visit').fork('review'), { candidates: [...cands], exams: Object.keys(db.exams).sort() });
     st.trial = { seed, patient, door, doctor };
     return false;
   }
@@ -106,7 +106,7 @@ function pickStep(day: string, base: number): boolean {
   if (!trial.hard) {
     const sofar = trial.doctor.sofar();
     // весь путь из расспроса и осмотра — тогда по его решению
-    const talk = talkOf(db, trial.patient, cands, sofar.exams, sofar.observations, undefined, 'daily-v1') ?? (decided ? hardnessOf(db, trial.patient, cands, trial.door, trial.doctor.result()).talk : undefined);
+    const talk = talkOf(db, trial.patient, cands, sofar.exams, sofar.observations) ?? (decided ? hardnessOf(db, trial.patient, cands, trial.door, trial.doctor.result()).talk : undefined);
     if (talk === undefined) return false;
     // в ряду у двери — пять и больше: трудный, если расспроса и осмотра мало
     if (!talk) trial.hard = true;

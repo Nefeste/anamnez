@@ -7,7 +7,6 @@
 import { byParams, byPresence, byRule, byValue, crosses, linkP, type LinkWho, paramsOf, type Condition, type ContentDb, type DerivedByParams, type DerivedByValue, type ExamCheck, type Id, type Link, type Rule, type Season, whoMatters } from '../../content/types';
 import { log2 } from '../core/math';
 import { P_ONE } from '../core/rng';
-import { uncertainAnswers } from './answers';
 import { expectedFindings, falseRate } from './exams';
 import { chronicChance, presentingWeight } from './generate';
 import { riskShare } from './jobs';
@@ -408,13 +407,10 @@ const UNTOLD = 0.01;
  * от которых зависят признаки, правдоподобие — сумма по сочетаниям их значений (часть 33а): так
  * признаки одного значения считаются вместе, а не порознь.
  */
-export function posterior(db: ContentDb, candidates: readonly Id[], observations: readonly Observation[], ctx: InferContext, selection?: 'daily-v1'): Belief[] {
+export function posterior(db: ContentDb, candidates: readonly Id[], observations: readonly Observation[], ctx: InferContext): Belief[] {
   // не улика (часть 39а): «плохо стало N ч назад» о болезни не говорит — только число для окна
   const expected = expectedOf(db, observations);
-  // Подбор дня v1 должен давать того же пациента для начатой партии. На самом
-  // приёме, в разборе и у симуляторов применяется одно текущее правило.
-  const uncertain = selection === 'daily-v1' ? undefined : uncertainAnswers(observations);
-  const grouped = [...byFinding(observations)].filter(([f]) => !uncertain?.has(f) && db.findings[f]?.evidence !== false).map(([f, obs]) => ({ f, e: evidenceOf(db, obs, expected) }));
+  const grouped = [...byFinding(observations)].filter(([f]) => db.findings[f]?.evidence !== false).map(([f, obs]) => ({ f, e: evidenceOf(db, obs, expected) }));
   // с чем пришёл (часть 61а): с болезнью профосмотра приходят без жалоб или со своей (`pickComplaints`); пришёл с жалобами, и
   // ни одна не от неё — она в 100 раз реже: давление, случайно высокое на приёме у человека с изжогой, — не гипертензия.
   // Тот же довод верен и для остальных болезней (`ensureManifest`), но у них он делал разумного врача увереннее раньше

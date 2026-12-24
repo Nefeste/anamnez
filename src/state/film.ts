@@ -1,5 +1,6 @@
 // Для каждого учебного снимка проверено наличие ровно одной подписанной находки.
 // Пациент и разметка — из настоящей игры. Черновики в учебнике и смены не затрагиваются.
+import { fingerprint } from '@/engine/core/hash';
 import { hits } from '@/render/xray/marks';
 import type { ImageMark } from './caseView';
 import { practiceImage } from './study';
@@ -16,6 +17,11 @@ const films: [string, string, number][] = [
   ['mt5_fracture', 'foot', 17],
 ];
 export const filmCount = films.length;
+
+/** Имя зависит от самих входов рисунка. Ответы, разметку и номер попытки не включаем. */
+export function filmAsset(image: NonNullable<ReturnType<typeof practiceImage>>['image']) {
+  return `briefing/v1-${fingerprint(image)}.png`;
+}
 
 export function filmTask(number: number) {
   const [id, exam, seed] = films[number % filmCount];

@@ -4,7 +4,7 @@ import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { PictureStep } from '@/state/briefing';
 import { useSettings } from '@/state/settings';
-import { checkFilm, filmTask, onFilm } from '@/state/film';
+import { checkFilm, filmAsset, filmTask, onFilm } from '@/state/film';
 import type { FilmState } from '@/ui/case/useFilmSurface';
 import { useLessMotion } from '@/ui/motion';
 import { Text } from '@/ui/text';
@@ -87,7 +87,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
       <View testID="film-field" style={[styles.window, { height: h }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
           <View testID={ready ? 'film-ready' : 'film-preparing'} pointerEvents={ready ? 'auto' : 'none'}>
-            <ZoomPicture key={loadId} loadId={loadId} onPaint={painted} fit={!!answer} w={width} h={h} picture={picture}
+            <ZoomPicture key={loadId} asset={Platform.OS === 'web' ? filmAsset(shot.image) : undefined} loadId={loadId} onPaint={painted} fit={!!answer} w={width} h={h} picture={picture}
               marks={answer ? [shot.mark] : []} pin={aiming && !answer ? hovering : pin}
               onTap={answer || !ready ? undefined : place} onAiming={answer || !ready ? undefined : setAiming} />
           </View>

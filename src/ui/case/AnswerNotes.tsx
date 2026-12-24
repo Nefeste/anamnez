@@ -19,7 +19,7 @@ export function AnswerNotes({ group, prefix, compact }: { group: ResultGroup; pr
   const extended = !compact || show;
   return (
     <View style={[styles.block, extended && styles.highlight]} testID={`${prefix}-conflict`}>
-      {extended && <Text style={styles.title}>{rows?.length ? t.disputed : t.separateAnswers}</Text>}
+      {extended && <Text style={styles.title}>{rows?.length && !group.countedConflict ? t.disputed : t.separateAnswers}</Text>}
       <P testID={`${prefix}-unclear`}>{group.unclear}</P>
       {compact && (
         <Pressable testID={`${prefix}-proof`} accessibilityRole="button" aria-expanded={show} onPress={() => setShow(!show)}
@@ -47,7 +47,7 @@ export function AnswerNotes({ group, prefix, compact }: { group: ResultGroup; pr
           ))}
         </View>
       ))}
-      {extended && <P muted>{rows?.length ? t.same : t.different}</P>}
+      {extended && <P muted>{rows?.length && !group.countedConflict ? t.same : t.different}</P>}
     </View>
   );
 }

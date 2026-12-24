@@ -6,8 +6,7 @@ import { db } from '@/content';
 import type { Aim } from './replay';
 import { type BodySystem, type Condition, type Id, membersOf, type Rule, type Setting, SYSTEMS, type Tactics, type TacticsByParam } from '@/content/types';
 import { fnv1a } from '@/engine/core/hash';
-import { uncertainAnswers } from '@/engine/med/answers';
-import { interviewEvidence } from './answerScope';
+import { interviewEvidence, interviewFacts, uncertainAnswers } from './answerScope';
 import type { Outcome } from '@/engine/med/course';
 import { complaintObservations, examFits, expectedFindings, falseRate } from '@/engine/med/exams';
 import type { CaseHardness } from '@/engine/med/difficulty';
@@ -109,8 +108,9 @@ export interface ResultGroup {
   lines: Line[];
   /** Несовместимые ответы в расспросе не образуют ни находку, ни отрицание. */
   unclear?: string;
-  /** Слова из расспроса, исключённые из расчёта. Не входят в lines или results. */
+  /** Спорные слова из расспроса. В смене их учитывают, в личном приёме исключают. Не входят в lines или results. */
   conflict?: Line[];
+  countedConflict?: true;
   /** Сопоставление общего и частного вопросов. Только по уже полученным репликам. */
   paired?: { general: Line; details: Line[] }[];
   image?: ResultImage;
@@ -390,6 +390,8 @@ export const resultName = (exam: Id, repeat?: true): string => (repeat && db.exa
 
 /** Всё, из чего строится вид приёма: у прототипа и у смены — свои источники. */
 export interface CaseInput {
+  /** Вне смены можно исключить спорный срок уже в ходе личного приёма. */
+  single?: true;
   version: number;
   patient: Patient;
   /** часы — минуты от полуночи */
@@ -497,7 +499,8 @@ export function observationsOfCase(patient: Patient, arrived: readonly Arrival[]
 }
 
 export function beliefsOf(patient: Patient, obs: readonly Observation[], departments?: readonly Id[]): Belief[] {
-  return posterior(db, candidates(departments), obs, contextOf(db, patient, obs));
+  const facts = interviewFacts(obs);
+  return posterior(db, candidates(departments), facts, contextOf(db, patient, facts));
 }
 
 /** Противопоказание — фактор риска (аллергия) или состояние. */
@@ -1263,16 +1266,17 @@ export function makeCaseView(c: CaseInput): VisitView {
   // вывод для «Похоже на» и уверенности в гипотезах — у «Практиканта» и «Студента»; у «Врача» их нет (§14). Контекст
   // вывода — один на вид и только когда нужен: у «Врача» без гипотез его не считают
   let ctx: InferContext | undefined;
-  const context = () => (ctx ??= contextOf(db, p, obs, c.prior));
-  const beliefs = c.difficulty === 'doctor' ? undefined : posterior(db, candidates(c.departments), obs, context());
-  const differential = differentialOf(p, obs, c, context, beliefs);
+  const facts = c.single ? interviewFacts(obs) : obs;
+  const context = () => (ctx ??= contextOf(db, p, facts, c.prior));
+  const beliefs = c.difficulty === 'doctor' ? undefined : posterior(db, candidates(c.departments), facts, context());
+  const differential = differentialOf(p, facts, c, context, beliefs);
   const chosen = c.decision?.diagnosis;
   const reviewHypothesis = chosen && db.conditions[chosen]
-    ? differential.find(row => row.id === chosen) ?? differentialOf(p, obs, c, context, beliefs, [chosen])[0]
+    ? differential.find(row => row.id === chosen) ?? differentialOf(p, facts, c, context, beliefs, [chosen])[0]
     : undefined;
   const truth = c.decision?.truth;
   const correctHypothesis = chosen && truth && truth !== chosen && db.conditions[truth]
-    ? differential.find(row => row.id === truth) ?? differentialOf(p, obs, c, context, beliefs, [truth])[0]
+    ? differential.find(row => row.id === truth) ?? differentialOf(p, facts, c, context, beliefs, [truth])[0]
     : undefined;
   return {
     version: c.version,
@@ -1289,7 +1293,9 @@ export function makeCaseView(c: CaseInput): VisitView {
         const image = imageOf(a.exam, a.obs, obs, fnv1a(`${p.seed}:${a.exam}`), p.seed);
         const lines = withoutRepeats(a.obs.filter(visible).map(line));
         const duration = reply.uncertain && a.obs.some(o => reply.uncertain?.has(o.f))
-          ? (reply.uncertain.has('sym.cough') ? T.spikes.talk.coughUnclear : T.spikes.talk.durationUnclear) : undefined;
+          ? !c.single ? T.spikes.talk.shiftUnclear
+            : reply.uncertain.has('sym.cough') ? T.spikes.talk.coughUnclear : T.spikes.talk.durationUnclear
+          : undefined;
         const unclear = [duration, reply.caution(a.obs)].filter(Boolean).join(' ');
         const paired = reply.qualifications(a.obs).flatMap(f => {
           const no = obs.find(o => o.f === f && !o.shown);
@@ -1303,6 +1309,7 @@ export function makeCaseView(c: CaseInput): VisitView {
         return {
           key: `${i}:${a.exam}`, exam: a.exam, name: a.card ? T.challenges.fromCard(resultName(a.exam)) : resultName(a.exam, a.repeat), at: hhmm(a.at),
           ...(duration && conflict.length >= 2 ? { conflict } : {}),
+          ...(duration && !c.single ? { countedConflict: true as const } : {}),
           ...(paired.length ? { paired } : {}),
           fresh: c.step > 0 && a.step === c.step, lines, ...(unclear ? { unclear } : {}), ...(image ? { image } : {}), ...(marks.length > 0 ? { marks } : {}),
           ...(a.card ? { card: true as const } : {}),

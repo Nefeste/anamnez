@@ -399,8 +399,6 @@ export interface DoctorPhase {
 export type DoctorStep = { kind: 'exam'; exam: Id } | { kind: 'decide'; diagnosis: Id; confidence: number; plan: Plan };
 
 export interface StepOptions {
-  /** Только подбор пациента по прежним правилам календаря. */
-  selection?: 'daily-v1';
   candidates: Id[];
   exams: Id[];
   /** при какой уверенности ставит диагноз */
@@ -569,7 +567,7 @@ function* nextStepFor(db: ContentDb, patient: Patient, obs: readonly Observation
   let ctx: ReturnType<typeof contextOf> | undefined;
   let all: Belief[] | undefined;
   const ctxOf = () => (ctx ??= contextOf(db, patient, obs, options.prior));
-  const beliefsOf = () => (all ??= posterior(db, options.candidates, obs, ctxOf(), options.selection));
+  const beliefsOf = () => (all ??= posterior(db, options.candidates, obs, ctxOf()));
   let limit = decisionLimit(db, obs, patient.complaints, elapsed, since, patient);
   // срок, который ничего не решает (часть 46а): подъём ST на ЭКГ у больного с ТИА, которого инфарктом
   // не объяснить, — болезни, которую этим лечат, вероятнее `RULE_IN` нет, и обследование он не торопит
@@ -700,7 +698,7 @@ export interface DoctorRun {
   result(): DoctorResult;
 }
 
-export function startRational(db: ContentDb, patient: Patient, rng: Rng, opt: DoctorOptions, selection?: 'daily-v1'): DoctorRun {
+export function startRational(db: ContentDb, patient: Patient, rng: Rng, opt: DoctorOptions): DoctorRun {
   const threshold = opt.threshold ?? 0.9;
   const minGain = opt.minGain ?? MIN_GAIN;
   const obs: Observation[] = complaintObservations(patient);
@@ -716,7 +714,7 @@ export function startRational(db: ContentDb, patient: Patient, rng: Rng, opt: Do
       // сколько прошло с прихода (часть 41а): окно тромболизиса закрывается, пока идёт обследование
       const minutes = done.reduce((a, id) => a + examMinutes(db.exams[id]), 0);
       parts = stepParts(db, patient, obs, done, phase, {
-        candidates: opt.candidates, exams: opt.exams, threshold, minGain, selection, ...(opt.skipAsk ? { skipAsk: opt.skipAsk } : {}), ...(opt.prior ? { prior: opt.prior } : {}), venue: { minutes },
+        candidates: opt.candidates, exams: opt.exams, threshold, minGain, ...(opt.skipAsk ? { skipAsk: opt.skipAsk } : {}), ...(opt.prior ? { prior: opt.prior } : {}), venue: { minutes },
       });
     }
     const next = parts.next();

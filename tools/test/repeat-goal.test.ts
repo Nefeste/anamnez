@@ -95,8 +95,8 @@ test('в примере врача показаны его диагноз и п�
   const b = play(['hba1c', 'ask_general', 'wait'], true);
   expect(a.overall).toBe('A');
   expect(b.overall).toBe('A');
-  expect(a.referenceSolved).toBe(false);
-  expect(b.referenceSolved).toBe(false);
+  expect(a.referenceSolved).toBe(true);
+  expect(b.referenceSolved).toBe(true);
   expect([a, b].map(d => Math.floor(100 * d.confidence))).toEqual([43, 74]);
   expect([a, b].map(d => d.grades.find(g => g.key === 'defensibility')?.grade)).toEqual(['C', 'B']);
   expect(a.referencePath).toEqual(b.referencePath);
@@ -104,11 +104,12 @@ test('в примере врача показаны его диагноз и п�
   expect(path.exams.length).toBeGreaterThan(1);
   expect(b.rational).toContain(path.exams.join(', '));
   expect(b.rational).toContain(path.diagnosis);
-  expect(b.reference.minutes).toBe(221);
-  expect(b.reference.money).toBe(1900);
+  // Пример действий берётся из прежней стратегии сотрудников, без фильтра личной беседы.
+  expect(b.reference.minutes).toBe(184);
+  expect(b.reference.money).toBe(1000);
   const mark = b.grades.find(g => g.key === 'defensibility')!;
-  expect(gradeDetails(b, mark)).toContain(T.spikes.patient.notCertain);
-  expect(gradeDetails({ ...b, referenceSolved: true }, mark)).not.toContain(T.spikes.patient.notCertain);
+  expect(gradeDetails(b, mark)).not.toContain(T.spikes.patient.notCertain);
+  expect(gradeDetails({ ...b, referenceSolved: false }, mark)).toContain(T.spikes.patient.notCertain);
 }, 30000);
 
 test('один процентный пункт и новая буква — разные добровольные цели, проверка на границе', () => {

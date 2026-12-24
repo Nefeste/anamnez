@@ -9,8 +9,8 @@ import { makeStyles, space, touch } from '@/ui/theme';
 import { Text } from '../text';
 
 /** Строка с галочкой (`radio` — с кружком: одно из нескольких). Не сделать — серым, с причиной в `hint`. */
-export function CheckRow({ testID, title, hint, hintMono, on, disabled, onPress, onInfo, infoLabel, radio, indent, icon, onLayout }: {
-  testID: string; title: string; hint?: string;
+export function CheckRow({ testID, titleTestID, title, hint, hintMono, on, disabled, onPress, onInfo, infoLabel, radio, indent, icon, onLayout }: {
+  testID: string; titleTestID?: string; title: string; hint?: string;
   /** значок строки: рисунок и что известно */
   icon?: { icon: ItemIcon; state: RowState };
   /** пояснение — минуты и рубли: моноширинным, как у кнопок */
@@ -30,7 +30,7 @@ export function CheckRow({ testID, title, hint, hintMono, on, disabled, onPress,
         </View>
         {icon ? <RowIcon icon={icon.icon} state={icon.state} size={26} testID={`ic-${icon.state}`} /> : null}
         <View style={styles.fill}>
-          <Text style={styles.title}>{title}</Text>
+          <Text testID={titleTestID} style={styles.title}>{title}</Text>
           {hint ? <Text style={[styles.hint, hintMono && styles.mono]}>{hint}</Text> : null}
         </View>
       </Pressable>

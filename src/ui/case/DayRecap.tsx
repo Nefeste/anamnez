@@ -89,8 +89,14 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
           <Text style={styles.top} testID="goal-next">{t.pickGoal}</Text>
           {goals.length > 1 && <Tabs<AimTab> items={goals.map(key => ({ key, title: t.goals[key] }))}
             testPrefix="goal" value={goal} onChange={select} />}
-          {step && <CheckRow testID="goal-grade-choice" title={t.gradeChoice(step.grade)} on={challenge} onPress={() => setChallenge(!challenge)} />}
-          <P testID="goal-target">{targetOf(aim, current)}</P>
+          {step ? (
+            <View accessibilityRole="radiogroup" style={styles.aims}>
+              <CheckRow radio testID="goal-more-choice" titleTestID={!challenge ? 'goal-target' : undefined}
+                title={targetOf('support', current)} on={!challenge} onPress={() => setChallenge(false)} />
+              <CheckRow radio testID="goal-grade-choice" titleTestID={challenge ? 'goal-target' : undefined}
+                title={targetOf('grade', current)} on={challenge} onPress={() => setChallenge(true)} />
+            </View>
+          ) : <P testID="goal-target">{targetOf(aim, current)}</P>}
           {goal === 'diagnosis' && view.correctHypothesis && explain && (
             <Button testID="goal-diagnosis" kind="plain" title={T.review.correctGoal} onPress={explain} />
           )}
@@ -106,6 +112,7 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
 }
 
 const useStyles = makeStyles(t => ({
+  aims: { gap: space.s },
   row: { backgroundColor: t.colors.bg, borderRadius: t.shape.radius, padding: space.m, gap: space.xs },
   new: { borderLeftWidth: 4, borderLeftColor: t.colors.accent, backgroundColor: t.colors.accentSoft },
   report: { gap: space.xs, paddingBottom: space.m, borderBottomWidth: 1, borderBottomColor: t.colors.edge },

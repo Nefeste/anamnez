@@ -8,6 +8,7 @@
 // попал — строка отмечается «нашли сами» и копит умение «Чтение снимков»; промах — без штрафа, контур показан.
 import { Canvas, Circle, Group, Path, Picture, rect, Skia, type SkPath, type SkPicture } from '@shopify/react-native-skia';
 import { useLayoutEffect, useMemo, useState } from 'react';
+import { FilmCanvas } from './FilmCanvas';
 import { type FilmState, useFilmSurface } from './useFilmSurface';
 import { useViewerBack } from './viewerBack';
 import { type LayoutChangeEvent, Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
@@ -158,7 +159,8 @@ function MarkPaths({ marks, pw, ph }: { marks: readonly ImageMark[]; pw: number;
 }
 
 /** Снимок во всё поле: вписан целиком, жесты двигают и увеличивают его внутри холста. */
-export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit, loadId, onPaint }: {
+export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit, asset, loadId, onPaint }: {
+  asset?: string;
   loadId?: string;
   onPaint?: (state: FilmState) => void;
   /** При проверке показываем и точку, и цель без замены холста. */
@@ -266,7 +268,7 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit, l
       <View testID="viewer-picture" style={{ width: w, height: h }}>
         {webTask ? (
           <WebFilm w={w} h={h} pw={pw} ph={ph} marks={marks} pin={pin} zoom={zoom} tx={tx} ty={ty}
-            pic={pic} loadId={loadId} onPaint={onPaint} />
+            pic={pic} asset={asset} loadId={loadId} onPaint={onPaint} />
         ) : (
           <Canvas ref={canvas} style={{ width: w, height: h }}>
             <Group transform={transform}>
@@ -302,7 +304,8 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit, l
 // В браузере при тяжёлом рисунке новый кадр Skia может отстать от указателя.
 // Проявляем плёнку один раз, затем двигаем её и разметку одним преобразованием.
 // В нативной версии и та и другая уже рисуются на одном холсте.
-function WebFilm({ w, h, pw, ph, marks, pin, zoom, tx, ty, pic, loadId, onPaint }: {
+function WebFilm({ w, h, pw, ph, marks, pin, zoom, tx, ty, pic, asset, loadId, onPaint }: {
+  asset?: string;
   pic: SkPicture; loadId?: string; onPaint?: (state: FilmState) => void;
   w: number; h: number; pw: number; ph: number;
   marks: readonly ImageMark[]; pin?: { x: number; y: number };
@@ -313,23 +316,15 @@ function WebFilm({ w, h, pw, ph, marks, pin, zoom, tx, ty, pic, loadId, onPaint 
   const position = useAnimatedStyle(() => ({
     transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: zoom.value }],
   }));
-  // Запас резкости для приближения. Плотность самого экрана уже учтена Skia.
+  // Запас детализации на двойное касание. Не увеличиваем расход памяти
+  // на дисплеях с высокой плотностью без ограничения.
   const { scale } = useWindowDimensions();
-  const density = Math.max(1, Math.min(TAP_ZOOM, 1280 / Math.max(pw, ph)) / scale);
-  const width = pw * density;
-  const height = ph * density;
-  const canvas = useFilmSurface(width, height, loadId, onPaint);
+  const density = Math.min(Math.max(scale, TAP_ZOOM), 1280 / Math.max(pw, ph));
   const ring = marks.length ? 5 : 12;
   return (
     <Animated.View pointerEvents="none" aria-hidden
       style={[styles.overlay, { width: pw, height: ph, left: (w - pw) / 2, top: (h - ph) / 2 }, position]}>
-      <View style={[styles.overlay, { width, height, left: (pw - width) / 2, top: (ph - height) / 2,
-        transform: [{ scale: 1 / density }] }]}>
-        <Canvas ref={canvas} style={{ width, height }}>
-          <Group transform={[{ scale: density }]}><Picture picture={pic} /></Group>
-        </Canvas>
-      </View>
-      {/* У холста своё преобразование. Явно размещаем линии поверх этого слоя. */}
+      <FilmCanvas w={pw} h={ph} density={density} picture={pic} asset={asset} id={loadId} onPaint={onPaint} />
       <svg width={pw} height={ph} fill="none" overflow="visible"
         style={{ position: 'absolute', left: 0, top: 0, zIndex: 1 }}>
         {marks.map(m => m.area.outlines.map((points, i) => {

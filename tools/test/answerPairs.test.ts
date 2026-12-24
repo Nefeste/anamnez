@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test';
-import { BROAD_DENIALS } from '../../src/state/answerScope';
+import { BROAD_DENIALS, interviewFacts } from '../../src/state/answerScope';
 import { T } from '../../src/i18n';
 import { db } from '../../src/content';
 import { evidenceFor } from '../../src/engine/med/differential';
@@ -55,7 +55,7 @@ test('в любом порядке общее отрицание станови�
     for (const observation of [yes, { ...yes, exam: 'complaint' }]) {
       const neutral = [observation, extra];
       const sameMeasurements = [observation, no, extra];
-      const reference = posterior(db, all, sameMeasurements, contextOf(db, patient, sameMeasurements), 'daily-v1');
+      const reference = posterior(db, all, sameMeasurements, contextOf(db, patient, sameMeasurements));
       for (const raw of [[no, observation, extra], [observation, no, extra]]) {
         const filter = replyContext(raw);
         expect(raw.filter(filter.visible)).toEqual(neutral);
@@ -64,7 +64,8 @@ test('в любом порядке общее отрицание станови�
         expect(filter.caution([observation])).toEqual(filter.caution([no]));
         expect(filter.caution([extra])).toBeUndefined();
         const present = posterior(db, all, raw, fresh);
-        expect(present).toEqual(posterior(db, all, raw, fresh, 'daily-v1'));
+        expect(interviewFacts(raw)).toEqual(raw);
+        expect(present).toEqual(posterior(db, all, interviewFacts(raw), fresh));
         const comparison = new Map(reference.map(b => [b.id, b.p]));
         for (const v of present) expect(v.p).toBeCloseTo(comparison.get(v.id)!, 13);
         const h = evidenceFor(db, 'cond.gastroenteritis', raw, fresh, patient, [yes.exam, no.exam]);

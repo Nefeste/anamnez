@@ -207,6 +207,51 @@ async function followReport() {
   assert.equal(await id('order-search').inputValue(), 'гликированный');
   await shot('next-result');
 }
+async function chooseOne() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('exam-exam.ask_onset'); await tap('exam-exam.ask_general');
+  await tap('tab-card'); await tap('part-board');
+  const add = p.locator('[data-testid^="likely-add-cond."]:visible');
+  assert(await add.count() >= 2);
+  const names = await add.evaluateAll(els => els.slice(0, 2).map(e => e.dataset.testid.slice('likely-add-'.length)));
+  for (const name of names) await tap('likely-add-' + name);
+  const clock = await words('visit-clock');
+  await tap('visit-decide');
+  await show('decision-row');
+  await shot('two');
+  const radio = p.locator('[role="radio"][aria-checked="true"]:visible');
+  assert(await id('decision-to-plan').isDisabled());
+  assert.equal(await radio.count(), 0);
+  const chosen = async (key, tag) => {
+    await tap(key);
+    const text = await words('decision-to-plan');
+    log.samples[tag] = { text, checked: await radio.count() };
+    await shot(tag);
+    assert.equal(await radio.count(), 1, 'за один диагноз отмечено больше одной строки');
+    assert.equal(await id(key).getAttribute('aria-checked'), 'true');
+    assert(text.includes((await id(key).innerText()).split('\n')[0].trim()));
+    assert((await id(key).boundingBox()).height >= 48);
+    return text;
+  };
+  const first = await chosen('row-' + names[0], 'first-choice');
+  const second = await chosen('row-' + names[1], 'alternate');
+  assert.notEqual(first, second);
+  for (const name of names) {
+    assert.equal(await seen('hint-' + name), 0);
+    assert.equal(await seen('dx-' + name), 1);
+    await tap('row-' + name + '-info'); await show('term-sheet'); await tap('term-sheet-close');
+    assert.equal(await words('decision-to-plan'), second);
+  }
+  await tap('decision-to-plan');
+  await tap('decision-change');
+  assert.equal(await words('decision-to-plan'), second);
+  assert.equal(await radio.count(), 1);
+  assert.equal(await id('row-' + names[1]).getAttribute('aria-checked'), 'true');
+  await shot('returned');
+  const rest = p.locator('[role="radio"][data-testid^="dx-cond."]:visible').first();
+  await chosen(await rest.getAttribute('data-testid'), 'other');
+  log.samples.before = clock;
+}
 async function compareRoutes() {
   await tap('menu-daily'); await tap('daily-' + date);
   await tap('exam-exam.ask_onset'); await tap('likely-open');
@@ -941,12 +986,13 @@ async function topics() {
   await tap('goal-support'); await frame('goal-previous', 'previous');
   await tap('grade-defensibility');
   const explanation = await words('grade-sheet');
-  assert.match(explanation, /74 %.*Для A нужно набрать 75 %.*Виртуальный врач.*90 %/);
+  assert.match(explanation, /74 %.*Для A нужно набрать 75 %/);
+  assert.doesNotMatch(explanation, /Виртуальный врач.*90 %/);
   await shot('grade');
   await frame('grade-reference', 'example-link');
   await tap('grade-reference');
   const path = await words('grade-example');
-  assert.match(path, /Сахарный диабет.*221 мин.*1 900/);
+  assert.match(path, /Сахарный диабет.*184 мин.*1 000/);
   assert.match(await words('grade-exam-0'), /Хронические болезни/);
   await shot('example');
   await tap('grade-sheet-close');
@@ -1546,6 +1592,7 @@ try {
   else if (process.argv.includes('--tape')) await seeTape({ p, id, show, tap, words, wait, shot, date, log, promptInView });
   else if (process.argv.includes('--mark')) await markEdge({ id, show, seen, tap, words, wait, shot, date, log, promptInView });
   else if (process.argv.includes('--two-visits')) await twoVisits({ id, show, seen, tap, words, wait, shot, order, date, log, promptInView });
+  else if (process.argv.includes('--one-choice')) await chooseOne();
   else if (process.argv.includes('--compare-routes')) await compareRoutes();
   else if (process.argv.includes('--notes')) await historyNotes();
   else if (process.argv.includes('--topics')) await topics();

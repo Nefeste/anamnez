@@ -17,6 +17,11 @@ export async function twoVisits({ id, show, seen, tap, words, wait, shot, order,
       assert.equal(await seen(control), 1, control);
       await promptInView(id(control), tag + '-' + control);
     }
+    const points = await words('summary-points');
+    await promptInView(id('summary-points'), tag + '-points');
+    // У первого длинного пути B за бережливость, у остальных A.
+    assert.match(points, tag === 'first' ? /24 из 27.*A от 23.*доводы 1 из 3/
+      : tag === 'second' ? /25 из 27.*A от 23.*доводы 1 из 3/ : /26 из 27.*A от 23.*доводы 2 из 3/);
     const outcome = await words('visit-outcome');
     assert.equal(await words('visit-overall'), 'A');
     assert.match(await words('summary-credit'), /A/);
@@ -27,7 +32,7 @@ export async function twoVisits({ id, show, seen, tap, words, wait, shot, order,
     await promptInView(id('attempt-now'), tag + '-results');
     await shot(tag + '-attempts');
     const action = await words('summary-support');
-    log.samples[tag] = { outcome, attempt, action };
+    log.samples[tag] = { outcome, attempt, action, points };
     return { attempt, outcome, action };
   };
   await tap('menu-daily'); await tap('daily-' + date);
@@ -46,6 +51,8 @@ export async function twoVisits({ id, show, seen, tap, words, wait, shot, order,
   assert.match(a.action, /C.*44 %.*B.*50 %/);
   assert.equal(await seen('care-compare'), 0);
   assert.equal(await id('goal-grade-choice').getAttribute('aria-checked'), 'false');
+  assert.match(await words('goal-grade-choice'), /B.*50 %/);
+  assert.equal(await id('goal-grade-choice').getAttribute('role'), 'radio');
   assert.match(await words('goal-target'), /выше 44 %/);
   await tap('daily-to-list'); await tap('daily-' + date);
   assert.equal(await seen('retry-objective'), 0);
@@ -77,7 +84,10 @@ export async function twoVisits({ id, show, seen, tap, words, wait, shot, order,
   assert((await id('goal-grade-choice').boundingBox()).height >= 48);
   await tap('goal-time'); assert.match(await words('goal-target'), /101 мин/);
   await tap('goal-support'); assert.equal(await words('goal-target'), objective);
-  await tap('goal-grade-choice'); assert.match(await words('goal-target'), /выше 45 %/);
+  await tap('goal-grade-choice'); assert.equal(await words('goal-target'), objective);
+  await tap('goal-more-choice'); assert.match(await words('goal-target'), /выше 45 %/);
+  assert.equal(await id('goal-more-choice').getAttribute('aria-checked'), 'true');
+  assert.equal(await id('goal-grade-choice').getAttribute('aria-checked'), 'false');
   await tap('goal-grade-choice'); await frame('goal-grade-choice', 'choice');
   await tap('daily-replay'); await show('retry-objective');
   assert.equal(await words('retry-objective'), objective);

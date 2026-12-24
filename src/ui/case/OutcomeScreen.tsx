@@ -22,7 +22,7 @@ import { CaseImagesContext } from './caseImages';
 import { ResultPicture } from './ResultPicture';
 import { answerDifferences, biggestSwings, visitChanges } from './changes';
 import { AnswerCheck, VisitEvidence } from './VisitEvidence';
-import { breakdown, gradeDetails, gradeSum } from './grades';
+import { breakdown, firstScore, gradeDetails, gradeSum } from './grades';
 
 function points(x: number) {
   return String(Math.round(x * 10000) / 10000).replace('.', ',');
@@ -306,6 +306,7 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
   const treatment = x.grades.find(g => g.key === 'treatment');
   const current = daily && !view.legacyDay ? attemptOf(view) : undefined;
   const step = current && nextGrade(current);
+  const score = current && firstScore(x);
   const difference = current && view.previousVisit && costChange(view.previousVisit, current);
   return (
     <Screen scrollRef={pane} footer={<Button testID={next.testID} title={next.title} onPress={next.run} />}>
@@ -324,6 +325,12 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
                 {t.grade.treatment}{' '}<Text style={[styles.letter, gradeColor(theme, treatment.grade)]}>{treatment.grade}</Text>
               </Text>
             </View>
+            {score && (
+              <View testID="summary-points">
+                <Text style={styles.totalName}>{score.total}</Text>
+                <Text style={styles.target}>{score.support}</Text>
+              </View>
+            )}
             {current && step && (
               <Text style={styles.target} testID="summary-support">
                 {T.daily.gradeLine(current.support, current.confidence, !!current.underOne, step.grade, step.minimum)}

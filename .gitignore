@@ -57,3 +57,5 @@ tools/imaging/out/
 
 # CanvasKit для веб-сборки: кладёт setup-skia-web (npm run export:web)
 public/canvaskit.wasm
+# Учебные снимки для веб-стенда создаются при экспорте из тех же команд Skia.
+/public/briefing/
