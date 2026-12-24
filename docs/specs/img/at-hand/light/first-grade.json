@@ -1,0 +1,68 @@
+{
+  "fingerprint": "c4b9003a0a85beb4d82b72362a10fc918b8d397578703aa9bec7d057e67aad2b",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "first-summary-overall": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "first-summary-treatment": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "first-day-options": {
+      "top": 70,
+      "bottom": 675,
+      "from": 217,
+      "to": 265
+    },
+    "first-summary-credit": {
+      "top": 70,
+      "bottom": 675,
+      "from": 188,
+      "to": 209
+    },
+    "first-results": {
+      "top": 70,
+      "bottom": 675,
+      "from": 208,
+      "to": 298
+    },
+    "repeat-summary-overall": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "repeat-summary-treatment": {
+      "top": 70,
+      "bottom": 675,
+      "from": 157,
+      "to": 184
+    },
+    "repeat-day-options": {
+      "top": 70,
+      "bottom": 675,
+      "from": 217,
+      "to": 265
+    },
+    "repeat-summary-credit": {
+      "top": 70,
+      "bottom": 675,
+      "from": 188,
+      "to": 209
+    },
+    "repeat-results": {
+      "top": 70,
+      "bottom": 675,
+      "from": 218,
+      "to": 308
+    }
+  },
+  "issues": []
+}

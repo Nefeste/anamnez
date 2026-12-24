@@ -2,13 +2,14 @@
 // где врач выбирает что спросить и далее пациент рассказывает». Лента — вопрос врача и реплика пациента, по порядку;
 // вопросы — внизу, над вкладками: «О жалобах» и «О жизни».
 import { type ReactNode, useRef, useState } from 'react';
-import { type LayoutChangeEvent, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { type GestureResponderEvent, type LayoutChangeEvent, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { T } from '@/i18n';
 import { targetOf } from '@/state/replay';
 import { useSettings } from '@/state/settings';
 import { examInfo, examTerm, findingInfo, lifeHistory, type ResultGroup, type TermInfo, type VisitView } from '@/state/caseView';
 import { examIcon } from '@/ui/itemIcons';
 import { RowIcon } from '@/ui/RowIcon';
+import { QuestionPicker } from './QuestionPicker';
 import { ArrivalMark } from './ArrivalMark';
 import { AnswerNotes } from './AnswerNotes';
 import { makeStyles, space, touch } from '@/ui/theme';
@@ -231,16 +232,18 @@ function AnswerHistory({ groups, close }: { groups: ResultGroup[]; close: () => 
 
 export function Questions({ v, opening, ids, rest, restOpen, onRest, onAsk, explain }: {
   v: VisitView; opening: boolean; ids: readonly string[]; rest: readonly string[]; restOpen: boolean; onRest: () => void;
-  onAsk: (id: string) => void; explain: (info: TermInfo) => void;
+  onAsk: (id: string, event?: GestureResponderEvent) => void; explain: (info: TermInfo) => void;
 }) {
   const styles = useStyles();
   const [history, setHistory] = useState(false);
+  const [picker, showPicker] = useState(false);
   const groups = v.groups.filter(g => !g.card && (ids.includes(g.exam) || rest.includes(g.exam)));
   // Пока лента пуста, показываем больше вопросов. При двух ответах можно открыть их рядом.
   const { height, fontScale } = useWindowDimensions();
   const size = useSettings().textScale * fontScale;
-  const crowded = height < 540 * size && v.pending.length > 0 && v.meanwhile.length > 0;
-  const panelHeight = Math.max(110, Math.round(height * (crowded ? 0.23 : 0.3) / Math.max(1, size)));
+  const tight = height < 540 * size && v.pending.length > 0;
+  const crowded = tight && v.meanwhile.length > 0;
+  const panelHeight = Math.max(110, Math.round(height * (crowded ? 0.23 : tight ? 0.27 : 0.3) / Math.max(1, size)));
   const t = T.spikes.talk;
   const p = T.spikes.patient;
   const left = [...ids, ...(restOpen ? rest : [])].filter(id => !v.done.includes(id));
@@ -252,12 +255,22 @@ export function Questions({ v, opening, ids, rest, restOpen, onRest, onAsk, expl
   if (parts.length === 0 && restLeft === 0 && groups.length < 2) return null;
   return (
     <View style={[styles.panel, opening ? styles.opening : { maxHeight: panelHeight }]}>
-      {groups.length >= 2 && (
-        <Pressable testID="talk-compare" accessibilityRole="button" aria-expanded={history} onPress={() => setHistory(true)}
-          style={({ pressed }) => [styles.compare, pressed && styles.pressed]}>
-          <Text style={styles.more}>{t.compareAnswers(groups.length)}</Text>
-        </Pressable>
+      {!opening && groups.length > 0 && (
+        <View style={styles.tools}>
+          <Pressable testID="talk-compare" accessibilityRole="button" accessibilityLabel={t.compareAnswers(groups.length)}
+            aria-expanded={history} onPress={() => setHistory(true)} style={({ pressed }) => [styles.compare, pressed && styles.pressed]}>
+            <Text style={styles.more}>{groups.length > 1 && size <= 1 ? t.compareAnswers(groups.length) : T.choices.answers(groups.length)}</Text>
+          </Pressable>
+          {(left.length > 0 || restLeft > 0) && (
+            <Pressable testID="question-list" accessibilityRole="button" accessibilityLabel={T.choices.list} aria-expanded={picker}
+              onPress={() => showPicker(true)} style={({ pressed }) => [styles.choose, pressed && styles.pressed]}>
+              <Text style={styles.more}>{T.choices.openList}</Text>
+            </Pressable>
+          )}
+        </View>
       )}
+      {picker && <QuestionPicker v={v} ids={ids} rest={rest} restOpen={restOpen}
+        close={() => showPicker(false)} ask={onAsk} />}
       {history && groups.length > 0 && <AnswerHistory groups={groups} close={() => setHistory(false)} />}
       {/* край прокрутки затухает (Android): срезанный сверху вопрос читается как прокрутка, а не наезд (Ш4, часть 105) */}
       <ScrollView style={styles.panelScroll} contentContainerStyle={styles.panelContent} testID="talk-questions" fadingEdgeLength={24}>
@@ -306,7 +319,10 @@ const useStyles = makeStyles(t => ({
   opening: { flex: 1, borderTopWidth: 0 },
   empty: { fontSize: 15, lineHeight: 21, color: t.colors.ink, backgroundColor: t.colors.bg, borderRadius: t.shape.radius, padding: space.s },
   chat: { gap: space.m },
-  compare: { minHeight: touch, paddingHorizontal: space.l, justifyContent: 'center', backgroundColor: t.colors.accentSoft },
+  tools: { flexDirection: 'row', alignItems: 'stretch', backgroundColor: t.colors.accentSoft },
+  compare: { minHeight: touch, flex: 1, paddingHorizontal: space.m, justifyContent: 'center' },
+  choose: { minHeight: touch, maxWidth: '50%', paddingHorizontal: space.m, justifyContent: 'center',
+    borderLeftWidth: 1, borderLeftColor: t.colors.edge },
   entry: { gap: space.xs, borderRadius: t.shape.radius, backgroundColor: t.colors.bg, padding: space.m },
   advice: { fontSize: 13, lineHeight: 18, color: t.colors.muted },
   search: { minHeight: touch, paddingHorizontal: space.m, borderWidth: 1, borderColor: t.colors.line,

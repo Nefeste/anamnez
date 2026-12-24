@@ -1,0 +1,119 @@
+{
+  "fingerprint": "c4b9003a0a85beb4d82b72362a10fc918b8d397578703aa9bec7d057e67aad2b",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "first-film": [
+      [
+        "loading",
+        true,
+        true
+      ],
+      [
+        "ready",
+        true,
+        false
+      ]
+    ],
+    "first-film-contrast": 124,
+    "fieldTop": [
+      218,
+      218,
+      218,
+      218
+    ],
+    "zoom": [
+      328,
+      820,
+      328
+    ],
+    "picture": {
+      "moved": 51.99875,
+      "projected": 6.703125,
+      "restored": 0
+    },
+    "ink-fixed-pin": {
+      "x": 219.36000061035156,
+      "y": 361.99249267578125,
+      "diameter": 24,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": []
+    },
+    "ink-pin-zoom": {
+      "x": 278.40000915527344,
+      "y": 361.99298095703125,
+      "diameter": 60.000030517578125,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": []
+    },
+    "ink-pin-fit": {
+      "x": 219.36000061035156,
+      "y": 361.99249267578125,
+      "diameter": 24,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": []
+    },
+    "second-film": [
+      [
+        "loading",
+        true,
+        true
+      ],
+      [
+        "ready",
+        true,
+        false
+      ]
+    ],
+    "second-film-contrast": 158,
+    "ink-chest": {
+      "x": 249.17639923095703,
+      "y": 379.29730224609375,
+      "diameter": 23.999984741210938,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": []
+    },
+    "ink-chest-return": {
+      "x": 249.17639923095703,
+      "y": 379.29730224609375,
+      "diameter": 23.999984741210938,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": []
+    },
+    "ink-chest-checked": {
+      "x": 249.17640686035156,
+      "y": 350.29730224609375,
+      "diameter": 10,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": [
+        {
+          "ink": "rgb(232, 238, 238)",
+          "hits": 32
+        },
+        {
+          "ink": "rgb(232, 238, 238)",
+          "hits": 32
+        }
+      ]
+    }
+  },
+  "issues": []
+}

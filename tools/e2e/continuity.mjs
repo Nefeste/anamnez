@@ -271,6 +271,204 @@ async function historyNotes() {
   assert.match(await words('visit-clock'), /08:12/);
 }
 
+// При перезапуске стенда новый чистый профиль может предложить другое имя.
+// Проверяем обычную перезагрузку этой же страницы с сохранённым профилем.
+async function identity(first, last) {
+  const name = first + ' ' + last;
+  const badge = async label => {
+    await show('menu-badge');
+    assert((await words('menu-badge')).includes(name), label + ' · имя в меню');
+    await wait(760); await shot(label);
+  };
+  await badge('started');
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('exam-exam.ask_general');
+  const before = [await words('visit-clock'), await words('visit-complaints')];
+  await p.reload(); await show('visit-clock');
+  assert.deepEqual([await words('visit-clock'), await words('visit-complaints')], before);
+  await shot('resumed');
+  await decide();
+  await tap('daily-to-list'); await show('daily-' + date); await wait(330);
+  await shot('calendar');
+  assert.equal(await seen('daily-exit'), 1, 'при холодном входе нужен выход в меню');
+  await tap('daily-exit');
+  await badge('returned');
+  await p.reload();
+  await badge('reopened');
+  await tap('menu-badge');
+  assert.equal(await words('profile-name'), name);
+  await shot('profile');
+  log.samples.profile = { sameName: true, sameVisit: true, reloads: 2 };
+}
+
+// Кнопки должны быть видны до прокрутки или попытки нажать с автопрокруткой.
+async function findQuestion() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('exam-exam.ask_onset'); await tap('exam-exam.ask_abdomen');
+  await tap('tab-examine'); await tap('body-whole'); await tap('exam-exam.general_exam');
+  await tap('tab-order'); await order('tsh', 'ттг'); await order('ft4', 'свободный'); await tap('order-send');
+  await tap('tab-ask');
+  assert.match(await words('visit-clock'), /08:18.*900/);
+  const before = await captureVisit();
+  await shot('short-questions');
+  assert.equal(await seen('question-list'), 1, 'нет способа развернуть список');
+  await promptInView(id('question-list'), 'entry');
+  if (!large) await promptInView(id('more-exam.ask_abdomen'), 'on-return');
+  const countFits = (list, top, bottom) => list.evaluateAll((els, edges) => els.filter(el => {
+    const b = el.getBoundingClientRect();
+    return b.height >= 47.9 && b.top >= edges[0] - 1 && b.bottom <= edges[1] + 1;
+  }).length, [top, bottom]);
+  const panel = await id('talk-questions').boundingBox();
+  const shownBefore = await countFits(id('talk-questions').locator('[data-testid^="exam-exam."]'), panel.y, panel.y + panel.height);
+  const open = async () => {
+    await tap('question-list');
+    await show('question-search');
+    assert.match(await words('question-deadline'), /10:13/);
+  };
+  await open();
+  const search = await id('question-search').boundingBox();
+  const start = search.y + search.height;
+  const end = (await id('question-picker-close').boundingBox()).y;
+  const room = end - start;
+  const expanded = await countFits(id('question-picker').locator('[data-testid^="choose-exam."]'), start, end);
+  log.samples.space = { small: panel.height, room, shownBefore, expanded };
+  assert(room > panel.height * 1.5 && expanded >= shownBefore + 2, 'лист не расширился ' + JSON.stringify(log.samples.space));
+  await shot('all-questions');
+  await id('question-search').fill('яяяяяя');
+  await show('question-empty'); await wait(220);
+  const clear = await id('question-clear').evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    const card = el.closest('[data-testid="question-picker"]').getBoundingClientRect();
+    const point = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    return { x: rect.x, end: rect.right, limit: card.right, height: rect.height, width: rect.width,
+      tap: el === point || el.contains(point) };
+  });
+  log.samples.clear = clear;
+  await shot('empty');
+  assert(clear.end <= clear.limit && clear.tap && clear.height >= 48 && clear.width >= 48,
+    'кнопка очистки за пределами листа ' + JSON.stringify(clear));
+  await tap('question-clear');
+  assert.equal(await id('question-search').inputValue(), '');
+  assert.equal(await seen('question-empty'), 0);
+  await tap('question-picker-close');
+  assert.deepEqual(await captureVisit(), before);
+  await open();
+  assert.equal(await id('question-search').inputValue(), '');
+  await id('question-search').fill('жаж');
+  const option = id('choose-exam.ask_general');
+  await show('choose-exam.ask_general');
+  assert.match(await words('choose-exam.ask_general'), /Как самочувствие.*2 мин/);
+  await promptInView(option, 'option');
+  await shot('found');
+  if (process.argv.includes('--repeat-ask')) {
+    const b = await option.boundingBox();
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await p.touchscreen.tap(x, y);
+    await p.touchscreen.tap(x, y);
+    log.samples.secondTap = { x, y };
+  } else await option.tap();
+  await id('question-picker').waitFor({ state: 'hidden' });
+  await show('more-exam.ask_general');
+  await wait(950);
+  await shot('answered');
+  assert.equal(await seen('pending-times'), 0, 'повторное касание открыло расписание');
+  assert.equal(await seen('talk-history'), 0);
+  assert.equal(await seen('reply-sheet'), 0);
+  const after = await captureVisit();
+  assert.equal(before[0].replace(before[1], after[1]), after[0]); assert.equal(before[2], after[2]);
+  assert.match(after[1], /08:20.*900/);
+  assert.match(await words('visit-wait'), /113 мин/);
+  assert.match(await words('more-exam.ask_general'), /Жажды нет.*Вес не снижался.*поправлялся/);
+  await promptInView(id('said-no-exam.ask_general'), 'answer');
+  await promptInView(id('more-exam.ask_general'), 'entire');
+  await open();
+  assert.equal(await seen('choose-exam.ask_general'), 0);
+  await p.goBack();
+  await id('question-picker').waitFor({ state: 'hidden' });
+  assert.deepEqual(await captureVisit(), after);
+}
+
+async function labHelp() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('tab-order'); await order('tsh', 'ттг'); await order('ft4', 'свободный'); await tap('order-send');
+  await tap('tab-ask'); await tap('exam-exam.ask_general');
+  await tap('visit-wait');
+  const time = await words('visit-clock');
+  const position = await id('more-exam.ask_general').boundingBox();
+  await tap('ready-exam.tsh'); await show('ready-sheet'); await shot('thyroid');
+  assert.match(await words('ready-sheet'), /ТТГ 2,24.*не выявлен/i);
+  assert.match(await words('ready-sheet'), /щитовидную железу/);
+  await tap('ready-sheet-close');
+  assert.equal(await words('visit-clock'), time);
+  assert(Math.abs((await id('more-exam.ask_general').boundingBox()).y - position.y) <= 1);
+  await tap('visit-wait'); await tap('ready-exam.ft4');
+  assert.match(await words('ready-sheet'), /Свободный Т4 11,4.*не выявлен/i);
+  await p.goBack(); await id('ready-sheet').waitFor({ state: 'hidden' });
+  await tap('tab-order'); await order('cbc', 'общий анализ крови'); await tap('order-send'); await tap('visit-wait');
+  await tap('ready-exam.cbc');
+  await shot('many');
+  await tap('read-lab.wbc_high');
+  assert.match(await words('ready-sheet'), /белые клетки крови/);
+  await tap('read-lab.hb_low');
+  assert.doesNotMatch(await words('ready-sheet'), /белые клетки крови/);
+  assert.match(await words('ready-sheet'), /переносит кислород/);
+  await wait(420); await shot('blood');
+  await promptInView(id('read-lab.hb_low'), 'selected-value');
+  await promptInView(id('meaning-lab.hb_low').getByText(/Признак.*Гемоглобин снижен/), 'selected-meaning');
+  await tap('ready-sheet-close');
+  await order('hba1c', 'гликированный'); await tap('order-send'); await tap('visit-wait');
+  const done = await words('visit-clock');
+  await tap('ready-exam.hba1c');
+  const number = await words('ready-sheet');
+  assert.match(number, /Гликированный гемоглобин 11,1 %.*6,5 % и выше.*три месяца/);
+  assert.doesNotMatch(number, /не выявлен|Ваш диагноз|На самом деле/);
+  await shot('marked');
+  await tap('read-lab.hba1c_high');
+  assert.doesNotMatch(await words('ready-sheet'), /три месяца/);
+  await tap('read-lab.hba1c_high');
+  assert.equal(await words('ready-sheet'), number);
+  await tap('ready-sheet-close');
+  assert.equal(await words('visit-clock'), done);
+}
+
+async function firstGrade() {
+  const inspect = async (tag, overall, therapy) => {
+    await show('visit-truth'); await wait(550);
+    await shot(tag + '-top');
+    assert.equal(await words('visit-overall'), overall);
+    assert.equal(await seen('summary-overall'), 1, 'итог скрыт');
+    assert((await words('summary-overall')).includes(overall));
+    assert((await words('summary-treatment')).includes(therapy));
+    for (const name of ['summary-overall', 'summary-treatment', 'day-options', 'summary-credit']) {
+      await promptInView(id(name), tag + '-' + name);
+    }
+    assert.match(await words('summary-credit'), /C/);
+    const session = await words('attempt-now');
+    await tap('day-options', 950);
+    assert.equal(await words('attempt-now'), session);
+    await promptInView(id('attempt-now'), tag + '-results');
+    await shot(tag + '-summary');
+  };
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('exam-exam.ask_onset'); await tap('exam-exam.ask_abdomen');
+  await tap('tab-order'); await order('tsh', 'ттг'); await order('ft4', 'свободный'); await tap('order-send');
+  await tap('tab-ask'); await tap('exam-exam.ask_general'); await tap('visit-wait'); await tap('visit-wait');
+  await tap('visit-decide'); await tap('dx-cond.anemia_iron'); await tap('decision-to-plan');
+  await tap('setting-home'); await id('tx-search').fill('желез'); await tap('tx-tx.iron_oral');
+  await tap('visit-finish'); await inspect('first', 'C', 'D');
+  await tap('daily-replay');
+  await tap('tab-order'); await order('hba1c', 'гликированный'); await tap('order-send');
+  await tap('tab-ask'); await tap('exam-exam.ask_general'); await tap('exam-exam.ask_urinary'); await tap('visit-wait');
+  await tap('visit-decide'); await tap('dx-cond.diabetes2_new'); await tap('decision-to-plan');
+  await tap('setting-home'); await tap('tx-tx.lifestyle'); await tap('tx-tx.metformin');
+  await tap('visit-finish'); await inspect('repeat', 'A', 'A');
+  assert.match(await words('attempt-now'), /95 мин.*500.*75 %/);
+  assert.match(await words('visit-first-try'), /первая попытка: C/);
+  assert.match(await words('attempt-then'), /C/);
+  await tap('daily-to-list'); await show('daily-' + date);
+  assert.match(await words('daily-' + date), /Сыгран: C/);
+}
+
 async function dialogue() {
   await tap('menu-daily'); await tap('daily-' + date); await show('visit-clock'); await wait(450);
   const visible = await id('talk-questions').evaluate(list => {
@@ -1292,8 +1490,14 @@ async function film() {
 }
 try {
   console.log(fingerprint);
-  await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2'); await tap('doctor-submit');
-  if (process.argv.includes('--film-entry')) await exposure();
+  await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2');
+  const account = process.argv.includes('--profile') && [await id('doctor-first').inputValue(), await id('doctor-last').inputValue()];
+  await tap('doctor-submit');
+  if (account) await identity(...account);
+  else if (process.argv.includes('--questions')) await findQuestion();
+  else if (process.argv.includes('--lab-help')) await labHelp();
+  else if (process.argv.includes('--first-grade')) await firstGrade();
+  else if (process.argv.includes('--film-entry')) await exposure();
   else if (process.argv.includes('--follow')) await followReport();
   else if (process.argv.includes('--notes')) await historyNotes();
   else if (process.argv.includes('--topics')) await topics();

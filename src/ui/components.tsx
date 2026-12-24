@@ -9,7 +9,7 @@ import { AWARD_ICON } from './iconShapes';
 import type { ItemIcon } from './itemIcons';
 import { RowIcon, type RowState } from './RowIcon';
 import { Text } from './text';
-import { alreadyVisible } from './position';
+import { alreadyVisible, atEndOfPane } from './position';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeStyles, space, touch, useTheme } from './theme';
 
@@ -59,19 +59,9 @@ export function Screen({ children, scroll = true, resetKey, footer, header, bare
   );
 }
 
-/**
- * Лист с прокруткой внутри экрана (0.6.0): у каждой вкладки карты пациента — свой. `startAt` — где был лист, когда с
- * вкладки ушли: вернулись — там же; `Infinity` — в конец (беседа: новое — внизу). `onScrollY` — где он сейчас.
- * `scrollRef` и `onDrag` — как у `Screen`.
- */
-export function Pane({ children, startAt, onScrollY, scrollRef, onDrag, testID }: {
-  children: ReactNode; startAt?: () => number; onScrollY?: (y: number) => void; scrollRef?: Ref<ScreenScroll>; onDrag?: () => void; testID?: string;
-}) {
-  const styles = useStyles();
+function usePosition(scrollRef?: Ref<ScreenScroll>) {
   const view = useRef<ScrollView>(null);
   const box = useRef(0);
-  // на прежнее место — один раз, когда лист разложился
-  const placed = useRef(false);
   const offset = useRef(0);
   useImperativeHandle(scrollRef, () => ({
     center: (y, height, preserveVisible) => {
@@ -79,9 +69,26 @@ export function Pane({ children, startAt, onScrollY, scrollRef, onDrag, testID }
       centerIn(view.current, box.current, y, height);
     },
   }), []);
+  const setHeight = (height: number) => { box.current = height; };
+  const setOffset = (y: number) => { offset.current = y; };
+  return { view, setHeight, setOffset };
+}
+
+/**
+ * Лист с прокруткой внутри экрана (0.6.0): у каждой вкладки карты пациента — свой. `startAt` — где был лист, когда с
+ * вкладки ушли: вернулись — там же; `Infinity` — в конец (беседа: новое — внизу). `onScrollY` — где он сейчас.
+ * `scrollRef` и `onDrag` — как у `Screen`.
+ */
+export function Pane({ children, startAt, onScrollY, scrollRef, onDrag, testID }: {
+  children: ReactNode; startAt?: () => number; onScrollY?: (y: number, atEnd: boolean) => void; scrollRef?: Ref<ScreenScroll>; onDrag?: () => void; testID?: string;
+}) {
+  const styles = useStyles();
+  const { view, setHeight, setOffset } = usePosition(scrollRef);
+  // На прежнее место — один раз, когда лист разложился.
+  const placed = useRef(false);
   return (
     <ScrollView ref={view} testID={testID} style={styles.fill} contentContainerStyle={styles.content}
-      onLayout={e => { box.current = e.nativeEvent.layout.height; }}
+      onLayout={e => setHeight(e.nativeEvent.layout.height)}
       onContentSizeChange={() => {
         if (placed.current) return;
         placed.current = true;
@@ -90,8 +97,9 @@ export function Pane({ children, startAt, onScrollY, scrollRef, onDrag, testID }
         else if (y > 0) view.current?.scrollTo({ y, animated: false });
       }}
       onScroll={e => {
-        offset.current = e.nativeEvent.contentOffset.y;
-        onScrollY?.(offset.current);
+        const { layoutMeasurement, contentSize, contentOffset } = e.nativeEvent;
+        setOffset(contentOffset.y);
+        onScrollY?.(contentOffset.y, atEndOfPane(contentOffset.y, layoutMeasurement.height, contentSize.height));
       }} scrollEventThrottle={32} onScrollBeginDrag={onDrag}>
       {children}
     </ScrollView>
@@ -274,6 +282,7 @@ export function Lamp() {
 }
 
 type SheetProps = {
+  scrollRef?: Ref<ScreenScroll>;
   visible: boolean; onClose: () => void; closeTitle: string; children: ReactNode; testID?: string;
   /** Как в Screen. Новый шаг в том же листе начинается сверху, окно остаётся на месте. */
   resetKey?: string | number;
@@ -287,11 +296,11 @@ type SheetProps = {
  * верх длинного листа (выбор помещения — девять типов) уходил за край, и выбрать первые
  * типы было нельзя.
  */
-export function Sheet({ visible, onClose, closeTitle, children, testID, resetKey }: SheetProps) {
+export function Sheet({ visible, onClose, closeTitle, children, testID, resetKey, scrollRef }: SheetProps) {
   return (
     <Modal visible={visible} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <SafeAreaProvider>
-        <SheetBody visible={visible} onClose={onClose} closeTitle={closeTitle} testID={testID} resetKey={resetKey}>{children}</SheetBody>
+        <SheetBody scrollRef={scrollRef} visible={visible} onClose={onClose} closeTitle={closeTitle} testID={testID} resetKey={resetKey}>{children}</SheetBody>
       </SafeAreaProvider>
     </Modal>
   );
@@ -299,14 +308,18 @@ export function Sheet({ visible, onClose, closeTitle, children, testID, resetKey
 
 // Фон — отдельный слой под листом, а не его родитель: касание листа фон не закрывает, и
 // прокрутке листа ничто не мешает.
-function SheetBody({ onClose, closeTitle, children, testID, resetKey }: SheetProps) {
+function SheetBody({ onClose, closeTitle, children, testID, resetKey, scrollRef }: SheetProps) {
+  const { view, setHeight, setOffset } = usePosition(scrollRef);
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.backdrop, { paddingTop: space.xl + insets.top }]}>
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} />
       <View testID={testID} style={[styles.sheet, { paddingBottom: space.xl + insets.bottom }]}>
-        <ScrollView key={resetKey} style={styles.sheetScroll} contentContainerStyle={styles.sheetContent} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={view} key={resetKey} style={styles.sheetScroll} contentContainerStyle={styles.sheetContent}
+          onLayout={scrollRef ? e => setHeight(e.nativeEvent.layout.height) : undefined}
+          onScroll={scrollRef ? e => setOffset(e.nativeEvent.contentOffset.y) : undefined}
+          scrollEventThrottle={32} keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
         <Button testID={testID ? `${testID}-close` : undefined} title={closeTitle} onPress={onClose} />

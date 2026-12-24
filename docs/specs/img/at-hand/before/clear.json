@@ -1,0 +1,28 @@
+{
+  "fingerprint": "7f3c80aa8c694a6c6a796b9d66fa80a1b782cb896f9df763fd6653bdde8c68a2",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "entry": {
+      "top": 0,
+      "bottom": 640,
+      "from": 387,
+      "to": 435
+    },
+    "space": {
+      "small": 83,
+      "room": 387.703125,
+      "shownBefore": 1,
+      "expanded": 5
+    },
+    "clear": {
+      "x": 317,
+      "end": 365,
+      "limit": 360,
+      "height": 48,
+      "width": 48,
+      "tap": false
+    }
+  },
+  "issues": []
+}

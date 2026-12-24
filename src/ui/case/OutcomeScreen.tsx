@@ -1,7 +1,7 @@
 // Итог приёма и разбор (09-game-design.md §5): что было на самом деле, что было дальше,
 // оценки по категориям, затем разбор. Главная кнопка — внизу, под большим пальцем: у
 // прототипа «Следующий пациент», у смены — к очереди или к итогам дня.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import { Text } from '../text';
 import { db } from '@/content';
@@ -10,7 +10,7 @@ import type { VisitView } from '@/state/caseView';
 import { expenses } from '@/state/expenses';
 import { useSettings } from '@/state/settings';
 import { article } from '@/state/encyclopedia';
-import { AchievementLine, Button, Card, H, P, Screen, Sheet, Tabs, Urgency } from '@/ui/components';
+import { AchievementLine, Button, Card, H, P, Screen, type ScreenScroll, Sheet, Tabs, Urgency } from '@/ui/components';
 import { openArticle } from '@/ui/encyclopedia';
 import { Loading } from '@/ui/Loading';
 import { makeStyles, space, type Theme, touch, useTheme } from '@/ui/theme';
@@ -280,6 +280,13 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
   const d = T.spikes.decision;
   const x = view?.decision;
   const [page, select] = useState<ReviewPage>();
+  const pane = useRef<ScreenScroll>(null);
+  const recap = useRef<{ y: number; height: number } | undefined>(undefined);
+  const theme = useTheme();
+  const toRecap = () => {
+    const box = recap.current;
+    if (box) pane.current?.center(box.y, box.height);
+  };
 
   // приём закрывается (0.5.13): разбор досчитывается в следующих кадрах — пара мгновений на медленном телефоне
   if (!x && view?.finishing) return <Loading caption={d.finishing} testID="visit-finishing" />;
@@ -294,13 +301,33 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
     );
   }
 
+  const treatment = x.grades.find(g => g.key === 'treatment');
   return (
-    <Screen footer={<Button testID={next.testID} title={next.title} onPress={next.run} />}>
+    <Screen scrollRef={pane} footer={<Button testID={next.testID} title={next.title} onPress={next.run} />}>
       <Card>
         {view.byDoctor ? <P testID="visit-by-doctor">{view.byDoctor}</P> : null}
         {/* вердикт — штампом цвета итога (spec 2026-10-premium-polish): верно — зелёный, почти — жёлтый, неверно — красный */}
         <Urgency big testID="visit-verdict" level={x.verdict === 'correct' ? 'green' : x.verdict === 'partly' ? 'yellow' : 'red'}
           label={!x.diagnosis ? t.noDiagnosis : x.verdict === 'correct' ? t.correct : x.verdict === 'partly' ? t.partly : t.wrong} />
+        {daily && treatment && (
+          <View style={[styles.point, styles.pointOn]}>
+            <View style={styles.standing}>
+              <Text testID="summary-overall" style={styles.totalName}>
+                {t.grade.overall}{' '}<Text style={[styles.letter, gradeColor(theme, x.overall)]}>{x.overall}</Text>
+              </Text>
+              <Text testID="summary-treatment" style={styles.totalName}>
+                {t.grade.treatment}{' '}<Text style={[styles.letter, gradeColor(theme, treatment.grade)]}>{treatment.grade}</Text>
+              </Text>
+            </View>
+            <View testID="summary-credit">
+              {view.firstTry ? <P testID="visit-first-try">{view.firstTry}</P> : <P>{T.daily.credit(x.overall)}</P>}
+            </View>
+            <Pressable testID="day-options" accessibilityRole="button" onPress={toRecap}
+              style={({ pressed }) => [styles.jump, pressed && styles.pressed]}>
+              <Text style={styles.rateLabel}>{view.previousVisit ? T.daily.compareJump : T.daily.goalJump}</Text>
+            </Pressable>
+          </View>
+        )}
         {x.diagnosis !== x.truth && db.conditions[x.diagnosis] && (
           <P testID="visit-chosen">{(view.byDoctor ? t.colleagueCase : t.selectedCase)(db.conditions[x.diagnosis].name.ru)}</P>
         )}
@@ -311,11 +338,15 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
         <P testID="visit-outcome">{x.outcome}</P>
         {x.courseNote && <P testID="visit-effect" muted>{x.courseNote}</P>}
         {x.missedCause && !view.byDoctor && <CheckPlan result={x} />}
-        {view.firstTry && <P muted testID="visit-first-try">{view.firstTry}</P>}
+        {(!daily || !treatment) && view.firstTry && <P muted testID="visit-first-try">{view.firstTry}</P>}
         {daily && <P muted testID="visit-recorded">{T.daily.recorded}</P>}
       </Card>
 
-      {daily && <DayRecap view={view} explain={view.reviewHypothesis && x.timeline.length ? () => select('case') : undefined} />}
+      {daily && (
+        <View onLayout={e => { recap.current = e.nativeEvent.layout; }}>
+          <DayRecap view={view} explain={view.reviewHypothesis && x.timeline.length ? () => select('case') : undefined} />
+        </View>
+      )}
 
       {/* что было на снимках (spec 2026-11-xray-marks, вопрос 76): в разборе контуры находок — на любом уровне */}
       {view.groups.some(g => g.image && g.marks) && (
@@ -409,6 +440,9 @@ export function gradeColor(t: Theme, g: string) {
 }
 
 const useStyles = makeStyles(t => ({
+  standing: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.s },
+  letter: { fontSize: 21, fontWeight: '800' },
+  jump: { minHeight: touch, justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.colors.edge, marginTop: space.xs },
   point: { padding: space.m, gap: space.xs, borderRadius: t.shape.radius, backgroundColor: t.colors.bg },
   pointOn: { borderLeftWidth: 4, borderLeftColor: t.colors.accent, backgroundColor: t.colors.accentSoft },
   percent: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.s },

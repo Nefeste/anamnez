@@ -1,0 +1,20 @@
+{
+  "fingerprint": "c4b9003a0a85beb4d82b72362a10fc918b8d397578703aa9bec7d057e67aad2b",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "selected-value": {
+      "top": 48,
+      "bottom": 552,
+      "from": 86.1875,
+      "to": 144.1875
+    },
+    "selected-meaning": {
+      "top": 48,
+      "bottom": 552,
+      "from": 160.1875,
+      "to": 217.375
+    }
+  },
+  "issues": []
+}

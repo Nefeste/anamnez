@@ -2,7 +2,7 @@
 // обследование, — как в спецификации карты пациента (рентген, ЭКГ, УЗИ, КТ, МРТ и ЭГДС кодом, ADR 0013). Снимок
 // касанием открывается крупно (spec 2026-11-xray, ImageViewer.tsx); ЭКГ — нет: лента и так во всю ширину, а подписи
 // отведений — текстом поверх.
-import { useContext, useMemo, useState } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import { T } from '@/i18n';
 import { ChestSlice } from '@/render/ChestSlice';
@@ -26,7 +26,7 @@ import { XrayBone } from '@/render/XrayBone';
 import { abdomenFindingsOf, chestFindingsOf, type ImageMark, type Line, type ResultGroup, type ResultImage } from '@/state/caseView';
 import { space } from '@/ui/theme';
 import { type CaseImages, CaseImagesContext } from './caseImages';
-import { H, P, Sheet } from '@/ui/components';
+import { H, P, type ScreenScroll, Sheet } from '@/ui/components';
 import { Readings } from './Readings';
 import { useViewerBack } from './viewerBack';
 import { ImageViewer, MarksOverlay, type ViewerPicture, ZoomBadge } from './ImageViewer';
@@ -83,6 +83,7 @@ function viewerMarks(marks: readonly ImageMark[] | undefined, how: CaseImages) {
 }
 
 export function ReadyResult({ group, close }: { group: ResultGroup; close: () => void }) {
+  const pane = useRef<ScreenScroll>(null);
   const how = useContext(CaseImagesContext);
   const viewer = useMemo(() => group.image && viewerOf(group.image), [group.image]);
   useViewerBack(!viewer, close);
@@ -91,10 +92,10 @@ export function ReadyResult({ group, close }: { group: ResultGroup; close: () =>
       marks={viewerMarks(group.marks, how)} />
   );
   return (
-    <Sheet testID="ready-sheet" visible onClose={close} closeTitle={T.spikes.patient.gotIt}>
+    <Sheet testID="ready-sheet" scrollRef={pane} visible onClose={close} closeTitle={T.spikes.patient.gotIt}>
       <H>{T.spikes.patient.pendingAt(group.at, group.name)}</H>
       {group.image && <ResultPicture image={group.image} title={group.name} lines={group.lines} />}
-      <Readings id={`sheet-${group.exam}`} lines={group.lines} />
+      <Readings key={group.key} id={`sheet-${group.exam}`} lines={group.lines} report={pane} />
       {!group.lines.length && !group.image && <P>{T.choices.reportEmpty}</P>}
     </Sheet>
   );

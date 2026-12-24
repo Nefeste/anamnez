@@ -33,6 +33,7 @@ import { longestOf, partsOf, Referral } from './Referral';
 import { ReadyResult, ResultPicture } from './ResultPicture';
 import { readyLinks } from './ready';
 import { examSound } from './sounds';
+import { useQuestionTap } from './useQuestionTap';
 import { Questions, ReadReply, Talk } from './Talk';
 
 /** Звук прибора или процедуры по обследованию (spec 2026-10-premium-polish); у расспроса и осмотра руками его нет. */
@@ -95,6 +96,7 @@ const startTab = (v: VisitView, readOnly: boolean): CardTab => lastTab.get(v.por
 export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; actions: CaseActions; readOnly?: { note: string; portrait?: StaffPortrait; footer: FooterAction & { hint?: string } } }) {
   const styles = useStyles();
   const key = v.portrait.key;
+  const { rootRef, picked: fromPicker, capture } = useQuestionTap();
   // вкладка привязана к пациенту; приём закончен или его ведёт нанятый врач — только «Карта»
   const [picked, setPicked] = useState<{ patient: number; tab: CardTab }>(() => ({ patient: key, tab: startTab(v, !!readOnly) }));
   if (picked.patient !== key) setPicked({ patient: key, tab: startTab(v, !!readOnly) });
@@ -212,9 +214,9 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     rows.current.set(k, { card, y, height, id });
     if (want.current?.key === k || want.current?.batch?.includes(k)) centerSoon();
   };
-  const remember = (y: number) => {
+  const remember = (y: number, atEnd: boolean) => {
     if (offsets.current.patient !== key) offsets.current = { patient: key, y: {} };
-    offsets.current.y[pane] = y;
+    offsets.current.y[pane] = tab === 'ask' && atEnd ? Infinity : y;
   };
   const setTab = (next: CardTab) => {
     want.current = null;
@@ -308,7 +310,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   return (
     <CaseImagesContext.Provider value={images}>
     <Screen scroll={false}>
-      <View style={styles.page}>
+      <View ref={rootRef} onStartShouldSetResponderCapture={capture} style={styles.page}>
         <Head v={v} readOnly={readOnly} open={isOpen('complaints')} onToggle={() => toggle('complaints')} />
         {/* «Похоже на» — полосой под шапкой: видно с любой вкладки; в ряд — на «Карте» */}
         {v.hints.length > 0 && !v.decision && !readOnly && shown('likely') ? (
@@ -476,7 +478,8 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         </Pane>}
 
         {tab === 'ask' ? (
-          <Questions v={v} opening={opening} ids={askMain} rest={askRest} restOpen={isOpen('rest:ask')} onRest={() => toggle('rest:ask')} onAsk={doExam} explain={explain} />
+          <Questions v={v} opening={opening} ids={askMain} rest={askRest} restOpen={isOpen('rest:ask')} onRest={() => toggle('rest:ask')}
+            onAsk={(id, event) => { if (event) fromPicker(event); doExam(id); }} explain={explain} />
         ) : null}
         {tab === 'examine' && place ? (
           <PlacePanel v={v} place={place} ids={groups.examine} focus={focus} isOpen={isOpen} toggle={toggle}
