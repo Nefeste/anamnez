@@ -1,0 +1,14 @@
+{
+  "fingerprint": "c44f70f02c65cece726633e40937309233c9222429dc4ac2790eddef07b4e234",
+  "large": true,
+  "samples": {
+    "start": {
+      "top": 300.8125,
+      "bottom": 353,
+      "from": 233.8125,
+      "to": 336.40625
+    }
+  },
+  "issues": [],
+  "firstQuestions": 3
+}

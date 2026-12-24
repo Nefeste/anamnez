@@ -60,9 +60,10 @@ function HypothesisCard({ h, actions, close }: { h: HypothesisView; actions: Cas
         <Text style={styles.label}>{t.confirmTitle}</Text>
         {h.clinical ? <P>{t.clinical}</P> : h.confirm.map(x => (
           <Line key={x.name} icon={<RowIcon icon={examIcon(x.exam)} state={x.state} size={22} testID={`ic-${x.state}`} />}>
-            {x.done ? `${x.name} — ${t.done}` : x.name}
+            {x.done ? `${x.name} — ${x.state === 'unknown' ? t.processing : t.done}` : x.name}
           </Line>
         ))}
+        {!h.clinical && <P muted>{t.confirmHint}</P>}
       </View>
       <Button testID="hyp-diagnose" title={t.diagnose} onPress={() => {
         actions.chooseDiagnosis(h.id);

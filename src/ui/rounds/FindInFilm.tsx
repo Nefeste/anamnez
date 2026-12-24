@@ -71,7 +71,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
       <View testID="film-field" style={[styles.window, { height: h }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
           <ZoomPicture key={number} fit={!!answer} w={width} h={h} picture={picture} marks={answer ? [shot.mark] : []}
-            pin={pin} onTap={answer ? undefined : place} onAiming={answer ? undefined : setAiming} />
+            pin={aiming && !answer ? undefined : pin} onTap={answer ? undefined : place} onAiming={answer ? undefined : setAiming} />
         )}
       </View>
       {answer && pin && <P>{t.compare}</P>}

@@ -6,7 +6,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { buzz, play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { StaffPortrait } from '@/render/look';
@@ -15,7 +14,7 @@ import { examInfo, examsByAction, findingInfo, type Line, type ResultGroup, type
 import { useSettings } from '@/state/settings';
 import { Button, Card, Chip, Chips, H, P, Pane, Screen, type ScreenScroll, Sheet, Tabs } from '@/ui/components';
 import { examIcon } from '@/ui/itemIcons';
-import { useReduceMotion } from '@/ui/motion';
+import { ArrivalMark } from './ArrivalMark';
 import { TermSheet } from '@/ui/TermSheet';
 import { makeStyles, space, touch } from '@/ui/theme';
 import { Text } from '../text';
@@ -218,6 +217,10 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const focus = v.focus ? new Set(v.focus) : undefined;
   const askMain = focus ? groups.ask.filter(id => focus.has(id) || v.done.includes(id)) : groups.ask;
   const askRest = focus ? groups.ask.filter(id => !askMain.includes(id)) : [];
+  // До первого ответа подсказка и вопросы живут в одной прокрутке. Пустая
+  // лента со scrollToEnd обрезала текст цели на небольшом экране.
+  const opening = tab === 'ask' && !v.challenges?.includes('mute')
+    && !v.groups.some(g => !g.card && groups.ask.includes(g.exam));
   // первое новое на листе вкладки — к нему после «Подождать»; в бланке — по порядку разделов
   const rowsOfTab = tab === 'order' ? partsOf(groups.order, focus).flatMap(x => x.ids) : tab === 'ask' ? groups.ask : [];
   const freshRow = rowsOfTab.find(id => v.done.includes(id) && v.groups.some(g => g.exam === id && g.fresh));
@@ -331,7 +334,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
           </View>
         ) : null}
 
-        <Pane key={`${key}:${pane}`} startAt={() => (offsets.current.patient === key ? offsets.current.y[pane] : undefined) ?? (tab === 'ask' ? Infinity : 0)}
+        {!opening && <Pane key={`${key}:${pane}`} startAt={() => (offsets.current.patient === key ? offsets.current.y[pane] : undefined) ?? (tab === 'ask' ? Infinity : 0)}
           onScrollY={remember} scrollRef={scroll} onDrag={() => { want.current = null; }} testID={`pane-${tab}`}>
           {tab === 'card' && part === 'results' ? (
             <>
@@ -437,10 +440,10 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
                 }} />
             </View>
           )}
-        </Pane>
+        </Pane>}
 
         {tab === 'ask' ? (
-          <Questions v={v} ids={askMain} rest={askRest} restOpen={isOpen('rest:ask')} onRest={() => toggle('rest:ask')} onAsk={doExam} explain={explain} />
+          <Questions v={v} opening={opening} ids={askMain} rest={askRest} restOpen={isOpen('rest:ask')} onRest={() => toggle('rest:ask')} onAsk={doExam} explain={explain} />
         ) : null}
         {tab === 'examine' && place ? (
           <PlacePanel v={v} place={place} ids={groups.examine} focus={focus} isOpen={isOpen} toggle={toggle}
@@ -592,12 +595,12 @@ function KnownGroup({ g, open, onToggle, explain, onLayout }: {
   g: ResultGroup; open: boolean; onToggle?: () => void; explain: (info: TermInfo) => void; onLayout?: (e: LayoutChangeEvent) => void;
 }) {
   const styles = useStyles();
-  const motion = useReduceMotion();
   const t = T.spikes.patient;
   const lines = open ? g.lines : g.lines.filter(l => l.shown);
   const hidden = g.lines.length - lines.length;
   return (
-    <Animated.View entering={FadeInDown.duration(350).reduceMotion(motion)} testID={g.fresh ? 'visit-fresh' : undefined} onLayout={onLayout} style={[styles.group, g.fresh && styles.groupFresh]}>
+    <View testID={g.fresh ? 'visit-fresh' : undefined} onLayout={onLayout} style={[styles.group, g.fresh && styles.groupFresh]}>
+      {g.fresh && <ArrivalMark />}
       <View style={styles.groupHead}>
         <Text style={styles.groupTitle}>{`${g.name} · ${t.at(g.at)}`}</Text>
         {g.fresh && <Text style={styles.badge}>{t.fresh}</Text>}
@@ -609,7 +612,7 @@ function KnownGroup({ g, open, onToggle, explain, onLayout }: {
         {hidden > 0 && onToggle && <Chip testID={`more-${g.exam}`} text={t.moreQuiet(hidden)} icon={{ icon: examIcon(g.exam), state: 'absent' }} onPress={onToggle} />}
         {open && !g.fresh && onToggle && found(g) && g.lines.some(l => !l.shown) && <Chip text={t.collapse} onPress={onToggle} />}
       </Chips>
-    </Animated.View>
+    </View>
   );
 }
 

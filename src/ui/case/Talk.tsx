@@ -3,13 +3,13 @@
 // вопросы — внизу, над вкладками: «О жалобах» и «О жизни».
 import { useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { T } from '@/i18n';
+import { targetOf } from '@/state/replay';
 import { useSettings } from '@/state/settings';
 import { examInfo, examTerm, findingInfo, lifeHistory, type ResultGroup, type TermInfo, type VisitView } from '@/state/caseView';
 import { examIcon } from '@/ui/itemIcons';
 import { RowIcon } from '@/ui/RowIcon';
-import { useReduceMotion } from '@/ui/motion';
+import { ArrivalMark } from './ArrivalMark';
 import { makeStyles, space, touch } from '@/ui/theme';
 import { Text } from '../text';
 import { H, P, Sheet } from '../components';
@@ -32,7 +32,6 @@ export function Talk({ v, asks, selected, onRow }: {
 }) {
   const [full, setFull] = useState<string>();
   const styles = useStyles();
-  const motion = useReduceMotion();
   const { height: screenHeight, fontScale } = useWindowDimensions();
   // Когда ответ занимает всё окно беседы, вход в подробности должен быть виден сразу.
   const compact = screenHeight < 620 * fontScale * useSettings().textScale;
@@ -51,8 +50,7 @@ export function Talk({ v, asks, selected, onRow }: {
   const t = T.spikes.talk;
   // «Известно» — новые сверху; беседа — по порядку; из карты («Нелюдимый врач», часть 91) — не беседа
   const asked = [...v.groups].reverse().filter(g => asks.has(g.exam) && !g.card);
-  // без расспроса звать к вопросам незачем: что известно и откуда — в пояснении над лентой
-  if (asked.length === 0) return v.challenges?.includes('mute') ? null : <Text style={styles.empty}>{t.empty}</Text>;
+  if (asked.length === 0) return null;
   return (
     <View style={styles.chat}>
       {asked.map(g => {
@@ -62,7 +60,7 @@ export function Talk({ v, asks, selected, onRow }: {
         const no = said.filter(l => !l.shown);
         const hint = <Text testID={`reply-hint-${g.exam}`} style={styles.more}>{more > 0 ? t.moreNo(more) : t.explainReply}</Text>;
         return (
-          <Animated.View key={g.key} entering={FadeInDown.duration(250).reduceMotion(motion)} testID={`done-${g.exam}`} onLayout={e => place(g, 'pair', e)} style={styles.pair}>
+          <View key={g.key} testID={`done-${g.exam}`} onLayout={e => place(g, 'pair', e)} style={styles.pair}>
             <View style={styles.doc}>
               <Text style={styles.when}>{g.at}</Text>
               <Text style={styles.docText}>{question(g.exam)}</Text>
@@ -72,18 +70,21 @@ export function Talk({ v, asks, selected, onRow }: {
                 onLayout={e => place(g, 'reply', e)}
                 style={({ pressed }) => [styles.pt, g.fresh && styles.ptFresh, pressed && styles.pressed]}>
                 {compact && hint}
-                {g.unclear && <Text testID={`unclear-${g.exam}`} style={styles.ptText}>{g.unclear}</Text>}
+                {g.fresh && <ArrivalMark />}
                 {[yes, no].filter(part => part.length > 0).map((part, j) => (
                   <Text key={j} testID={part === yes ? `said-yes-${g.exam}` : `said-no-${g.exam}`}
                     style={[styles.ptText, part === yes ? styles.found : styles.no]}>
                     {joinSaid(part.map(l => l.text)).join(' ')}
                   </Text>
                 ))}
+                {g.unclear && g.exam !== 'exam.ask_onset' && (
+                  <Text testID={`unclear-${g.exam}`} style={styles.advice}>{g.unclear}</Text>
+                )}
                 {!compact && hint}
               </Pressable>
             ) : <Text style={styles.ptText}>{t.nothing}</Text>}
             {full === g.key && <ReadReply group={g} selected={highlights} close={() => setFull(undefined)} />}
-          </Animated.View>
+          </View>
         );
       })}
     </View>
@@ -146,12 +147,42 @@ export function ReadReply(props: { close: () => void } & (
  * Вопросы — внизу вкладки, под большим пальцем: заданные уходят в ленту. Долгое касание — что это за вопрос, как «?» у
  * обследований. «Практикант» — сначала то, что относится к жалобе, остальное — свёрнуто.
  */
-export function Questions({ v, ids, rest, restOpen, onRest, onAsk, explain }: {
-  v: VisitView; ids: readonly string[]; rest: readonly string[]; restOpen: boolean; onRest: () => void;
+function AnswerHistory({ groups, close }: { groups: ResultGroup[]; close: () => void }) {
+  const [open, setOpen] = useState<string>();
+  const styles = useStyles();
+  const t = T.spikes.talk;
+  return (
+    <Sheet visible testID="talk-history" onClose={close} closeTitle={t.returnToChat}>
+      <H>{t.historyHeading}</H>
+      {groups.map(g => {
+        const { said, more } = replyOf(g.lines, open === g.key);
+        return (
+          <View key={g.key} testID={`entry-${g.exam}`} style={styles.entry}>
+            <Text style={styles.sectionName}>{t.entry(g.at, question(g.exam))}</Text>
+            <P>{joinSaid(said.map(l => l.text)).join(' ') || t.nothing}</P>
+            {g.unclear && <P muted>{g.unclear}</P>}
+            {(more > 0 || open === g.key) && (
+              <Pressable testID={`entry-toggle-${g.exam}`} accessibilityRole="button" aria-expanded={open === g.key}
+                style={({ pressed }) => [styles.rest, pressed && styles.pressed]}
+                onPress={() => setOpen(open === g.key ? undefined : g.key)}>
+                <Text style={styles.restText}>{open === g.key ? t.less : t.moreNo(more)}</Text>
+              </Pressable>
+            )}
+          </View>
+        );
+      })}
+    </Sheet>
+  );
+}
+
+export function Questions({ v, opening, ids, rest, restOpen, onRest, onAsk, explain }: {
+  v: VisitView; opening: boolean; ids: readonly string[]; rest: readonly string[]; restOpen: boolean; onRest: () => void;
   onAsk: (id: string) => void; explain: (info: TermInfo) => void;
 }) {
   const styles = useStyles();
-  // вопросам — не больше трети экрана: главное на вкладке — беседа
+  const [history, setHistory] = useState(false);
+  const groups = v.groups.filter(g => !g.card && (ids.includes(g.exam) || rest.includes(g.exam)));
+  // Пока лента пуста, показываем больше вопросов. При двух ответах можно открыть их рядом.
   const { height, fontScale } = useWindowDimensions();
   const size = useSettings().textScale * fontScale;
   const panelHeight = Math.max(120, Math.round(height * 0.3 / Math.max(1, size)));
@@ -163,11 +194,21 @@ export function Questions({ v, ids, rest, restOpen, onRest, onAsk, explain }: {
     { key: 'life', title: t.aboutLife, list: left.filter(lifeHistory) },
   ].filter(x => x.list.length > 0);
   const restLeft = rest.filter(id => !v.done.includes(id)).length;
-  if (parts.length === 0 && restLeft === 0) return null;
+  if (parts.length === 0 && restLeft === 0 && groups.length < 2) return null;
   return (
-    <View style={[styles.panel, { maxHeight: panelHeight }]}>
+    <View style={[styles.panel, opening ? styles.opening : { maxHeight: panelHeight }]}>
+      {groups.length >= 2 && (
+        <Pressable testID="talk-compare" accessibilityRole="button" aria-expanded={history} onPress={() => setHistory(true)}
+          style={({ pressed }) => [styles.compare, pressed && styles.pressed]}>
+          <Text style={styles.more}>{t.compareAnswers(groups.length)}</Text>
+        </Pressable>
+      )}
+      {history && groups.length > 0 && <AnswerHistory groups={groups} close={() => setHistory(false)} />}
       {/* край прокрутки затухает (Android): срезанный сверху вопрос читается как прокрутка, а не наезд (Ш4, часть 105) */}
       <ScrollView style={styles.panelScroll} contentContainerStyle={styles.panelContent} testID="talk-questions" fadingEdgeLength={24}>
+        {opening && (v.previousVisit && v.replayAim
+          ? <Text testID="retry-objective" style={styles.empty}>{targetOf(v.replayAim, v.previousVisit, v)}</Text>
+          : <Text testID="talk-intro" style={styles.empty}>{t.empty}</Text>)}
         {parts.map(x => (
           <View key={x.key} style={styles.part}>
             <Text style={styles.label}>{x.title}</Text>
@@ -207,8 +248,12 @@ export function Questions({ v, ids, rest, restOpen, onRest, onAsk, explain }: {
 }
 
 const useStyles = makeStyles(t => ({
-  empty: { fontSize: 15, lineHeight: 21, color: t.colors.muted, textAlign: 'center', paddingVertical: space.xl },
+  opening: { flex: 1, borderTopWidth: 0 },
+  empty: { fontSize: 15, lineHeight: 21, color: t.colors.ink, backgroundColor: t.colors.bg, borderRadius: t.shape.radius, padding: space.s },
   chat: { gap: space.m },
+  compare: { minHeight: touch, paddingHorizontal: space.l, justifyContent: 'center', backgroundColor: t.colors.accentSoft },
+  entry: { gap: space.xs, borderRadius: t.shape.radius, backgroundColor: t.colors.bg, padding: space.m },
+  advice: { fontSize: 13, lineHeight: 18, color: t.colors.muted },
   section: { gap: space.xs },
   sectionName: { fontSize: 15, lineHeight: 20, color: t.colors.accent, fontWeight: '700' },
   detail: {

@@ -13,12 +13,12 @@ import { article } from '@/state/encyclopedia';
 import { AchievementLine, Button, Card, H, P, Screen, Sheet, Urgency } from '@/ui/components';
 import { openArticle } from '@/ui/encyclopedia';
 import { Loading } from '@/ui/Loading';
-import { makeStyles, space, type Theme, useTheme } from '@/ui/theme';
+import { makeStyles, space, type Theme, touch, useTheme } from '@/ui/theme';
 import type { FooterAction } from './actions';
 import { DayRecap } from './DayRecap';
 import { CaseImagesContext } from './caseImages';
 import { ResultPicture } from './ResultPicture';
-import { turningPoint } from './turn';
+import { biggestSwings, visitChanges } from './changes';
 import { breakdown, gradeDetails, gradeSum } from './grades';
 
 function points(x: number) {
@@ -159,29 +159,54 @@ function CheckPlan({ result: x }: { result: NonNullable<VisitView['decision']> }
   );
 }
 
-function VisitPath({ result: x }: { result: NonNullable<VisitView['decision']> }) {
+function VisitPath({ result: x, view }: { result: NonNullable<VisitView['decision']>; view: VisitView }) {
   const [open, setOpen] = useState(false);
+  const [expanded, expand] = useState<number>();
   const styles = useStyles();
   const t = T.spikes.patient;
   const chosen = db.conditions[x.diagnosis]?.name.ru;
   if (!chosen || !x.timeline.length) return null;
-  const turn = turningPoint(x.timeline);
-  const hint = turn ? t.caseTurn(turn.label, x.diagnosis === x.truth ? t.sameCase : turn.column === 'chosen' ? t.givenCase : t.realCase, turn.before, turn.after)
-    : x.timeline.length === 1 ? t.firstOnly : t.caseSame;
+  const swings = biggestSwings(x.timeline);
+  const hint = swings.length ? swings.map(s => t.changedBy(s.label, s.before, s.after)).join('\n')
+    : x.timeline.length === 1 ? t.firstOnly : t.noShift;
+  const steps = open ? visitChanges(view) : [];
+  const close = () => { setOpen(false); expand(undefined); };
   return (
     <>
       <Button testID="visit-path" kind="plain" title={t.showTurns} hint={hint} onPress={() => setOpen(true)} />
       {open && (
-        <Sheet testID="visit-path-sheet" visible onClose={() => setOpen(false)} closeTitle={t.caseBack}>
+        <Sheet testID="visit-path-sheet" visible onClose={close} closeTitle={t.caseBack}>
           <H>{t.caseTurns}</H>
+          <P>{t.forYourChoice(chosen)}</P>
           <P muted>{t.caseScale}</P>
-          {x.timeline.map((p, i) => (
-            <View key={i} style={[styles.point, turn?.index === i && styles.pointOn]}>
-              <Text style={styles.step}>{t.casePoint(i + 1, p.label)}</Text>
-              <P>{t.caseValue(chosen, p.chosen)}</P>
-              {x.diagnosis !== x.truth && <P>{t.caseValue(x.truthName, p.truth)}</P>}
-            </View>
-          ))}
+          <P muted>{t.evidenceRule}</P>
+          {steps.map(p => {
+            const on = expanded === p.i;
+            const limit = p.summaryCount;
+            const more = p.details.length - limit;
+            const focus = swings.some(s => s.index === p.i);
+            return (
+              <View key={p.i} testID={`path-step-${p.i}`} style={[styles.point, focus && styles.pointOn]}>
+                <Text style={styles.step}>{t.casePoint(p.i + 1, p.label)}</Text>
+                {p.after === undefined ? <P>{t.caseValue(chosen, p.chosen)}</P> : (
+                  <View style={styles.percent}>
+                    <Text style={styles.rate}>{p.before === undefined ? t.firstPercent(p.after) : t.nextPercent(p.before, p.after)}</Text>
+                    {p.delta !== 0 && <Text style={styles.rateLabel}>{p.delta > 0 ? t.changeUp : t.changeDown}</Text>}
+                  </View>
+                )}
+                {p.details.slice(0, on ? undefined : limit).map((l, i) => <P key={i}>{l.text}</P>)}
+                {p.unclear && <P muted>{p.unclear}</P>}
+                {more > 0 && (
+                  <Pressable testID={`path-more-${p.i}`} accessibilityRole="button" aria-expanded={on}
+                    onPress={() => expand(on ? undefined : p.i)} style={({ pressed }) => [styles.more, pressed && styles.pressed]}>
+                    <Text style={styles.rateLabel}>{on ? t.collapse : t.detailsNotShown(more)}</Text>
+                  </Pressable>
+                )}
+                {x.diagnosis !== x.truth && <P muted>{t.caseValue(x.truthName, p.truth)}</P>}
+              </View>
+            );
+          })}
+          <P muted>{t.wholeStep}</P>
         </Sheet>
       )}
     </>
@@ -220,7 +245,7 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
         )}
         <P testID="visit-truth">{t.truth(x.truthName)}</P>
         {x.diagnosis ? <P muted>{view.byDoctor ? t.doctorConfidence(x.outOf10) : t.confidence(Math.floor(x.confidence * 100))}</P> : null}
-        <VisitPath result={x} />
+        <VisitPath result={x} view={view} />
         <Text style={styles.label}>{t.outcomeLabel}</Text>
         <P testID="visit-outcome">{x.outcome}</P>
         {x.courseNote && <P testID="visit-effect" muted>{x.courseNote}</P>}
@@ -321,6 +346,10 @@ export function gradeColor(t: Theme, g: string) {
 const useStyles = makeStyles(t => ({
   point: { padding: space.m, gap: space.xs, borderRadius: t.shape.radius, backgroundColor: t.colors.bg },
   pointOn: { borderLeftWidth: 4, borderLeftColor: t.colors.accent, backgroundColor: t.colors.accentSoft },
+  percent: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.s },
+  rate: { fontFamily: t.fonts.mono, color: t.colors.ink, fontSize: 16 },
+  rateLabel: { fontWeight: '700', fontSize: 14, color: t.colors.accent },
+  more: { minHeight: touch, justifyContent: 'center' },
   step: { fontSize: 15, fontWeight: '700', color: t.colors.ink },
   label: { fontSize: 13, fontWeight: '700', letterSpacing: 1.2, color: t.colors.muted, textTransform: 'uppercase', marginTop: space.s },
   grades: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },

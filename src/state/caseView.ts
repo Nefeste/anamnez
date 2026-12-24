@@ -3,9 +3,10 @@
 // случая. Общий для прототипа П4 (visit.ts) и смены (session.ts): экраны карты пациента
 // работают с любым из них. Правда здесь появляется только в разборе закрытого случая.
 import { db } from '@/content';
+import type { Aim } from './replay';
 import { type BodySystem, type Condition, type Id, membersOf, type Rule, type Setting, SYSTEMS, type Tactics, type TacticsByParam } from '@/content/types';
 import { fnv1a } from '@/engine/core/hash';
-import { uncertainAnswers } from '@/engine/med/answers';
+import { interviewEvidence, uncertainAnswers } from '@/engine/med/answers';
 import type { Outcome } from '@/engine/med/course';
 import { complaintObservations, examFits, expectedFindings, falseRate } from '@/engine/med/exams';
 import type { CaseHardness } from '@/engine/med/difficulty';
@@ -141,6 +142,8 @@ export interface AttemptSummary {
   confidence: number;
   overall: Grade;
   support: Grade;
+  treatment: Grade;
+  safety: Grade;
   verdict: Decision['verdict'];
 }
 
@@ -176,7 +179,7 @@ export interface Decision {
   /** трудность случая (часть 92): ряд у двери и хватило ли разумному врачу расспроса и осмотра */
   hardness: string;
   idle: string[];
-  timeline: { label: string; truth: number; chosen: number }[];
+  timeline: { label: string; truth: number; chosen: number; exam?: Id; chosenPct?: number; truthPct?: number }[];
 }
 
 /** Вариант «где лечить» на экране решения: своя палата — со свободными койками (spec 2026-09-chapter-2, часть 26). */
@@ -331,6 +334,7 @@ export interface VisitView {
   firstTry?: string;
   /** Сводка предыдущего приёма того же дня до закрытия приложения. */
   previousVisit?: AttemptSummary;
+  replayAim?: Aim;
   /** приём ведёт нанятый врач — карта только для чтения, внизу «Забрать себе» (spec 2026-09-hired-doctors, часть 19) */
   colleague?: { id: string; doctor: string; away?: boolean; portrait?: StaffPortrait };
   /** закрытый приём нанятого врача — строка «Приём вёл…»; есть — на экране итога и «лечение врача» */
@@ -1162,7 +1166,7 @@ export function withoutRepeats<L extends Pick<Line, 'text' | 'shown'>>(lines: re
 // Вариант «нет» у некоторых уточнений описывает вариант уже найденного признака.
 // Не приписываем пациенту основное событие по отрицательному ответу о его деталях.
 export function replyContext(known: readonly Pick<Observation, 'f' | 'shown'>[]) {
-  const uncertain = uncertainAnswers(known);
+  const { uncertain, keep } = interviewEvidence(known);
   const related = (f: string) => {
     if (f === 'hx.vomiting_before_blood') return 'sym.hematemesis';
     if (f === 'img.egd_stigmata') return 'img.egd_ulcer';
@@ -1170,16 +1174,19 @@ export function replyContext(known: readonly Pick<Observation, 'f' | 'shown'>[])
     if (f === 'hx.angina_progressive' || f === 'hx.angina_low_threshold') return 'sym.chest_pain_exertion';
   };
   const confirmed = (f: string) => known.some(x => x.f === f && x.shown);
-  const localPain = ['sym.epigastric_pain', 'sym.rlq_pain', 'sym.ruq_pain', 'sym.llq_pain', 'sym.dagger_pain', 'sym.back_radiation'];
   return {
     uncertain,
     visible(o: Pick<Observation, 'f' | 'shown'>) {
-      if (uncertain?.has(o.f)) return false;
-      if (!o.shown && o.f === 'sym.abdominal_pain' && localPain.some(confirmed)) return false;
+      if (!keep(o)) return false;
       const parent = related(o.f);
       return o.shown || ((!parent || confirmed(parent)) && (db.findings[o.f]?.texts.absent?.length ?? 0) > 0);
     },
     text(o: Pick<Observation, 'f' | 'shown'>, phrase: string) {
+      if (!o.shown && o.f === 'sym.fatty_food' && !confirmed('sym.epigastric_pain')) {
+        return T.spikes.talk.noFattyFood;
+      }
+      // Отсутствие конкретной особенности не означает, что всё в норме.
+      if (!o.shown && T.spikes.talk.specificNo[o.f]) return T.spikes.talk.specificNo[o.f];
       // Не превращаем «не дольше недели» в утверждение «кашляю несколько дней».
       // Положительный короткий срок не должен ограничивать более длинный сверху.
       if (o.f === 'sym.cough_long') {
@@ -1349,7 +1356,11 @@ export function decisionOf(x: {
       x.review.rational.exams.length > 0 ? x.review.rational.exams.map(e => db.exams[e].name.ru).join(', ') : t.rationalNone,
       x.review.rational.minutes, T.common.rub(x.review.rational.money), db.conditions[x.review.rational.diagnosis].name.ru),
     idle: x.review.idle.map(e => db.exams[e].name.ru),
-    timeline: x.review.timeline.map(v => ({ label: v.exam === 'complaint' ? t.timelineComplaints : db.exams[v.exam].name.ru, truth: outOf10(v.truth), chosen: outOf10(v.chosen) })),
+    timeline: x.review.timeline.map(v => ({
+      exam: v.exam, label: v.exam === 'complaint' ? t.timelineComplaints : db.exams[v.exam].name.ru,
+      truth: outOf10(v.truth), chosen: outOf10(v.chosen),
+      chosenPct: Math.floor(v.chosen * 100), truthPct: Math.floor(v.truth * 100),
+    })),
   };
 }
 
@@ -1541,7 +1552,10 @@ export function findingInfo(id: Id): TermInfo {
   return {
     id,
     title: f.name.ru,
-    text: f.texts.hint ? [f.texts.hint.ru] : [],
+    text: [
+      ...(f.texts.hint ? [f.texts.hint.ru] : []),
+      ...(f.value ? [T.spikes.patient.variable] : []),
+    ],
     list: by.length > 0 ? { label: T.spikes.patient.revealedBy, items: by } : undefined,
   };
 }

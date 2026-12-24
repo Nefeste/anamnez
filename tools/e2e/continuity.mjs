@@ -69,6 +69,150 @@ const board = async () => {
   await show('known-unclear-exam.ask_onset');
   await shot('known');
 };
+// В первом кадре после замены кнопки уже есть читаемый ответ.
+// Снимаем прозрачность самой записи и её контейнеров в первом кадре отрисовки.
+async function arrival(action, row, name) {
+  await p.evaluate(key => {
+    window.incoming = new Promise(done => {
+      const observer = new MutationObserver(() => {
+        const el = document.querySelector('[data-testid="' + key + '"]');
+        if (!el) return;
+        observer.disconnect();
+        requestAnimationFrame(() => {
+          let opacity = 1;
+          for (let e = el; e; e = e.parentElement) {
+            const style = getComputedStyle(e);
+            opacity *= style.visibility === 'visible' ? Number(style.opacity) : 0;
+          }
+          done({ opacity, height: el.getBoundingClientRect().height, text: el.innerText.trim() });
+        });
+      });
+      observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+    });
+  }, row);
+  await id(action).tap();
+  await show(row);
+  const sample = await p.evaluate(() => window.incoming);
+  log.samples[name] = sample;
+  assert.equal(sample.opacity, 1, name);
+  assert(sample.height > 0 && sample.text.length > 6, name);
+  await shot(name);
+  await wait(500);
+}
+async function promptInView(locator, key) {
+  const visible = await locator.evaluate(el => {
+    const bounds = el.getBoundingClientRect();
+    let top = 0, bottom = window.innerHeight;
+    for (let e = el.parentElement; e; e = e.parentElement) {
+      if (getComputedStyle(e).overflowY !== 'visible') {
+        const box = e.getBoundingClientRect();
+        top = Math.max(top, box.top);
+        bottom = Math.min(bottom, box.bottom);
+      }
+    }
+    return { top, bottom, from: bounds.top, to: bounds.bottom };
+  });
+  log.samples[key] = visible;
+  assert(visible.from >= visible.top - 1 && visible.to <= visible.bottom + 1, key + ' частично скрыт');
+}
+async function dialogue() {
+  await tap('menu-daily'); await tap('daily-' + date); await show('visit-clock'); await wait(450);
+  const visible = await id('talk-questions').evaluate(list => {
+    const bounds = list.getBoundingClientRect();
+    return [...list.querySelectorAll('[data-testid^="exam-exam."]')].filter(elem => {
+      const r = elem.getBoundingClientRect();
+      return r.height && r.top >= bounds.top && r.bottom <= bounds.bottom;
+    }).length;
+  });
+  log.firstQuestions = visible;
+  assert(visible >= (large ? 2 : 5), 'мало видимых вопросов ' + visible);
+  await shot('arrival');
+  await promptInView(id('talk-intro'), 'start');
+  await arrival('exam-exam.ask_onset', 'more-exam.ask_onset', 'first-answer');
+  const first = await words('more-exam.ask_onset');
+  assert.match(first, /Развивалось постепенно/);
+  assert.doesNotMatch(first, /кашл/i);
+  await shot('onset');
+  await tap('likely-open');
+  if (await seen('likely-ask-exam.ask_abdomen')) {
+    await tap('likely-ask-exam.ask_abdomen');
+    await show('likely-answer');
+    assert.doesNotMatch(await words('likely-sheet'), /Стул обычный|Частого жидкого стула нет/);
+    await shot('evidence');
+    await tap('likely-sheet-close');
+  } else {
+    await tap('likely-sheet-close');
+    await tap('exam-exam.ask_abdomen');
+  }
+  await tap('more-exam.ask_abdomen');
+  const full = await words('reply-sheet');
+  assert.match(full, /Жидкий стул с кровью/);
+  assert.doesNotMatch(full, /Стул обычный|Частого жидкого стула нет|Стула с кровью нет|Ни слизи, ни крови/);
+  await shot('digestive');
+  await tap('reply-sheet-close');
+  await tap('exam-exam.ask_back');
+  await tap('talk-compare');
+  await show('talk-history');
+  assert.doesNotMatch(await words('talk-history'), /поясничной области.*Спина не болит/);
+  await tap('talk-history-close');
+  await tap('tab-examine');
+  await tap('body-whole');
+  await arrival('exam-exam.general_exam', 'done-exam.general_exam', 'first-exam');
+  assert.match(log.samples['first-exam'].text, /Общий осмотр/);
+  await decide();
+  await show('day-recap');
+  await id('daily-replay').evaluate(e => e.scrollIntoView({ block: 'center' }));
+  await tap('goal-time'); await shot('goal');
+  const time = await words('goal-target');
+  await tap('daily-replay');
+  await show('retry-objective');
+  assert.equal(await words('retry-objective'), time);
+  await shot('aim');
+  await promptInView(id('retry-objective'), 'objective');
+  await tap('tab-order');
+  await order('hba1c', 'гликированный'); await order('glucose_lab', 'глюкоза крови натощак');
+  await arrival('order-send', 'stamp-exam.glucose_lab', 'first-time');
+  await shot('sent');
+  await tap('tab-ask');
+  await promptInView(id('retry-objective'), 'while-waiting');
+  assert.match(await words('retry-objective'), /Прошло 10 мин/);
+  await shot('while-waiting');
+  await tap('exam-exam.ask_urinary');
+  await tap('exam-exam.ask_general');
+  const clock = await words('visit-clock');
+  await tap('talk-compare');
+  const talk = await words('talk-history');
+  assert.match(talk, /часто и обильно/);
+  assert.match(talk, /малыми порциями/);
+  assert.doesNotMatch(talk, /Мочеиспускание не учащено|Мочится как обычно/);
+  await shot('history');
+  await tap('entry-toggle-exam.ask_urinary');
+  await tap('talk-history-close');
+  assert.equal(await words('visit-clock'), clock);
+  await tap('visit-wait'); await tap('visit-wait');
+  await decide();
+  await tap('visit-path');
+  const path = await words('visit-path-sheet');
+  assert.match(path, /глюкоза крови натощак/i);
+  assert.match(path, /11,1/);
+  assert.match(path, /часто и обильно|мочи много|учащённое мочеиспускание|полиурия/i);
+  assert.match(path, /Ослабило версию/);
+  assert.match(path, /Усилило версию/);
+  await id('path-step-3').evaluate(e => e.scrollIntoView({ block: 'start' }));
+  await wait(330); await shot('tests');
+  await tap('visit-path-sheet-close');
+  await show('goal-result');
+  await id('goal-result').evaluate(e => e.scrollIntoView({ block: 'center' }));
+  await shot('progress');
+  assert.match(await words('goal-result'), /не достигнута|не засчитана/);
+  await tap('grade-defensibility');
+  assert.match(await words('grade-sheet'), /Глюкоза крови натощак/i);
+  assert.match(await words('grade-sheet'), /Гликированный гемоглобин/);
+  await shot('grade');
+  await tap('grade-sheet-close');
+  await tap('daily-to-list'); await show('daily-' + date);
+}
+
 async function calendar() {
   await tap('menu-daily'); await tap('daily-' + date);
   await show('visit-clock');
@@ -197,8 +341,11 @@ async function film() {
 try {
   console.log(fingerprint);
   await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2'); await tap('doctor-submit');
-  if (!process.argv.includes('--film-only')) await calendar();
-  await film();
+  if (process.argv.includes('--dialogue')) await dialogue();
+  else {
+    if (!process.argv.includes('--film-only')) await calendar();
+    await film();
+  }
   assert.deepEqual(log.issues, []);
   console.log('Проверено', log);
 } catch (error) {

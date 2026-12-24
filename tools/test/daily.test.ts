@@ -233,7 +233,9 @@ test('повтор дня сохраняет признанную оценку �
   for (const exam of ['ask_onset', 'ask_complaints', 'hba1c', 'glucose_lab']) dailyPlay.act('exam.' + exam);
   const a = dailyView();
   expect(a.pending.length).toBe(2);
-  expect(a.pending.map(x => x.at)).toEqual(['08:52', '09:37']);
+  // Два вопроса (2 + 3 мин) и два забора (5 + 5 мин). Сроки считают от окончания каждого забора.
+  expect(a.clock).toBe('08:15');
+  expect(a.pending.map(x => x.at)).toEqual(['08:55', '09:40']);
   expect(a.waitMinutes).toBe(40);
   expect(a.money).toBe(650);
   expect(dailyRows(profile().daily, today)[0].hint).toContain('Продолжить повтор');

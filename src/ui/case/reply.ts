@@ -38,14 +38,17 @@ export function replyOf(lines: readonly Line[], open: boolean, selected: readonl
   // (часть 39г), даже если оба ответа в базе хранятся как отрицания.
   const attacks = lines.some(l => l.f === 'hx.angina_progressive');
   const limit = !attacks && yes.length >= 3 && no.length > NO_SAID ? 0 : NO_SAID;
+  const onset = lines.some(l => l.f === 'sym.abrupt_onset');
   const coughing = no.filter(l => duration.has(l.f)).length;
   const rank = (l: Line) => {
-    if (selected[0] === l.f) return 0;
+    if (l.f === 'sym.abrupt_onset') return -1;
+    if (selected[0] === l.f || (!attacks && yes.length >= 3 && selected.includes(l.f))) return 0;
     if (keyDetail(l.f) || (attacks && (l.f === 'sym.chest_pain_pressing' || l.f === 'hx.angina_progressive'))) return 1;
     return selected.includes(l.f) ? 2 : pain.has(l.f) ? 3 : 4;
   };
-  const short = no.filter(l => coughing < 2 || !duration.has(l.f) || selected.includes(l.f))
-    .sort((a, b) => rank(a) - rank(b)).slice(0, limit);
+  const minimum = Math.max(onset ? 1 : 0, Math.min(selected.length, NO_SAID));
+  const short = no.filter(l => (!onset && coughing < 2) || !duration.has(l.f) || selected.includes(l.f))
+    .sort((a, b) => rank(a) - rank(b)).slice(0, Math.max(limit, minimum));
   const said = [...yes, ...short];
   return { said, more: lines.length - said.length };
 }

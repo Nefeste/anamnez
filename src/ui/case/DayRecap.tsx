@@ -1,15 +1,24 @@
 // Сравнение игровых попыток. Сводка живёт в памяти, запись в профиле остаётся первой.
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { T } from '@/i18n';
 import { attemptOf, openDay } from '@/state/daily';
 import type { AttemptSummary, VisitView } from '@/state/caseView';
-import { Button, Card, H, P } from '@/ui/components';
+import { type Aim, availableAims, checkAim, targetOf } from '@/state/replay';
+import { Button, Card, H, P, Tabs } from '@/ui/components';
 import { Text } from '@/ui/text';
 import { makeStyles, space } from '@/ui/theme';
 import { replayDay } from './daily';
 
 const t = T.daily;
+
+function change(a: AttemptSummary, b: AttemptSummary) {
+  const dt = b.minutes - a.minutes, dm = b.money - a.money;
+  return [
+    dt > 0 ? t.moreThan(dt) : dt < 0 ? t.faster(-dt) : undefined,
+    dm > 0 ? t.extra(T.common.rub(dm)) : dm < 0 ? t.saved(T.common.rub(-dm)) : undefined,
+  ].filter(Boolean).join(' · ');
+}
 
 function Row({ title, entry, fresh }: { title: string; entry: AttemptSummary; fresh?: boolean }) {
   const styles = useStyles();
@@ -23,23 +32,43 @@ function Row({ title, entry, fresh }: { title: string; entry: AttemptSummary; fr
 }
 
 export function DayRecap({ view }: { view: VisitView }) {
+  const styles = useStyles();
   const previous = view.previousVisit;
   const current = attemptOf(view);
   const repeating = useRef(false);
+  const [selected, select] = useState<Aim>();
   if (!current) return null;
+  const goals = availableAims(current);
+  const goal = selected && goals.includes(selected)
+    ? selected
+    : current.support === 'A' && goals.includes('time') ? 'time' : goals[0];
+  const previousGoal = view.replayAim;
+  const diff = previous && change(previous, current);
   const tryAgain = () => {
     if (repeating.current) return;
     repeating.current = true;
-    replayDay(openDay(), view.portrait.key);
+    replayDay(openDay(), view.portrait.key, goal);
   };
-  const hint = current.verdict !== 'correct' ? t.betterDiagnosis
-    : current.support === 'A' ? t.leaner : t.stronger;
   return (
     <Card testID="day-recap">
       <H>{previous ? t.compare : t.attemptTitle}</H>
       {previous && <Row title={t.previous} entry={previous} />}
       <Row title={t.now} entry={current} fresh />
-      <P>{hint}</P>
+      {!!diff && <P testID="attempt-change">{diff}</P>}
+      {previous && previousGoal && (
+        <Text style={styles.goal} testID="goal-result">
+          {t.goalReport(t.goals[previousGoal], t.result[checkAim(previousGoal, previous, current)])}
+        </Text>
+      )}
+      {goal && (
+        <>
+          <P muted>{t.pickGoal}</P>
+          {goals.length > 1 && <Tabs<Aim> items={goals.map(key => ({ key, title: t.goals[key] }))}
+            testPrefix="goal" value={goal} onChange={select} />}
+          <P testID="goal-target">{targetOf(goal, current)}</P>
+          <P muted>{t.goalRule}</P>
+        </>
+      )}
       <Button testID="daily-replay" kind="plain" title={t.replay} hint={t.replayHint} onPress={tryAgain} />
     </Card>
   );
@@ -48,6 +77,7 @@ export function DayRecap({ view }: { view: VisitView }) {
 const useStyles = makeStyles(t => ({
   row: { backgroundColor: t.colors.bg, borderRadius: t.shape.radius, padding: space.m, gap: space.xs },
   new: { borderLeftWidth: 4, borderLeftColor: t.colors.accent, backgroundColor: t.colors.accentSoft },
+  goal: { fontSize: 16, fontWeight: '700', color: t.colors.accent },
   top: { fontSize: 16, fontWeight: '700', color: t.colors.ink },
   details: { fontSize: 15, color: t.colors.ink },
 }));

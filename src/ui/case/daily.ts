@@ -1,5 +1,6 @@
 // Действия «Случая дня» для общих экранов приёма: один пациент дня; после итога — к списку дней.
 import { router } from 'expo-router';
+import type { Aim } from '@/state/replay';
 import { T } from '@/i18n';
 import { dailyPlay, dailyView, openDaily, openDay } from '@/state/daily';
 import { clearVisitControls } from './PatientCard';
@@ -20,9 +21,9 @@ export function dailyBack(): FooterAction {
 }
 
 /** Только завершённый день. Повторное касание не может очистить уже начатый приём. */
-export function replayDay(day: string, key: number) {
+export function replayDay(day: string, key: number, aim?: Aim) {
   if (day !== openDay() || !dailyView().decision || key !== dailyView().portrait.key) return;
   clearVisitControls(key);
-  openDaily(day);
+  openDaily(day, aim);
   router.dismissTo({ pathname: '/daily/patient', params: { day } });
 }

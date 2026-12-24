@@ -1,6 +1,7 @@
 // Объясняем буквы уже закрытого приёма. Уверенность и заметки получены от игры до округления шкалы.
 import { T } from '@/i18n';
 import type { Decision } from '@/state/caseView';
+import { biggestSwings } from './changes';
 import { turningPoint } from './turn';
 
 const t = T.spikes.patient;
@@ -41,8 +42,11 @@ export function gradeDetails(x: Decision, mark: Mark): string[] {
       // На границе 49,9 % запись «50 %» ошибочно обещала бы B.
       const shown = Math.floor(x.confidence * 100);
       return [
-        t.support(x.outOf10, shown), t.supportRule[mark.grade], why.defensibility,
-        ...(pivot ? [t.stepImpact(pivot.label, pivot.before, pivot.after)] : []),
+        t.support(x.outOf10, shown), t.supportRule[mark.grade],
+        ...biggestSwings(x.timeline).map(step => t.changedBy(step.label, step.before, step.after)),
+        why.defensibility,
+        ...(pivot && pivot.before && pivot.after ? [t.stepImpact(pivot.label, pivot.before, pivot.after)] : []),
+        t.evidenceRule,
         ...(!x.referenceSolved ? [t.notCertain] : []),
         ...(mark.grade !== 'A' ? [x.verdict === 'wrong' ? t.tryAlternative : t.tryComparison] : []),
         ...notes,

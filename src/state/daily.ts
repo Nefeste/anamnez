@@ -25,6 +25,7 @@ import { T } from '@/i18n';
 import { type AttemptSummary, candidates, DEPARTMENT } from './caseView';
 import { achievementsBy, dailyKey, type DailyRecord, profile, recordDaily } from './profile';
 import { loadSlot, type RawStore, saveSlot } from './saves';
+import { availableAims, type Aim } from './replay';
 import { createVisit, type VisitView } from './visit';
 
 /** Сколько последних дней можно сыграть. */
@@ -287,6 +288,8 @@ export function forgetDaily() {
   firstRead = undefined;
   selected = undefined;
   lastVisits.clear();
+  goals.clear();
+  aim = undefined;
   previousVisit = undefined;
   changed({});
 }
@@ -339,13 +342,17 @@ let serial = 0;
 // Только сводка, без полного разбора и данных диагноза. Первый зачёт остаётся в профиле.
 const lastVisits = new Map<string, AttemptSummary>();
 let previousVisit: AttemptSummary | undefined;
+const goals = new Map<string, Aim>();
+let aim: Aim | undefined;
 
 export function attemptOf(v: VisitView): AttemptSummary | undefined {
   const d = v.decision;
   const support = d?.grades.find(g => g.key === 'defensibility')?.grade;
-  if (!d || !support) return;
+  const treatment = d?.grades.find(g => g.key === 'treatment')?.grade;
+  const safety = d?.grades.find(g => g.key === 'safety')?.grade;
+  if (!d || !support || !treatment || !safety) return;
   return {
-    minutes: v.minutesSpent, money: v.money, overall: d.overall, support,
+    minutes: v.minutesSpent, money: v.money, overall: d.overall, support, treatment, safety,
     confidence: Math.floor(d.confidence * 100), verdict: d.verdict,
   };
 }
@@ -370,11 +377,13 @@ const apply = (s: DailyStep) => {
  * Открыть случай дня: тот же пациент — и в первый раз, и при повторе. Начатый и не законченный приём этого дня —
  * с того же места: его шаги повторяются от зерна дня; начат на другой базе — заново.
  */
-export function openDaily(day: string) {
+export function openDaily(day: string, goal?: Aim) {
   open = day;
   selected = day;
   before = profile().daily[day];
   previousVisit = before && lastVisits.get(day);
+  if (goal && previousVisit && availableAims(previousVisit).includes(goal)) goals.set(day, goal);
+  aim = previousVisit && goals.get(day);
   serial++;
   visit.start(dailyCaseSeed(day), seasonOfDay(day));
   const s = started[day];
@@ -407,9 +416,14 @@ export const dailyPlay = {
     visit.finish();
     const result = attemptOf(visit.view());
     if (!result) return;
+    goals.delete(open);
     lastVisits.delete(open);
     lastVisits.set(open, result);
-    if (lastVisits.size > DAILY_DAYS) lastVisits.delete(lastVisits.keys().next().value!);
+    if (lastVisits.size > DAILY_DAYS) {
+      const expired = lastVisits.keys().next().value!;
+      goals.delete(expired);
+      lastVisits.delete(expired);
+    }
     if (!started[open]) return;
     const { [open]: _, ...rest } = started;
     setStarted(rest);
@@ -443,9 +457,9 @@ function achievementsOf(key: string): Pick<VisitView, 'achievements'> {
 export function dailyView(): VisitView {
   const base = visit.view();
   if (cache?.base === base) return cache.view;
-  const view: VisitView = !base.decision ? base : {
-    ...base,
-    ...(previousVisit ? { previousVisit } : {}),
+  const current = previousVisit ? { ...base, previousVisit, ...(aim ? { replayAim: aim } : {}) } : base;
+  const view: VisitView = !base.decision ? current : {
+    ...current,
     ...(before ? { firstTry: T.daily.firstTry(before.grade, verdictOf(before)) } : {}),
     ...(before ? {} : achievementsOf(dailyKey(open))),
   };
