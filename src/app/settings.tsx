@@ -4,8 +4,8 @@
 // кадры карты и запись сохранения.
 import { type Href, router } from 'expo-router';
 import { useEffect } from 'react';
-import { Platform, useColorScheme } from 'react-native';
-import { applyMusic, play } from '@/audio/sounds';
+import { useColorScheme } from 'react-native';
+import { applyAudioSettings, play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import { SYSTEMS } from '@/content/types';
 import { loadSettings, TEXT_SCALES, THEME_CHOICES, type ThemeChoice, updateSettings, useSettings, VOLUMES } from '@/state/settings';
@@ -46,13 +46,13 @@ export default function SettingsScreen() {
   ];
   const setVolume = (k: Level) => {
     updateSettings({ sound: VOLUMES[Number(k)] });
-    // услышать новую громкость; веб — стенд для сценариев, там звук не нужен
-    if (Platform.OS !== 'web') play('ready');
+    applyAudioSettings();
+    play('ready');
   };
-  // музыка (часть 62) — сразу новой громкостью; в вебе её нет
+  // Применяем и выключение уже звучащего канала.
   const setMusic = (k: Level) => {
     updateSettings({ music: VOLUMES[Number(k)] });
-    applyMusic();
+    applyAudioSettings();
   };
 
   return (
@@ -63,7 +63,7 @@ export default function SettingsScreen() {
         <Tabs<Level> testPrefix="sound" value={levelOf(s.sound)} onChange={setVolume} items={t.volumes.map((title, i) => ({ key: String(i) as Level, title }))} />
         <P muted>{t.music}</P>
         <Tabs<Level> testPrefix="music" value={levelOf(s.music)} onChange={setMusic} items={t.volumes.map((title, i) => ({ key: String(i) as Level, title }))} />
-        <Toggle testID="settings-ambience" title={t.ambience} hint={t.ambienceHint} value={s.ambience} onChange={v => updateSettings({ ambience: v })} />
+        <Toggle testID="settings-ambience" title={t.ambience} hint={t.ambienceHint} value={s.ambience} onChange={v => { updateSettings({ ambience: v }); applyAudioSettings(); }} />
         <Toggle testID="settings-vibration" title={t.vibration} hint={t.vibrationHint} value={s.vibration} onChange={v => updateSettings({ vibration: v })} />
       </Card>
       <Card>

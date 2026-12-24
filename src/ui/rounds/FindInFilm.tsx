@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
+import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { PictureStep } from '@/state/briefing';
 import { checkFilm, filmTask, onFilm } from '@/state/film';
@@ -31,11 +32,14 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
     const p = { x, y };
     if (answer) return;
     setOutside(!onFilm(p));
-    if (onFilm(p)) update({ ...step, pin: p });
+    if (!onFilm(p)) return;
+    play('tap');
+    update({ ...step, pin: p });
   };
   const reveal = (skip: boolean) => {
     const hit = skip ? undefined : checkFilm(shot.mark, pin, picture.aspect);
     if (aiming || (!skip && hit === undefined)) return;
+    play(skip ? 'page' : 'stamp');
     update({
       pin: skip ? undefined : pin,
       answer: hit === undefined ? 'shown' : hit ? 'hit' : 'miss',

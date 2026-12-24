@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Text, TextInput } from '../text';
+import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import { conditionTerm, type TermInfo, treatmentTerm, type VisitView } from '@/state/caseView';
 import { matchesQuery } from '@/state/encyclopedia';
@@ -47,6 +48,7 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
 
   const done = () => {
     actions.finish();
+    play('stamp');
     router.replace(actions.routes.outcome);
   };
 

@@ -29,7 +29,7 @@ const sandboxPlot = buildDb().db.economy.sandbox.plot;
 const EXAMS = buildDb().db.exams;
 mkdirSync(OUT, { recursive: true });
 
-const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav', '.ttf': 'font/ttf' };
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ttf': 'font/ttf' };
 const server = Bun.serve({
   hostname: '127.0.0.1',
   port: 0,
@@ -1191,7 +1191,7 @@ try {
   const quiet = () => page.getByTestId('sound-1').getAttribute('aria-selected');
   check((await vibration()) === 'true' && (await page.getByTestId('sound-3').getAttribute('aria-selected')) === 'true', 'настройки: по умолчанию вибрация включена, звук громкий');
   check((await page.getByTestId('settings-ambience').getAttribute('aria-checked')) === 'true', 'настройки: фон амбулатории по умолчанию включён');
-  // музыка (часть 62): по умолчанию — «Средне»; в вебе она не играет, но выбор хранится, как у звука
+  // Музыка по умолчанию — «Средне». Звучание и пауза проверяются отдельным сценарием.
   const music = (k: number) => page.getByTestId(`music-${k}`).getAttribute('aria-selected');
   check((await music(2)) === 'true', 'настройки: музыка по умолчанию — «Средне»');
   // «мягкий режим» (spec 2026-09-chapter-2, часть 28б): по умолчанию выключен
@@ -1310,9 +1310,9 @@ try {
   await page.getByTestId('settings-about').click();
   await page.getByTestId('about-version').waitFor({ timeout: 5000 });
   check((await text(page, 'about-disclaimer')).includes('112') && (await text(page, 'about-write')).includes('support@gornitsa.games'), '«Об игре»: полная оговорка, почта разработчика');
-  // звук и музыка (часть 62): авторы треков и набора звуков
+  // Свои темы и сторонние источники фона.
   const soundCredits = await text(page, 'about-sound');
-  check(soundCredits.includes('The Cynic Project') && soundCredits.includes('Kenney') && soundCredits.includes('Ed Visoso') && soundCredits.includes('Cloud16 Films'),
+  check(['Свет в окнах', 'Тихий кабинет', 'До обхода', 'OpenAI Sound', 'Kenney', 'Ed Visoso', 'Cloud16 Films'].every(s => soundCredits.includes(s)),
     '«Об игре»: авторы музыки и звуков, с 0.6.6 — и записей голосов и телефона');
   // студия по брендбуку (ADR 0017, 0.5.3): знак со строкой «Игра студии „Горница“», внизу — полоса-рушник во всю ширину листа
   const studio = page.getByTestId('about-studio');

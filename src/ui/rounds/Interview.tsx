@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
+import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import { Portrait } from '@/render/Portrait';
 import type { Attempt } from '@/state/briefing';
@@ -27,10 +28,15 @@ export function Interview({ number, deck, next, nextLabel, attempt, setAttempt, 
   }, [number, topic, previous, deck]);
   const v = useMemo(() => interview(number, topic, guess, deck), [number, topic, guess, deck]);
   const { reply, review } = v;
-  const choose = (i: Path) => setAttempt(topic === undefined ? { topic: i } : { ...attempt, guess: i });
+  const choose = (i: Path) => {
+    // Звук фиксирует выбор, правильность узнаём только из разбора.
+    play(topic === undefined ? 'page' : 'stamp');
+    setAttempt(topic === undefined ? { topic: i } : { ...attempt, guess: i });
+  };
   const compare = () => {
     if (topic === undefined || !review || !reply) return;
     const alternative = otherPath(topic);
+    play('page');
     setAttempt({ topic: alternative, previous: guess });
   };
   const finish = () => next((last?.review ?? review)?.correct, !!last && review?.correct);

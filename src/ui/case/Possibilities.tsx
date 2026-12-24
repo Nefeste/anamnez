@@ -2,6 +2,7 @@
 // делает обычный расспрос. После него можно сопоставить версии до и после.
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { VisitView } from '@/state/caseView';
 import { type Hint, type Lead, highlighted, openQuestions, replyEvidence, shiftOf } from '@/state/leads';
@@ -22,6 +23,7 @@ export function Possibilities({ v, ask, board, remember }: {
   const [picked, setPicked] = useState<Lead>();
   const sent = useRef(false);
   const open = () => {
+    play('page');
     sent.current = false;
     setPicked(undefined);
     setBefore(v.hints);
