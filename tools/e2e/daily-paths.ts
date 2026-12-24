@@ -7,13 +7,14 @@ import { createVisit } from '../../src/state/visit';
 import { openQuestions } from '../../src/state/leads';
 import { answerDifferences, remainingChecks, visitChanges } from '../../src/ui/case/changes';
 
+const draw = process.argv.includes('--legacy') ? 'order' : 'exam';
 const day = new Date(2026, 11, 24);
 assert.equal(db.contentVersion, 88);
 
 const reports = dailyDays(day).map(date => {
   const seed = dailyCaseSeed(date);
   const begin = () => {
-    const v = createVisit(seed, { season: seasonOfDay(date) });
+    const v = createVisit(seed, { season: seasonOfDay(date), draw });
     v.act('exam.ask_onset');
     return v;
   };
@@ -58,7 +59,7 @@ const reports = dailyDays(day).map(date => {
 const paired = reports.filter(r => r.routes.length === 2);
 const count = (pick: (route: typeof reports[number]['routes'][number]) => unknown) =>
   paired.filter(r => JSON.stringify(pick(r.routes[0])) !== JSON.stringify(pick(r.routes[1]))).length;
-console.log(JSON.stringify({ base: db.contentVersion, dates: reports.length, paired: paired.length,
+console.log(JSON.stringify({ base: db.contentVersion, draw, dates: reports.length, paired: paired.length,
   distinctQuestions: new Set(reports.flatMap(r => r.routes.map(q => q.exam))).size,
   differentLeaders: count(q => q.order[0]), differentOrder: count(q => q.order),
   differentConfidence: count(q => q.after), differentMinutes: count(q => q.time), reports }, null, 2));

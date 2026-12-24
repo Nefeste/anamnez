@@ -1,5 +1,10 @@
 // Тексты отдельных решений у открытого пациента.
 export const choices = {
+  bounds: (n: number) => `Дополнительные пороги · ${n} ›`,
+  collapse: 'Скрыть пороги',
+  pendingOne: (when: string) => `К ${when} ›`,
+  searchReply: 'Найти в ответе',
+  noReplyMatch: 'В этом ответе такого слова нет.',
   reportOpen: 'Открыть ›',
   reportHint: 'Открыть результат поверх приёма',
   measurement: (text: string) => text.replace(/(\d)\s+(%|ммоль\/л|мм рт\. ст\.|мг\/л|г\/л|мл\/мин)/g, '$1\u00a0$2'),

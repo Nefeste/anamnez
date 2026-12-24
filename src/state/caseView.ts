@@ -277,6 +277,8 @@ export interface VisitView {
   differential: HypothesisView[];
   /** Доводы на момент завершения, независимо от того, добавляли ли диагноз в ряд. */
   reviewHypothesis?: HypothesisView;
+  /** Тот же набор видимых наблюдений, но относительно верной версии, только после ошибки. */
+  correctHypothesis?: HypothesisView;
   /** «Студенту» — правила решения к жалобе (часть 32): что говорят по уже проверенному */
   rules: { id: Id; name: string; text: string }[];
   /** из чего выбирают диагноз — болезни отделений этой больницы по системам органов */
@@ -346,6 +348,7 @@ export interface VisitView {
   /** Сводка предыдущего приёма того же дня до закрытия приложения. */
   previousVisit?: AttemptSummary;
   replayAim?: Aim;
+  legacyDay?: true;
   /** приём ведёт нанятый врач — карта только для чтения, внизу «Забрать себе» (spec 2026-09-hired-doctors, часть 19) */
   colleague?: { id: string; doctor: string; away?: boolean; portrait?: StaffPortrait };
   /** закрытый приём нанятого врача — строка «Приём вёл…»; есть — на экране итога и «лечение врача» */
@@ -1258,6 +1261,10 @@ export function makeCaseView(c: CaseInput): VisitView {
   const reviewHypothesis = chosen && db.conditions[chosen]
     ? differential.find(row => row.id === chosen) ?? differentialOf(p, obs, c, context, beliefs, [chosen])[0]
     : undefined;
+  const truth = c.decision?.truth;
+  const correctHypothesis = chosen && truth && truth !== chosen && db.conditions[truth]
+    ? differential.find(row => row.id === truth) ?? differentialOf(p, obs, c, context, beliefs, [truth])[0]
+    : undefined;
   return {
     version: c.version,
     title: `${patientName(p)}, ${T.spikes.patient.years(p.age)}, ${p.sex === 'm' ? T.spikes.patient.male : T.spikes.patient.female}`,
@@ -1311,7 +1318,7 @@ export function makeCaseView(c: CaseInput): VisitView {
       .map(b => ({ id: b.id, name: db.conditions[b.id].name.ru, outOf10: Math.round(b.p * 10), ...(c.difficulty === 'resident' ? { word: confidenceWord(b.p) } : {}) }))
       .filter((h, i) => i === 0 || h.outOf10 > 0) : [],
     ...(beliefs && !c.decision ? { interviewContext: { season: p.season, ...(p.job ? { job: p.job } : {}) } } : {}),
-    differential, ...(reviewHypothesis ? { reviewHypothesis } : {}),
+    differential, ...(reviewHypothesis ? { reviewHypothesis } : {}), ...(correctHypothesis ? { correctHypothesis } : {}),
     rules: c.difficulty === 'doctor' ? [] : rulesOf(p, obs),
     treatments,
     treatmentGroups: groupTreatments(treatments),

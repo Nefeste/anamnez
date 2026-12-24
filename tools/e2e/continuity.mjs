@@ -11,11 +11,17 @@ const root = resolve(process.env.BUILD ?? join(here, '../../dist-web'));
 const out = resolve(process.argv[2] ?? join(here, 'out/continuity'));
 const large = process.argv.includes('--large');
 const date = '2026-12-24';
+// Сохранение прежнего приёма проверяется отдельно. Начатый приём с двумя
+// нажатиями на одну гипотезу оставляет пустой ряд, но уже имеет журнал шагов.
+const carried = process.argv.includes('--clarify') || process.argv.includes('--legacy');
+if (carried && !['--schedule', '--clarify', '--review'].some(f => process.argv.includes(f))) {
+  throw Error('Для старого журнала укажите --schedule, --clarify или --review');
+}
 const js = join(root, '_expo/static/js/web');
 const fingerprint = createHash('sha256').update(readFileSync(join(js, readdirSync(js).find(n => n.startsWith('index-'))))).digest('hex');
 mkdirSync(out, { recursive: true });
 const origin = 'http://localhost/';
-const log = { fingerprint, large, samples: {}, issues: [] };
+const log = { fingerprint, large, carried, samples: {}, issues: [] };
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
   args: process.env.CHROMIUM_PATH ? ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist'] : [],
@@ -33,7 +39,13 @@ await p.route('**/*', async request => {
   await request.fulfill({ path: statSync(f, { throwIfNoEntry: false })?.isFile() ? f : join(root, 'index.html') });
 });
 await p.clock.setFixedTime(new Date(date + 'T09:00:00Z'));
-await p.addInitScript(({ large }) => {
+await p.addInitScript(({ large, carried, date }) => {
+  const slot = 'anamnez:saves/daily.json';
+  if (carried && !localStorage.getItem(slot)) {
+    localStorage.setItem(slot, JSON.stringify({ schemaVersion: 1, savedAt: '2026-12-24T08:00:00Z',
+      data: { [date]: { base: 88, pick: 1, steps: [{ hyp: 'cond.arvi' }, { hyp: 'cond.arvi' }] } },
+    }));
+  }
   if (large && !localStorage.getItem('anamnez:saves/settings.json')) {
     localStorage.setItem('anamnez:saves/settings.json', JSON.stringify({
       schemaVersion: 1, savedAt: 'e2e', data: { music: 0, sound: 0, textScale: 1.3 },
@@ -47,7 +59,7 @@ await p.addInitScript(({ large }) => {
     if (title && window.visibleTitles.at(-1) !== title) window.visibleTitles.push(title);
   });
   observer.observe(document, { childList: true, subtree: true, characterData: true });
-}, { large });
+}, { large, carried, date });
 const id = n => p.locator('[data-testid="' + n + '"]:visible').last();
 const show = n => id(n).waitFor({ state: 'visible' });
 const seen = n => id(n).count();
@@ -66,7 +78,8 @@ const decide = async () => {
 };
 const board = async () => {
   await tap('tab-card');
-  await show('known-unclear-exam.ask_onset');
+  assert.equal(await seen('known-unclear-exam.ask_onset'), 0);
+  await show('part-results');
   await shot('known');
 };
 // В первом кадре после замены кнопки уже есть читаемый ответ.
@@ -137,7 +150,7 @@ async function dialogue() {
   if (await seen('likely-ask-exam.ask_abdomen')) {
     await tap('likely-ask-exam.ask_abdomen');
     await show('likely-answer');
-    assert.doesNotMatch(await words('likely-sheet'), /Стул обычный|Частого жидкого стула нет/);
+    assert.match(await words('likely-sheet'), /Частого жидкого стула нет/);
     await shot('evidence');
     await tap('likely-sheet-close');
   } else {
@@ -146,8 +159,8 @@ async function dialogue() {
   }
   await tap('more-exam.ask_abdomen');
   const full = await words('reply-sheet');
-  assert.match(full, /Жидкий стул с кровью/);
-  assert.doesNotMatch(full, /Стул обычный|Частого жидкого стула нет|Стула с кровью нет|Ни слизи, ни крови/);
+  assert.match(full, /Частого жидкого стула нет/);
+  assert.doesNotMatch(full, /Стул обычный|Жидкий стул с кровью 6 раз/);
   await shot('digestive');
   await tap('reply-sheet-close');
   await tap('exam-exam.ask_back');
@@ -219,7 +232,8 @@ async function review() {
   await tap('likely-open');
   await tap('likely-ask-exam.ask_abdomen');
   await show('likely-answer');
-  assert.match(await words('likely-sheet'), /ответы расходятся/);
+  if (carried) assert.match(await words('likely-sheet'), /ответы расходятся/);
+  else assert.match(await words('likely-answer'), /Частого жидкого стула нет/);
   assert.doesNotMatch(await words('likely-sheet'), /не подтвердил|В этой партии признак/i);
   await shot('uncertain');
   await tap('likely-sheet-close');
@@ -263,19 +277,42 @@ async function review() {
   await shot('verdict');
   await tap('visit-path');
   const q = await words('path-step-2');
-  assert.match(q, /19 → 2 %/);
-  assert.match(q, /5 → 5 %/);
-  assert.match(q, /Жидкий стул с кровью.*Ответ не подтвердился/);
+  if (carried) {
+    assert.match(q, /19 → 2 %/);
+    assert.match(q, /5 → 5 %/);
+    assert.match(q, /Жидкий стул с кровью.*Ответ не подтвердился/);
+  } else {
+    assert.match(q, /21 → <1 %/);
+    assert.match(q, /6 → 9 %/);
+    assert.match(q, /Частого жидкого стула нет/);
+  }
   await id('path-step-2').evaluate(e => e.scrollIntoView({ block: 'start' }));
   await wait(350); await shot('choice');
-  await tap('view-replies');
-  const replies = await words('review-replies');
-  assert.match(replies, /Жидкий стул с кровью/);
-  assert.match(replies, /Рвота/);
-  assert.match(replies, /Живот вздут/);
-  await shot('compare');
+  if (carried) {
+    await tap('view-replies');
+    const replies = await words('review-replies');
+    assert.match(replies, /Жидкий стул с кровью/);
+    assert.match(replies, /Рвота/);
+    assert.match(replies, /Живот вздут/);
+    await shot('compare');
+  }
   await tap('visit-path-sheet-close');
-  assert.match(await words('visit-replies'), /Жидкий стул с кровью/);
+  if (carried) {
+    assert.match(await words('visit-replies'), /Жидкий стул с кровью/);
+    await show('prior-day');
+    assert.equal(await seen('goal-diagnosis'), 0);
+  } else {
+    assert.equal(await seen('visit-replies'), 0);
+    await tap('goal-diagnosis');
+    assert.match(await words('review-version'), /Сахарный диабет/);
+    assert.match(await words('review-next'), /Гликированный гемоглобин/);
+    await shot('correct');
+    await tap('proof-own');
+    assert.match(await words('review-version'), /Острый гастроэнтерит/);
+    assert.doesNotMatch(await words('review-next'), /Гликированный гемоглобин/);
+    await shot('chosen');
+    await tap('visit-path-sheet-close');
+  }
   await tap('daily-replay');
   await tap('tab-order');
   await order('glucose_lab', 'глюкоза крови натощак'); await tap('order-send');
@@ -291,9 +328,9 @@ async function review() {
   await id('goal-evidence').evaluate(e => e.scrollIntoView({ block: 'center' }));
   await wait(350); await shot('repeat');
   await tap('goal-evidence');
-  assert.match(await words('review-score'), /9 %/);
+  assert.match(await words('review-score'), /14 %/);
   const timeline = await words('review-measures');
-  assert.match(timeline, /Глюкометр.*5,5.*16 → 3 %.*Глюкоза крови натощак.*5,5.*3 → 1 %.*гемоглобин.*11,1.*1 → 9 %/);
+  assert.match(timeline, /Глюкометр.*5,5.*23 → 4 %.*Глюкоза крови натощак.*5,5.*4 → 1 %.*гемоглобин.*11,1.*1 → 14 %/);
   assert.match(await words('review-for'), /Гликированный гемоглобин/);
   assert.match(await words('review-against'), /Глюкоза крови.*Жажда/);
   assert.match(await words('review-done'), /гемоглобин.*учтён/);
@@ -314,17 +351,25 @@ async function schedule() {
   await tap('menu-daily'); await tap('daily-' + date);
   await tap('exam-exam.ask_onset'); await tap('more-exam.ask_onset');
   const start = await words('reply-sheet');
-  assert(start.indexOf('Развивалось постепенно') < start.indexOf('Срок кашля'));
-  assert.match(await words('reply-conflict'), /не влияет.*всего несколько дней.*четвёртую неделю/i);
+  assert.match(start, /Развивалось постепенно/);
+  if (carried) {
+    assert(start.indexOf('Развивалось постепенно') < start.indexOf('Срок кашля'));
+    assert.match(await words('reply-conflict'), /не влияет.*всего несколько дней.*четвёртую неделю/i);
+  } else {
+    assert.equal(await seen('reply-conflict'), 0);
+    assert.match(start, /Кашля дольше недели не было/);
+  }
   await shot('onset');
   await tap('reply-sheet-close');
   await tap('likely-open'); await shot('focus');
   await tap('likely-ask-exam.ask_complaints'); await tap('likely-sheet-close');
   await tap('talk-compare');
-  assert.match(await words('history-conflict'), /не учитываются.*всего несколько дней.*четвёртую неделю.*Кашля нет/);
+  if (carried) assert.match(await words('history-conflict'), /не учитываются.*всего несколько дней.*четвёртую неделю.*Кашля нет/);
+  else assert.equal(await seen('history-conflict'), 0);
   await shot('clash'); await tap('talk-history-close');
   await tap('more-exam.ask_complaints');
-  assert.match(await words('reply-conflict'), /всего несколько дней.*четвёртую неделю.*Кашля нет/);
+  if (carried) assert.match(await words('reply-conflict'), /всего несколько дней.*четвёртую неделю.*Кашля нет/);
+  else assert.match(await words('reply-sheet'), /Кашля нет/);
   await tap('reply-sheet-close'); await tap('exam-exam.ask_general');
   await tap('tab-examine'); await tap('body-bedside'); await tap('exam-exam.glucometer');
   await tap('tab-ask'); await tap('exam-exam.ask_abdomen');
@@ -396,6 +441,102 @@ async function schedule() {
   await tap('decision-change'); assert.equal(await b.getAttribute('aria-checked'), 'true');
   assert.equal(await words('decision-to-plan'), next);
   await shot('retained');
+}
+
+// Один пациент, одинаковые вопросы, но во второй попытке уже отправлены анализы.
+async function sameDay() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  const readQuestions = async (round) => {
+    const text = [];
+    for (const k of ['onset', 'complaints', 'general', 'back']) {
+      await tap('exam-exam.ask_' + k);
+      await tap('more-exam.ask_' + k);
+      text.push(await words('reply-sheet'));
+      if (k === 'onset' || k === 'complaints') {
+        assert.equal(await seen('reply-conflict'), 0);
+        await shot(round + '-' + k);
+      }
+      if (k === 'general') {
+        await id('reply-search').fill('жаж');
+        await wait(280);
+        assert.match(await words('reply-sheet'), /Жажды нет/i);
+        assert.doesNotMatch(await words('reply-sheet'), /Голова|головокруж/i);
+        await shot(round + '-find');
+        await id('reply-search').fill('яяяббб');
+        assert.match(await words('reply-sheet'), /такого слова нет/);
+        await id('reply-search').fill('');
+        assert.equal(await words('reply-sheet'), text.at(-1));
+      }
+      await tap('reply-sheet-close');
+    }
+    return text;
+  };
+  const first = await readQuestions('before');
+  await tap('visit-decide'); await tap('dx-cond.gastritis_hp');
+  await tap('decision-to-plan');
+  await tap('visit-finish'); await show('visit-truth');
+  await show('goal-diagnosis');
+  assert.match(await words('visit-truth'), /Сахарный диабет/);
+  const grade = await words('visit-overall');
+  await id('goal-diagnosis').evaluate(e => e.scrollIntoView({ block: 'center' }));
+  await wait(310); await shot('goal');
+  await tap('goal-diagnosis');
+  assert.match(await words('review-version'), /Сахарный диабет/);
+  assert.match(await words('review-next'), /Гликированный гемоглобин/);
+  const truth = await words('review-score');
+  await shot('right-proof');
+  await tap('proof-own');
+  assert.match(await words('review-version'), /гастрит/i);
+  assert.match(await words('review-next'), /Антиген H\. pylori.*ЭГДС/);
+  assert.doesNotMatch(await words('review-next'), /Гликированный гемоглобин/);
+  assert.notEqual(await words('review-score'), truth);
+  await shot('own-proof');
+  await tap('proof-correct'); assert.equal(await words('review-score'), truth);
+  await tap('visit-path-sheet-close');
+  await tap('daily-replay');
+  await tap('tab-order');
+  await order('hba1c', 'гликированный');
+  await order('glucose_lab', 'глюкоза крови натощак');
+  await tap('order-send');
+  await tap('tab-ask');
+  const second = await readQuestions('after');
+  assert.deepEqual(second, first, 'реплики изменились после двух назначений');
+  log.sameQuestions = first.length;
+  await tap('visit-wait', 800);
+  await show('ready-exam.glucose_lab');
+  const before = await words('visit-clock');
+  assert.match(before, /08:50.*650/);
+  assert.match(await words('visit-pending'), /09:35.*Гликированный гемоглобин/);
+  await promptInView(id('pending-name'), 'lab-title');
+  assert(await id('pending-name').evaluate(e => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1));
+  const answer = await id('pane-ask').boundingBox();
+  log.samples.chat = answer;
+  assert(answer.height >= 64, 'при двух результатах нет места для реплики');
+  await shot('wait');
+  if (large) {
+    await tap('visit-complaints');
+    assert.match(await words('complaint-identity'), /Волков Дмитрий/);
+    assert.match(await words('visit-job'), /Лесник/);
+    await tap('complaints-sheet-close');
+  }
+  await tap('ready-exam.glucose_lab');
+  assert.match(await words('ready-sheet'), /Глюкоза 5,5 ммоль/);
+  assert.doesNotMatch(await words('ready-sheet'), /13,9|35 ммоль/);
+  await shot('number');
+  await tap('thresholds-sheet-exam.glucose_lab');
+  assert.match(await words('values-sheet-exam.glucose_lab'), /13,9.*35 ммоль/);
+  await shot('thresholds');
+  await tap('thresholds-sheet-exam.glucose_lab');
+  await tap('ready-sheet-close');
+  assert.equal(await words('visit-clock'), before);
+  await tap('visit-wait', 800);
+  await decide();
+  assert.match(await words('visit-first-try'), new RegExp('первая попытка: ' + grade));
+  assert.match(await words('visit-verdict'), /верно/i);
+  await id('attempt-now').evaluate(e => e.scrollIntoView({ block: 'center' }));
+  await wait(340); await shot('result');
+  await tap('daily-to-list');
+  assert((await words('daily-' + date)).includes('Сыгран: ' + grade));
 }
 
 async function clarify() {
@@ -533,8 +674,8 @@ async function calendar() {
   await show('done-exam.ask_onset');
   await tap('more-exam.ask_onset');
   const text = await words('reply-sheet');
-  assert.match(text, /Срок кашля уточнить не удалось/);
-  assert.match(await words('reply-conflict'), /всего несколько дней.*четвёртую неделю/);
+  assert.match(text, /Кашля дольше недели не было/);
+  assert.equal(await seen('reply-conflict'), 0);
   assert.doesNotMatch(await words('reply-cough'), /четвёртую неделю|всего несколько дней|Кашля нет/);
   assert.doesNotMatch(text, /Кашля нет/);
   await shot('duration'); await tap('reply-sheet-close');
@@ -565,7 +706,7 @@ async function calendar() {
   assert.match(await words('visit-clock'), /09:37/);
   assert.equal(await seen('visit-pending'), 0);
   await tap('tab-ask'); await tap('exam-exam.ask_complaints');
-  assert.match(await words('unclear-exam.ask_complaints'), /Ответы о кашле расходятся/);
+  assert.equal(await seen('unclear-exam.ask_complaints'), 0);
   await shot('conversation'); await board();
   await decide(); await show('day-recap');
   const first = await words('attempt-now');
@@ -682,7 +823,8 @@ async function film() {
 try {
   console.log(fingerprint);
   await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2'); await tap('doctor-submit');
-  if (process.argv.includes('--clarify')) await clarify();
+  if (process.argv.includes('--same-day')) await sameDay();
+  else if (process.argv.includes('--clarify')) await clarify();
   else if (process.argv.includes('--reading')) await reading();
   else if (process.argv.includes('--schedule')) await schedule();
   else if (process.argv.includes('--review')) await review();

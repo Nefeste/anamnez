@@ -10,6 +10,7 @@ const origin = 'http://localhost/';
 const url = new URL(origin);
 const browser = await chromium.launch();
 const large = process.argv.includes('--large');
+const carried = process.argv.includes('--legacy');
 const cases = large ? [
   { width: 360, height: 640, dark: false, right: true },
   { width: 360, height: 640, dark: true, right: false },
@@ -33,6 +34,13 @@ async function play(page: Page, dir: string, right: boolean) {
     await route.fulfill({ path });
   });
   await page.clock.install({ time: new Date('2026-12-23T09:00:00Z') });
+  if (carried) await page.addInitScript(() => {
+    const key = 'anamnez:saves/daily.json';
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+      schemaVersion: 1, savedAt: '2026-12-23T08:00:00Z',
+      data: { '2026-12-23': { base: 88, pick: 1, steps: [{ hyp: 'cond.arvi' }, { hyp: 'cond.arvi' }] } },
+    }));
+  });
   if (large) await page.addInitScript(() => {
     const key = 'anamnez:saves/settings.json';
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
@@ -181,8 +189,13 @@ async function play(page: Page, dir: string, right: boolean) {
     'ответ не виден целиком после выбора вопроса');
   const words = await read('likely-answer');
   const compare = await read('likely-sheet');
-  assert.match(compare, /Прямого довода/);
-  assert.match(compare, /Тошноты нет/);
+  if (carried) {
+    assert.match(compare, /Прямого довода/);
+    assert.match(compare, /Тошноты нет/);
+  } else {
+    assert.match(compare, /Функциональная диспепсия\s+1 → 2 из 10\s+За · Тошнота/);
+    assert.match(compare, /Против · Тяжести после еды нет/);
+  }
   await snapshot('shift', 'likely-sheet-close');
   await tap('likely-sheet-close');
   const chat = await read('done-exam.ask_abdomen');
@@ -190,7 +203,8 @@ async function play(page: Page, dir: string, right: boolean) {
   assert.notEqual(after, before);
   // В 1.1.16 пациент отрицает конкретный признак. Отсутствие одного вида боли не описывает её течение.
   assert.doesNotMatch(words + ' ' + chat, /Стул обычный|Боль нарастала постепенно/);
-  for (const detail of ['Частого жидкого стула нет', 'Аппетита нет', 'Внезапной «кинжальной» боли не было', 'С едой боль не связана']) {
+  const main = carried ? ['Частого жидкого стула нет', 'Аппетита нет'] : ['Тошнота', 'Аппетит сохранён'];
+  for (const detail of [...main, 'Внезапной «кинжальной» боли не было', 'С едой боль не связана']) {
     assert(words.includes(detail) && chat.includes(detail), detail);
   }
   await tap('more-exam.ask_abdomen');
@@ -243,7 +257,7 @@ async function play(page: Page, dir: string, right: boolean) {
     if (key === 'defensibility') {
       assert.match((await read('support-scale')).replaceAll('\u00a0', ' '), /от 75 %/);
       assert.match(copy, /90 %/);
-      if (right) for (const phrase of ['Пальпация живота', '1 → 3', 'Для B нужно набрать 50 %']) {
+      if (right) for (const phrase of ['Пальпация живота', carried ? '1 → 3' : '2 → 4', 'Для B нужно набрать 50 %']) {
         assert(copy.includes(phrase), phrase);
       }
       await snapshot('confidence', 'grade-sheet-close');
@@ -437,7 +451,7 @@ async function play(page: Page, dir: string, right: boolean) {
 try {
   for (const { width, height, dark, right } of cases) {
     const key = `${width}-${dark ? 'dark' : 'light'}${large ? '-large' : ''}`;
-    const dir = join(import.meta.dir, 'out/rounds', key);
+    const dir = join(import.meta.dir, carried ? 'out/rounds-history' : 'out/rounds', key);
     mkdirSync(dir, { recursive: true });
     const page = await browser.newPage({
       viewport: { width, height }, deviceScaleFactor: 1, locale: 'ru-RU', timezoneId: 'Asia/Almaty',

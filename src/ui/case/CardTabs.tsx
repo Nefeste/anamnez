@@ -12,6 +12,16 @@ import { Text } from '../text';
 export type CardTab = 'card' | 'ask' | 'examine' | 'order';
 export const CARD_TABS: readonly CardTab[] = ['card', 'ask', 'examine', 'order'];
 
+export function useCardTabNames() {
+  const { width, fontScale } = useWindowDimensions();
+  const scale = useSettings().textScale * fontScale;
+  const t = T.spikes.patient;
+  const title: Record<CardTab, string> = { card: t.card, ask: t.ask, examine: t.examine, order: t.order };
+  // При увеличенном тексте даём короткую подпись целиком. Диктор читает название действия.
+  const labels = width < 350 * scale ? { ...title, ...t.shortTabs } : title;
+  return { labels, title, scale, width };
+}
+
 export function CardTabs({ value, onChange, fresh, decide }: {
   value: CardTab; onChange: (tab: CardTab) => void;
   /** новых результатов — числом на «Карте» */
@@ -20,12 +30,7 @@ export function CardTabs({ value, onChange, fresh, decide }: {
 }) {
   const styles = useStyles();
   const theme = useTheme();
-  const t = T.spikes.patient;
-  const title: Record<CardTab, string> = { card: t.card, ask: t.ask, examine: t.examine, order: t.order };
-  const { width, fontScale } = useWindowDimensions();
-  const scale = useSettings().textScale * fontScale;
-  // При увеличенном тексте даём короткую подпись целиком. Диктор читает полное название действия.
-  const labels = width < 350 * scale ? { ...title, ...t.shortTabs } : title;
+  const { labels, title, scale, width } = useCardTabNames();
   const decideWidth = Math.min(width * 0.31, Math.ceil(76 * scale));
   return (
     <View style={styles.bar}>
@@ -35,7 +40,7 @@ export function CardTabs({ value, onChange, fresh, decide }: {
           const count = key === 'card' && fresh > 0 ? fresh : 0;
           return (
             <Pressable key={key} testID={`tab-${key}`} accessibilityRole="tab" aria-selected={on}
-              accessibilityLabel={count > 0 ? `${title[key]}, ${t.freshCount(count)}` : title[key]}
+              accessibilityLabel={count > 0 ? `${title[key]}, ${T.spikes.patient.freshCount(count)}` : title[key]}
               onPress={() => onChange(key)} style={({ pressed }) => [styles.tab, pressed && styles.pressed]}>
               {on ? <View style={styles.mark} /> : null}
               <Icon shape={CARD_ICONS[key]} size={22} color={on ? theme.colors.accent : theme.colors.muted} />

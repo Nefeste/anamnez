@@ -27,6 +27,7 @@ import { abdomenFindingsOf, chestFindingsOf, type ImageMark, type Line, type Res
 import { space } from '@/ui/theme';
 import { type CaseImages, CaseImagesContext } from './caseImages';
 import { H, P, Sheet } from '@/ui/components';
+import { Readings } from './Readings';
 import { useViewerBack } from './viewerBack';
 import { ImageViewer, MarksOverlay, type ViewerPicture, ZoomBadge } from './ImageViewer';
 
@@ -93,7 +94,7 @@ export function ReadyResult({ group, close }: { group: ResultGroup; close: () =>
     <Sheet testID="ready-sheet" visible onClose={close} closeTitle={T.spikes.patient.gotIt}>
       <H>{T.spikes.patient.pendingAt(group.at, group.name)}</H>
       {group.image && <ResultPicture image={group.image} title={group.name} lines={group.lines} />}
-      {group.lines.map((l, i) => <P key={i}>{T.choices.measurement(l.text)}</P>)}
+      <Readings id={`sheet-${group.exam}`} lines={group.lines} />
       {!group.lines.length && !group.image && <P>{T.choices.reportEmpty}</P>}
     </Sheet>
   );

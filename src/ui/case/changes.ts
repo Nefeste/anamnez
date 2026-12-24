@@ -14,8 +14,8 @@ export function answerDifferences(view: VisitView) {
 }
 
 /** На повтор подходят только доступные проверки ещё не отмеченных пунктов. */
-export function remainingChecks(view: VisitView) {
-  const h = view.reviewHypothesis;
+export function remainingChecks(view: VisitView, correct = false) {
+  const h = correct ? view.correctHypothesis : view.reviewHypothesis;
   if (!view.decision || !h) return [];
   const candidates = [...h.confirm.filter(c => !c.done), ...h.unchecked].flatMap(row => row.exam ? [row.exam] : []);
   return [...new Set(candidates.filter(id => !view.done.includes(id) && !view.unavailable[id]))];
@@ -57,29 +57,33 @@ export function visitChanges(view: VisitView) {
 
 /** Вклад относится ко всему обследованию. Прибор и лаборатория могут измерять
  * один показатель: в списке доводов он один, но оба шага имеют своё время и долю. */
-export function changesFor(view: VisitView, steps = visitChanges(view)) {
-  const h = view.reviewHypothesis;
+export function changesFor(view: VisitView, steps = visitChanges(view), correct = false) {
+  const h = correct ? view.correctHypothesis : view.reviewHypothesis;
   if (!view.decision || !h) return [];
   const relevant = new Set([...h.pro, ...h.con].map(l => l.f));
   return steps.flatMap(step => {
-    if (step.before === undefined || step.after === undefined || !step.exam) return [];
+    const before = correct ? step.truthBefore : step.before;
+    const after = correct ? step.truthPct : step.after;
+    if (before === undefined || after === undefined || !step.exam) return [];
     const line = step.details.find(l => relevant.has(l.f) && db.findings[l.f]?.value && !db.findings[l.f].value?.of);
     if (!line) return [];
-    return [{ ...step, exam: step.exam, before: step.before, after: step.after, result: line.text }];
+    return [{ i: step.i, label: step.label, exam: step.exam, before, after,
+      beforeSmall: correct ? step.truthBeforeSmall : step.beforeSmall,
+      afterSmall: correct ? step.truthSmall : step.chosenSmall, result: line.text }];
   });
 }
 
 // Никакого контрфактического диагноза. Выделяем главный подъём и спад
 // из реально пройденной цепочки, а не из альтернативного плана.
-export function biggestSwings(points: Decision['timeline']) {
+export function biggestSwings(points: Decision['timeline'], include: readonly string[] = []) {
   const candidates = points.flatMap((point, index) => {
     const before = points[index - 1]?.chosenPct;
     const after = point.chosenPct;
-    if (before === undefined || after === undefined || before === after) return [];
-    return [{ index, label: point.label, before, after, delta: after - before }];
+    if (before === undefined || after === undefined || (before === after && !include.includes(point.exam ?? ''))) return [];
+    return [{ index, label: point.label, before, after, beforeSmall: points[index - 1].chosenSmall, afterSmall: point.chosenSmall, delta: after - before }];
   });
   candidates.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   const rise = candidates.find(c => c.delta > 0);
   const drop = candidates.find(c => c.delta < 0);
-  return candidates.filter(c => c === drop || c === rise).sort((a, b) => a.index - b.index);
+  return candidates.filter(c => c === drop || c === rise || include.includes(points[c.index].exam ?? '')).sort((a, b) => a.index - b.index);
 }

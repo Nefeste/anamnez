@@ -12,7 +12,8 @@ import { RowIcon } from '@/ui/RowIcon';
 import { ArrivalMark } from './ArrivalMark';
 import { AnswerNotes } from './AnswerNotes';
 import { makeStyles, space, touch } from '@/ui/theme';
-import { Text } from '../text';
+import { Text, TextInput } from '../text';
+import { matchesQuery } from '@/state/encyclopedia';
 import { H, P, Sheet } from '../components';
 import { joinSaid, replyOf, sectionsOf } from './reply';
 
@@ -102,21 +103,34 @@ function replySections(group: ResultGroup, selected: string[]) {
 
 /** Длинный ответ открывается поверх беседы. Вкладка, оставшееся ожидание и место в ленте сохраняются. */
 export function ReadReply(props: { close: () => void } & (
-  { group: ResultGroup; selected: string[] } | { complaints: VisitView['complaints'] }
+  { group: ResultGroup; selected: string[] } | { complaints: VisitView['complaints']; fullName?: string; job?: string }
 )) {
   const t = T.spikes.talk;
   const styles = useStyles();
   const [shown, setShown] = useState<string>();
+  const [query, search] = useState('');
   const patient = T.spikes.patient;
   const fromHeader = 'complaints' in props;
   const onset = !fromHeader && props.group.exam === 'exam.ask_onset';
-  const sections = fromHeader ? [{ name: 'complaints', title: '', lines: props.complaints }] : replySections(props.group, props.selected);
+  const groups = fromHeader ? [{ name: 'complaints', title: '', lines: props.complaints }] : replySections(props.group, props.selected);
+  const searchable = !fromHeader && props.group.lines.length > 12;
+  const key = query.trim();
+  const sections = !searchable || !key ? groups : groups.map(section => ({
+    ...section, lines: section.lines.filter(l => matchesQuery(key, l.text) || matchesQuery(key, findingInfo(l.f).title)),
+  }));
   return (
     <Sheet visible testID={fromHeader ? 'complaints-sheet' : 'reply-sheet'} onClose={props.close}
       closeTitle={fromHeader ? patient.complaintsLess : t.returnToChat}>
       <H>{fromHeader ? patient.complaints : question(props.group.exam)}</H>
-      {!fromHeader && !onset && <AnswerNotes group={props.group} prefix="reply" />}
-      <P muted>{t.findingHelp}</P>
+      {fromHeader && props.fullName && <P testID="complaint-identity">{props.fullName}</P>}
+      {fromHeader && props.job && <P testID="visit-job" muted>{props.job}</P>}
+      {searchable && (
+        <TextInput testID="reply-search" value={query} placeholder={T.choices.searchReply} accessibilityLabel={T.choices.searchReply}
+          autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing"
+          onChangeText={text => { setShown(undefined); search(text); }} style={styles.search} />
+      )}
+      {!fromHeader && !onset && !key && <AnswerNotes group={props.group} prefix="reply" />}
+      <P muted>{sections.some(s => s.lines.length) ? t.findingHelp : T.choices.noReplyMatch}</P>
       {sections.map(({ name, title, lines }) => lines.length ? (
         <View key={name} testID={`reply-${name}`} style={styles.section}>
           {!!title && <Text style={styles.sectionName}>{title}</Text>}
@@ -192,7 +206,8 @@ export function Questions({ v, opening, ids, rest, restOpen, onRest, onAsk, expl
   // Пока лента пуста, показываем больше вопросов. При двух ответах можно открыть их рядом.
   const { height, fontScale } = useWindowDimensions();
   const size = useSettings().textScale * fontScale;
-  const panelHeight = Math.max(120, Math.round(height * 0.3 / Math.max(1, size)));
+  const crowded = height < 540 * size && v.pending.length > 0 && v.meanwhile.length > 0;
+  const panelHeight = Math.max(110, Math.round(height * (crowded ? 0.23 : 0.3) / Math.max(1, size)));
   const t = T.spikes.talk;
   const p = T.spikes.patient;
   const left = [...ids, ...(restOpen ? rest : [])].filter(id => !v.done.includes(id));
@@ -261,6 +276,8 @@ const useStyles = makeStyles(t => ({
   compare: { minHeight: touch, paddingHorizontal: space.l, justifyContent: 'center', backgroundColor: t.colors.accentSoft },
   entry: { gap: space.xs, borderRadius: t.shape.radius, backgroundColor: t.colors.bg, padding: space.m },
   advice: { fontSize: 13, lineHeight: 18, color: t.colors.muted },
+  search: { minHeight: touch, paddingHorizontal: space.m, borderWidth: 1, borderColor: t.colors.line,
+    borderRadius: t.shape.radius, backgroundColor: t.colors.bg, fontSize: 16, color: t.colors.ink },
   section: { gap: space.xs },
   sectionName: { fontSize: 15, lineHeight: 20, color: t.colors.accent, fontWeight: '700' },
   detail: {

@@ -1,9 +1,11 @@
 // Ответы сверяются только после закрытия. Доводы — те же, что видны на доске гипотез.
+import { useState } from 'react';
 import { View } from 'react-native';
-import type { Evidence, VisitView } from '@/state/caseView';
+import { examInfo, examsByAction, type Evidence, type VisitView } from '@/state/caseView';
 import { T } from '@/i18n';
-import { H, P } from '@/ui/components';
+import { H, P, Tabs } from '@/ui/components';
 import { Text } from '@/ui/text';
+import { useCardTabNames } from './CardTabs';
 import { makeStyles, space } from '@/ui/theme';
 import { answerDifferences, changesFor, remainingChecks } from './changes';
 
@@ -39,18 +41,67 @@ function Facts({ title, rows, id }: { title: string; rows: Evidence[]; id: strin
   );
 }
 
-export function VisitEvidence({ view }: { view: VisitView }) {
+function NextActions({ view, ids }: { view: VisitView; ids: string[] }) {
   const styles = useStyles();
-  const h = view.reviewHypothesis;
-  const x = view.decision;
-  if (!h || !x) return null;
-  const measurements = changesFor(view);
-  const available = remainingChecks(view);
-  const confidence = t.share(undefined, Math.floor(x.confidence * 100), false, x.confidence > 0 && x.confidence < 0.01);
+  const { labels } = useCardTabNames();
+  const tabs = examsByAction(view.portrait);
   return (
     <>
-      <Text style={styles.heading}>{h.name}</Text>
-      <Text style={styles.accent} testID="review-score">{t.score(confidence)}</Text>
+      {ids.map((id, i) => {
+        const item = examInfo(id);
+        const tab = tabs.ask.includes(id) ? 'ask' : tabs.examine.includes(id) ? 'examine' : 'order';
+        return (
+          <View key={id} style={[styles.slot, !i && styles.marked]}>
+            <Text style={styles.heading}>{item.name}</Text>
+            <Text style={styles.accent}>{t.lookHere(labels[tab])}</Text>
+            <P muted>{t.quickCheck(view.bedside?.[id] ?? view.minutes?.[id] ?? item.minutes, T.common.rub(item.cost))}</P>
+          </View>
+        );
+      })}
+    </>
+  );
+}
+
+export function VisitEvidence({ view }: { view: VisitView }) {
+  const styles = useStyles();
+  const [source, select] = useState<'correct' | 'own'>('correct');
+  const other = !!view.correctHypothesis;
+  const correct = other && source === 'correct';
+  const h = correct ? view.correctHypothesis : view.reviewHypothesis;
+  const x = view.decision;
+  if (!h || !x) return null;
+  const measurements = changesFor(view, undefined, correct);
+  const available = remainingChecks(view, correct);
+  const last = x.timeline[x.timeline.length - 1];
+  const value = correct ? last?.truthPct : Math.floor(x.confidence * 100);
+  const small = correct ? last?.truthSmall : x.confidence > 0 && x.confidence < 0.01;
+  const next = (
+    <View testID="review-next" style={styles.stack}>
+      <H>{other ? correct ? t.nextForRight : t.nextForOwn : t.next}</H>
+      {available.length ? (
+        <>
+          {other ? <NextActions view={view} ids={available} /> : (
+            <>
+              {h.confirm.filter(c => available.includes(c.exam)).map(c => <P key={c.exam}>{c.name}</P>)}
+              {h.unchecked.filter(c => c.exam && available.includes(c.exam) && !h.confirm.some(o => o.exam === c.exam))
+                .map(r => <P key={r.f}>{r.text}</P>)}
+            </>
+          )}
+          <P muted>{t.careful}</P>
+        </>
+      ) : <P>{t.complete}</P>}
+    </View>
+  );
+  return (
+    <>
+      {other && (
+        <Tabs<'correct' | 'own'> items={[{ key: 'correct', title: t.right }, { key: 'own', title: t.own }]}
+          value={source} onChange={select} testPrefix="proof" />
+      )}
+      {other && <Text style={styles.accent}>{correct ? t.expected : t.selectedVersion}</Text>}
+      <Text testID="review-version" style={styles.heading}>{h.name}</Text>
+      {value !== undefined && <Text style={styles.accent} testID="review-score">{t.score(t.share(undefined, value, false, small))}</Text>}
+      {other && next}
       {measurements.length > 0 && (
         <View testID="review-measures" style={styles.stack}>
           <Text style={styles.heading}>{t.earned}</Text>
@@ -58,7 +109,7 @@ export function VisitEvidence({ view }: { view: VisitView }) {
             <View key={q.i} style={[styles.slot, styles.marked]}>
               <Text style={styles.heading}>{q.label}</Text>
               <P>{q.result}</P>
-              <Text style={styles.rate}>{t.share(q.before, q.after, q.beforeSmall, q.chosenSmall)}</Text>
+              <Text style={styles.rate}>{t.share(q.before, q.after, q.beforeSmall, q.afterSmall)}</Text>
             </View>
           ))}
           <P muted>{t.counted}</P>
@@ -73,17 +124,7 @@ export function VisitEvidence({ view }: { view: VisitView }) {
           <P key={item.exam}>{`${item.name} · ${item.done ? item.state === 'unknown' ? t.pending : t.ready : t.notYet}`}</P>
         ))}
       </View>
-      <View testID="review-next" style={styles.stack}>
-        <H>{t.next}</H>
-        {available.length ? (
-          <>
-            {h.confirm.filter(c => available.includes(c.exam)).map(c => <P key={c.exam}>{c.name}</P>)}
-            {h.unchecked.filter(c => c.exam && available.includes(c.exam) && !h.confirm.some(o => o.exam === c.exam))
-              .map(r => <P key={r.f}>{r.text}</P>)}
-            <P muted>{t.careful}</P>
-          </>
-        ) : <P>{t.complete}</P>}
-      </View>
+      {!other && next}
     </>
   );
 }

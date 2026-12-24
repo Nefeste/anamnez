@@ -174,7 +174,7 @@ function VisitPath({ result: x, view, page, select }: {
   const swings = biggestSwings(x.timeline);
   const answers = answerDifferences(view);
   const hint = answers.length ? r.differences(answers.length)
-    : swings.length ? swings.map(s => t.changedBy(s.label, s.before, s.after)).join('\n')
+    : swings.length ? swings.map(s => t.changedBy(s.label, s.before, s.after, s.beforeSmall, s.afterSmall)).join('\n')
       : x.timeline.length === 1 ? t.firstOnly : t.noShift;
   const steps = page === 'path' ? visitChanges(view) : [];
   const other = x.diagnosis !== x.truth;

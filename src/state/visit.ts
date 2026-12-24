@@ -62,6 +62,10 @@ interface Pending {
   obs: Observation[];
 }
 
+/** В одиночном приёме одно обследование можно сделать только один раз.
+ * Новые дни различают результаты по исследованию, прежние — по номеру шага и исследованию. */
+type Draw = 'exam' | 'order';
+
 interface State {
   patient: Patient;
   rng: Rng;
@@ -81,7 +85,7 @@ interface State {
 /** Приём одного пациента: действия врача, вид для экранов, подписка. */
 export interface Visit {
   /** новый приём: пациент из зерна; `place` — больница из статьи (часть 74), нет — кабинет терапевта */
-  start(seed: number, season?: Season, place?: VisitPlace): void;
+  start(seed: number, season?: Season, place?: VisitPlace, draw?: Draw): void;
   act(examId: Id): void;
   waitForResults(): void;
   chooseDiagnosis(id: Id): void;
@@ -170,8 +174,9 @@ function makeView(s: State, place?: VisitPlace): VisitView {
  * Приём со своим пациентом и часами. `onFinish` — после «Завершить приём», с итогом: так
  * «Случай дня» записывает первую попытку в профиль.
  */
-export function createVisit(first: number, opts: { season?: Season; onFinish?: (d: Decision) => void } = {}): Visit {
+export function createVisit(first: number, opts: { season?: Season; draw?: Draw; onFinish?: (d: Decision) => void } = {}): Visit {
   let place: VisitPlace | undefined;
+  let draw = opts.draw ?? 'order';
   let state = begin(first, opts.season ?? 'winter', 0);
   let view = makeView(state);
   const listeners = new Set<() => void>();
@@ -181,7 +186,8 @@ export function createVisit(first: number, opts: { season?: Season; onFinish?: (
     for (const l of listeners) l();
   };
   return {
-    start(seed, season = 'winter', at) {
+    start(seed, season = 'winter', at, mode = opts.draw ?? 'order') {
+      draw = mode;
       // счёт действий — заново: от него зерно «Следующего пациента» у прототипа
       place = at;
       state = begin(seed, season, 0, place);
@@ -198,7 +204,8 @@ export function createVisit(first: number, opts: { season?: Season; onFinish?: (
       s.clock += e.time.procedure;
       s.money += e.cost;
       s.done.push(examId);
-      const obs = runExam(db, s.patient, examId, s.rng.fork(`order:${s.done.length}:${examId}`));
+      const key = draw === 'exam' ? `exam:${examId}` : `order:${s.done.length}:${examId}`;
+      const obs = runExam(db, s.patient, examId, s.rng.fork(key));
       const wait = (e.time.turnaround ?? 0) + (e.time.report ?? 0);
       if (wait > 0) s.pending.push({ exam: examId, readyAt: s.clock + wait, obs });
       else s.arrived.push({ exam: examId, step: s.step, at: s.clock, obs });

@@ -228,7 +228,8 @@ export const spikes = {
     firstOnly: 'Решение только по жалобам',
     caseScale: 'Процент показывает долю выбранной версии среди всех вариантов игры. Для каждого шага указано, что было до него и что стало после.',
     evidenceRule: 'Одно исследование даёт довод. Остальные ответы и частота болезни в игре продолжают влиять на расчёт.',
-    changedBy: (name: string, from: number, to: number) => `${name} · ${from} → ${to}\u00a0%`,
+    changedBy: (name: string, from: number, to: number, fromSmall = false, toSmall = false) =>
+      `${name} · ${fromSmall ? '<1' : from} → ${toSmall ? '<1' : to}\u00a0%`,
     changeUp: 'Усилило версию',
     changeDown: 'Ослабило версию',
     firstPercent: (n: number) => `В начале · ${n}\u00a0%`,
@@ -831,7 +832,7 @@ export const spikes = {
     historyHeading: 'Беседа · новые ответы сверху',
     aboutLife: 'О жизни',
     // в реплике — найденное и до трёх «нет», остальное — числом; касание раскрывает
-    moreNo: (n: number) => `Весь ответ · ещё ${n}`,
+    moreNo: (n: number) => `Весь ответ · ещё ${n} «нет»`,
     explainReply: 'Пояснения ›',
     returnToChat: 'К вопросам',
     findingHelp: 'Коснитесь строки, чтобы прочитать пояснение.',
@@ -851,7 +852,7 @@ export const spikes = {
       'sym.mucus_blood_stool': 'Скудного стула со слизью и кровью не было',
       'sym.bloody_diarrhea': 'Частого жидкого стула с кровью не было',
       'sym.constipation': 'Запоров нет',
-      'sym.back_pain': 'Боли в пояснице нет',
+      'sym.back_pain': 'Сейчас поясница не болит',
       'sym.urinary_retention': 'Задержки мочи нет',
       'sym.suprapubic_pain': 'Прямо над лобком не болит',
       'sym.frequency': 'Частых позывов с малыми порциями нет',

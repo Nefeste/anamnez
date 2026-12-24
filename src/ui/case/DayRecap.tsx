@@ -38,7 +38,7 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
   const repeating = useRef(false);
   const [selected, select] = useState<Aim>();
   if (!current) return null;
-  const goals = availableAims(current);
+  const goals = view.legacyDay ? [] : availableAims(current);
   const goal = selected && goals.includes(selected)
     ? selected
     : current.support === 'A' && goals.includes('time') ? 'time' : goals[0];
@@ -64,12 +64,16 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
       {previous && result === 'quality' && (
         <P testID="goal-quality">{t.qualityChange(previous.treatment, current.treatment, previous.safety, current.safety)}</P>
       )}
+      {view.legacyDay && <P testID="prior-day">{t.priorDay}</P>}
       {goal && (
         <>
           <P muted>{t.pickGoal}</P>
           {goals.length > 1 && <Tabs<Aim> items={goals.map(key => ({ key, title: t.goals[key] }))}
             testPrefix="goal" value={goal} onChange={select} />}
           <P testID="goal-target">{targetOf(goal, current)}</P>
+          {goal === 'diagnosis' && view.correctHypothesis && explain && (
+            <Button testID="goal-diagnosis" kind="plain" title={T.review.correctGoal} onPress={explain} />
+          )}
           {goal === 'support' && explain && (
             <Button testID="goal-evidence" kind="plain" title={T.review.review} onPress={explain} />
           )}

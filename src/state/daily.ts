@@ -52,8 +52,10 @@ export function seasonOfDay(day: string): Season {
 /** Сколько зёрен дня пробует подбор: трудной решаемой загадки среди них нет — случай дня — по первому. За 365 дней она
  * находится в среднем на 8-м зерне, у каждого сотого дня — дальше 60-го, позже 81-го — ни разу. */
 export const DAILY_TRIES = 100;
-/** Версия подбора: начатый приём, подобранный иначе (до 0.6.16 — первое зерно дня), начинается заново. */
-export const DAILY_PICK = 1;
+/** Версия воспроизведения. Для 1 и 2 пациент один. В 1 результат зависел
+ * от порядка действий, в 2 у каждого обследования отдельная ветвь генератора. */
+const BY_ORDER = 1;
+export const DAILY_PICK = 2;
 
 const pickSeed = (day: string, base: number, k: number) => (k === 0 ? dailySeed(day, base) : fnv1a(`${dailySeed(day, base)}:${k}`));
 
@@ -92,7 +94,7 @@ function pickStep(day: string, base: number): boolean {
       st.k++;
       return false;
     }
-    // DAILY_PICK = 1 воспроизводим буквально. Иначе возобновление прошлых
+    // Подбор версии 1 воспроизводим буквально. Иначе возобновление прошлых
     // приёмов (например, 16.12.2026 на базе 88) применяет шаги к чужой карте.
     const doctor = startRational(db, patient, Rng.seeded(seed).fork('visit').fork('review'), { candidates: [...cands], exams: Object.keys(db.exams).sort() }, 'daily-v1');
     st.trial = { seed, patient, door, doctor };
@@ -195,7 +197,7 @@ export interface DailyStarted {
 }
 
 /** Начатый приём того же подбора, что сейчас: тот же пациент, его шаги можно повторить. */
-const sameCase = (s: DailyStarted | undefined): s is DailyStarted => s?.base === db.contentVersion && s.pick === DAILY_PICK;
+const sameCase = (s: DailyStarted | undefined): s is DailyStarted => s?.base === db.contentVersion && (s.pick === DAILY_PICK || s.pick === BY_ORDER);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const SETTINGS: readonly string[] = ['home', 'ward', 'ambulance', 'admit', 'surgery', 'transfer', 'icu', 'ricu', 'box', 'phthisiatry'];
@@ -336,6 +338,7 @@ export function dailyMenuHint(done: Readonly<Record<string, DailyRecord>>, today
 
 /** Открытый день и его запись в профиле до этого приёма — чтобы сказать про первую попытку. */
 let open = dayOf(new Date());
+let replayVersion: number = DAILY_PICK;
 let selected: string | undefined;
 let before: DailyRecord | undefined;
 let serial = 0;
@@ -382,12 +385,13 @@ export function openDaily(day: string, goal?: Aim) {
   open = day;
   selected = day;
   before = profile().daily[day];
-  previousVisit = before && lastVisits.get(day);
+  const s = started[day];
+  replayVersion = sameCase(s) && s.pick === BY_ORDER ? BY_ORDER : DAILY_PICK;
+  previousVisit = replayVersion === DAILY_PICK ? before && lastVisits.get(day) : undefined;
   if (goal && previousVisit && availableAims(previousVisit).includes(goal)) goals.set(day, goal);
   aim = previousVisit && goals.get(day);
   serial++;
-  visit.start(dailyCaseSeed(day), seasonOfDay(day));
-  const s = started[day];
+  visit.start(dailyCaseSeed(day), seasonOfDay(day), undefined, replayVersion === DAILY_PICK ? 'exam' : 'order');
   if (s && !sameCase(s)) {
     const { [day]: _, ...rest } = started;
     setStarted(rest);
@@ -401,7 +405,7 @@ function step(s: DailyStep) {
   if (visit.view().decision) return;
   apply(s);
   const was = started[open];
-  setStarted({ ...started, [open]: { base: db.contentVersion, pick: DAILY_PICK, steps: [...(sameCase(was) ? was.steps : []), s] } });
+  setStarted({ ...started, [open]: { base: db.contentVersion, pick: replayVersion, steps: [...(sameCase(was) ? was.steps : []), s] } });
 }
 
 /** Действия приёма дня — с записью шагов; итог убирает начатый приём: повтор — заново. */
@@ -419,7 +423,8 @@ export const dailyPlay = {
     if (!result) return;
     goals.delete(open);
     lastVisits.delete(open);
-    lastVisits.set(open, result);
+    // Цель сравнивает только приёмы с одинаковыми правилами наблюдения.
+    if (replayVersion === DAILY_PICK) lastVisits.set(open, result);
     if (lastVisits.size > DAILY_DAYS) {
       const expired = lastVisits.keys().next().value!;
       goals.delete(expired);
@@ -458,7 +463,8 @@ function achievementsOf(key: string): Pick<VisitView, 'achievements'> {
 export function dailyView(): VisitView {
   const base = visit.view();
   if (cache?.base === base) return cache.view;
-  const current = previousVisit ? { ...base, previousVisit, ...(aim ? { replayAim: aim } : {}) } : base;
+  const current = replayVersion === BY_ORDER ? { ...base, legacyDay: true as const }
+    : previousVisit ? { ...base, previousVisit, ...(aim ? { replayAim: aim } : {}) } : base;
   const view: VisitView = !base.decision ? current : {
     ...current,
     ...(before ? { firstTry: T.daily.firstTry(before.grade, verdictOf(before)) } : {}),

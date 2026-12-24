@@ -1,0 +1,111 @@
+{
+  "days": 30,
+  "runs": 8,
+  "budget": "normal",
+  "season": "winter",
+  "value": 1081200,
+  "startCash": 300000,
+  "summary": {
+    "rational": {
+      "profit": 478941,
+      "profitMin": 460635,
+      "profitMax": 505440,
+      "minCash": 300000,
+      "reputation": 53,
+      "reputationMin": 42,
+      "reputationMax": 64
+    },
+    "shotgun": {
+      "profit": -828663,
+      "profitMin": -939161,
+      "profitMax": -572953,
+      "minCash": -639161,
+      "reputation": 3,
+      "reputationMin": 3,
+      "reputationMax": 3
+    },
+    "lazy": {
+      "profit": 137504,
+      "profitMin": 105965,
+      "profitMax": 171860,
+      "minCash": 292595,
+      "reputation": 33,
+      "reputationMin": 27,
+      "reputationMax": 45
+    },
+    "prefetch": {
+      "profit": -814420,
+      "profitMin": -947654,
+      "profitMax": -486311,
+      "minCash": -647654,
+      "reputation": 3,
+      "reputationMin": 3,
+      "reputationMax": 3
+    },
+    "bare": {
+      "profit": 301179,
+      "profitMin": 256237,
+      "profitMax": 333235,
+      "minCash": 761500,
+      "reputation": 55,
+      "reputationMin": 45,
+      "reputationMax": 65
+    },
+    "minimal": {
+      "profit": 422389,
+      "profitMin": 374626,
+      "profitMax": 446226,
+      "minCash": 792500,
+      "reputation": 52,
+      "reputationMin": 39,
+      "reputationMax": 68
+    },
+    "therapist3": {
+      "profit": 1255268,
+      "profitMin": 1193970,
+      "profitMax": 1356245,
+      "minCash": 256000,
+      "reputation": 73,
+      "reputationMin": 69,
+      "reputationMax": 77
+    },
+    "therapist1": {
+      "profit": 1047901,
+      "profitMin": 969660,
+      "profitMax": 1103360,
+      "minCash": 256000,
+      "reputation": 69,
+      "reputationMin": 60,
+      "reputationMax": 74
+    },
+    "gastro3": {
+      "profit": 899925,
+      "profitMin": 840230,
+      "profitMax": 946895,
+      "minCash": 256000,
+      "reputation": 42,
+      "reputationMin": 30,
+      "reputationMax": 54
+    },
+    "endo3": {
+      "profit": 952293,
+      "profitMin": 886965,
+      "profitMax": 1006175,
+      "minCash": 256000,
+      "reputation": 54,
+      "reputationMin": 47,
+      "reputationMax": 61
+    }
+  },
+  "criteria": {
+    "rationalNeverNegative": true,
+    "rationalProfitShare": 44,
+    "rationalProfitInRange": true,
+    "shotgunEarnsLess": true,
+    "lazyReputationBelow40": true,
+    "bareEarnsLess": true,
+    "therapistPays": true,
+    "therapistSeesMore": true,
+    "weakTherapistWorse": true
+  }
+}

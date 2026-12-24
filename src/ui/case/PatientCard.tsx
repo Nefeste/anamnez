@@ -5,14 +5,14 @@
 // Общая для прототипа П4, смены, «Случая дня» и «Разобрать случай»: вид и действия приходят снаружи.
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { type LayoutChangeEvent, Pressable, ScrollView, View } from 'react-native';
+import { type LayoutChangeEvent, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { buzz, play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { StaffPortrait } from '@/render/look';
 import { Portrait } from '@/render/Portrait';
-import { examInfo, examsByAction, findingInfo, type Line, type ResultGroup, type TermInfo, type VisitView } from '@/state/caseView';
+import { examInfo, examsByAction, type Line, type ResultGroup, type TermInfo, type VisitView } from '@/state/caseView';
 import { useSettings } from '@/state/settings';
-import { Button, Card, Chip, Chips, H, P, Pane, Screen, type ScreenScroll, Sheet, Tabs } from '@/ui/components';
+import { Button, Card, Chip, H, P, Pane, Screen, type ScreenScroll, Sheet, Tabs } from '@/ui/components';
 import { examIcon } from '@/ui/itemIcons';
 import { ArrivalMark } from './ArrivalMark';
 import { TermSheet } from '@/ui/TermSheet';
@@ -26,7 +26,7 @@ import { BodyMap, PlacePanel } from './Examine';
 import { FirstMeasures } from './FirstMeasures';
 import { Possibilities } from './Possibilities';
 import { CaseImagesContext } from './caseImages';
-import { lineMark, lineText } from './marks';
+import { Readings } from './Readings';
 import type { ExamPlace } from './places';
 import { OrderPreview } from './OrderPreview';
 import { longestOf, partsOf, Referral } from './Referral';
@@ -515,8 +515,17 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
                 <Pressable testID="visit-pending" accessibilityRole="button" accessibilityLabel={t.waiting(v.pending.map(p => t.pendingShort(p.name, p.at)).join('; '))}
                   accessibilityHint={t.pendingHelp} onPress={() => setShowTimes(true)}
                   style={({ pressed }) => [styles.pending, pressed && styles.pressed]}>
-                  <Text style={styles.pendingHead}>{t.pendingHead(v.pending.length)}</Text>
-                  <Text numberOfLines={1} style={styles.stripLine}>{t.pendingTimes(v.pending)}</Text>
+                  {v.pending.length === 1 ? (
+                    <>
+                      <Text style={styles.pendingHead}>{T.choices.pendingOne(v.pending[0].at)}</Text>
+                      <Text testID="pending-name" style={styles.stripLine}>{v.pending[0].name}</Text>
+                    </>
+                  ) : (
+                    <>
+                      <Text style={styles.pendingHead}>{t.pendingHead(v.pending.length)}</Text>
+                      <Text style={styles.stripLine}>{t.pendingTimes(v.pending)}</Text>
+                    </>
+                  )}
                 </Pressable>
               ) : null}
             </View>
@@ -569,15 +578,19 @@ function Head({ v, readOnly, open, onToggle }: {
 }) {
   const styles = useStyles();
   const t = T.spikes.patient;
+  // При крупном шрифте оставляем место для ответа даже при двух полосах
+  // результатов. Имя, возраст и работа доступны целиком из той же шапки.
+  const { height, fontScale } = useWindowDimensions();
+  const compact = height < 540 * fontScale * useSettings().textScale && v.complaints.length > 0;
   const identity = (
     <View style={styles.row}>
-      <Portrait seed={v.portrait.key} sex={v.portrait.sex} age={v.portrait.age} size={48} />
+      <Portrait seed={v.portrait.key} sex={v.portrait.sex} age={v.portrait.age} size={compact ? 36 : 48} />
       <View style={styles.headText}>
-        <Text style={styles.title}>{v.title}</Text>
+        <Text numberOfLines={compact ? 1 : undefined} style={compact ? styles.compactTitle : styles.title}>{v.title}</Text>
         <Text style={styles.meta}>
           {/* кем работает — с регистратуры (0.5.10) */}
-          {v.job ? <Text testID="visit-job">{v.job}</Text> : null}
-          {v.job ? ' · ' : null}
+          {v.job && !compact ? <Text testID="visit-job">{v.job}</Text> : null}
+          {v.job && !compact ? ' · ' : null}
           {/* «Скупой главврач» (часть 91): потрачено — из скольких */}
           <Text testID="visit-clock" style={styles.mono}>
             {`${v.clock} · ${t.spentShort(v.minutesSpent, v.budget ? T.challenges.budget(T.common.rub(v.money), T.common.rub(v.budget.of)) : T.common.rub(v.money))}`}
@@ -593,7 +606,7 @@ function Head({ v, readOnly, open, onToggle }: {
           onPress={onToggle} style={({ pressed }) => [styles.patient, pressed && styles.pressed]}>
           {identity}
           <View style={styles.row}>
-            <Text numberOfLines={2} style={styles.said}>{v.complaints.map(c => `«${c.text}»`).join(' · ')}</Text>
+            <Text numberOfLines={compact ? 1 : 2} style={styles.said}>{v.complaints.map(c => `«${c.text}»`).join(' · ')}</Text>
             <Text style={styles.toggle}>{`${t.complaints} ›`}</Text>
           </View>
         </Pressable>
@@ -603,7 +616,7 @@ function Head({ v, readOnly, open, onToggle }: {
           <Text testID="visit-checkup" style={styles.meta}>{t.checkup(v.portrait.sex === 'f')}</Text>
         </>
       )}
-      {open && v.complaints.length > 0 && <ReadReply complaints={v.complaints} close={onToggle} />}
+      {open && v.complaints.length > 0 && <ReadReply complaints={v.complaints} fullName={compact ? v.title : undefined} job={compact ? v.job : undefined} close={onToggle} />}
       {/* срок по рекомендации, который ещё идёт, — справка: ЭКГ при боли в груди в первые 10 минут; сделанные — на «Карте» */}
       {v.targets?.map((x, i) => (x.done ? null : <Text key={i} testID={`visit-target-${i}`} style={styles.target}>{x.text}</Text>))}
       {/* приём ведёт нанятый врач — строкой во всю ширину, с его портретом (0.5.7) */}
@@ -642,11 +655,10 @@ function KnownGroup({ g, open, onToggle, explain, onLayout }: {
       </View>
       {g.unclear && <P testID={`known-unclear-${g.exam}`}>{g.unclear}</P>}
       {g.image && <ResultPicture image={g.image} title={g.name} lines={g.lines} marks={g.marks} />}
-      <Chips>
-        {lines.map((r, i) => <Chip key={`${r.f}${i}`} text={lineText(r)} strong={r.shown} icon={lineMark(r)} onPress={() => explain(findingInfo(r.f))} />)}
+      <Readings id={g.exam} lines={lines} explain={explain}>
         {hidden > 0 && onToggle && <Chip testID={`more-${g.exam}`} text={t.moreQuiet(hidden)} icon={{ icon: examIcon(g.exam), state: 'absent' }} onPress={onToggle} />}
         {open && !g.fresh && onToggle && found(g) && g.lines.some(l => !l.shown) && <Chip text={t.collapse} onPress={onToggle} />}
-      </Chips>
+      </Readings>
     </View>
   );
 }
@@ -668,6 +680,7 @@ const useStyles = makeStyles(t => ({
   head: { gap: space.xs, paddingHorizontal: space.l, paddingVertical: space.s, backgroundColor: t.colors.card, borderBottomWidth: 1, borderBottomColor: t.colors.edge },
   row: { flexDirection: 'row', gap: space.m, alignItems: 'center' },
   headText: { flex: 1, gap: 2 },
+  compactTitle: { fontFamily: t.fonts.title, fontSize: 15, lineHeight: 19, fontWeight: '700', color: t.colors.ink },
   title: { fontFamily: t.fonts.title, fontSize: 17, lineHeight: 21, fontWeight: '700', color: t.colors.ink },
   meta: { fontSize: 13, lineHeight: 18, color: t.colors.muted },
   mono: { fontFamily: t.fonts.mono, color: t.shape.ruled ? t.colors.muted : t.colors.info },
