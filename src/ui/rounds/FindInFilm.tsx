@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { PictureStep } from '@/state/briefing';
@@ -22,7 +22,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
   const [width, setWidth] = useState(0);
   const { pin, answer, first } = step;
   const [outside, setOutside] = useState(false);
-  const [aiming, setAiming] = useState(false);
+  const [aiming, setAiming] = useState<{ x: number; y: number }>();
   const shot = useMemo(() => filmTask(number), [number]);
   const picture = useMemo(() => shot && viewerOf(shot.image), [shot]);
   const advance = <RoundButton testID="film-next" title={nextLabel} onPress={() => next(first ?? undefined, answer === 'hit')} />;
@@ -53,6 +53,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
     pane.current?.center(0, 0);
     update({ first });
   };
+  const hovering = Platform.OS === 'web' && aiming && onFilm(aiming) ? aiming : undefined;
   const controls = answer ? (
     <>
       {answer !== 'hit' && <RoundButton testID="film-retry" title={t.reset} kind="plain" onPress={reset} />}
@@ -60,8 +61,8 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
     </>
   ) : (
     <>
-      <RoundButton testID="film-show" title={t.show} disabled={aiming} kind="plain" onPress={() => reveal(true)} />
-      <RoundButton testID="film-check" title={t.check} disabled={aiming || !pin} onPress={() => reveal(false)} />
+      <RoundButton testID="film-show" title={t.show} disabled={!!aiming} kind="plain" onPress={() => reveal(true)} />
+      <RoundButton testID="film-check" title={t.check} disabled={!!aiming || !pin} onPress={() => reveal(false)} />
     </>
   );
   return (
@@ -71,7 +72,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
       <View testID="film-field" style={[styles.window, { height: h }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
           <ZoomPicture key={number} fit={!!answer} w={width} h={h} picture={picture} marks={answer ? [shot.mark] : []}
-            pin={aiming && !answer ? undefined : pin} onTap={answer ? undefined : place} onAiming={answer ? undefined : setAiming} />
+            pin={aiming && !answer ? hovering : pin} onTap={answer ? undefined : place} onAiming={answer ? undefined : setAiming} />
         )}
       </View>
       {answer && pin && <P>{t.compare}</P>}

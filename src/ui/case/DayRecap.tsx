@@ -26,12 +26,12 @@ function Row({ title, entry, fresh }: { title: string; entry: AttemptSummary; fr
     <View style={[styles.row, fresh && styles.new]} testID={fresh ? 'attempt-now' : 'attempt-then'}>
       <Text style={styles.top}>{t.attempt(title, entry.overall, t.verdict[entry.verdict])}</Text>
       <Text style={styles.details}>{t.resources(entry.minutes, T.common.rub(entry.money))}</Text>
-      <Text style={styles.details}>{t.evidence(entry.support, entry.confidence)}</Text>
+      <Text style={styles.details}>{t.evidence(entry.support, entry.confidence, entry.underOne)}</Text>
     </View>
   );
 }
 
-export function DayRecap({ view }: { view: VisitView }) {
+export function DayRecap({ view, explain }: { view: VisitView; explain?: () => void }) {
   const styles = useStyles();
   const previous = view.previousVisit;
   const current = attemptOf(view);
@@ -43,6 +43,7 @@ export function DayRecap({ view }: { view: VisitView }) {
     ? selected
     : current.support === 'A' && goals.includes('time') ? 'time' : goals[0];
   const previousGoal = view.replayAim;
+  const result = previous && previousGoal && checkAim(previousGoal, previous, current);
   const diff = previous && change(previous, current);
   const tryAgain = () => {
     if (repeating.current) return;
@@ -55,10 +56,13 @@ export function DayRecap({ view }: { view: VisitView }) {
       {previous && <Row title={t.previous} entry={previous} />}
       <Row title={t.now} entry={current} fresh />
       {!!diff && <P testID="attempt-change">{diff}</P>}
-      {previous && previousGoal && (
+      {previousGoal && result && (
         <Text style={styles.goal} testID="goal-result">
-          {t.goalReport(t.goals[previousGoal], t.result[checkAim(previousGoal, previous, current)])}
+          {t.goalReport(t.goals[previousGoal], t.result[result])}
         </Text>
+      )}
+      {previous && result === 'quality' && (
+        <P testID="goal-quality">{t.qualityChange(previous.treatment, current.treatment, previous.safety, current.safety)}</P>
       )}
       {goal && (
         <>
@@ -66,6 +70,9 @@ export function DayRecap({ view }: { view: VisitView }) {
           {goals.length > 1 && <Tabs<Aim> items={goals.map(key => ({ key, title: t.goals[key] }))}
             testPrefix="goal" value={goal} onChange={select} />}
           <P testID="goal-target">{targetOf(goal, current)}</P>
+          {goal === 'support' && explain && (
+            <Button testID="goal-evidence" kind="plain" title={T.review.review} onPress={explain} />
+          )}
           <P muted>{t.goalRule}</P>
         </>
       )}

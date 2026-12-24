@@ -354,6 +354,7 @@ export function attemptOf(v: VisitView): AttemptSummary | undefined {
   return {
     minutes: v.minutesSpent, money: v.money, overall: d.overall, support, treatment, safety,
     confidence: Math.floor(d.confidence * 100), verdict: d.verdict,
+    ...(d.confidence > 0 && d.confidence < 0.01 ? { underOne: true } : {}),
   };
 }
 

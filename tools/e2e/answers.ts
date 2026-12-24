@@ -6,7 +6,7 @@ import { generatePatient } from '../../src/engine/med/generate';
 import type { Observation } from '../../src/engine/med/types';
 import { DEPARTMENT, replyContext } from '../../src/state/caseView';
 import { dailyCaseSeed, dailyDays, seasonOfDay } from '../../src/state/daily';
-import { BROAD_DENIALS } from '../../src/engine/med/answers';
+import { BROAD_DENIALS } from '../../src/state/answerScope';
 
 const keys = Object.keys(db.exams).filter(k => db.exams[k].kind === 'ask').sort();
 const daily = dailyDays(new Date(2026, 11, 24)).map(day => ({ day, seed: dailyCaseSeed(day, 88), season: seasonOfDay(day) }));

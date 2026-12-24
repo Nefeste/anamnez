@@ -10,7 +10,7 @@ import type { VisitView } from '@/state/caseView';
 import { expenses } from '@/state/expenses';
 import { useSettings } from '@/state/settings';
 import { article } from '@/state/encyclopedia';
-import { AchievementLine, Button, Card, H, P, Screen, Sheet, Urgency } from '@/ui/components';
+import { AchievementLine, Button, Card, H, P, Screen, Sheet, Tabs, Urgency } from '@/ui/components';
 import { openArticle } from '@/ui/encyclopedia';
 import { Loading } from '@/ui/Loading';
 import { makeStyles, space, type Theme, touch, useTheme } from '@/ui/theme';
@@ -18,7 +18,8 @@ import type { FooterAction } from './actions';
 import { DayRecap } from './DayRecap';
 import { CaseImagesContext } from './caseImages';
 import { ResultPicture } from './ResultPicture';
-import { biggestSwings, visitChanges } from './changes';
+import { answerDifferences, biggestSwings, visitChanges } from './changes';
+import { AnswerCheck, VisitEvidence } from './VisitEvidence';
 import { breakdown, gradeDetails, gradeSum } from './grades';
 
 function points(x: number) {
@@ -159,54 +160,87 @@ function CheckPlan({ result: x }: { result: NonNullable<VisitView['decision']> }
   );
 }
 
-function VisitPath({ result: x, view }: { result: NonNullable<VisitView['decision']>; view: VisitView }) {
-  const [open, setOpen] = useState(false);
+type ReviewPage = 'path' | 'case' | 'replies';
+function VisitPath({ result: x, view, page, select }: {
+  result: NonNullable<VisitView['decision']>; view: VisitView;
+  page?: ReviewPage; select: (key?: ReviewPage) => void;
+}) {
   const [expanded, expand] = useState<number>();
   const styles = useStyles();
   const t = T.spikes.patient;
+  const r = T.review;
   const chosen = db.conditions[x.diagnosis]?.name.ru;
   if (!chosen || !x.timeline.length) return null;
   const swings = biggestSwings(x.timeline);
-  const hint = swings.length ? swings.map(s => t.changedBy(s.label, s.before, s.after)).join('\n')
-    : x.timeline.length === 1 ? t.firstOnly : t.noShift;
-  const steps = open ? visitChanges(view) : [];
-  const close = () => { setOpen(false); expand(undefined); };
+  const answers = answerDifferences(view);
+  const hint = answers.length ? r.differences(answers.length)
+    : swings.length ? swings.map(s => t.changedBy(s.label, s.before, s.after)).join('\n')
+      : x.timeline.length === 1 ? t.firstOnly : t.noShift;
+  const steps = page === 'path' ? visitChanges(view) : [];
+  const other = x.diagnosis !== x.truth;
+  const pages: ReviewPage[] = ['path'];
+  if (view.reviewHypothesis) pages.push('case');
+  if (answers.length) pages.push('replies');
+  const close = () => { select(); expand(undefined); };
   return (
     <>
-      <Button testID="visit-path" kind="plain" title={t.showTurns} hint={hint} onPress={() => setOpen(true)} />
-      {open && (
-        <Sheet testID="visit-path-sheet" visible onClose={close} closeTitle={t.caseBack}>
+      <Button testID="visit-path" kind="plain" title={t.showTurns} hint={hint} onPress={() => select('path')} />
+      {page && (
+        <Sheet testID="visit-path-sheet" resetKey={page} visible onClose={close} closeTitle={t.caseBack}>
           <H>{t.caseTurns}</H>
-          <P>{t.forYourChoice(chosen)}</P>
-          <P muted>{t.caseScale}</P>
-          <P muted>{t.evidenceRule}</P>
-          {steps.map(p => {
-            const on = expanded === p.i;
-            const limit = p.summaryCount;
-            const more = p.details.length - limit;
-            const focus = swings.some(s => s.index === p.i);
-            return (
-              <View key={p.i} testID={`path-step-${p.i}`} style={[styles.point, focus && styles.pointOn]}>
-                <Text style={styles.step}>{t.casePoint(p.i + 1, p.label)}</Text>
-                {p.after === undefined ? <P>{t.caseValue(chosen, p.chosen)}</P> : (
-                  <View style={styles.percent}>
-                    <Text style={styles.rate}>{p.before === undefined ? t.firstPercent(p.after) : t.nextPercent(p.before, p.after)}</Text>
-                    {p.delta !== 0 && <Text style={styles.rateLabel}>{p.delta > 0 ? t.changeUp : t.changeDown}</Text>}
+          {pages.length > 1 && (
+            <Tabs<ReviewPage> testPrefix="view" items={pages.map(key => ({ key, title: r.tabs[key] }))}
+              value={page} onChange={key => { expand(undefined); select(key); }} />
+          )}
+          {page === 'case' ? <VisitEvidence view={view} />
+            : page === 'replies' ? <AnswerCheck view={view} /> : (
+            <>
+              <P>{(view.byDoctor ? t.colleagueCase : t.forYourChoice)(chosen)}</P>
+              {other && <P>{r.trueName(x.truthName)}</P>}
+              <P muted>{other ? r.different : r.same}</P>
+              <P muted>{r.after}</P>
+              {steps.map(p => {
+                const on = expanded === p.i;
+                const limit = p.summaryCount;
+                const more = p.details.length - limit;
+                const focus = swings.some(s => s.index === p.i);
+                return (
+                  <View key={p.i} testID={`path-step-${p.i}`} style={[styles.point, focus && styles.pointOn]}>
+                    <Text style={styles.step}>{t.casePoint(p.i + 1, p.label)}</Text>
+                    {p.after === undefined ? <P>{t.caseValue(chosen, p.chosen)}</P> : (
+                      <View style={styles.percent}>
+                        {other && <Text style={styles.step}>{r.yourPath}</Text>}
+                        <Text style={styles.rate}>{r.share(p.before, p.after, p.beforeSmall, p.chosenSmall)}</Text>
+                        {p.delta !== 0 && <Text style={styles.rateLabel}>{p.delta > 0 ? t.changeUp : t.changeDown}</Text>}
+                      </View>
+                    )}
+                    {other && (p.truthPct === undefined ? <P muted>{t.caseValue(x.truthName, p.truth)}</P> : (
+                      <View style={styles.percent}>
+                        <Text style={styles.step}>{r.rightPath}</Text>
+                        <Text style={styles.rate}>{r.share(p.truthBefore, p.truthPct, p.truthBeforeSmall, p.truthSmall)}</Text>
+                      </View>
+                    ))}
+                    {p.details.slice(0, on ? undefined : limit).map((l, i) => (
+                      <View key={i}>
+                        <P>{l.text}</P>
+                        {p.incorrect.some(e => e.f === l.f && e.shown === l.shown) && (
+                          <Text style={styles.rateLabel}>{l.shown ? r.mismatch : r.missed}</Text>
+                        )}
+                      </View>
+                    ))}
+                    {p.unclear && <P muted>{p.unclear}</P>}
+                    {more > 0 && (
+                      <Pressable testID={`path-more-${p.i}`} accessibilityRole="button" aria-expanded={on}
+                        onPress={() => expand(on ? undefined : p.i)} style={({ pressed }) => [styles.more, pressed && styles.pressed]}>
+                        <Text style={styles.rateLabel}>{on ? t.collapse : t.detailsNotShown(more)}</Text>
+                      </Pressable>
+                    )}
                   </View>
-                )}
-                {p.details.slice(0, on ? undefined : limit).map((l, i) => <P key={i}>{l.text}</P>)}
-                {p.unclear && <P muted>{p.unclear}</P>}
-                {more > 0 && (
-                  <Pressable testID={`path-more-${p.i}`} accessibilityRole="button" aria-expanded={on}
-                    onPress={() => expand(on ? undefined : p.i)} style={({ pressed }) => [styles.more, pressed && styles.pressed]}>
-                    <Text style={styles.rateLabel}>{on ? t.collapse : t.detailsNotShown(more)}</Text>
-                  </Pressable>
-                )}
-                {x.diagnosis !== x.truth && <P muted>{t.caseValue(x.truthName, p.truth)}</P>}
-              </View>
-            );
-          })}
-          <P muted>{t.wholeStep}</P>
+                );
+              })}
+              <P muted>{t.wholeStep}</P>
+            </>
+          )}
         </Sheet>
       )}
     </>
@@ -219,6 +253,7 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
   const t = T.spikes.patient;
   const d = T.spikes.decision;
   const x = view?.decision;
+  const [page, select] = useState<ReviewPage>();
 
   // приём закрывается (0.5.13): разбор досчитывается в следующих кадрах — пара мгновений на медленном телефоне
   if (!x && view?.finishing) return <Loading caption={d.finishing} testID="visit-finishing" />;
@@ -244,8 +279,8 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
           <P testID="visit-chosen">{(view.byDoctor ? t.colleagueCase : t.selectedCase)(db.conditions[x.diagnosis].name.ru)}</P>
         )}
         <P testID="visit-truth">{t.truth(x.truthName)}</P>
-        {x.diagnosis ? <P muted>{view.byDoctor ? t.doctorConfidence(x.outOf10) : t.confidence(Math.floor(x.confidence * 100))}</P> : null}
-        <VisitPath result={x} view={view} />
+        {x.diagnosis ? <P muted>{view.byDoctor ? t.doctorConfidence(x.outOf10) : t.confidence(Math.floor(x.confidence * 100), x.confidence > 0 && x.confidence < 0.01)}</P> : null}
+        <VisitPath result={x} view={view} page={page} select={select} />
         <Text style={styles.label}>{t.outcomeLabel}</Text>
         <P testID="visit-outcome">{x.outcome}</P>
         {x.courseNote && <P testID="visit-effect" muted>{x.courseNote}</P>}
@@ -254,7 +289,7 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
         {daily && <P muted testID="visit-recorded">{T.daily.recorded}</P>}
       </Card>
 
-      {daily && <DayRecap view={view} />}
+      {daily && <DayRecap view={view} explain={view.reviewHypothesis && x.timeline.length ? () => select('case') : undefined} />}
 
       {/* что было на снимках (spec 2026-11-xray-marks, вопрос 76): в разборе контуры находок — на любом уровне */}
       {view.groups.some(g => g.image && g.marks) && (
@@ -325,6 +360,10 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
         )}
         <Text style={styles.label}>{t.causes}</Text>
         {x.causes.map((c, i) => <P key={i}>{`${c.finding} — ${c.cause}`}</P>)}
+        <AnswerCheck view={view} summary />
+        {db.conditions[x.diagnosis] && x.timeline.length > 0 && answerDifferences(view).length > 3 && (
+          <Button testID="all-replies" kind="plain" title={T.review.check} onPress={() => select('replies')} />
+        )}
         <Text style={styles.label}>{t.pearls}</Text>
         {x.pearls.map((p, i) => <P key={i}>{`• ${p}`}</P>)}
         {/* разбор → энциклопедия: настоящая болезнь и, если ошиблись, та, что поставили */}

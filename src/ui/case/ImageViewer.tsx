@@ -165,7 +165,7 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit }:
   /** задача: касание в долях кадра — куда показал игрок */
   onTap?: (x: number, y: number) => void;
   /** У «Летучки» есть отдельная проверка. Не даём проверить старую точку во время нового жеста. */
-  onAiming?: (value: boolean) => void;
+  onAiming?: (point?: { x: number; y: number }) => void;
 }) {
   const motion = useReduceMotion();
   const theme = useTheme();
@@ -215,19 +215,23 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit }:
   const aimY = useSharedValue(-100);
   const preview = onAiming !== undefined;
   const webTask = fit !== undefined && Platform.OS === 'web';
-  const aim = (value: boolean) => onAiming?.(value);
+  const aim = (x?: number, y?: number) => onAiming?.(x !== undefined && y !== undefined ? { x, y } : undefined);
   const doubleTap = Gesture.Tap().numberOfTaps(2).onBegin(e => {
     'worklet';
     if (preview) {
       aimX.set(e.x);
       aimY.set(e.y);
-      scheduleOnRN(aim, true);
+      // Эти же координаты нужны для первого кадра веб-версии. Её контур
+      // рисуется вместе с кнопками, даже когда Skia ещё не обновила холст.
+      const px = (e.x - w / 2 - tx.get()) / zoom.get() + pw / 2;
+      const py = (e.y - h / 2 - ty.get()) / zoom.get() + ph / 2;
+      scheduleOnRN(aim, px / pw, py / ph);
     }
   }).onFinalize(() => {
     'worklet';
     if (preview) {
       aimX.set(-100);
-      scheduleOnRN(aim, false);
+      scheduleOnRN(aim);
     }
   }).onEnd(e => {
     'worklet';
@@ -271,7 +275,7 @@ export function ZoomPicture({ w, h, picture, marks, pin, onTap, onAiming, fit }:
               </Group>
             )}
           </Group>
-          {preview && (
+          {preview && !webTask && (
             <Group>
               <Circle cx={aimX} cy={aimY} r={15} style="stroke" strokeWidth={5} color={theme.colors.film} />
               <Circle cx={aimX} cy={aimY} r={15} style="stroke" strokeWidth={2} color={theme.colors.lamp} />

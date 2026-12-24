@@ -42,7 +42,7 @@ export function gradeDetails(x: Decision, mark: Mark): string[] {
       // На границе 49,9 % запись «50 %» ошибочно обещала бы B.
       const shown = Math.floor(x.confidence * 100);
       return [
-        t.support(x.outOf10, shown), t.supportRule[mark.grade],
+        t.support(x.outOf10, shown, x.confidence > 0 && shown === 0), t.supportRule[mark.grade],
         ...biggestSwings(x.timeline).map(step => t.changedBy(step.label, step.before, step.after)),
         why.defensibility,
         ...(pivot && pivot.before && pivot.after ? [t.stepImpact(pivot.label, pivot.before, pivot.after)] : []),

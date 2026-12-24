@@ -3,7 +3,7 @@
 // вероятность признака при гипотезе и без неё, с известными хроническими болезнями и факторами риска. Правды движок
 // здесь не трогает — только то, что врач видит, и то, что база знает о болезни.
 import type { ContentDb, Id } from '../../content/types';
-import { interviewEvidence } from './answers';
+import { uncertainAnswers } from './answers';
 import { examFits } from './exams';
 import { findingProbability, type InferContext } from './infer';
 import type { Observation, Patient } from './types';
@@ -55,9 +55,9 @@ export function evidenceFor(
   const without = (f: Id) => findingProbability(db, f, known, ctx.knownRisks, 1, ctx);
   // одно наблюдение на признак: показано ли «есть» хоть раз
   const seen = new Map<Id, boolean>();
-  const { keep } = interviewEvidence(observations);
+  const uncertain = uncertainAnswers(observations);
   for (const o of observations) {
-    if (!keep(o) || db.findings[o.f]?.evidence === false) continue;
+    if (uncertain?.has(o.f) || db.findings[o.f]?.evidence === false) continue;
     seen.set(o.f, (seen.get(o.f) ?? false) || o.shown);
   }
   for (const [f, shown] of seen) {

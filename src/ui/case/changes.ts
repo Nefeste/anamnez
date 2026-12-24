@@ -3,6 +3,24 @@
 import type { Decision, VisitView } from '@/state/caseView';
 import { db } from '@/content';
 
+/** На экране сводим только реально выведенные строки. По одному симптому
+ * могут быть разные результаты, поэтому ключ включает визит и номер ответа. */
+export function answerDifferences(view: VisitView) {
+  const disputed = view.decision?.disputed;
+  if (!disputed?.length) return [];
+  return [...view.groups].reverse().flatMap(g => g.card ? [] : g.lines
+    .filter(line => disputed.some(d => d.key === g.key && d.f === line.f && d.shown === line.shown))
+    .map(line => ({ ...line, key: g.key, name: g.name, at: g.at })));
+}
+
+/** На повтор подходят только доступные проверки ещё не отмеченных пунктов. */
+export function remainingChecks(view: VisitView) {
+  const h = view.reviewHypothesis;
+  if (!view.decision || !h) return [];
+  const candidates = [...h.confirm.filter(c => !c.done), ...h.unchecked].flatMap(row => row.exam ? [row.exam] : []);
+  return [...new Set(candidates.filter(id => !view.done.includes(id) && !view.unavailable[id]))];
+}
+
 export function visitChanges(view: VisitView) {
   const d = view.decision;
   if (!d?.diagnosis) return [];
@@ -13,6 +31,7 @@ export function visitChanges(view: VisitView) {
   // В карте последнее обследование идёт первым. Номер особенно важен при
   // повторном заборе. Если последовательность не совпала, не приписываем результат.
   const ordered = [...view.groups].reverse();
+  const disputed = answerDifferences(view);
   return d.timeline.map((point, i) => {
     const group = ordered[i - 1];
     const row = group?.exam === point.exam ? group : undefined;
@@ -22,11 +41,31 @@ export function visitChanges(view: VisitView) {
     const details = [...answers].sort((a, b) => Number(b.shown) - Number(a.shown)
       || Number(!!db.findings[a.f]?.value?.of) - Number(!!db.findings[b.f]?.value?.of)
       || (related.get(b.f) ?? 0) - (related.get(a.f) ?? 0));
-    const summaryCount = Math.min(2, details.filter(l => !db.findings[l.f]?.value?.of).length || 2);
+    const incorrect = row ? disputed.filter(reply => reply.key === row.key) : [];
+    const summaryCount = incorrect.length ? Math.min(4, Math.max(2, details.filter(l => l.shown).length))
+      : Math.min(2, details.filter(l => !db.findings[l.f]?.value?.of).length || 2);
+    const truthBefore = d.timeline[i - 1]?.truthPct;
+    const truthBeforeSmall = d.timeline[i - 1]?.truthSmall;
+    const beforeSmall = d.timeline[i - 1]?.chosenSmall;
     const before = d.timeline[i - 1]?.chosenPct;
     const after = point.chosenPct;
     const delta = before === undefined || after === undefined ? 0 : after - before;
-    return { i, ...point, before, after, delta, details, summaryCount, unclear: row?.unclear };
+    return { i, ...point, before, beforeSmall, after, delta, details, summaryCount, incorrect,
+      truthBefore, truthBeforeSmall, unclear: row?.unclear };
+  });
+}
+
+/** Вклад относится ко всему обследованию. Прибор и лаборатория могут измерять
+ * один показатель: в списке доводов он один, но оба шага имеют своё время и долю. */
+export function changesFor(view: VisitView, steps = visitChanges(view)) {
+  const h = view.reviewHypothesis;
+  if (!view.decision || !h) return [];
+  const relevant = new Set([...h.pro, ...h.con].map(l => l.f));
+  return steps.flatMap(step => {
+    if (step.before === undefined || step.after === undefined || !step.exam) return [];
+    const line = step.details.find(l => relevant.has(l.f) && db.findings[l.f]?.value && !db.findings[l.f].value?.of);
+    if (!line) return [];
+    return [{ ...step, exam: step.exam, before: step.before, after: step.after, result: line.text }];
   });
 }
 

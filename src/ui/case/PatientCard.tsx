@@ -161,7 +161,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const cardY = useRef<Record<Where, number>>({ known: 0, list: 0 });
   const rows = useRef(new Map<string, { card: Where; y: number; height: number; id?: string }>());
   // `skip` — новое, что было до «Подождать»: ставим следующее, а не его
-  const want = useRef<{ key: string; skip?: string } | null>(null);
+  const want = useRef<{ key: string; skip?: string; batch?: string[] } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const expiry = useRef<ReturnType<typeof setTimeout> | null>(null);
   // где был лист каждой вкладки — у этого пациента: вернулись на вкладку — там же
@@ -176,12 +176,23 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     timer.current = setTimeout(() => {
       timer.current = null;
       const w = want.current;
-      const r = w && rows.current.get(w.key);
+      if (!w) return;
+      if (w.batch) {
+        // Два соседних штампа чаще всего помещаются в одно окно. При
+        // активном поиске учитываем только видимые строки текущего бланка.
+        const positions = w.batch.flatMap(k => rows.current.get(k) ?? []);
+        if (!positions.length) return;
+        const top = Math.min(...positions.map(r => r.y));
+        const bottom = Math.max(...positions.map(r => r.y + r.height));
+        scroll.current?.center(cardY.current.list + top, bottom - top);
+        return;
+      }
+      const r = rows.current.get(w.key);
       if (r && !(w.skip && r.id === w.skip)) scroll.current?.center(cardY.current[r.card] + r.y, r.height);
     }, 40);
   };
-  const follow = (k: string, ms = CENTER_MS, skip?: string) => {
-    want.current = { key: k, skip };
+  const follow = (k: string, ms = CENTER_MS, skip?: string, batch?: string[]) => {
+    want.current = { key: k, skip, batch };
     if (expiry.current) clearTimeout(expiry.current);
     expiry.current = setTimeout(() => {
       want.current = null;
@@ -194,7 +205,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   };
   const placeRow = (k: string, card: Where, { y, height }: { y: number; height: number }, id?: string) => {
     rows.current.set(k, { card, y, height, id });
-    if (want.current?.key === k) centerSoon();
+    if (want.current?.key === k || want.current?.batch?.includes(k)) centerSoon();
   };
   const remember = (y: number) => {
     if (offsets.current.patient !== key) offsets.current = { patient: key, y: {} };
@@ -241,7 +252,9 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     if (marked.length === 0 || over) return;
     buzz('tap');
     sound(marked[0]);
-    follow(`done:${marked[0]}`);
+    const batch = marked.map(id => `done:${id}`);
+    if (batch.length > 1) for (const k of batch) rows.current.delete(k);
+    follow(batch[0], CENTER_MS, undefined, batch.length > 1 ? batch : undefined);
     setMarked([]);
     if (actions.actAll) actions.actAll(marked);
     else for (const id of marked) actions.act(id);

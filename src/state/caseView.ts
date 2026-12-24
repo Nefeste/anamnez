@@ -6,7 +6,8 @@ import { db } from '@/content';
 import type { Aim } from './replay';
 import { type BodySystem, type Condition, type Id, membersOf, type Rule, type Setting, SYSTEMS, type Tactics, type TacticsByParam } from '@/content/types';
 import { fnv1a } from '@/engine/core/hash';
-import { interviewEvidence, uncertainAnswers } from '@/engine/med/answers';
+import { uncertainAnswers } from '@/engine/med/answers';
+import { interviewEvidence } from './answerScope';
 import type { Outcome } from '@/engine/med/course';
 import { complaintObservations, examFits, expectedFindings, falseRate } from '@/engine/med/exams';
 import type { CaseHardness } from '@/engine/med/difficulty';
@@ -140,6 +141,7 @@ export interface AttemptSummary {
   minutes: number;
   money: number;
   confidence: number;
+  underOne?: true;
   overall: Grade;
   support: Grade;
   treatment: Grade;
@@ -157,6 +159,8 @@ export interface Decision {
   outOf10: number;
   pearls: string[];
   causes: { finding: string; cause: string }[];
+  /** Только для закрытого приёма. Привязка к записи, чтобы не переносить исправление на другой ответ. */
+  disputed?: { key: string; f: Id; shown: boolean }[];
   /** что было дальше: исход за неделю или перевод */
   outcome: string;
   /** Только когда уже известен домашний исход. Оценка плана и результат наблюдения — разные вещи. */
@@ -179,7 +183,7 @@ export interface Decision {
   /** трудность случая (часть 92): ряд у двери и хватило ли разумному врачу расспроса и осмотра */
   hardness: string;
   idle: string[];
-  timeline: { label: string; truth: number; chosen: number; exam?: Id; chosenPct?: number; truthPct?: number }[];
+  timeline: { label: string; truth: number; chosen: number; exam?: Id; chosenPct?: number; truthPct?: number; chosenSmall?: true; truthSmall?: true }[];
 }
 
 /** Вариант «где лечить» на экране решения: своя палата — со свободными койками (spec 2026-09-chapter-2, часть 26). */
@@ -266,6 +270,8 @@ export interface VisitView {
   interviewContext?: Pick<InferContext, 'season' | 'job'>;
   /** дифференциальный ряд игрока (FR-DX-7, spec 2026-10-differential): гипотезы с доводами — по порядку добавления */
   differential: HypothesisView[];
+  /** Доводы на момент завершения, независимо от того, добавляли ли диагноз в ряд. */
+  reviewHypothesis?: HypothesisView;
   /** «Студенту» — правила решения к жалобе (часть 32): что говорят по уже проверенному */
   rules: { id: Id; name: string; text: string }[];
   /** из чего выбирают диагноз — болезни отделений этой больницы по системам органов */
@@ -1012,7 +1018,7 @@ export interface HypothesisView {
   /** найденное, чего она не объясняет, — есть; типичное, которого нет, — нет */
   con: Evidence[];
   /** типичное, которое не искали, — неизвестно */
-  unchecked: Evidence[];
+  unchecked: (Evidence & { exam?: Id })[];
   /**
    * чем подтвердить: обследования из записи болезни — сделано ли и что показало (`state`: пришло и что-то нашло — есть,
    * ничего — нет, не сделано или ещё не пришло — неизвестно); пусто и `clinical` — по расспросу и осмотру
@@ -1105,12 +1111,14 @@ function arrivedState(arrived: readonly Arrival[], exam: Id): Known {
  * Доводы за каждую гипотезу ряда и против неё (`evidenceFor`): что найдено, чего нет, что типичное не проверено и чем
  * подтвердить. Уверенность — из того же вывода, что «Похоже на».
  */
-function differentialOf(p: Patient, obs: readonly Observation[], c: CaseInput, context: () => InferContext, beliefs?: readonly Belief[]): HypothesisView[] {
-  const ids = (c.draft.hypotheses ?? []).filter(id => db.conditions[id]);
+function differentialOf(p: Patient, obs: readonly Observation[], c: CaseInput, context: () => InferContext, beliefs?: readonly Belief[], diagnoses = c.draft.hypotheses ?? []): HypothesisView[] {
+  const ids = diagnoses.filter(id => db.conditions[id]);
   if (ids.length === 0) return [];
   const t = T.spikes.differential;
   const ctx = context();
   const share = new Map(beliefs?.map(b => [b.id, b.p]));
+  const { conflicts } = interviewEvidence(obs);
+  const detail = (f: string) => [...conflicts.values()].some(set => set.has(f));
   const name = (f: Id) => db.findings[f]?.name.ru ?? f;
   // «у 10 из 10» — только почти у всех: 95 из 100 — это «у 9 из 10», а не «всегда»
   const n = (x: number) => (x >= 0.995 ? 10 : Math.min(9, Math.round(x * 10)));
@@ -1121,13 +1129,16 @@ function differentialOf(p: Patient, obs: readonly Observation[], c: CaseInput, c
       id,
       name: cond.name.ru,
       ...(beliefs ? (c.difficulty === 'resident' ? { word: confidenceWord(share.get(id) ?? 0) } : { outOf10: n(share.get(id) ?? 0) }) : {}),
-      pro: ev.pro.map(x => ({ text: t.pro(name(x.f), n(x.p)), f: x.f, state: 'present' as const })),
-      con: ev.con.map(x => (x.kind === 'absent'
-        ? { text: t.absent(name(x.f), n(x.p)), f: x.f, state: 'absent' as const }
+      pro: ev.pro.map(x => detail(x.f)
+        ? { text: T.spikes.talk.disputedYes(name(x.f)), f: x.f, state: 'unknown' as const }
+        : { text: t.pro(name(x.f), n(x.p)), f: x.f, state: 'present' as const }),
+      con: ev.con.map(x => (x.kind === 'absent' && conflicts.has(x.f)
+        ? { text: T.spikes.talk.disputedNo(name(x.f)), f: x.f, state: 'unknown' as const }
+        : x.kind === 'absent' ? { text: t.absent(name(x.f), n(x.p)), f: x.f, state: 'absent' as const }
         : { text: t.unexplained(name(x.f)), f: x.f, state: 'present' as const })),
       unchecked: ev.unchecked.map(x => ({
         text: t.unchecked(name(x.f), n(x.p), x.exam ? lowerFirst(db.exams[x.exam].name.ru) : undefined, x.exam ? c.unavailable?.[x.exam] : undefined),
-        f: x.f, state: 'unknown' as const,
+        f: x.f, state: 'unknown' as const, ...(x.exam ? { exam: x.exam } : {}),
       })),
       confirm: cond.confirm === 'clinical' ? [] : cond.confirm.map(e => ({ name: db.exams[e]?.name.ru ?? e, done: c.done.includes(e), exam: e, state: arrivedState(c.arrived, e) })),
       ...(cond.confirm === 'clinical' ? { clinical: true as const } : {}),
@@ -1166,7 +1177,7 @@ export function withoutRepeats<L extends Pick<Line, 'text' | 'shown'>>(lines: re
 // Вариант «нет» у некоторых уточнений описывает вариант уже найденного признака.
 // Не приписываем пациенту основное событие по отрицательному ответу о его деталях.
 export function replyContext(known: readonly Pick<Observation, 'f' | 'shown'>[]) {
-  const { uncertain, keep } = interviewEvidence(known);
+  const { uncertain, keep, conflicts, qualifications } = interviewEvidence(known);
   const related = (f: string) => {
     if (f === 'hx.vomiting_before_blood') return 'sym.hematemesis';
     if (f === 'img.egd_stigmata') return 'img.egd_ulcer';
@@ -1175,7 +1186,11 @@ export function replyContext(known: readonly Pick<Observation, 'f' | 'shown'>[])
   };
   const confirmed = (f: string) => known.some(x => x.f === f && x.shown);
   return {
-    uncertain,
+    uncertain, conflicts,
+    caution(rows: readonly Pick<Observation, 'f' | 'shown'>[]) {
+      const names = qualifications(rows).map(id => lowerFirst(db.findings[id].name.ru));
+      return names.length ? T.spikes.talk.inconsistent(names.join('», «')) : undefined;
+    },
     visible(o: Pick<Observation, 'f' | 'shown'>) {
       if (!keep(o)) return false;
       const parent = related(o.f);
@@ -1227,6 +1242,11 @@ export function makeCaseView(c: CaseInput): VisitView {
   let ctx: InferContext | undefined;
   const context = () => (ctx ??= contextOf(db, p, obs, c.prior));
   const beliefs = c.difficulty === 'doctor' ? undefined : posterior(db, candidates(c.departments), obs, context());
+  const differential = differentialOf(p, obs, c, context, beliefs);
+  const chosen = c.decision?.diagnosis;
+  const reviewHypothesis = chosen && db.conditions[chosen]
+    ? differential.find(row => row.id === chosen) ?? differentialOf(p, obs, c, context, beliefs, [chosen])[0]
+    : undefined;
   return {
     version: c.version,
     title: `${patientName(p)}, ${T.spikes.patient.years(p.age)}, ${p.sex === 'm' ? T.spikes.patient.male : T.spikes.patient.female}`,
@@ -1241,8 +1261,9 @@ export function makeCaseView(c: CaseInput): VisitView {
       .map((a, i) => {
         const image = imageOf(a.exam, a.obs, obs, fnv1a(`${p.seed}:${a.exam}`), p.seed);
         const lines = withoutRepeats(a.obs.filter(visible).map(line));
-        const unclear = reply.uncertain && a.obs.some(o => reply.uncertain?.has(o.f))
+        const duration = reply.uncertain && a.obs.some(o => reply.uncertain?.has(o.f))
           ? (reply.uncertain.has('sym.cough') ? T.spikes.talk.coughUnclear : T.spikes.talk.durationUnclear) : undefined;
+        const unclear = [duration, reply.caution(a.obs)].filter(Boolean).join(' ');
         const marks = image ? marksOf(a.exam, image, lines) : [];
         return {
           key: `${i}:${a.exam}`, exam: a.exam, name: a.card ? T.challenges.fromCard(resultName(a.exam)) : resultName(a.exam, a.repeat), at: hhmm(a.at),
@@ -1269,7 +1290,7 @@ export function makeCaseView(c: CaseInput): VisitView {
       .map(b => ({ id: b.id, name: db.conditions[b.id].name.ru, outOf10: Math.round(b.p * 10), ...(c.difficulty === 'resident' ? { word: confidenceWord(b.p) } : {}) }))
       .filter((h, i) => i === 0 || h.outOf10 > 0) : [],
     ...(beliefs && !c.decision ? { interviewContext: { season: p.season, ...(p.job ? { job: p.job } : {}) } } : {}),
-    differential: differentialOf(p, obs, c, context, beliefs),
+    differential, ...(reviewHypothesis ? { reviewHypothesis } : {}),
     rules: c.difficulty === 'doctor' ? [] : rulesOf(p, obs),
     treatments,
     treatmentGroups: groupTreatments(treatments),
@@ -1313,6 +1334,14 @@ export function decisionOf(x: {
   const p = x.patient;
   const cond = db.conditions[p.truth.conditions[0].id];
   const outOf10 = (v: number) => Math.round(v * 10);
+  // Сверяем только ответы, уже известные к моменту решения. Ни пометки, ни
+  // сведения о не заданных вопросах в активной карте не появляются.
+  const facts = new Set(p.truth.findings.map(a => a.f));
+  const reply = replyContext(observationsOfCase(p, x.arrived));
+  const disputed = x.arrived.flatMap((a, i) =>
+    a.card || db.exams[a.exam]?.kind !== 'ask' ? [] : a.obs
+      .filter(o => reply.visible(o) && o.shown !== facts.has(o.f))
+      .map(o => ({ key: `${i}:${a.exam}`, f: o.f, shown: o.shown })));
   const raw = x.arrived.flatMap(a => a.obs);
   const uncertain = uncertainAnswers(raw);
   const seen = uncertain ? raw.filter(o => !uncertain.has(o.f)) : raw;
@@ -1325,6 +1354,7 @@ export function decisionOf(x: {
     truthName: cond.name.ru,
     outOf10: outOf10(x.confidence),
     pearls: (cond.pearls ?? []).map(v => v.ru),
+    ...(disputed.length ? { disputed } : {}),
     causes: [
       ...p.truth.findings
         .filter(f => seen.some(o => o.f === f.f && o.shown) || p.complaints.includes(f.f))
@@ -1360,6 +1390,8 @@ export function decisionOf(x: {
       exam: v.exam, label: v.exam === 'complaint' ? t.timelineComplaints : db.exams[v.exam].name.ru,
       truth: outOf10(v.truth), chosen: outOf10(v.chosen),
       chosenPct: Math.floor(v.chosen * 100), truthPct: Math.floor(v.truth * 100),
+      ...(v.chosen > 0 && v.chosen < 0.01 ? { chosenSmall: true as const } : {}),
+      ...(v.truth > 0 && v.truth < 0.01 ? { truthSmall: true as const } : {}),
     })),
   };
 }

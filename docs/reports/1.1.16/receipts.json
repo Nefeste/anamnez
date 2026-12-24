@@ -1,0 +1,120 @@
+{
+  "base": 88,
+  "sha256": "4455588d56b5c6d4356613b87d956cc1333608edbd1f34351e45f26b28df50a1",
+  "inputs": 1304,
+  "drivers": {
+    "doctor": "d5ff5c3913f11d67884025b4c68778bc186746730ddb46404bb1a4b3cb0752ca",
+    "economy": "add27e7119ff00d2abbbe68bd488b166aaef30161451e6f51263cc070344bec3",
+    "district": "a189af0db04ee31ac7114d1b0f42d73d0ce8dcb6c94b86b4cc2f6e98b5011093"
+  },
+  "reports": [
+    {
+      "type": "doctor",
+      "command": "bun tools/sim/doctor.ts --jobs 4 --json",
+      "file": "office.json",
+      "reportSha256": "80e4b1ef2ccad2d2577e00a117c2be806e7c13b92eb8e86327ab222c1d293aa1",
+      "tasks": 8200,
+      "checkpoints": "89478f7ec281fc33",
+      "launches": 2,
+      "exit": 0,
+      "gates": 10,
+      "passed": true,
+      "groupAccuracy": 93.56666666666666,
+      "balanced": 94.86621336070445,
+      "money": 992.4833333333333,
+      "top": [
+        [
+          "cond.acute_bronchitis → cond.arvi",
+          26
+        ],
+        [
+          "cond.arvi → cond.covid19",
+          11
+        ]
+      ],
+      "infoOnly": []
+    },
+    {
+      "type": "doctor",
+      "command": "bun tools/sim/doctor.ts --jobs 4 --json --departments therapy,surgery,trauma",
+      "file": "intake.json",
+      "reportSha256": "6e3bf9fc88e55a81826039deceed058073aa8f120ee5dfdc27306d0cdbe3ecc3",
+      "tasks": 8200,
+      "checkpoints": "532b39c4a4714cca",
+      "launches": 5,
+      "exit": 0,
+      "gates": 16,
+      "passed": true,
+      "groupAccuracy": 93.46666666666667,
+      "balanced": 93.90759194492858,
+      "money": 1043.3833333333334,
+      "top": [
+        [
+          "cond.acute_bronchitis → cond.arvi",
+          19
+        ],
+        [
+          "cond.influenza → cond.arvi",
+          8
+        ]
+      ],
+      "infoOnly": []
+    },
+    {
+      "type": "doctor",
+      "command": "bun tools/sim/doctor.ts --jobs 4 --json --departments therapy,surgery,trauma,neurology",
+      "file": "vascular.json",
+      "reportSha256": "de3cc602c95261e73b903efb13297e22c9c4289bfec8728cebc09348ebbef6a3",
+      "tasks": 11800,
+      "checkpoints": "52576bf38fcae2ac",
+      "launches": 2,
+      "exit": 0,
+      "gates": 27,
+      "passed": true,
+      "groupAccuracy": 93.6,
+      "balanced": 94.89936995937049,
+      "money": 1089.55,
+      "top": [
+        [
+          "cond.acute_bronchitis → cond.arvi",
+          18
+        ],
+        [
+          "cond.influenza → cond.arvi",
+          8
+        ]
+      ],
+      "infoOnly": [
+        "hiredBalancedGap"
+      ]
+    },
+    {
+      "type": "doctor",
+      "command": "bun tools/sim/doctor.ts --jobs 4 --json --departments therapy,surgery,trauma,neurology,infectious",
+      "file": "city.json",
+      "reportSha256": "a75a054101c2eebcab75890167a566af97cd87c10f59a3e5b8358bd0ddca485d",
+      "tasks": 19000,
+      "checkpoints": "46a7723df1a01007",
+      "launches": 1,
+      "exit": 0,
+      "gates": 43,
+      "passed": true,
+      "groupAccuracy": 93.63333333333334,
+      "balanced": 93.55189598860456,
+      "money": 1085.5833333333333,
+      "top": [
+        [
+          "cond.acute_bronchitis → cond.arvi",
+          18
+        ],
+        [
+          "cond.covid19 → cond.arvi",
+          7
+        ]
+      ],
+      "infoOnly": [
+        "hiredBalancedGap"
+      ]
+    }
+  ]
+}

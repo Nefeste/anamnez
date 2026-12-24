@@ -188,7 +188,9 @@ async function play(page: Page, dir: string, right: boolean) {
   const chat = await read('done-exam.ask_abdomen');
   const after = await read('visit-clock');
   assert.notEqual(after, before);
-  for (const detail of ['Стул обычный', 'Аппетита нет', 'Боль нарастала постепенно', 'С едой боль не связана']) {
+  // В 1.1.16 пациент отрицает конкретный признак. Отсутствие одного вида боли не описывает её течение.
+  assert.doesNotMatch(words + ' ' + chat, /Стул обычный|Боль нарастала постепенно/);
+  for (const detail of ['Частого жидкого стула нет', 'Аппетита нет', 'Внезапной «кинжальной» боли не было', 'С едой боль не связана']) {
     assert(words.includes(detail) && chat.includes(detail), detail);
   }
   await tap('more-exam.ask_abdomen');

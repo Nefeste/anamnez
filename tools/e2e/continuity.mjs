@@ -213,6 +213,103 @@ async function dialogue() {
   await tap('daily-to-list'); await show('daily-' + date);
 }
 
+async function review() {
+  await tap('menu-daily'); await tap('daily-' + date);
+  await tap('exam-exam.ask_onset');
+  await tap('likely-open');
+  await tap('likely-ask-exam.ask_abdomen');
+  await show('likely-answer');
+  assert.match(await words('likely-sheet'), /ответы расходятся/);
+  assert.doesNotMatch(await words('likely-sheet'), /не подтвердил|В этой партии признак/i);
+  await shot('uncertain');
+  await tap('likely-sheet-close');
+  await tap('tab-examine'); await tap('body-belly'); await tap('exam-exam.abdomen_palpation');
+  await tap('tab-order'); await tap('order-sec-lab');
+  await tap('exam-exam.cbc'); await tap('exam-exam.crp');
+  await tap('order-send', 1150);
+  await show('stamp-exam.crp');
+  await shot('two-stamps');
+  assert.match(await words('visit-pending'), /08:53.*09:18/);
+  const pane = await id('pane-order').boundingBox();
+  const stamps = await Promise.all(['cbc', 'crp'].map(exam => id('stamp-exam.' + exam).boundingBox()));
+  log.samples.stamps = { pane, stamps };
+  if (!large) for (const item of stamps) assert(item.y >= pane.y && item.y + item.height <= pane.y + pane.height, 'штамп обрезан');
+  await tap('visit-wait'); await tap('visit-wait');
+  await tap('visit-decide'); await tap('dx-cond.gastroenteritis'); await tap('decision-to-plan');
+  await show('edit-setting');
+  for (const key of ['edit-setting', 'visit-finish']) {
+    const box = await id(key).boundingBox();
+    assert(box.height >= 48 && box.y >= 0 && box.y + box.height <= viewport.height + 1);
+  }
+  assert.match(await words('edit-setting'), /Дома.*Изменить/);
+  await shot('start-plan');
+  for (const key of ['ors', 'rest_fluids']) await tap('tx-tx.' + key);
+  const checkPlan = async () => {
+    for (const key of ['ors', 'rest_fluids']) assert.equal(await id('tx-tx.' + key).getAttribute('aria-checked'), 'true');
+    assert.match(await words('visit-finish'), /2/);
+  };
+  await checkPlan();
+  await tap('edit-setting'); await tap('where-sheet-close');
+  assert.match(await words('edit-setting'), /Дома/);
+  await tap('edit-setting');
+  await shot('where');
+  await tap('quick-setting-ward');
+  await checkPlan();
+  assert.match(await words('edit-setting'), /В стационар/);
+  assert.equal(await id('setting-ward').getAttribute('aria-checked'), 'true');
+  await shot('changed');
+  await tap('visit-finish');
+  await show('visit-truth');
+  await shot('verdict');
+  await tap('visit-path');
+  const q = await words('path-step-2');
+  assert.match(q, /19 → 2 %/);
+  assert.match(q, /5 → 5 %/);
+  assert.match(q, /Жидкий стул с кровью.*Ответ не подтвердился/);
+  await id('path-step-2').evaluate(e => e.scrollIntoView({ block: 'start' }));
+  await wait(350); await shot('choice');
+  await tap('view-replies');
+  const replies = await words('review-replies');
+  assert.match(replies, /Жидкий стул с кровью/);
+  assert.match(replies, /Рвота/);
+  assert.match(replies, /Живот вздут/);
+  await shot('compare');
+  await tap('visit-path-sheet-close');
+  assert.match(await words('visit-replies'), /Жидкий стул с кровью/);
+  await tap('daily-replay');
+  await tap('tab-order');
+  await order('glucose_lab', 'глюкоза крови натощак'); await tap('order-send');
+  await tap('tab-ask'); await tap('exam-exam.ask_general'); await tap('exam-exam.ask_urinary');
+  await tap('tab-examine'); await tap('body-bedside'); await tap('exam-exam.glucometer');
+  await tap('visit-wait');
+  await tap('tab-order'); await order('hba1c', 'гликированный'); await tap('order-send');
+  await tap('visit-wait');
+  assert.match(await words('visit-clock'), /10:20.*700/);
+  await decide();
+  await show('day-recap');
+  await tap('goal-support');
+  await id('goal-evidence').evaluate(e => e.scrollIntoView({ block: 'center' }));
+  await wait(350); await shot('repeat');
+  await tap('goal-evidence');
+  assert.match(await words('review-score'), /9 %/);
+  const timeline = await words('review-measures');
+  assert.match(timeline, /Глюкометр.*5,5.*16 → 3 %.*Глюкоза крови натощак.*5,5.*3 → 1 %.*гемоглобин.*11,1.*1 → 9 %/);
+  assert.match(await words('review-for'), /Гликированный гемоглобин/);
+  assert.match(await words('review-against'), /Глюкоза крови.*Жажда/);
+  assert.match(await words('review-done'), /гемоглобин.*учтён/);
+  assert.match(await words('review-next'), /тест-полоска мочи/);
+  await shot('measures');
+  for (const key of ['for', 'next']) {
+    await id('review-' + key).evaluate(e => e.scrollIntoView({ block: 'start' }));
+    await wait(350); await shot(key);
+  }
+  await tap('visit-path-sheet-close');
+  await tap('daily-to-list'); await show('daily-' + date);
+  if (await seen('daily-exit')) await tap('daily-exit');
+  else await p.goBack();
+  await show('menu-briefing');
+}
+
 async function calendar() {
   await tap('menu-daily'); await tap('daily-' + date);
   await show('visit-clock');
@@ -329,7 +426,33 @@ async function film() {
     log.samples[name] = times;
     assert(await area.locator('canvas').first().evaluate((c, old) => c === old, canvas));
   };
+  // Когда ждём возможного второго касания, управлять проверкой ещё нельзя,
+  // но точка уже должна быть видна. Одновременно только одно кольцо.
+  const marks = await area.locator('svg').evaluateHandle(svg => {
+    const samples = [];
+    const read = () => {
+      const circles = [...svg.querySelectorAll('circle')];
+      const c = circles[0];
+      const disabled = document.querySelector('[data-testid="film-show"]')?.getAttribute('aria-disabled');
+      samples.push([circles.length, disabled, c && Number(c.getAttribute('cx')), c && Number(c.getAttribute('cy'))]);
+    };
+    const observer = new MutationObserver(read);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['cx', 'cy', 'aria-disabled'] });
+    return { samples, observer };
+  });
+  await place(0.38, 0.07);
   await place(0.24, 0);
+  const preview = await marks.evaluate(({ samples, observer }) => {
+    observer.disconnect();
+    return samples.filter((s, i) => i === 0 || JSON.stringify(s) !== JSON.stringify(samples[i - 1]));
+  });
+  log.samples.preview = preview;
+  assert(preview.every(([n]) => n === 0 || n === 3), 'больше одного кольца');
+  const tentative = preview.filter(([, disabled]) => disabled === 'true');
+  assert(tentative.length > 0, 'ожидание второго касания не проверено');
+  assert(tentative.every(([n, , x, y]) => n === 3 && x > 0 && y > 0), 'пропала предварительная метка');
+  assert(new Set(tentative.map(s => s[2])).size === 2, 'не видно переноса метки');
+  await shot('prior');
   await check('miss', 'film-check');
   await show('film-retry');
   await check('again', 'film-retry');
@@ -341,7 +464,8 @@ async function film() {
 try {
   console.log(fingerprint);
   await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2'); await tap('doctor-submit');
-  if (process.argv.includes('--dialogue')) await dialogue();
+  if (process.argv.includes('--review')) await review();
+  else if (process.argv.includes('--dialogue')) await dialogue();
   else {
     if (!process.argv.includes('--film-only')) await calendar();
     await film();

@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test';
-import { BROAD_DENIALS } from '../../src/engine/med/answers';
+import { BROAD_DENIALS } from '../../src/state/answerScope';
 import { T } from '../../src/i18n';
 import { db } from '../../src/content';
 import { evidenceFor } from '../../src/engine/med/differential';
@@ -22,7 +22,11 @@ test('24 декабря, два вопроса. Наличие жидкого с
     expect(lines.some(o => o.f === 'sym.diarrhea' && !o.shown)).toBe(false);
     expect(lines.some(o => /Стул обычный|Стула с кровью нет/.test(o.text))).toBe(false);
   }
-  expect(view.differential[0].con.some(c => c.f === 'sym.diarrhea')).toBe(false);
+  expect(answer.unclear).toContain('учитываются оба ответа');
+  const contrary = view.differential[0].con.find(c => c.f === 'sym.diarrhea');
+  expect(contrary?.state).toBe('unknown');
+  expect(contrary?.text).toContain('В уточнении ответ другой');
+  expect(contrary?.text).not.toContain('Стул обычный');
 });
 
 test('на повторе отрицание частых позывов малыми порциями не отрицает другое количество мочи', () => {
@@ -37,7 +41,7 @@ test('на повторе отрицание частых позывов мал�
 });
 
 // Пары в обе стороны. Никакая жалоба и отдельный результат осмотра не должны потеряться.
-test('более точный ответ перекрывает общее отрицание в реплике, ряду и расчёте, в любом порядке', () => {
+test('в любом порядке общее отрицание становится оговоркой, в расчёте сохраняются оба измерения', () => {
   const patient = { sex: 'm' as const, age: 35, season: 'winter' as const, complaints: ['sym.fatigue'] };
   const all = candidates();
   for (const [detail, general] of BROAD_DENIALS) {
@@ -50,15 +54,21 @@ test('более точный ответ перекрывает общее от�
     const extra = { f: 'lab.hba1c_high', exam: 'exam.hba1c', shown: true, value: 11.1 };
     for (const observation of [yes, { ...yes, exam: 'complaint' }]) {
       const neutral = [observation, extra];
-      const ctx = contextOf(db, patient, neutral);
-      const ideal = posterior(db, all, neutral, ctx);
+      const sameMeasurements = [observation, no, extra];
+      const reference = posterior(db, all, sameMeasurements, contextOf(db, patient, sameMeasurements), 'daily-v1');
       for (const raw of [[no, observation, extra], [observation, no, extra]]) {
         const filter = replyContext(raw);
         expect(raw.filter(filter.visible)).toEqual(neutral);
         const fresh = contextOf(db, patient, raw);
-        expect(posterior(db, all, raw, fresh)).toEqual(ideal);
+        expect(filter.caution([no])).toContain(db.findings[general].name.ru.slice(1));
+        expect(filter.caution([observation])).toEqual(filter.caution([no]));
+        expect(filter.caution([extra])).toBeUndefined();
+        const present = posterior(db, all, raw, fresh);
+        expect(present).toEqual(posterior(db, all, raw, fresh, 'daily-v1'));
+        const comparison = new Map(reference.map(b => [b.id, b.p]));
+        for (const v of present) expect(v.p).toBeCloseTo(comparison.get(v.id)!, 13);
         const h = evidenceFor(db, 'cond.gastroenteritis', raw, fresh, patient, [yes.exam, no.exam]);
-        expect(h.con.some(x => x.f === general && x.kind === 'absent')).toBe(false);
+        expect(h).toEqual(evidenceFor(db, 'cond.gastroenteritis', sameMeasurements, fresh, patient, [yes.exam, no.exam]));
       }
     }
     const consistent = [yes, { ...no, shown: true }];

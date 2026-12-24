@@ -7,7 +7,7 @@
 import { byParams, byPresence, byRule, byValue, crosses, linkP, type LinkWho, paramsOf, type Condition, type ContentDb, type DerivedByParams, type DerivedByValue, type ExamCheck, type Id, type Link, type Rule, type Season, whoMatters } from '../../content/types';
 import { log2 } from '../core/math';
 import { P_ONE } from '../core/rng';
-import { interviewEvidence } from './answers';
+import { uncertainAnswers } from './answers';
 import { expectedFindings, falseRate } from './exams';
 import { chronicChance, presentingWeight } from './generate';
 import { riskShare } from './jobs';
@@ -309,10 +309,9 @@ function evidenceOf(db: ContentDb, obs: readonly Observation[], expected: Readon
 
 const mix = (e: Evidence, p: number) => p * e.ifPresent + (1 - p) * e.ifAbsent;
 
-function byFinding(observations: readonly Observation[], accept?: (o: Observation) => boolean): Map<Id, Observation[]> {
+function byFinding(observations: readonly Observation[]): Map<Id, Observation[]> {
   const m = new Map<Id, Observation[]>();
   for (const o of observations) {
-    if (accept && !accept(o)) continue;
     const list = m.get(o.f);
     if (list) list.push(o);
     else m.set(o.f, [o]);
@@ -414,8 +413,8 @@ export function posterior(db: ContentDb, candidates: readonly Id[], observations
   const expected = expectedOf(db, observations);
   // Подбор дня v1 должен давать того же пациента для начатой партии. На самом
   // приёме, в разборе и у симуляторов применяется одно текущее правило.
-  const accept = selection === 'daily-v1' ? undefined : interviewEvidence(observations).keep;
-  const grouped = [...byFinding(observations, accept)].filter(([f]) => db.findings[f]?.evidence !== false).map(([f, obs]) => ({ f, e: evidenceOf(db, obs, expected) }));
+  const uncertain = selection === 'daily-v1' ? undefined : uncertainAnswers(observations);
+  const grouped = [...byFinding(observations)].filter(([f]) => !uncertain?.has(f) && db.findings[f]?.evidence !== false).map(([f, obs]) => ({ f, e: evidenceOf(db, obs, expected) }));
   // с чем пришёл (часть 61а): с болезнью профосмотра приходят без жалоб или со своей (`pickComplaints`); пришёл с жалобами, и
   // ни одна не от неё — она в 100 раз реже: давление, случайно высокое на приёме у человека с изжогой, — не гипертензия.
   // Тот же довод верен и для остальных болезней (`ensureManifest`), но у них он делал разумного врача увереннее раньше

@@ -37,7 +37,7 @@ export const daily = {
   now: 'Сейчас',
   attempt: (name: string, grade: string, verdict: string) => `${name} · ${grade} · ${verdict}`,
   resources: (minutes: number, price: string) => `${minutes}\u00a0мин · ${price}`,
-  evidence: (mark: string, percent: number) => `Обоснованность ${mark} · ${percent}\u00a0%`,
+  evidence: (mark: string, percent: number, small = false) => `Обоснованность ${mark} · ${small ? '<1' : percent}\u00a0%`,
   replay: 'Пройти этот день иначе',
   replayHint: 'Первый зачёт сохранится. Пока игра открыта, можно сравнить две последние попытки.',
   pickGoal: 'Цель повтора',
@@ -57,6 +57,8 @@ export const daily = {
     quality: 'Цель не засчитана. Проверьте лечение и безопасность.',
     diagnosis: 'Для зачёта цели нужен верный диагноз.',
   },
+  qualityChange: (tx: string, nextTx: string, safety: string, nextSafety: string) =>
+    `Лечение ${tx} → ${nextTx} · Безопасность ${safety} → ${nextSafety}`,
   goalReport: (name: string, message: string) => `${name} · ${message}`,
   moreThan: (n: number) => `На ${n}\u00a0мин дольше`,
   faster: (n: number) => `На ${n}\u00a0мин быстрее`,

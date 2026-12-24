@@ -1,0 +1,1434 @@
+{
+  "contentVersion": 88,
+  "contentHash": "7fdd9f95",
+  "departments": [
+    "dept.therapy"
+  ],
+  "patients": 3000,
+  "seasons": [
+    "winter",
+    "spring",
+    "summer",
+    "autumn"
+  ],
+  "threshold": 0.9,
+  "totalMs": 1071242.7909839984,
+  "wallMs": 432822.80572400003,
+  "jobs": 4,
+  "report": [
+    {
+      "strategy": "rational",
+      "accuracy": 91.03333333333333,
+      "groupAccuracy": 93.56666666666666,
+      "balanced": 94.86621336070445,
+      "byDepartment": {
+        "dept.therapy": {
+          "patients": 3000,
+          "groupAccuracy": 93.56666666666666,
+          "balanced": 94.86621336070445
+        }
+      },
+      "money": 992.4833333333333,
+      "minutes": 66.59366666666666,
+      "exams": 8.316,
+      "msPerPatient": 268.8397659913337,
+      "perCondition": {
+        "cond.acs": {
+          "n": 14,
+          "accuracy": 92.85714285714286,
+          "groupAccuracy": 92.85714285714286
+        },
+        "cond.acute_bronchitis": {
+          "n": 139,
+          "accuracy": 72.66187050359713,
+          "groupAccuracy": 94.24460431654676
+        },
+        "cond.adhf": {
+          "n": 26,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.adrenal_crisis": {
+          "n": 4,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.af": {
+          "n": 28,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.alcohol_withdrawal": {
+          "n": 5,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.alcoholic_hepatitis": {
+          "n": 1,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.allergic_rhinitis": {
+          "n": 150,
+          "accuracy": 94.66666666666667,
+          "groupAccuracy": 94.66666666666667
+        },
+        "cond.anaphylaxis": {
+          "n": 14,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.anemia_iron": {
+          "n": 13,
+          "accuracy": 92.3076923076923,
+          "groupAccuracy": 92.3076923076923
+        },
+        "cond.angina_stable": {
+          "n": 42,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.appendicitis": {
+          "n": 16,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.arvi": {
+          "n": 478,
+          "accuracy": 89.7489539748954,
+          "groupAccuracy": 93.51464435146444
+        },
+        "cond.asthma_exacerbation": {
+          "n": 7,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.av_block": {
+          "n": 1,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.bp_uncontrolled": {
+          "n": 21,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.cirrhosis_ascites": {
+          "n": 4,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.constipation": {
+          "n": 51,
+          "accuracy": 96.07843137254902,
+          "groupAccuracy": 96.07843137254902
+        },
+        "cond.copd_exacerbation": {
+          "n": 9,
+          "accuracy": 66.66666666666667,
+          "groupAccuracy": 66.66666666666667
+        },
+        "cond.covid19": {
+          "n": 158,
+          "accuracy": 91.13924050632912,
+          "groupAccuracy": 97.46835443037975
+        },
+        "cond.cystitis": {
+          "n": 75,
+          "accuracy": 97.33333333333333,
+          "groupAccuracy": 97.33333333333333
+        },
+        "cond.diabetes2_new": {
+          "n": 76,
+          "accuracy": 92.10526315789474,
+          "groupAccuracy": 92.10526315789474
+        },
+        "cond.dka": {
+          "n": 14,
+          "accuracy": 78.57142857142857,
+          "groupAccuracy": 78.57142857142857
+        },
+        "cond.dyspepsia_functional": {
+          "n": 40,
+          "accuracy": 70,
+          "groupAccuracy": 80
+        },
+        "cond.epistaxis": {
+          "n": 25,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.gastritis_hp": {
+          "n": 34,
+          "accuracy": 88.23529411764706,
+          "groupAccuracy": 94.11764705882354
+        },
+        "cond.gastroenteritis": {
+          "n": 221,
+          "accuracy": 98.64253393665159,
+          "groupAccuracy": 98.64253393665159
+        },
+        "cond.gerd": {
+          "n": 65,
+          "accuracy": 78.46153846153847,
+          "groupAccuracy": 86.15384615384616
+        },
+        "cond.hepatic_encephalopathy": {
+          "n": 5,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.hypertension_new": {
+          "n": 145,
+          "accuracy": 93.10344827586206,
+          "groupAccuracy": 93.10344827586206
+        },
+        "cond.hypertensive_crisis": {
+          "n": 2,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.hypocalcemia_acute": {
+          "n": 2,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.hypoglycemia": {
+          "n": 15,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.hypothyroidism": {
+          "n": 14,
+          "accuracy": 85.71428571428571,
+          "groupAccuracy": 85.71428571428571
+        },
+        "cond.ibs": {
+          "n": 38,
+          "accuracy": 89.47368421052632,
+          "groupAccuracy": 89.47368421052632
+        },
+        "cond.influenza": {
+          "n": 197,
+          "accuracy": 91.37055837563452,
+          "groupAccuracy": 91.37055837563452
+        },
+        "cond.low_back_pain": {
+          "n": 230,
+          "accuracy": 96.08695652173913,
+          "groupAccuracy": 96.95652173913044
+        },
+        "cond.migraine": {
+          "n": 57,
+          "accuracy": 85.96491228070175,
+          "groupAccuracy": 85.96491228070175
+        },
+        "cond.opioid_poisoning": {
+          "n": 3,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.pe": {
+          "n": 3,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.peptic_ulcer": {
+          "n": 20,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.pericarditis": {
+          "n": 17,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.pneumonia_cap": {
+          "n": 69,
+          "accuracy": 89.85507246376811,
+          "groupAccuracy": 89.85507246376811
+        },
+        "cond.pulmonary_tb": {
+          "n": 20,
+          "accuracy": 90,
+          "groupAccuracy": 90
+        },
+        "cond.pyelonephritis": {
+          "n": 32,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.radiculopathy": {
+          "n": 11,
+          "accuracy": 63.63636363636363,
+          "groupAccuracy": 100
+        },
+        "cond.sepsis": {
+          "n": 21,
+          "accuracy": 95.23809523809524,
+          "groupAccuracy": 100
+        },
+        "cond.sinusitis_acute": {
+          "n": 146,
+          "accuracy": 87.67123287671232,
+          "groupAccuracy": 87.67123287671232
+        },
+        "cond.sinusitis_bacterial": {
+          "n": 33,
+          "accuracy": 84.84848484848484,
+          "groupAccuracy": 84.84848484848484
+        },
+        "cond.strep_pharyngitis": {
+          "n": 77,
+          "accuracy": 88.31168831168831,
+          "groupAccuracy": 88.31168831168831
+        },
+        "cond.svt": {
+          "n": 6,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.tension_headache": {
+          "n": 51,
+          "accuracy": 74.50980392156863,
+          "groupAccuracy": 74.50980392156863
+        },
+        "cond.thyrotoxicosis": {
+          "n": 8,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.uc_attack": {
+          "n": 9,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.urticaria_acute": {
+          "n": 37,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.vt": {
+          "n": 1,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        }
+      },
+      "overall": {
+        "A": 92.73333333333333,
+        "B": 0.7666666666666667,
+        "C": 6.366666666666666,
+        "D": 0.13333333333333333
+      },
+      "treatment": {
+        "A": 93.83333333333333,
+        "B": 1.0666666666666667,
+        "C": 3.1333333333333333,
+        "D": 1.9666666666666666
+      },
+      "outcomes": {
+        "recovered": 36.766666666666666,
+        "improved": 44.733333333333334,
+        "unchanged": 7.166666666666667,
+        "worse": 2.7333333333333334,
+        "reaction": 0.06666666666666667,
+        "transferred": 8.533333333333333,
+        "admitted": 0,
+        "died": 0
+      },
+      "needlessAntibiotic": 0.3,
+      "topConfusions": [
+        [
+          "cond.acute_bronchitis → cond.arvi",
+          26
+        ],
+        [
+          "cond.arvi → cond.covid19",
+          11
+        ],
+        [
+          "cond.covid19 → cond.arvi",
+          10
+        ],
+        [
+          "cond.influenza → cond.arvi",
+          10
+        ],
+        [
+          "cond.arvi → cond.sinusitis_acute",
+          7
+        ]
+      ]
+    },
+    {
+      "strategy": "lazy",
+      "accuracy": 62.7,
+      "groupAccuracy": 69.6,
+      "balanced": 60.77552477682611,
+      "byDepartment": {
+        "dept.therapy": {
+          "patients": 3000,
+          "groupAccuracy": 69.6,
+          "balanced": 60.77552477682611
+        }
+      },
+      "money": 0,
+      "minutes": 0,
+      "exams": 0,
+      "msPerPatient": 4.584729226333296,
+      "perCondition": {
+        "cond.acs": {
+          "n": 14,
+          "accuracy": 57.142857142857146,
+          "groupAccuracy": 57.142857142857146
+        },
+        "cond.acute_bronchitis": {
+          "n": 139,
+          "accuracy": 7.194244604316546,
+          "groupAccuracy": 68.34532374100719
+        },
+        "cond.adhf": {
+          "n": 26,
+          "accuracy": 65.38461538461539,
+          "groupAccuracy": 65.38461538461539
+        },
+        "cond.adrenal_crisis": {
+          "n": 4,
+          "accuracy": 25,
+          "groupAccuracy": 25
+        },
+        "cond.af": {
+          "n": 28,
+          "accuracy": 92.85714285714286,
+          "groupAccuracy": 92.85714285714286
+        },
+        "cond.alcohol_withdrawal": {
+          "n": 5,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.alcoholic_hepatitis": {
+          "n": 1,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.allergic_rhinitis": {
+          "n": 150,
+          "accuracy": 67.33333333333333,
+          "groupAccuracy": 67.33333333333333
+        },
+        "cond.anaphylaxis": {
+          "n": 14,
+          "accuracy": 71.42857142857143,
+          "groupAccuracy": 71.42857142857143
+        },
+        "cond.anemia_iron": {
+          "n": 13,
+          "accuracy": 23.076923076923077,
+          "groupAccuracy": 23.076923076923077
+        },
+        "cond.angina_stable": {
+          "n": 42,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.appendicitis": {
+          "n": 16,
+          "accuracy": 81.25,
+          "groupAccuracy": 81.25
+        },
+        "cond.arvi": {
+          "n": 478,
+          "accuracy": 62.97071129707113,
+          "groupAccuracy": 74.89539748953975
+        },
+        "cond.asthma_exacerbation": {
+          "n": 7,
+          "accuracy": 85.71428571428571,
+          "groupAccuracy": 85.71428571428571
+        },
+        "cond.av_block": {
+          "n": 1,
+          "accuracy": 0,
+          "groupAccuracy": 0
+        },
+        "cond.bp_uncontrolled": {
+          "n": 21,
+          "accuracy": 95.23809523809524,
+          "groupAccuracy": 95.23809523809524
+        },
+        "cond.cirrhosis_ascites": {
+          "n": 4,
+          "accuracy": 50,
+          "groupAccuracy": 50
+        },
+        "cond.constipation": {
+          "n": 51,
+          "accuracy": 62.745098039215684,
+          "groupAccuracy": 62.745098039215684
+        },
+        "cond.copd_exacerbation": {
+          "n": 9,
+          "accuracy": 0,
+          "groupAccuracy": 0
+        },
+        "cond.covid19": {
+          "n": 158,
+          "accuracy": 69.62025316455696,
+          "groupAccuracy": 77.21518987341773
+        },
+        "cond.cystitis": {
+          "n": 75,
+          "accuracy": 90.66666666666667,
+          "groupAccuracy": 90.66666666666667
+        },
+        "cond.diabetes2_new": {
+          "n": 76,
+          "accuracy": 18.42105263157895,
+          "groupAccuracy": 18.42105263157895
+        },
+        "cond.dka": {
+          "n": 14,
+          "accuracy": 0,
+          "groupAccuracy": 0
+        },
+        "cond.dyspepsia_functional": {
+          "n": 40,
+          "accuracy": 20,
+          "groupAccuracy": 55
+        },
+        "cond.epistaxis": {
+          "n": 25,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.gastritis_hp": {
+          "n": 34,
+          "accuracy": 11.764705882352942,
+          "groupAccuracy": 38.23529411764706
+        },
+        "cond.gastroenteritis": {
+          "n": 221,
+          "accuracy": 99.5475113122172,
+          "groupAccuracy": 99.5475113122172
+        },
+        "cond.gerd": {
+          "n": 65,
+          "accuracy": 40,
+          "groupAccuracy": 43.07692307692308
+        },
+        "cond.hepatic_encephalopathy": {
+          "n": 5,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.hypertension_new": {
+          "n": 145,
+          "accuracy": 77.24137931034483,
+          "groupAccuracy": 77.24137931034483
+        },
+        "cond.hypertensive_crisis": {
+          "n": 2,
+          "accuracy": 50,
+          "groupAccuracy": 50
+        },
+        "cond.hypocalcemia_acute": {
+          "n": 2,
+          "accuracy": 50,
+          "groupAccuracy": 50
+        },
+        "cond.hypoglycemia": {
+          "n": 15,
+          "accuracy": 80,
+          "groupAccuracy": 80
+        },
+        "cond.hypothyroidism": {
+          "n": 14,
+          "accuracy": 0,
+          "groupAccuracy": 0
+        },
+        "cond.ibs": {
+          "n": 38,
+          "accuracy": 63.1578947368421,
+          "groupAccuracy": 63.1578947368421
+        },
+        "cond.influenza": {
+          "n": 197,
+          "accuracy": 88.3248730964467,
+          "groupAccuracy": 88.3248730964467
+        },
+        "cond.low_back_pain": {
+          "n": 230,
+          "accuracy": 73.91304347826087,
+          "groupAccuracy": 73.91304347826087
+        },
+        "cond.migraine": {
+          "n": 57,
+          "accuracy": 36.8421052631579,
+          "groupAccuracy": 36.8421052631579
+        },
+        "cond.opioid_poisoning": {
+          "n": 3,
+          "accuracy": 33.333333333333336,
+          "groupAccuracy": 33.333333333333336
+        },
+        "cond.pe": {
+          "n": 3,
+          "accuracy": 66.66666666666667,
+          "groupAccuracy": 66.66666666666667
+        },
+        "cond.peptic_ulcer": {
+          "n": 20,
+          "accuracy": 25,
+          "groupAccuracy": 65
+        },
+        "cond.pericarditis": {
+          "n": 17,
+          "accuracy": 70.58823529411765,
+          "groupAccuracy": 70.58823529411765
+        },
+        "cond.pneumonia_cap": {
+          "n": 69,
+          "accuracy": 42.028985507246375,
+          "groupAccuracy": 42.028985507246375
+        },
+        "cond.pulmonary_tb": {
+          "n": 20,
+          "accuracy": 45,
+          "groupAccuracy": 45
+        },
+        "cond.pyelonephritis": {
+          "n": 32,
+          "accuracy": 96.875,
+          "groupAccuracy": 96.875
+        },
+        "cond.radiculopathy": {
+          "n": 11,
+          "accuracy": 0,
+          "groupAccuracy": 90.9090909090909
+        },
+        "cond.sepsis": {
+          "n": 21,
+          "accuracy": 23.80952380952381,
+          "groupAccuracy": 71.42857142857143
+        },
+        "cond.sinusitis_acute": {
+          "n": 146,
+          "accuracy": 81.5068493150685,
+          "groupAccuracy": 81.5068493150685
+        },
+        "cond.sinusitis_bacterial": {
+          "n": 33,
+          "accuracy": 42.42424242424242,
+          "groupAccuracy": 42.42424242424242
+        },
+        "cond.strep_pharyngitis": {
+          "n": 77,
+          "accuracy": 10.38961038961039,
+          "groupAccuracy": 10.38961038961039
+        },
+        "cond.svt": {
+          "n": 6,
+          "accuracy": 33.333333333333336,
+          "groupAccuracy": 33.333333333333336
+        },
+        "cond.tension_headache": {
+          "n": 51,
+          "accuracy": 0,
+          "groupAccuracy": 0
+        },
+        "cond.thyrotoxicosis": {
+          "n": 8,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.uc_attack": {
+          "n": 9,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.urticaria_acute": {
+          "n": 37,
+          "accuracy": 91.89189189189189,
+          "groupAccuracy": 91.89189189189189
+        },
+        "cond.vt": {
+          "n": 1,
+          "accuracy": 0,
+          "groupAccuracy": 0
+        }
+      },
+      "overall": {
+        "A": 64.83333333333333,
+        "B": 3.1,
+        "C": 29.666666666666668,
+        "D": 2.4
+      },
+      "treatment": {
+        "A": 75.03333333333333,
+        "B": 1.6,
+        "C": 9.333333333333334,
+        "D": 14.033333333333333
+      },
+      "outcomes": {
+        "recovered": 33.43333333333333,
+        "improved": 42.4,
+        "unchanged": 13.4,
+        "worse": 6.233333333333333,
+        "reaction": 0.26666666666666666,
+        "transferred": 4.266666666666667,
+        "admitted": 0,
+        "died": 0
+      },
+      "needlessAntibiotic": 1.1,
+      "topConfusions": [
+        [
+          "cond.arvi → cond.influenza",
+          109
+        ],
+        [
+          "cond.acute_bronchitis → cond.arvi",
+          60
+        ],
+        [
+          "cond.arvi → cond.covid19",
+          56
+        ],
+        [
+          "cond.acute_bronchitis → cond.influenza",
+          33
+        ],
+        [
+          "cond.strep_pharyngitis → cond.arvi",
+          30
+        ]
+      ]
+    },
+    {
+      "strategy": "shotgun",
+      "accuracy": 90.66666666666667,
+      "groupAccuracy": 93.2,
+      "balanced": 94.00611176136066,
+      "byDepartment": {
+        "dept.therapy": {
+          "patients": 3000,
+          "groupAccuracy": 93.2,
+          "balanced": 94.00611176136066
+        }
+      },
+      "money": 69843.45,
+      "minutes": 2753.577333333333,
+      "exams": 105.97833333333334,
+      "msPerPatient": 69.66051588466706,
+      "perCondition": {
+        "cond.acs": {
+          "n": 14,
+          "accuracy": 78.57142857142857,
+          "groupAccuracy": 78.57142857142857
+        },
+        "cond.acute_bronchitis": {
+          "n": 139,
+          "accuracy": 71.94244604316546,
+          "groupAccuracy": 91.36690647482014
+        },
+        "cond.adhf": {
+          "n": 26,
+          "accuracy": 96.15384615384616,
+          "groupAccuracy": 96.15384615384616
+        },
+        "cond.adrenal_crisis": {
+          "n": 4,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.af": {
+          "n": 28,
+          "accuracy": 96.42857142857143,
+          "groupAccuracy": 96.42857142857143
+        },
+        "cond.alcohol_withdrawal": {
+          "n": 5,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.alcoholic_hepatitis": {
+          "n": 1,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.allergic_rhinitis": {
+          "n": 150,
+          "accuracy": 96,
+          "groupAccuracy": 96
+        },
+        "cond.anaphylaxis": {
+          "n": 14,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.anemia_iron": {
+          "n": 13,
+          "accuracy": 92.3076923076923,
+          "groupAccuracy": 92.3076923076923
+        },
+        "cond.angina_stable": {
+          "n": 42,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.appendicitis": {
+          "n": 16,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.arvi": {
+          "n": 478,
+          "accuracy": 88.07531380753139,
+          "groupAccuracy": 92.25941422594143
+        },
+        "cond.asthma_exacerbation": {
+          "n": 7,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.av_block": {
+          "n": 1,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.bp_uncontrolled": {
+          "n": 21,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.cirrhosis_ascites": {
+          "n": 4,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.constipation": {
+          "n": 51,
+          "accuracy": 96.07843137254902,
+          "groupAccuracy": 96.07843137254902
+        },
+        "cond.copd_exacerbation": {
+          "n": 9,
+          "accuracy": 44.44444444444444,
+          "groupAccuracy": 44.44444444444444
+        },
+        "cond.covid19": {
+          "n": 158,
+          "accuracy": 87.9746835443038,
+          "groupAccuracy": 96.83544303797468
+        },
+        "cond.cystitis": {
+          "n": 75,
+          "accuracy": 98.66666666666667,
+          "groupAccuracy": 98.66666666666667
+        },
+        "cond.diabetes2_new": {
+          "n": 76,
+          "accuracy": 89.47368421052632,
+          "groupAccuracy": 89.47368421052632
+        },
+        "cond.dka": {
+          "n": 14,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.dyspepsia_functional": {
+          "n": 40,
+          "accuracy": 65,
+          "groupAccuracy": 77.5
+        },
+        "cond.epistaxis": {
+          "n": 25,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.gastritis_hp": {
+          "n": 34,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.gastroenteritis": {
+          "n": 221,
+          "accuracy": 98.19004524886878,
+          "groupAccuracy": 98.19004524886878
+        },
+        "cond.gerd": {
+          "n": 65,
+          "accuracy": 72.3076923076923,
+          "groupAccuracy": 78.46153846153847
+        },
+        "cond.hepatic_encephalopathy": {
+          "n": 5,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.hypertension_new": {
+          "n": 145,
+          "accuracy": 91.03448275862068,
+          "groupAccuracy": 91.03448275862068
+        },
+        "cond.hypertensive_crisis": {
+          "n": 2,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.hypocalcemia_acute": {
+          "n": 2,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.hypoglycemia": {
+          "n": 15,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.hypothyroidism": {
+          "n": 14,
+          "accuracy": 78.57142857142857,
+          "groupAccuracy": 78.57142857142857
+        },
+        "cond.ibs": {
+          "n": 38,
+          "accuracy": 97.36842105263158,
+          "groupAccuracy": 97.36842105263158
+        },
+        "cond.influenza": {
+          "n": 197,
+          "accuracy": 93.4010152284264,
+          "groupAccuracy": 93.4010152284264
+        },
+        "cond.low_back_pain": {
+          "n": 230,
+          "accuracy": 93.47826086956522,
+          "groupAccuracy": 95.21739130434783
+        },
+        "cond.migraine": {
+          "n": 57,
+          "accuracy": 96.49122807017544,
+          "groupAccuracy": 96.49122807017544
+        },
+        "cond.opioid_poisoning": {
+          "n": 3,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.pe": {
+          "n": 3,
+          "accuracy": 66.66666666666667,
+          "groupAccuracy": 66.66666666666667
+        },
+        "cond.peptic_ulcer": {
+          "n": 20,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.pericarditis": {
+          "n": 17,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.pneumonia_cap": {
+          "n": 69,
+          "accuracy": 84.05797101449275,
+          "groupAccuracy": 84.05797101449275
+        },
+        "cond.pulmonary_tb": {
+          "n": 20,
+          "accuracy": 90,
+          "groupAccuracy": 90
+        },
+        "cond.pyelonephritis": {
+          "n": 32,
+          "accuracy": 96.875,
+          "groupAccuracy": 96.875
+        },
+        "cond.radiculopathy": {
+          "n": 11,
+          "accuracy": 90.9090909090909,
+          "groupAccuracy": 100
+        },
+        "cond.sepsis": {
+          "n": 21,
+          "accuracy": 95.23809523809524,
+          "groupAccuracy": 100
+        },
+        "cond.sinusitis_acute": {
+          "n": 146,
+          "accuracy": 86.3013698630137,
+          "groupAccuracy": 86.3013698630137
+        },
+        "cond.sinusitis_bacterial": {
+          "n": 33,
+          "accuracy": 87.87878787878788,
+          "groupAccuracy": 87.87878787878788
+        },
+        "cond.strep_pharyngitis": {
+          "n": 77,
+          "accuracy": 92.20779220779221,
+          "groupAccuracy": 92.20779220779221
+        },
+        "cond.svt": {
+          "n": 6,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.tension_headache": {
+          "n": 51,
+          "accuracy": 88.23529411764706,
+          "groupAccuracy": 88.23529411764706
+        },
+        "cond.thyrotoxicosis": {
+          "n": 8,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.uc_attack": {
+          "n": 9,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        },
+        "cond.urticaria_acute": {
+          "n": 37,
+          "accuracy": 97.29729729729729,
+          "groupAccuracy": 97.29729729729729
+        },
+        "cond.vt": {
+          "n": 1,
+          "accuracy": 100,
+          "groupAccuracy": 100
+        }
+      },
+      "overall": {
+        "A": 80.13333333333334,
+        "B": 4.533333333333333,
+        "C": 14.633333333333333,
+        "D": 0.7
+      },
+      "treatment": {
+        "A": 93.6,
+        "B": 0.7666666666666667,
+        "C": 3.3,
+        "D": 2.3333333333333335
+      },
+      "outcomes": {
+        "recovered": 35.63333333333333,
+        "improved": 43.36666666666667,
+        "unchanged": 7.366666666666666,
+        "worse": 2.4,
+        "reaction": 0.06666666666666667,
+        "transferred": 7.2,
+        "admitted": 0,
+        "died": 3.966666666666667
+      },
+      "needlessAntibiotic": 0.5666666666666667,
+      "topConfusions": [
+        [
+          "cond.acute_bronchitis → cond.arvi",
+          25
+        ],
+        [
+          "cond.arvi → cond.influenza",
+          12
+        ],
+        [
+          "cond.covid19 → cond.arvi",
+          12
+        ],
+        [
+          "cond.arvi → cond.acute_bronchitis",
+          10
+        ],
+        [
+          "cond.arvi → cond.covid19",
+          10
+        ]
+      ]
+    }
+  ],
+  "hired": [
+    {
+      "skill": 1,
+      "patients": 1000,
+      "accuracy": 79.5,
+      "groupAccuracy": 84.5,
+      "balanced": 84.97289865077636,
+      "money": 295.25,
+      "minutes": 23.389,
+      "exams": 3.789,
+      "needlessAntibiotic": 0.9,
+      "reactions": 0.3
+    },
+    {
+      "skill": 2,
+      "patients": 1000,
+      "accuracy": 85.9,
+      "groupAccuracy": 89.3,
+      "balanced": 89.50608737208555,
+      "money": 420.65,
+      "minutes": 32.047,
+      "exams": 5.002,
+      "needlessAntibiotic": 0.4,
+      "reactions": 0.1
+    },
+    {
+      "skill": 3,
+      "patients": 1000,
+      "accuracy": 87.8,
+      "groupAccuracy": 90.6,
+      "balanced": 91.48221390408855,
+      "money": 576.3,
+      "minutes": 41.371,
+      "exams": 6.12,
+      "needlessAntibiotic": 0.3,
+      "reactions": 0
+    },
+    {
+      "skill": 4,
+      "patients": 1000,
+      "accuracy": 88.9,
+      "groupAccuracy": 92,
+      "balanced": 92.478215887297,
+      "money": 672.9,
+      "minutes": 48.638,
+      "exams": 6.701,
+      "needlessAntibiotic": 0.5,
+      "reactions": 0
+    },
+    {
+      "skill": 5,
+      "patients": 1000,
+      "accuracy": 90.5,
+      "groupAccuracy": 93.3,
+      "balanced": 94.57951997826468,
+      "money": 925.6,
+      "minutes": 64.5,
+      "exams": 8.165,
+      "needlessAntibiotic": 0.3,
+      "reactions": 0
+    }
+  ],
+  "profiles": [],
+  "specialists": [
+    {
+      "role": "role.endocrinologist",
+      "rational": {
+        "patients": 300,
+        "accuracy": 91.33333333333333,
+        "groupAccuracy": 91.33333333333333,
+        "balanced": 82.14058000822706,
+        "perCondition": {
+          "cond.adrenal_crisis": {
+            "n": 3,
+            "groupAccuracy": 100
+          },
+          "cond.diabetes2_new": {
+            "n": 143,
+            "groupAccuracy": 93.00699300699301
+          },
+          "cond.dka": {
+            "n": 51,
+            "groupAccuracy": 94.11764705882354
+          },
+          "cond.hypocalcemia_acute": {
+            "n": 3,
+            "groupAccuracy": 100
+          },
+          "cond.hypoglycemia": {
+            "n": 12,
+            "groupAccuracy": 100
+          },
+          "cond.hypothyroidism": {
+            "n": 40,
+            "groupAccuracy": 70
+          },
+          "cond.thyroid_storm": {
+            "n": 1,
+            "groupAccuracy": 0
+          },
+          "cond.thyrotoxicosis": {
+            "n": 47,
+            "groupAccuracy": 100
+          }
+        },
+        "topConfusions": [
+          [
+            "cond.diabetes2_new → cond.hypertension_new",
+            8
+          ],
+          [
+            "cond.hypothyroidism → cond.arvi",
+            3
+          ],
+          [
+            "cond.dka → cond.gastroenteritis",
+            2
+          ],
+          [
+            "cond.hypothyroidism → cond.allergic_rhinitis",
+            2
+          ],
+          [
+            "cond.hypothyroidism → cond.hypertension_new",
+            2
+          ]
+        ]
+      },
+      "skill3": {
+        "patients": 300,
+        "accuracy": 92.33333333333333,
+        "groupAccuracy": 92.33333333333333,
+        "balanced": 94.32148942005013,
+        "perCondition": {
+          "cond.adrenal_crisis": {
+            "n": 3,
+            "groupAccuracy": 100
+          },
+          "cond.diabetes2_new": {
+            "n": 143,
+            "groupAccuracy": 96.5034965034965
+          },
+          "cond.dka": {
+            "n": 51,
+            "groupAccuracy": 90.19607843137256
+          },
+          "cond.hypocalcemia_acute": {
+            "n": 3,
+            "groupAccuracy": 100
+          },
+          "cond.hypoglycemia": {
+            "n": 12,
+            "groupAccuracy": 100
+          },
+          "cond.hypothyroidism": {
+            "n": 40,
+            "groupAccuracy": 70
+          },
+          "cond.thyroid_storm": {
+            "n": 1,
+            "groupAccuracy": 100
+          },
+          "cond.thyrotoxicosis": {
+            "n": 47,
+            "groupAccuracy": 97.87234042553192
+          }
+        },
+        "topConfusions": [
+          [
+            "cond.hypothyroidism → cond.diabetes2_new",
+            6
+          ],
+          [
+            "cond.dka → cond.gastroenteritis",
+            4
+          ],
+          [
+            "cond.diabetes2_new → cond.hypertension_new",
+            3
+          ],
+          [
+            "cond.hypothyroidism → cond.acute_bronchitis",
+            2
+          ],
+          [
+            "cond.hypothyroidism → cond.tension_headache",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "role": "role.gastroenterologist",
+      "rational": {
+        "patients": 300,
+        "accuracy": 82.66666666666667,
+        "groupAccuracy": 87.33333333333333,
+        "balanced": 92.2068665923791,
+        "perCondition": {
+          "cond.alcoholic_hepatitis": {
+            "n": 3,
+            "groupAccuracy": 100
+          },
+          "cond.constipation": {
+            "n": 57,
+            "groupAccuracy": 98.24561403508773
+          },
+          "cond.dyspepsia_functional": {
+            "n": 43,
+            "groupAccuracy": 74.4186046511628
+          },
+          "cond.gastritis_hp": {
+            "n": 40,
+            "groupAccuracy": 95
+          },
+          "cond.gerd": {
+            "n": 64,
+            "groupAccuracy": 71.875
+          },
+          "cond.hepatic_encephalopathy": {
+            "n": 2,
+            "groupAccuracy": 100
+          },
+          "cond.ibs": {
+            "n": 62,
+            "groupAccuracy": 90.3225806451613
+          },
+          "cond.peptic_ulcer": {
+            "n": 20,
+            "groupAccuracy": 100
+          },
+          "cond.uc_attack": {
+            "n": 9,
+            "groupAccuracy": 100
+          }
+        },
+        "topConfusions": [
+          [
+            "cond.gerd → cond.acute_bronchitis",
+            9
+          ],
+          [
+            "cond.gerd → cond.dyspepsia_functional",
+            4
+          ],
+          [
+            "cond.dyspepsia_functional → cond.gerd",
+            3
+          ],
+          [
+            "cond.dyspepsia_functional → cond.gastritis_hp",
+            3
+          ],
+          [
+            "cond.ibs → cond.constipation",
+            2
+          ]
+        ]
+      },
+      "skill3": {
+        "patients": 300,
+        "accuracy": 87,
+        "groupAccuracy": 94.66666666666667,
+        "balanced": 96.80877227713361,
+        "perCondition": {
+          "cond.alcoholic_hepatitis": {
+            "n": 3,
+            "groupAccuracy": 100
+          },
+          "cond.constipation": {
+            "n": 57,
+            "groupAccuracy": 98.24561403508773
+          },
+          "cond.dyspepsia_functional": {
+            "n": 43,
+            "groupAccuracy": 93.02325581395348
+          },
+          "cond.gastritis_hp": {
+            "n": 40,
+            "groupAccuracy": 97.5
+          },
+          "cond.gerd": {
+            "n": 64,
+            "groupAccuracy": 92.1875
+          },
+          "cond.hepatic_encephalopathy": {
+            "n": 2,
+            "groupAccuracy": 100
+          },
+          "cond.ibs": {
+            "n": 62,
+            "groupAccuracy": 90.3225806451613
+          },
+          "cond.peptic_ulcer": {
+            "n": 20,
+            "groupAccuracy": 100
+          },
+          "cond.uc_attack": {
+            "n": 9,
+            "groupAccuracy": 100
+          }
+        },
+        "topConfusions": [
+          [
+            "cond.dyspepsia_functional → cond.gerd",
+            6
+          ],
+          [
+            "cond.dyspepsia_functional → cond.gastritis_hp",
+            6
+          ],
+          [
+            "cond.gerd → cond.dyspepsia_functional",
+            5
+          ],
+          [
+            "cond.ibs → cond.gastroenteritis",
+            3
+          ],
+          [
+            "cond.ibs → cond.constipation",
+            2
+          ]
+        ]
+      }
+    }
+  ],
+  "focus": [],
+  "focus4": [],
+  "thresholds": {
+    "rationalAccuracy": {
+      "value": 93.56666666666666,
+      "need": "≥ 90",
+      "ok": true
+    },
+    "rationalBalanced": {
+      "value": 94.86621336070445,
+      "need": "≥ 85",
+      "ok": true
+    },
+    "lazyGap": {
+      "value": 34.09068858387834,
+      "need": "≥ 25 п. п. ниже разумного",
+      "ok": true
+    },
+    "shotgunCostRatio": {
+      "value": 70.37241599355153,
+      "need": "≥ 3",
+      "ok": true
+    },
+    "rationalReactions": {
+      "value": 0.06666666666666667,
+      "need": "≤ 1 %",
+      "ok": true
+    },
+    "rationalNeedlessAntibiotic": {
+      "value": 0.3,
+      "need": "≤ 3 %",
+      "ok": true
+    },
+    "hiredSkill5": {
+      "value": 93.3,
+      "need": "≥ 88",
+      "ok": true
+    },
+    "hiredGrows": {
+      "value": 8.799999999999997,
+      "need": "растёт с каждым навыком",
+      "ok": true
+    },
+    "hiredSkill1": {
+      "value": 84.5,
+      "need": "выше ленивого (69.6) и ниже навыка 3 (90.6)",
+      "ok": true
+    },
+    "hiredBalancedGap": {
+      "value": 9.606621327488327,
+      "need": "≥ 8 п. п. между навыком 1 и 5",
+      "ok": true
+    }
+  },
+  "passed": true
+}

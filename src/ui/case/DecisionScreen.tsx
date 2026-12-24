@@ -2,16 +2,16 @@
 // потом лечение и место. На одной вкладке с осмотром это было тесно (отзыв на 0.0.5).
 // Выбор — черновик приёма: можно вернуться, дообследовать и продолжить. Лечение — листом назначений (вопросы 34 и 45,
 // 0.6.0): сверху — выбор при поставленном диагнозе, остальное — группами, свёрнуто, с поиском по названию; галочки, как в
-// бланке направления; место лечения — внизу листа.
+// бланке направления; место лечения — внизу листа и в закреплённой сводке.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Text, TextInput } from '../text';
 import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import { conditionTerm, type TermInfo, treatmentTerm, type VisitView } from '@/state/caseView';
 import { matchesQuery } from '@/state/encyclopedia';
-import { Button, Card, Chip, Chips, H, P, Screen } from '@/ui/components';
+import { Button, Card, Chip, Chips, H, P, Screen, Sheet } from '@/ui/components';
 import { Icon } from '@/ui/Icon';
 import { SYSTEM_ICONS } from '@/ui/iconShapes';
 import { treatmentIcon } from '@/ui/itemIcons';
@@ -32,6 +32,7 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
   const isOpen = (key: string) => opened.includes(key) !== (key === 'suggested');
   const toggle = (key: string) => setOpened(opened.includes(key) ? opened.filter(k => k !== key) : [...opened, key]);
   const [query, setQuery] = useState('');
+  const [where, showWhere] = useState(false);
   const t = T.spikes.patient;
   const d = T.spikes.decision;
 
@@ -67,9 +68,27 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
       icon={{ icon: treatmentIcon(x.id), state: v.draft.treatments.includes(x.id) ? 'chosen' : 'off' }} />
   );
 
+  const setting = v.settings.find(o => o.key === v.draft.setting)?.title ?? t.setting[v.draft.setting];
+  const places = (quick: boolean) => v.settings.map(o => (
+    <CheckRow key={o.key} radio testID={`${quick ? 'quick-setting' : 'setting'}-${o.key}`} title={o.title} hint={o.hint}
+      on={v.draft.setting === o.key} disabled={o.disabled} onPress={() => {
+        actions.chooseSetting(o.key);
+        if (quick) showWhere(false);
+      }} />
+  ));
   const footer = step === 'diagnosis'
     ? <Button testID="decision-to-plan" title={d.toPlan} hint={v.draft.diagnosis ? undefined : d.needDiagnosis} disabled={!v.draft.diagnosis} onPress={() => setStep('plan')} />
-    : <Button testID="visit-finish" title={t.finish} hint={d.summary(v.draft.treatments.length, v.settings.find(o => o.key === v.draft.setting)?.title ?? t.setting[v.draft.setting])} onPress={done} />;
+    : (
+      <>
+        <Pressable testID="edit-setting" accessibilityRole="button" aria-expanded={where}
+          accessibilityLabel={T.review.selected(setting)} accessibilityHint={T.review.edit}
+          onPress={() => showWhere(true)} style={({ pressed }) => [styles.where, pressed && styles.wherePressed]}>
+          <Text style={styles.place}>{setting}</Text>
+          <Text style={styles.edit}>{T.review.edit}</Text>
+        </Pressable>
+        <Button testID="visit-finish" title={t.finish} hint={T.review.prescription(v.draft.treatments.length)} onPress={done} />
+      </>
+    );
 
   return (
     <Screen resetKey={step} footer={footer}>
@@ -158,20 +177,30 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
           {/* место лечения — внизу листа, одно из нескольких; столбиком: в ряд «В стационар» рвётся посреди слова */}
           <View style={styles.sheet}>
             <Text style={styles.label}>{t.settingLabel}</Text>
-            {v.settings.map(o => (
-              <CheckRow key={o.key} radio testID={`setting-${o.key}`} title={o.title} hint={o.hint} on={v.draft.setting === o.key} disabled={o.disabled}
-                onPress={() => actions.chooseSetting(o.key)} />
-            ))}
+            {places(false)}
           </View>
         </>
       )}
 
+      {where && (
+        <Sheet testID="where-sheet" visible onClose={() => showWhere(false)} closeTitle={T.review.return}>
+          <H>{T.review.plan}</H>
+          <P muted>{T.review.planAdvice}</P>
+          {places(true)}
+        </Sheet>
+      )}
       <TermSheet term={term} onClose={() => setTerm(null)} label={t.whatIsIt} closeTitle={t.gotIt} />
     </Screen>
   );
 }
 
 const useStyles = makeStyles(t => ({
+  where: { minHeight: touch, paddingVertical: space.xs, paddingHorizontal: space.m, gap: space.s,
+    flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: t.shape.radius,
+    backgroundColor: t.colors.accentSoft, borderColor: t.colors.edge },
+  wherePressed: { opacity: 0.7 },
+  place: { flex: 1, color: t.colors.ink, fontSize: 15, fontWeight: '700' },
+  edit: { color: t.colors.accent, fontSize: 15, fontWeight: '700' },
   label: { fontSize: 13, fontWeight: '700', letterSpacing: 1.2, color: t.colors.muted, textTransform: 'uppercase', marginTop: space.s },
   sheet: { gap: space.s },
   // подзаголовок группы внутри «Выбор при этом диагнозе» (часть 101)
