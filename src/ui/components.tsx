@@ -3,7 +3,7 @@
 // рамкой внутри, листы — бумага, вкладки действий — закладки картотеки; в «Мониторе» — панели
 // и зелёная кнопка.
 import { type ReactNode, type Ref, useImperativeHandle, useRef, useState } from 'react';
-import { type LayoutChangeEvent, Modal, Pressable, type PressableProps, ScrollView, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { type LayoutChangeEvent, Modal, Pressable, type PressableProps, ScrollView, type ScrollViewProps, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Icon } from './Icon';
 import { AWARD_ICON } from './iconShapes';
 import type { ItemIcon } from './itemIcons';
@@ -33,10 +33,11 @@ function centerIn(view: ScrollView | null, box: number, y: number, height: numbe
  * пальцем, а не в конце длинного листа. `header` — закреплён сверху (карта смены). `bare` —
  * экран без шапки (меню с обложкой): отступ от строки состояния — свой, черты под шапкой нет.
  */
-export function Screen({ children, scroll = true, resetKey, footer, header, bare, grow, scrollRef, onDrag }: {
+export function Screen({ children, scroll = true, resetKey, footer, header, bare, grow, scrollRef, onDrag, keyboardShouldPersistTaps }: {
   children: ReactNode; scroll?: boolean; resetKey?: string | number; footer?: ReactNode; header?: ReactNode; bare?: boolean;
   /** лист растягивается на весь экран: пустое место (flexGrow) отодвигает то, что ниже, к нижнему краю — меню (0.6.5) */
   grow?: boolean;
+  keyboardShouldPersistTaps?: ScrollViewProps['keyboardShouldPersistTaps'];
   scrollRef?: Ref<ScreenScroll>; onDrag?: () => void;
 }) {
   const styles = useStyles();
@@ -49,7 +50,8 @@ export function Screen({ children, scroll = true, resetKey, footer, header, bare
       {bare ? null : <Rule />}
       {header ? <View style={styles.header}>{header}</View> : null}
       {scroll ? (
-        <ScrollView ref={view} key={resetKey} onLayout={e => { box.current = e.nativeEvent.layout.height; }} onScrollBeginDrag={onDrag}
+        <ScrollView ref={view} key={resetKey} keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+          onLayout={e => { box.current = e.nativeEvent.layout.height; }} onScrollBeginDrag={onDrag}
           contentContainerStyle={grow ? [styles.content, styles.grow] : styles.content}>
           {children}
         </ScrollView>

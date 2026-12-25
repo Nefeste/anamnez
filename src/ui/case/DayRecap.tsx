@@ -76,7 +76,7 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
       {previous && previousGoal && result && (
         <View style={styles.report}>
           <P testID="goal-previous">{pastTarget(previousGoal, previous)}</P>
-          <Text style={styles.goal} testID="goal-result">{t.result[result]}</Text>
+          <Text style={[styles.goal, result === 'met' ? styles.achieved : styles.unmet]} testID="goal-result">{t.result[result]}</Text>
           {(previousGoal === 'support' || previousGoal === 'grade') && <P muted testID="goal-grade">{t.markRule(T.spikes.patient.supportRule[current.support])}</P>}
         </View>
       )}
@@ -117,6 +117,8 @@ const useStyles = makeStyles(t => ({
   new: { borderLeftWidth: 4, borderLeftColor: t.colors.accent, backgroundColor: t.colors.accentSoft },
   report: { gap: space.xs, paddingBottom: space.m, borderBottomWidth: 1, borderBottomColor: t.colors.edge },
   goal: { fontSize: 16, fontWeight: '700', color: t.colors.accent },
+  achieved: { color: t.colors.green },
+  unmet: { color: t.colors.yellowText },
   top: { fontSize: 16, fontWeight: '700', color: t.colors.ink },
   details: { fontSize: 15, color: t.colors.ink },
 }));

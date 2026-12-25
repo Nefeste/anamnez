@@ -5,7 +5,7 @@
 // бланке направления; место лечения — внизу листа и в закреплённой сводке.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 import { Text, TextInput } from '../text';
 import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
@@ -32,6 +32,7 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
   const [opened, setOpened] = useState<string[]>([]);
   const isOpen = (key: string) => opened.includes(key) !== (key === 'suggested');
   const toggle = (key: string) => setOpened(opened.includes(key) ? opened.filter(k => k !== key) : [...opened, key]);
+  const [diagnosisQuery, setDiagnosisQuery] = useState('');
   const [query, setQuery] = useState('');
   const [where, showWhere] = useState(false);
   const t = T.spikes.patient;
@@ -54,7 +55,11 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
     router.replace(actions.routes.outcome);
   };
 
-  const choices = diagnosisChoices(v);
+  const choices = diagnosisChoices(v, diagnosisQuery);
+  const chooseDiagnosis = (id: string) => {
+    Keyboard.dismiss();
+    actions.chooseDiagnosis(id);
+  };
   const top = new Set(v.suggested.map(x => x.id));
   // «Выбор при этом диагнозе» — теми же группами и в том же порядке, что весь лист (часть 101, ответ владельца на вопрос 68):
   // порядок от диагноза не зависит и не подсказывает, а длинный лист читается быстрее
@@ -93,7 +98,7 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
     );
 
   return (
-    <Screen resetKey={step} footer={footer}>
+    <Screen resetKey={step} footer={footer} keyboardShouldPersistTaps={step === 'diagnosis' ? 'handled' : undefined}>
       <Card>
         <Text style={styles.label}>{step === 'diagnosis' ? d.stepDiagnosis : d.stepPlan}</Text>
         <H>{v.title}</H>
@@ -107,6 +112,19 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
 
       {step === 'diagnosis' ? (
         <>
+          <View style={styles.find}>
+            <TextInput testID="dx-search" value={diagnosisQuery} onChangeText={setDiagnosisQuery}
+              placeholder={d.findDiagnosis} accessibilityLabel={d.findDiagnosis} autoCorrect={false} returnKeyType="search"
+              style={[styles.search, styles.field]} />
+            {!!diagnosisQuery && (
+              <Pressable testID="dx-clear" accessibilityRole="button" accessibilityLabel={T.choices.clear}
+                onPress={() => setDiagnosisQuery('')} style={({ pressed }) => [styles.clear, pressed && styles.wherePressed]}>
+                <Text style={styles.cross}>×</Text>
+              </Pressable>
+            )}
+          </View>
+          {diagnosisQuery.trim() && !choices.row.length && !choices.hints.length && !choices.groups.length
+            ? <P testID="dx-empty" muted>{d.noMatch}</P> : null}
           {/* дифференциальный ряд игрока (spec 2026-10-differential) — первым: из него и выбирают */}
           {choices.row.length > 0 && (
             <Card testID="decision-row">
@@ -116,7 +134,7 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
                 <CheckRow key={h.id} radio testID={`row-${h.id}`} on={v.draft.diagnosis === h.id}
                   titleTestID={`dx-${h.id}`} onInfo={() => setTerm(conditionTerm(h.id))} infoLabel={t.whatIsIt}
                   title={h.name} hint={h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word}
-                  onPress={() => actions.chooseDiagnosis(h.id)} />
+                  onPress={() => chooseDiagnosis(h.id)} />
               ))}
             </Card>
           )}
@@ -127,7 +145,7 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
               {choices.hints.map(h => (
                 <CheckRow key={h.id} radio testID={`hint-${h.id}`} on={v.draft.diagnosis === h.id}
                   titleTestID={`dx-${h.id}`} onInfo={() => setTerm(conditionTerm(h.id))} infoLabel={t.whatIsIt}
-                  title={h.name} hint={h.word ?? t.outOf10(h.outOf10)} onPress={() => actions.chooseDiagnosis(h.id)} />
+                  title={h.name} hint={h.word ?? t.outOf10(h.outOf10)} onPress={() => chooseDiagnosis(h.id)} />
               ))}
             </Card>
           )}
@@ -140,7 +158,7 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
               </View>
               {g.items.map(c => (
                 <CheckRow key={c.id} radio testID={`dx-${c.id}`} on={v.draft.diagnosis === c.id} title={c.name}
-                  onPress={() => actions.chooseDiagnosis(c.id)} onInfo={() => setTerm(conditionTerm(c.id))} infoLabel={t.whatIsIt} />
+                  onPress={() => chooseDiagnosis(c.id)} onInfo={() => setTerm(conditionTerm(c.id))} infoLabel={t.whatIsIt} />
               ))}
             </Card>
           ))}
@@ -210,6 +228,11 @@ const useStyles = makeStyles(t => ({
   group: { fontSize: 13, fontWeight: '700', color: t.colors.muted, marginTop: space.xs },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.s },
   groupLabel: { flex: 1, marginTop: 0 },
+  find: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+  field: { flex: 1, minWidth: 0 },
+  clear: { width: touch, minHeight: touch, justifyContent: 'center', alignItems: 'center',
+    borderRadius: t.shape.radius, backgroundColor: t.colors.accentSoft },
+  cross: { color: t.colors.accent, fontSize: 24 },
   search: {
     minHeight: touch,
     backgroundColor: t.colors.card,

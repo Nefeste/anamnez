@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { markEdge, seeTape } from './result-controls.mjs';
 import { twoVisits } from './two-visits.mjs';
+import { earnedGoal, foldNew } from './earned-goal.mjs';
 import { holdReply, longTalk, movedForm } from './patient-place.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -1593,6 +1594,8 @@ try {
   else if (process.argv.includes('--film-entry')) await exposure();
   else if (process.argv.includes('--follow')) await followReport();
   else if (process.argv.includes('--tape')) await seeTape({ p, id, show, tap, words, wait, shot, date, log, promptInView });
+  else if (process.argv.includes('--fold')) await foldNew({ p, id, show, seen, tap, words, wait, shot, date, log, promptInView });
+  else if (process.argv.includes('--earned')) await earnedGoal({ p, id, show, seen, tap, words, wait, shot, order, date, log, promptInView });
   else if (process.argv.includes('--moved')) await movedForm({ p, id, tap, words, wait, shot, date, log, promptInView, large });
   else if (delayedReply || process.argv.includes('--long')) {
     await longTalk({ p, id, tap, words, wait, shot, date, log, promptInView, large, delayedReply });

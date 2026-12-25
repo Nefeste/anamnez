@@ -25,6 +25,17 @@ export function availableAims(old: AttemptSummary): AimTab[] {
   return aims;
 }
 
+// На повторе игрок знает ответ. Экономия за счёт догадки не должна
+// приносить зачёт цели. При исходной D нужен хотя бы один балл за доводы.
+function requiredSupport(old: AttemptSummary) {
+  return old.support === 'A' ? next.B : old.support === 'B' ? next.C : next.D;
+}
+
+function withSupport(text: string, old: AttemptSummary) {
+  const { grade, minimum } = requiredSupport(old);
+  return T.daily.withSupport(text, grade, minimum);
+}
+
 export function checkAim(goal: Aim, old: AttemptSummary, current: AttemptSummary) {
   if (current.verdict !== 'correct') return 'diagnosis';
   if (current.treatment > old.treatment || current.safety > old.safety || current.safety === 'D') return 'quality';
@@ -32,7 +43,9 @@ export function checkAim(goal: Aim, old: AttemptSummary, current: AttemptSummary
   if (goal === 'grade') return nextGrade(old) && current.support < old.support ? 'met' : 'missed';
   const improved = goal === 'support' ? current.confidence > old.confidence
     : goal === 'money' ? current.money < old.money : current.minutes < old.minutes;
-  return improved ? 'met' : 'missed';
+  if (!improved) return 'missed';
+  if ((goal === 'time' || goal === 'money') && current.support > requiredSupport(old).grade) return 'evidence';
+  return 'met';
 }
 
 export function targetOf(aim: Aim, entry: AttemptSummary, progress?: Pick<VisitView, 'minutesSpent' | 'money'>) {
@@ -42,7 +55,10 @@ export function targetOf(aim: Aim, entry: AttemptSummary, progress?: Pick<VisitV
   }
   if (progress && aim === 'time' && progress.minutesSpent >= entry.minutes) return T.daily.timeSpent(progress.minutesSpent);
   if (progress && aim === 'money' && progress.money >= entry.money) return T.daily.moneySpent(progress.money);
-  return T.daily.target[aim](aim === 'money' ? entry.money : aim === 'time' ? entry.minutes : entry.confidence);
+  const t = T.daily.target;
+  if (aim === 'money') return withSupport(t.money(entry.money), entry);
+  if (aim === 'time') return withSupport(t.time(entry.minutes), entry);
+  return aim === 'support' ? t.support(entry.confidence) : t.diagnosis();
 }
 
 /** Завершённая попытка сравнивается с выбранным тогда ориентиром. */
@@ -52,8 +68,8 @@ export function pastTarget(aim: Aim, entry: AttemptSummary) {
     const step = nextGrade(entry);
     return step ? T.daily.gradePast(step.grade, step.minimum) : t.support(entry.confidence);
   }
-  if (aim === 'money') return t.money(T.common.rub(entry.money));
-  if (aim === 'time') return t.time(entry.minutes);
+  if (aim === 'money') return withSupport(t.money(T.common.rub(entry.money)), entry);
+  if (aim === 'time') return withSupport(t.time(entry.minutes), entry);
   if (aim === 'support') return t.support(entry.confidence);
   return t.diagnosis();
 }

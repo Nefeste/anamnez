@@ -32,6 +32,7 @@ import { OrderPreview } from './OrderPreview';
 import { longestOf, partsOf, Referral } from './Referral';
 import { ReadyResult, ResultPicture } from './ResultPicture';
 import { readyLinks } from './ready';
+import type { SectionChoice } from './sections';
 import { examSound } from './sounds';
 import { useQuestionTap } from './useQuestionTap';
 import { Questions, ReadReply, Talk } from './Talk';
@@ -112,6 +113,9 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   // что раскрыл игрок — у этого пациента; новый пациент начинается свёрнутым
   const [opened, setOpened] = useState<{ patient: number; keys: string[] }>({ patient: key, keys: [] });
   const [selected, setSelected] = useState<{ patient: number; exam: string; ids: string[]; focus?: string }>();
+  // Вкладку можно сменить, не потеряв ручное сворачивание свежего результата.
+  const [folds, setFolds] = useState<{ patient: number; sections: Partial<Record<string, SectionChoice>> }>();
+  const sections = folds?.patient === key ? folds.sections : {};
   const openKeys = opened.patient === key ? opened.keys : [];
   const isOpen = (k: string) => openKeys.includes(k);
   const toggle = (k: string) => setOpened({ patient: key, keys: isOpen(k) ? openKeys.filter(x => x !== k) : [...openKeys, k] });
@@ -496,6 +500,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               {/* «Земский врач» (часть 91): анализов и снимков нет */}
               {v.challenges?.includes('rural') ? <P muted testID="challenge-order-note">{T.challenges.orderNote}</P> : null}
               <Referral v={v} ids={groups.order} focus={focus} marked={marked} onMark={mark} isOpen={isOpen} toggle={toggle} explain={explain}
+                sections={sections} onSection={(name, choice) => setFolds({ patient: key, sections: { ...sections, [name]: choice } })}
                 onRow={(id, e) => {
                   placeRow(`done:${id}`, 'list', e.nativeEvent.layout);
                   if (id === freshRow) placeRow(FIRST_FRESH, 'list', e.nativeEvent.layout, freshKey);

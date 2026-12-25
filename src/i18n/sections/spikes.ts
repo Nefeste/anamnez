@@ -523,6 +523,8 @@ export const spikes = {
     likely: 'Похоже на',
     toPlan: 'Далее: лечение',
     needDiagnosis: 'Выберите диагноз',
+    findDiagnosis: 'Найти диагноз',
+    noMatch: 'Ничего не нашлось. Измените запрос или очистите поиск.',
     diagnosis: (name: string) => `Диагноз: ${name}`,
     change: 'Изменить диагноз',
     backToVisit: 'Вернуться к приёму',

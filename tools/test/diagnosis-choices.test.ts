@@ -26,3 +26,29 @@ test('врач добавил две версии из подсказок. В р
   expect(current.diagnoses.map(g => g.items)).toEqual(before);
   expect(current.minutesSpent).toBe(start.minutesSpent);
 });
+
+test('поиск диагноза ограничен вариантами врача, не подменяет выбор и не дублирует его в подсказках', () => {
+  const visit = createVisit(3705885060, { season: 'winter', draw: 'exam' });
+  visit.act('exam.glucose_lab');
+  visit.waitForResults();
+  const view = visit.view();
+  const ids = (choices: ReturnType<typeof diagnosisChoices>) =>
+    [...choices.row, ...choices.hints, ...choices.groups.flatMap(g => g.items)].map(item => item.id);
+  const diagnosis = 'cond.diabetes2_new';
+  const words = '  2   ДИАБет  Сах  ';
+  expect(ids(diagnosisChoices(view, words))).toEqual([diagnosis]);
+  expect(diagnosisChoices(view, '   ')).toEqual(diagnosisChoices(view));
+  expect(diagnosisChoices(view, 'абракадабра')).toEqual({ row: [], hints: [], groups: [] });
+  expect(ids(diagnosisChoices({ ...view, differential: [], hints: [], diagnoses: [] }, words))).toEqual([]);
+  visit.toggleHypothesis(diagnosis);
+  const withRow = visit.view();
+  const found = diagnosisChoices(withRow, words);
+  expect(found.row.map(item => item.id)).toEqual([diagnosis]);
+  expect(ids(found)).toEqual([diagnosis]);
+  expect(withRow.draft.diagnosis).toBeUndefined();
+  expect(withRow.minutesSpent).toBe(view.minutesSpent);
+  visit.chooseDiagnosis(diagnosis);
+  expect(ids(diagnosisChoices(visit.view(), 'не совпадает'))).toEqual([]);
+  expect(visit.view().draft.diagnosis).toBe(diagnosis);
+  expect(visit.view().money).toBe(view.money);
+});

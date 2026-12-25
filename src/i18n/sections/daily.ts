@@ -36,6 +36,7 @@ export const daily = {
   credit: (grade: string) => `В зачёт дня идёт ${grade}.`,
   goalJump: 'Как пройти иначе ↓',
   compareJump: 'Сравнить попытки ↓',
+  missedJump: 'Для цели не хватило доводов ↓',
   compare: 'Две попытки',
   previous: 'Прошлая',
   now: 'Сейчас',
@@ -76,11 +77,13 @@ export const daily = {
   },
   timeSpent: (n: number) => `Прошло ${n}\u00a0мин. Продолжайте без спешки.`,
   moneySpent: (n: number) => `Потрачено ${n}\u00a0₽. Главное — помочь пациенту.`,
+  withSupport: (goal: string, mark: string, minimum: number) => `${goal} Доводы не ниже ${mark} (от ${minimum}\u00a0%).`,
   goalRule: 'Нужен верный диагноз. Сохраните качество лечения и безопасность.',
   result: {
     met: 'Цель достигнута',
     missed: 'Цель не достигнута',
     quality: 'Цель не засчитана. Проверьте лечение и безопасность.',
+    evidence: 'Цель не засчитана. Не хватило доводов.',
     diagnosis: 'Для зачёта цели нужен верный диагноз.',
   },
   qualityChange: (tx: string, nextTx: string, safety: string, nextSafety: string) =>
