@@ -1,5 +1,5 @@
-// Проверка исходных отзывов и вложений 1.1.16 из чистого checkout.
-// node tools/e2e/verify-evidence.mjs --check [--build]
+// Сверка исходных отзывов. По умолчанию проверяется серия до PR #247.
+// node tools/e2e/verify-evidence.mjs [--dec25] --check [--build]
 // Для нового отчёта вывести результат без --check в отдельный файл, сверить и перенести в evidence.json.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -9,13 +9,19 @@ import { fileURLToPath } from 'node:url';
 
 const game = fileURLToPath(new URL('../../', import.meta.url));
 const docs = join(game, 'docs/reports/critic');
-const sessions = readdirSync(docs).filter(k => /^sound-c[1-9]\d*$/.test(k))
-  .sort((a, b) => parseInt(a.slice(7), 10) - parseInt(b.slice(7), 10));
+const resumedCycle = process.argv.includes('--dec25');
+const prefix = resumedCycle ? 'dec25-c' : 'sound-c';
+const seriesRoot = resumedCycle ? join(docs, 'dec25') : join(game, 'docs/reports/1.1.16');
+const sessions = readdirSync(docs).filter(k => k.startsWith(prefix) && /^[1-9]\d*$/.test(k.slice(prefix.length)))
+  .sort((a, b) => Number(a.slice(prefix.length)) - Number(b.slice(prefix.length)));
 assert(sessions.length > 0);
 const hash = data => createHash('sha256').update(data).digest('hex');
-const builds = new Set();
+// Старые баллы не переносим и одну сборку не оцениваем повторно.
+const past = resumedCycle ? JSON.parse(readFileSync(join(game, 'docs/reports/1.1.16/evidence.json'), 'utf8')) : [];
+const builds = new Set(past.map(row => row.js));
+const priorPackage = JSON.parse(readFileSync(join(game, 'docs/reports/1.1.16/build.json'), 'utf8'));
 const results = sessions.map((name, index) => {
-  assert.equal(name, 'sound-c' + (index + 1));
+  assert.equal(name, prefix + (index + 1));
   const folder = join(docs, name);
   const photos = join(game, 'docs/specs/img', name);
   const data = JSON.parse(readFileSync(join(folder, 'evidence.json'), 'utf8'));
@@ -23,9 +29,16 @@ const results = sessions.map((name, index) => {
   assert.match(data.js, /^[a-f0-9]{64}$/);
   builds.add(data.js);
   assert.match(data.date, /^\d{4}-\d{2}-\d{2}$/);
-  assert.equal(data.series, 4 + Math.floor((index + 2) / 3));
-  assert.equal(data.stage, 1 + (index + 2) % 3);
-  const report = data.date + '-1.1.16-s' + data.series + '-r' + data.stage + '.md';
+  const position = past.length + index + 2;
+  assert.equal(data.series, 4 + Math.floor(position / 3));
+  assert.equal(data.stage, 1 + position % 3);
+  if (resumedCycle && !index) {
+    assert.equal(data.js, priorPackage.web);
+    assert.equal(data.version, priorPackage.version);
+  }
+  const version = resumedCycle ? data.version : '1.1.16';
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  const report = data.date + '-' + version + '-s' + data.series + '-r' + data.stage + '.md';
   const text = readFileSync(join(docs, report), 'utf8').replaceAll('\r\n', '\n');
   const header = '</details>\n\n---\n\n';
   const begin = text.indexOf(header);
@@ -85,9 +98,18 @@ if (process.argv.includes('--build')) {
   const output = join(game, 'dist-web/_expo/static/js/web');
   const files = readdirSync(output).filter(s => /^index-.*\.js$/.test(s));
   assert.equal(files.length, 1);
-  // После последнего отзыва исправлены замечания. Баллы остаются у той сборки,
-  // в которую сыграл критик. У промежуточной версии отдельный отпечаток.
-  const build = JSON.parse(readFileSync(join(game, 'docs/reports/1.1.16/build.json'), 'utf8'));
+  // У промежуточной версии после #247 отпечаток отличался от последнего
+  // оценённого пакета. В продолжении цикла проверяем совпадение.
+  const build = JSON.parse(readFileSync(join(seriesRoot, 'build.json'), 'utf8'));
+  if (resumedCycle) {
+    const app = JSON.parse(readFileSync(join(game, 'app.json'), 'utf8')).expo;
+    assert.equal(build.version, app.version);
+    assert.equal(build.versionCode, app.android.versionCode);
+    assert(results.at(-1).report.includes('-' + build.version + '-s'));
+    assert.equal(build.web, build.lastAssessed);
+    assert.equal(build.base, priorPackage.base);
+    assert.deepEqual(build.films, priorPackage.films);
+  }
   assert.equal(build.lastAssessed, results.at(-1).js);
   assert.equal(hash(readFileSync(join(output, files[0]))), build.web);
   for (const [name, sha] of Object.entries(build.films)) {
@@ -106,7 +128,7 @@ if (process.argv.includes('--build')) {
   }
 }
 if (process.argv.includes('--check')) {
-  const ref = join(game, 'docs/reports/1.1.16/evidence.json');
+  const ref = join(seriesRoot, 'evidence.json');
   assert.deepEqual(results, JSON.parse(readFileSync(ref, 'utf8')), 'отличие от записанного результата');
 }
 console.log(JSON.stringify(results, null, 2));

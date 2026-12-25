@@ -100,7 +100,7 @@ export function Pane({ children, startAt, onScrollY, scrollRef, onDrag, testID }
         const { layoutMeasurement, contentSize, contentOffset } = e.nativeEvent;
         setOffset(contentOffset.y);
         onScrollY?.(contentOffset.y, atEndOfPane(contentOffset.y, layoutMeasurement.height, contentSize.height));
-      }} scrollEventThrottle={32} onScrollBeginDrag={onDrag}>
+      }} scrollEventThrottle={32} onScrollBeginDrag={onDrag} onTouchStart={onDrag}>
       {children}
     </ScrollView>
   );

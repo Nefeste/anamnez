@@ -3,7 +3,7 @@
 Не длиннее 30 строк; правится в том же PR, что меняет версию, этап или вопросы владельцу
 ([устав, `docs/04-process.md`](https://github.com/Nefeste/gornitsa/blob/main/docs/04-process.md)).
 
-**Версия:** 1.1.16, музыка кабинета и новый подход к повтору — `versionCode` 157, база 88, [`README.md`](README.md). Выпущена
+**Версия:** 1.1.17, приём без потери места — `versionCode` 158, база 88, [`README.md`](README.md). Выпущена
 [1.0.0](https://github.com/Nefeste/anamnez/releases/tag/v1.0.0) (31.10.2026); у v0.6.4, v0.6.6 и v0.6.15 APK нет — упал сценарий.
 
 **Этап:** 7 — выход в магазины ([дорожная карта](docs/07-roadmap.md)): 0.5.x — музыка, «Практикант», ложные находки,
@@ -16,7 +16,7 @@ RuStore и support@gornitsa.games; сверка базы консультант�
 [#101](https://github.com/Nefeste/anamnez/issues/101)) для 1.0 снята — записи остаются `review: draft`, ADR
 [0020](docs/adr/0020-release-with-draft-base.md).
 
-**1.1.16 для проверки владельцем.** [Одиннадцать проходов](docs/reports/critic/sound.md), 8 из 10 критериев от 8. После исправлений оценок не было. [Ограничения](docs/reports/1.1.16/README.md).
+**Проверка после №247.** [Проходы и ограничения](docs/reports/critic/dec25.md) · [Задержки команд на смене](https://github.com/Nefeste/anamnez/issues/248).
 [Ближайшие обновления](docs/07-roadmap.md#ближайшие-обновления) — части 111–118: показатели в шапке, разбор по шагам,
 подборки, новые болезни. [Решения по вопросам 79–83](docs/journal/2026-12.md) получены 22 ноября.
 

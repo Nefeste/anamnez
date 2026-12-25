@@ -43,6 +43,7 @@ function sound(exam: string) {
 }
 
 type Where = 'known' | 'list';
+type Target = { key: string; skip?: string; batch?: string[]; mark?: View; awaitingReply?: boolean };
 /** Часть «Карты» (вопрос 46): журнал результатов или доска гипотез. */
 type CardPart = 'results' | 'board';
 
@@ -168,7 +169,8 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const cardY = useRef<Record<Where, number>>({ known: 0, list: 0 });
   const rows = useRef(new Map<string, { card: Where; y: number; height: number; id?: string }>());
   // `skip` — новое, что было до «Подождать»: ставим следующее, а не его
-  const want = useRef<{ key: string; skip?: string; batch?: string[] } | null>(null);
+  const want = useRef<Target | null>(null);
+  const form = useRef<View>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const expiry = useRef<ReturnType<typeof setTimeout> | null>(null);
   // где был лист каждой вкладки — у этого пациента: вернулись на вкладку — там же
@@ -178,12 +180,21 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     if (expiry.current) clearTimeout(expiry.current);
   }, []);
   const centerSoon = () => {
-    if (!want.current) return;
+    if (!want.current || want.current.awaitingReply) return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       timer.current = null;
       const w = want.current;
       if (!w) return;
+      if (w.mark) {
+        // Раздел выше раскрылся, но размеры самой строки не изменились.
+        // В браузере у неё могло не быть нового onLayout. Измеряем после
+        // появления панели в одной системе координат с бланком.
+        const sheet = form.current?.getBoundingClientRect();
+        const row = w.mark.getBoundingClientRect();
+        if (sheet && row.height > 0) scroll.current?.center(cardY.current.list + row.top - sheet.top, row.height, true);
+        return;
+      }
       if (w.batch) {
         // Два соседних штампа чаще всего помещаются в одно окно. При
         // активном поиске учитываем только видимые строки текущего бланка.
@@ -198,9 +209,13 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
       if (r && !(w.skip && r.id === w.skip)) scroll.current?.center(cardY.current[r.card] + r.y, r.height, w.key === FIRST_FRESH || (r.card === 'list' && tab === 'order'));
     }, 40);
   };
-  const follow = (k: string, ms = CENTER_MS, skip?: string, batch?: string[]) => {
-    want.current = { key: k, skip, batch };
+  const follow = (target: Target, ms = CENTER_MS) => {
+    if (timer.current) clearTimeout(timer.current);
     if (expiry.current) clearTimeout(expiry.current);
+    want.current = target;
+    // Время на уточнение прокрутки считаем от первого измерения ответа.
+    // Новый вопрос, смена листа или жест сбрасывают и ещё не измеренную цель.
+    if (target.awaitingReply) return;
     expiry.current = setTimeout(() => {
       want.current = null;
     }, ms);
@@ -212,7 +227,9 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   };
   const placeRow = (k: string, card: Where, { y, height }: { y: number; height: number }, id?: string) => {
     rows.current.set(k, { card, y, height, id });
-    if (want.current?.key === k || want.current?.batch?.includes(k)) centerSoon();
+    const target = want.current;
+    if (target?.awaitingReply && target.key === k) follow({ key: k });
+    else if (target?.key === k || target?.batch?.includes(k)) centerSoon();
   };
   const remember = (y: number, atEnd: boolean) => {
     if (offsets.current.patient !== key) offsets.current = { patient: key, y: {} };
@@ -248,17 +265,18 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const doExam = (id: string) => {
     buzz('tap');
     sound(id);
-    follow(`done:${id}`);
+    follow({ key: `done:${id}`, awaitingReply: true });
     actions.act(id);
   };
   // бланк: галочка — отметить или снять; «Отправить» — отмеченное разом, по порядку отметки; к первому — ответ
-  const mark = (id: string) => {
+  const mark = (id: string, row?: View | null) => {
     if (marked.includes(id)) {
       want.current = null;
       setMarked(marked.filter(x => x !== id));
     } else {
       // Панель меняет высоту листа. Уже видимую строку оставляем на месте.
-      follow(`mark:${id}`);
+      if (row) follow({ key: `mark:${id}`, mark: row });
+      else want.current = null;
       setMarked([...marked, id]);
     }
   };
@@ -271,7 +289,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     sound(marked[0]);
     const batch = marked.map(id => `done:${id}`);
     if (batch.length > 1) for (const k of batch) rows.current.delete(k);
-    follow(batch[0], CENTER_MS, undefined, batch.length > 1 ? batch : undefined);
+    follow({ key: batch[0], batch: batch.length > 1 ? batch : undefined });
     setMarked([]);
     if (actions.actAll) actions.actAll(marked);
     else for (const id of marked) actions.act(id);
@@ -283,7 +301,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     // На прошлом шаге в этом месте могла быть ЭКГ. Нельзя начинать прокрутку
     // к старой строке, пока новый результат ещё не получил свой onLayout.
     rows.current.delete(FIRST_FRESH);
-    follow(FIRST_FRESH, WAIT_MS, tab === 'card' ? firstFresh?.key : freshKey);
+    follow({ key: FIRST_FRESH, skip: tab === 'card' ? firstFresh?.key : freshKey }, WAIT_MS);
     actions.waitForResults();
   };
   const explain = (info: TermInfo) => {
@@ -474,13 +492,12 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
             <BodyMap v={v} ids={groups.examine} place={place} onPlace={pickPlace} focus={focus} />
           ) : (
             // бланк направления: строки — прямо в столбце, где легла каждая — от его начала
-            <View onLayout={e => placeCard('list', e)} style={styles.form}>
+            <View ref={form} collapsable={false} onLayout={e => placeCard('list', e)} style={styles.form}>
               {/* «Земский врач» (часть 91): анализов и снимков нет */}
               {v.challenges?.includes('rural') ? <P muted testID="challenge-order-note">{T.challenges.orderNote}</P> : null}
               <Referral v={v} ids={groups.order} focus={focus} marked={marked} onMark={mark} isOpen={isOpen} toggle={toggle} explain={explain}
                 onRow={(id, e) => {
-                  const key = v.done.includes(id) ? `done:${id}` : `mark:${id}`;
-                  placeRow(key, 'list', e.nativeEvent.layout);
+                  placeRow(`done:${id}`, 'list', e.nativeEvent.layout);
                   if (id === freshRow) placeRow(FIRST_FRESH, 'list', e.nativeEvent.layout, freshKey);
                 }} />
             </View>

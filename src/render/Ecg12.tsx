@@ -20,19 +20,24 @@ export function Ecg12({ width, findings, seed = 1, still = false, canvasRef, sho
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [width, seed, findings.rhythm, findings.rate, findings.stemi, findings.stDepression, findings.tInversion, findings.qWaves, findings.lvh, findings.bundle, findings.pericarditis, findings.lowVoltage, findings.rvStrain],
   );
-  const size = Math.max(9, Math.round(layout.mm * 3));
   return (
     <View style={{ width, height: layout.height }}>
       <Canvas ref={canvasRef} style={{ width, height: layout.height }} __destroyWebGLContextAfterRender={still}>
         <Picture picture={picture} />
       </Canvas>
-      {showLabels && layout.labels.map(l => (
-        <Text key={`${l.lead}${l.strip ? '-strip' : ''}`} allowFontScaling={false} style={[styles.label, { left: l.x, top: l.y, fontSize: size, lineHeight: size * 1.15 }]}>
-          {l.lead}
-        </Text>
-      ))}
+      {showLabels && <EcgLabels width={width} />}
     </View>
   );
+}
+
+export function EcgLabels({ width }: { width: number }) {
+  const layout = ecgSheetLayout(width);
+  const size = Math.max(9, Math.round(layout.mm * 3));
+  return layout.labels.map(l => (
+    <Text key={`${l.lead}${l.strip ? '-strip' : ''}`} allowFontScaling={false} style={[styles.label, { left: l.x, top: l.y, fontSize: size, lineHeight: size * 1.15 }]}>
+      {l.lead}
+    </Text>
+  ));
 }
 
 const styles = StyleSheet.create({

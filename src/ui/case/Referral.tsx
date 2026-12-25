@@ -2,7 +2,7 @@
 // свёрнуты, есть поиск по названию; обследования отмечают галочками, «Отправить» внизу назначает отмеченное разом.
 // Отправленное — со временем, когда будет; пришедшее — ответом на месте строки, как и прежде, и на «Карте».
 import { Fragment, useState } from 'react';
-import type { LayoutChangeEvent } from 'react-native';
+import type { LayoutChangeEvent, View } from 'react-native';
 import { db } from '@/content';
 import { T } from '@/i18n';
 import { examInfo, examTerm, type TermInfo, type VisitView } from '@/state/caseView';
@@ -37,10 +37,10 @@ export function Referral({ v, ids, focus, marked, onMark, isOpen, toggle, explai
   v: VisitView; ids: readonly string[];
   /** «Практикант»: что относится к жалобе — первым разделом, раскрытым */
   focus?: ReadonlySet<string>;
-  marked: readonly string[]; onMark: (id: string) => void;
+  marked: readonly string[]; onMark: (id: string, row?: View | null) => void;
   isOpen: (key: string) => boolean; toggle: (key: string) => void;
   explain: (info: TermInfo) => void;
-  /** где лежит строка при выборе и после получения результата */
+  /** где лежит штамп направления или полученный результат */
   onRow: (id: string, e: LayoutChangeEvent) => void;
 }) {
   const styles = useStyles();
@@ -62,7 +62,7 @@ export function Referral({ v, ids, focus, marked, onMark, isOpen, toggle, explai
     const why = v.unavailable[id];
     const hint = why ?? (v.bedside?.[id] !== undefined ? p.costBedside(v.bedside[id], info.cost) : p.cost(v.minutes?.[id] ?? info.minutes, info.cost));
     return (
-      <CheckRow key={id} onLayout={e => onRow(id, e)} testID={`exam-${id}`} title={info.name} hint={hint} hintMono={!why} on={marked.includes(id)} disabled={!!why} onPress={() => onMark(id)}
+      <CheckRow key={id} testID={`exam-${id}`} title={info.name} hint={hint} hintMono={!why} on={marked.includes(id)} disabled={!!why} onPress={row => onMark(id, row)}
         onInfo={() => explain(examTerm(id))} infoLabel={p.whatIsIt} indent={!found} icon={{ icon: examIcon(id), state: 'unknown' }} />
     );
   };

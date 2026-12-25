@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { markEdge, seeTape } from './result-controls.mjs';
 import { twoVisits } from './two-visits.mjs';
+import { holdReply, longTalk, movedForm } from './patient-place.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(process.env.BUILD ?? join(here, '../../dist-web'));
@@ -1580,6 +1581,8 @@ async function film() {
 }
 try {
   console.log(fingerprint);
+  const delayedReply = ['--leave', '--manual', '--late'].some(flag => process.argv.includes(flag));
+  if (delayedReply) await p.addInitScript(holdReply);
   await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2');
   const account = process.argv.includes('--profile') && [await id('doctor-first').inputValue(), await id('doctor-last').inputValue()];
   await tap('doctor-submit');
@@ -1590,7 +1593,10 @@ try {
   else if (process.argv.includes('--film-entry')) await exposure();
   else if (process.argv.includes('--follow')) await followReport();
   else if (process.argv.includes('--tape')) await seeTape({ p, id, show, tap, words, wait, shot, date, log, promptInView });
-  else if (process.argv.includes('--mark')) await markEdge({ id, show, seen, tap, words, wait, shot, date, log, promptInView });
+  else if (process.argv.includes('--moved')) await movedForm({ p, id, tap, words, wait, shot, date, log, promptInView, large });
+  else if (delayedReply || process.argv.includes('--long')) {
+    await longTalk({ p, id, tap, words, wait, shot, date, log, promptInView, large, delayedReply });
+  } else if (process.argv.includes('--mark')) await markEdge({ id, show, seen, tap, words, wait, shot, date, log, promptInView });
   else if (process.argv.includes('--two-visits')) await twoVisits({ id, show, seen, tap, words, wait, shot, order, date, log, promptInView });
   else if (process.argv.includes('--one-choice')) await chooseOne();
   else if (process.argv.includes('--compare-routes')) await compareRoutes();

@@ -15,9 +15,10 @@ export async function seeTape({ p, id, show, tap, words, wait, shot, date, log, 
         if (!el) return;
         const labels = el.innerText.includes('V1');
         const status = el.querySelector('[data-testid="ecg-status"]')?.innerText;
+        const copy = !!el.querySelector('[data-testid="ecg-copy"]');
         const top = el.getBoundingClientRect().top;
-        if (samples.at(-1)?.labels !== labels || samples.at(-1)?.status !== status) {
-          samples.push({ at: performance.now(), labels, status, top });
+        if (samples.at(-1)?.labels !== labels || samples.at(-1)?.status !== status || samples.at(-1)?.copy !== copy) {
+          samples.push({ step: samples.length + 1, labels, status, copy, top });
         }
       };
       const observer = new MutationObserver(read);
@@ -29,8 +30,13 @@ export async function seeTape({ p, id, show, tap, words, wait, shot, date, log, 
     await shot(name + '-entry');
     const entry = await p.evaluate(() => window.ecgEvents.samples[0]);
     log.samples[name] = { entry };
-    assert.equal(entry?.labels, false, 'подписи раньше проверки ЭКГ');
-    assert.match(entry.status, /Готовим ленту ЭКГ/);
+    if (name === 'first') {
+      assert.equal(entry?.labels, false, 'подписи раньше проверки ЭКГ');
+      assert.match(entry.status, /Готовим ленту ЭКГ/);
+    } else {
+      assert.equal(entry?.copy, true, 'повторная подготовка проверенной ленты');
+      assert.equal(await film.locator('canvas').count(), 0);
+    }
     await film.getByText('V1', { exact: true }).waitFor({ state: 'visible' });
     await wait(950);
     const events = await p.evaluate(() => {
@@ -38,8 +44,13 @@ export async function seeTape({ p, id, show, tap, words, wait, shot, date, log, 
       return window.ecgEvents.samples;
     });
     log.samples[name].events = events;
-    assert(events.length >= 2 && events.at(-1).labels);
-    assert(events.every(e => Boolean(e.status) !== e.labels), 'неподписанная пауза');
+    assert(events.at(-1).labels);
+    if (name === 'first') {
+      assert(events.length >= 2);
+      assert(events.every(e => !e.copy && Boolean(e.status) !== e.labels), 'неподписанная пауза');
+    } else {
+      assert(events.every(e => e.copy && !e.status), 'повторная подготовка ленты');
+    }
     assert.equal(await film.locator('[data-testid="ecg-cover"]').count(), 0);
     await shot(name + '-ready');
     const box = await film.boundingBox();
@@ -77,9 +88,40 @@ export async function seeTape({ p, id, show, tap, words, wait, shot, date, log, 
   await show('ready-exam.ecg');
   await promptInView(id('ready-exam.ecg'), 'open');
   const clock = await words('visit-clock');
-  await inspect('ready-exam.ecg', 'from-alert', 'ready-sheet');
-  await tap('ready-sheet-close');
-  assert.equal(await words('visit-clock'), clock);
+  for (const name of ['from-alert', 'reopen']) {
+    await inspect('ready-exam.ecg', name, 'ready-sheet');
+    await tap('ready-sheet-close');
+    assert.equal(await words('visit-clock'), clock);
+  }
+  assert.deepEqual(log.samples['from-alert'].ink, log.samples.reopen.ink);
+  if (process.argv.includes('--lost-tape')) {
+    // Ошибка декодирования одной локальной копии в RN Web. Холст и данные не подменяем.
+    await p.evaluate(() => {
+      const Original = window.Image;
+      window.Image = class extends Original {
+        get src() { return super.src; }
+        set src(value) {
+          if (value.startsWith('data:image/png;base64,') && value.length > 15000) {
+            window.Image = Original;
+            window.copyFailed = true;
+            this.dispatchEvent(new Event('error'));
+          } else super.src = value;
+        }
+      };
+    });
+    await tap('ready-exam.ecg');
+    const film = id('ready-sheet').locator('[data-testid="result-ecg"]');
+    await film.getByText('V1', { exact: true }).waitFor({ state: 'visible' });
+    assert.equal(await p.evaluate(() => window.copyFailed), true);
+    assert.equal(await film.locator('[data-testid="ecg-copy"]').count(), 0);
+    assert.equal(await film.locator('canvas').count(), 1);
+    await shot('recovered');
+    await tap('ready-sheet-close');
+    await inspect('ready-exam.ecg', 'restored', 'ready-sheet');
+    assert.deepEqual(log.samples.reopen.ink, log.samples.restored.ink);
+    await tap('ready-sheet-close');
+    assert.equal(await words('visit-clock'), clock);
+  }
 }
 
 export async function markEdge({ id, show, seen, tap, words, wait, shot, date, log, promptInView }) {

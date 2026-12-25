@@ -1,12 +1,13 @@
 // У учебного снимка и ленты ЭКГ проверяем небольшой участок только при открытии и
 // смене размера. Жесты, выбор ответа и показ контуров не запускают чтение.
-import { rect, useCanvasRef } from '@shopify/react-native-skia';
+import { rect, type SkImage, useCanvasRef } from '@shopify/react-native-skia';
 import { useEffect } from 'react';
 import { waitForPicture } from './filmLoad';
 
 export interface FilmState { id: string; ready: boolean }
 
-export function useFilmSurface(w: number, h: number, id?: string, done?: (state: FilmState) => void) {
+export function useFilmSurface(w: number, h: number, id?: string, done?: (state: FilmState) => void,
+  keep?: (id: string, image: SkImage) => void) {
   const ref = useCanvasRef();
   useEffect(() => {
     if (!id || !done) return;
@@ -17,15 +18,30 @@ export function useFilmSurface(w: number, h: number, id?: string, done?: (state:
         canvas.measure((_x, _y, width, height) => resolve(width >= 8 && height >= 8));
       });
       if (!sized || ref.current !== canvas) return false;
-      const picture = await canvas.makeImageSnapshotAsync(rect(Math.floor(w / 2) - 4, Math.floor(h / 2) - 4, 8, 8));
+      // Для повторного открытия ЭКГ сохраняем тот же проверенный рисунок.
+      // У больших снимков по-прежнему запрашиваем только центральные 8 × 8.
+      const crop = rect(Math.floor(w / 2) - 4, Math.floor(h / 2) - 4, 8, 8);
+      const picture = await canvas.makeImageSnapshotAsync(keep ? undefined : crop);
       if (!picture) return false;
       try {
-        return !!picture.readPixels()?.some(n => n > 0);
+        if (ref.current !== canvas) return false;
+        if (!keep) return !!picture.readPixels()?.some(n => n > 0);
+        const info = picture.getImageInfo();
+        const x = Math.floor(info.width / 2) - 4;
+        const y = Math.floor(info.height / 2) - 4;
+        const area = picture.readPixels(x, y, { ...info, width: 8, height: 8 });
+        if (!area?.some(n => n > 0)) return false;
+        try {
+          keep(id, picture);
+        } catch {
+          // Даже если устройству не удалось сохранить копию, холст уже читаем.
+        }
+        return true;
       } finally {
         picture.dispose();
       }
     };
     return waitForPicture(read, ready => done({ id, ready }));
-  }, [done, h, id, ref, w]);
+  }, [done, h, id, keep, ref, w]);
   return ref;
 }
