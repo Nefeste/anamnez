@@ -6,7 +6,7 @@
 // что есть — красным, чего нет — синим, что не проверено — серым пунктиром с «?»; у гипотез ряда — система органов.
 import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { View } from 'react-native';
+import { type LayoutChangeEvent, View } from 'react-native';
 import { T } from '@/i18n';
 import { type Evidence, type HypothesisView, staleHypotheses, type VisitView } from '@/state/caseView';
 import { matchesQuery } from '@/state/encyclopedia';
@@ -78,7 +78,7 @@ function HypothesisCard({ h, actions, close }: { h: HypothesisView; actions: Cas
   );
 }
 
-export function Differential({ v, actions }: { v: VisitView; actions: CaseActions }) {
+export function Differential({ v, actions, onLayout }: { v: VisitView; actions: CaseActions; onLayout?: (e: LayoutChangeEvent) => void }) {
   const t = T.spikes.differential;
   const styles = useStyles();
   const [open, setOpen] = useState<string>();
@@ -97,7 +97,7 @@ export function Differential({ v, actions }: { v: VisitView; actions: CaseAction
     setQuery('');
   };
   return (
-    <Card testID="differential">
+    <Card testID="differential" onLayout={onLayout}>
       <Text style={styles.label}>{t.title}</Text>
       {v.differential.length === 0 ? <P muted testID="differential-empty">{t.empty}</P> : null}
       {v.differential.map(h => (

@@ -6,7 +6,7 @@ import { db } from '@/content';
 import type { Aim } from './replay';
 import { type BodySystem, type Condition, type Id, membersOf, type Rule, type Setting, SYSTEMS, type Tactics, type TacticsByParam } from '@/content/types';
 import { fnv1a } from '@/engine/core/hash';
-import { interviewEvidence, interviewFacts, uncertainAnswers } from './answerScope';
+import { exertionDetail, interviewEvidence, interviewFacts, uncertainAnswers } from './answerScope';
 import type { Outcome } from '@/engine/med/course';
 import { complaintObservations, examFits, expectedFindings, falseRate } from '@/engine/med/exams';
 import type { CaseHardness } from '@/engine/med/difficulty';
@@ -41,6 +41,8 @@ export interface Line {
   text: string;
   shown: boolean;
   exam: Id | 'complaint';
+  /** Видимая реплика расходится с другой фразой пациента. Точность до разбора неизвестна. */
+  conflictingReply?: true;
   /** задача «Найдите на снимке» (spec 2026-11-xray-marks): игрок сам показал эту находку на снимке */
   self?: true;
 }
@@ -1137,7 +1139,7 @@ function differentialOf(p: Patient, obs: readonly Observation[], c: CaseInput, c
   const t = T.spikes.differential;
   const ctx = context();
   const share = new Map(beliefs?.map(b => [b.id, b.p]));
-  const { conflicts } = interviewEvidence(obs);
+  const { conflicts, disputed } = interviewEvidence(obs);
   const detail = (f: string) => [...conflicts.values()].some(set => set.has(f));
   const name = (f: Id) => db.findings[f]?.name.ru ?? f;
   // «у 10 из 10» — только почти у всех: 95 из 100 — это «у 9 из 10», а не «всегда»
@@ -1149,11 +1151,12 @@ function differentialOf(p: Patient, obs: readonly Observation[], c: CaseInput, c
       id,
       name: cond.name.ru,
       ...(beliefs ? (c.difficulty === 'resident' ? { word: confidenceWord(share.get(id) ?? 0) } : { outOf10: n(share.get(id) ?? 0) }) : {}),
-      pro: ev.pro.map(x => detail(x.f)
+      pro: ev.pro.map(x => detail(x.f) || disputed.has(x.f)
         ? { text: T.spikes.talk.disputedYes(name(x.f)), f: x.f, state: 'unknown' as const }
         : { text: t.pro(name(x.f), n(x.p)), f: x.f, state: 'present' as const }),
-      con: ev.con.map(x => (x.kind === 'absent' && conflicts.has(x.f)
+      con: ev.con.map(x => (x.kind === 'absent' && (conflicts.has(x.f) || disputed.has(x.f))
         ? { text: T.spikes.talk.disputedNo(name(x.f)), f: x.f, state: 'unknown' as const }
+        : disputed.has(x.f) ? { text: T.spikes.talk.disputedYes(name(x.f)), f: x.f, state: 'unknown' as const }
         : x.kind === 'absent' ? { text: t.absent(name(x.f), n(x.p)), f: x.f, state: 'absent' as const }
         : { text: t.unexplained(name(x.f)), f: x.f, state: 'present' as const })),
       unchecked: ev.unchecked.map(x => ({
@@ -1197,16 +1200,16 @@ export function withoutRepeats<L extends Pick<Line, 'text' | 'shown'>>(lines: re
 // Вариант «нет» у некоторых уточнений описывает вариант уже найденного признака.
 // Не приписываем пациенту основное событие по отрицательному ответу о его деталях.
 export function replyContext(known: readonly Pick<Observation, 'f' | 'shown'>[]) {
-  const { uncertain, keep, conflicts, qualifications } = interviewEvidence(known);
+  const { uncertain, keep, conflicts, qualifications, disputed } = interviewEvidence(known);
   const related = (f: string) => {
     if (f === 'hx.vomiting_before_blood') return 'sym.hematemesis';
     if (f === 'img.egd_stigmata') return 'img.egd_ulcer';
     // Оба «нет» в базе описывают уже известные приступы при нагрузке.
-    if (f === 'hx.angina_progressive' || f === 'hx.angina_low_threshold') return 'sym.chest_pain_exertion';
+    if (exertionDetail(f)) return 'sym.chest_pain_exertion';
   };
   const confirmed = (f: string) => known.some(x => x.f === f && x.shown);
   return {
-    uncertain, conflicts, qualifications,
+    uncertain, conflicts, qualifications, disputed,
     caution(rows: readonly Pick<Observation, 'f' | 'shown'>[]) {
       const names = qualifications(rows).map(id => db.findings[id].name.ru);
       return names.length ? T.spikes.talk.inconsistent(names.join('», «')) : undefined;
@@ -1256,6 +1259,7 @@ export function makeCaseView(c: CaseInput): VisitView {
     shown: o.shown,
     exam: o.exam,
     text: o.exam === 'complaint' ? complaintText(db, o, p.sex, p.seed) : reply.text(o, observationText(db, o, p.sex, p.seed)),
+    ...(reply.disputed.has(o.f) ? { conflictingReply: true as const } : {}),
     ...(o.shown && found.has(o.f) ? { self: true as const } : {}),
   });
   // уточнения, которых нет, отдельной строкой не пишутся (часть 32в): у такого признака нет текста

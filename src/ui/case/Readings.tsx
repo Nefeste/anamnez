@@ -64,8 +64,11 @@ export function Readings({ id, lines, explain, children, report }: {
   }) : explain ? (
     <Chips>
       {entries.map((r, i) => (
-        <Chip key={`${r.f}:${i}`} text={T.choices.measurement(lineText(r))} strong={r.shown} icon={lineMark(r)}
-          onPress={() => explain(findingInfo(r.f))} />
+        <Chip key={`${r.f}:${i}`} text={T.choices.measurement(lineText(r))} strong={r.shown && !r.conflictingReply} icon={lineMark(r)}
+          onPress={() => {
+            const info = findingInfo(r.f);
+            explain(r.conflictingReply ? { ...info, text: [T.choices.termOnly, ...info.text] } : info);
+          }} />
       ))}
       {extra}
     </Chips>

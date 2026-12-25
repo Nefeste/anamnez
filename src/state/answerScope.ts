@@ -74,9 +74,24 @@ for (const [detail, general] of BROAD_DENIALS) {
 
 type Reply = Pick<Observation, 'f' | 'shown'>;
 
+// Уточнение об условиях приступа и прямой ответ о нагрузке остаются
+// двумя видимыми строками. В отличие от общего отрицания их не прячем.
+export function exertionDetail(f: string) {
+  return f === 'hx.angina_progressive' || f === 'hx.angina_low_threshold';
+}
+
 export function interviewEvidence(answers: readonly Reply[]) {
   const uncertain = uncertainAnswers(answers);
   const denials = new Set(answers.filter(o => !o.shown && !uncertain?.has(o.f)).map(o => o.f));
+  const disputed = new Set<string>();
+  const general = 'sym.chest_pain_exertion';
+  if (denials.has(general) && !answers.some(a => a.shown && a.f === general)) {
+    for (const a of answers) {
+      if (!a.shown || !exertionDetail(a.f)) continue;
+      disputed.add(a.f);
+      disputed.add(general);
+    }
+  }
   const conflicts = new Map<string, Set<string>>();
   const described = new Set<string>();
   for (const a of answers) {
@@ -93,5 +108,5 @@ export function interviewEvidence(answers: readonly Reply[]) {
   const qualifications = (rows: readonly Reply[]) => [...conflicts.entries()]
     .filter(([general, details]) => rows.some(o => o.shown ? details.has(o.f) : o.f === general))
     .map(([f]) => f).sort();
-  return { uncertain, keep, conflicts, qualifications };
+  return { uncertain, keep, conflicts, qualifications, disputed };
 }

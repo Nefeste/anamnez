@@ -9,7 +9,7 @@ import { AWARD_ICON } from './iconShapes';
 import type { ItemIcon } from './itemIcons';
 import { RowIcon, type RowState } from './RowIcon';
 import { Text } from './text';
-import { alreadyVisible, atEndOfPane } from './position';
+import { alreadyVisible, atEndOfPane, type RowBounds, rowsToShow } from './position';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeStyles, space, touch, useTheme } from './theme';
 
@@ -20,6 +20,7 @@ import { makeStyles, space, touch, useTheme } from './theme';
  */
 export interface ScreenScroll {
   center: (y: number, height: number, preserveVisible?: boolean) => void;
+  showRows?: (rows: readonly RowBounds[]) => void;
 }
 
 /** Место листа — посередине видимой части; выше видимой высоты — к верху. */
@@ -66,6 +67,10 @@ function usePosition(scrollRef?: Ref<ScreenScroll>) {
   const box = useRef(0);
   const offset = useRef(0);
   useImperativeHandle(scrollRef, () => ({
+    showRows: rows => {
+      const target = rowsToShow(rows, offset.current, box.current);
+      if (target) centerIn(view.current, box.current, target.y, target.height);
+    },
     center: (y, height, preserveVisible) => {
       if (preserveVisible && alreadyVisible(offset.current, box.current, y, height)) return;
       centerIn(view.current, box.current, y, height);

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { markEdge, seeTape } from './result-controls.mjs';
 import { twoVisits } from './two-visits.mjs';
+import { compareStory, farRows } from './second-look.mjs';
 import { earnedGoal, foldNew } from './earned-goal.mjs';
 import { holdReply, longTalk, movedForm } from './patient-place.mjs';
 
@@ -849,7 +850,8 @@ async function schedule() {
   assert.equal(await seen('visit-pending'), 0);
   await shot('final-time');
   await tap('visit-decide');
-  const items = p.locator('[data-testid^="hint-cond."]:visible');
+  // У справочной кнопки той же строки тот же префикс и суффикс -info.
+  const items = p.locator('[data-testid^="hint-cond."]:not([data-testid$="-info"]):visible');
   assert(await items.count() >= 2, 'нужны разные версии');
   const [a, b] = [items.first(), items.nth(1)];
   assert(await id('decision-to-plan').isDisabled());
@@ -979,7 +981,9 @@ async function topics() {
   assert.match(await words('goal-previous'), /выше 43 %/);
   assert.equal(await words('goal-result'), 'Цель достигнута');
   assert.match(await words('goal-next'), /следующей попытки/);
-  assert.match(await words('goal-target'), /выше 74 %/);
+  assert.match(await words('goal-target'), /A.*75 %/);
+  assert.equal(await seen('goal-grade-choice'), 0);
+  assert.equal(await seen('goal-more-choice'), 0);
   assert.match(await words('goal-grade'), /Для A нужно набрать 75 %/);
   await frame('day-recap', 'recap');
   await tap('goal-time');
@@ -1594,6 +1598,8 @@ try {
   else if (process.argv.includes('--film-entry')) await exposure();
   else if (process.argv.includes('--follow')) await followReport();
   else if (process.argv.includes('--tape')) await seeTape({ p, id, show, tap, words, wait, shot, date, log, promptInView });
+  else if (process.argv.includes('--far')) await farRows({ id, show, words, wait, tap, shot, date, promptInView, log });
+  else if (process.argv.includes('--story')) await compareStory({ p, id, show, seen, words, wait, tap, shot, date, order, log, promptInView });
   else if (process.argv.includes('--fold')) await foldNew({ p, id, show, seen, tap, words, wait, shot, date, log, promptInView });
   else if (process.argv.includes('--earned')) await earnedGoal({ p, id, show, seen, tap, words, wait, shot, order, date, log, promptInView });
   else if (process.argv.includes('--moved')) await movedForm({ p, id, tap, words, wait, shot, date, log, promptInView, large });

@@ -43,8 +43,8 @@ function sound(exam: string) {
   if (s) play(s);
 }
 
-type Where = 'known' | 'list';
-type Target = { key: string; skip?: string; batch?: string[]; mark?: View; awaitingReply?: boolean };
+type Where = 'known' | 'list' | 'pane';
+type Target = { key: string; skip?: string; batch?: string[]; mark?: View; awaitingRow?: boolean };
 /** Часть «Карты» (вопрос 46): журнал результатов или доска гипотез. */
 type CardPart = 'results' | 'board';
 
@@ -53,6 +53,7 @@ const CENTER_MS = 900;
 const WAIT_MS = 8000;
 /** Ключ первого нового — к нему после «Подождать»: в «Известно» на «Карте», в списке — на остальных вкладках. */
 const FIRST_FRESH = 'fresh';
+const HYPOTHESES = 'hypotheses';
 
 /**
  * С чего начать приём: игрок уже что-то сделал (вернулся с результатами), приём закончен или его ведёт нанятый врач —
@@ -170,7 +171,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   // прокрутка на Android места не держит. Где что лежит — по onLayout: строка — от начала своей карточки, карточка — от
   // начала листа; ставим, когда раскладка улеглась. У каждой вкладки свой лист, и места — свои
   const scroll = useRef<ScreenScroll>(null);
-  const cardY = useRef<Record<Where, number>>({ known: 0, list: 0 });
+  const cardY = useRef<Record<Where, number>>({ known: 0, list: 0, pane: 0 });
   const rows = useRef(new Map<string, { card: Where; y: number; height: number; id?: string }>());
   // `skip` — новое, что было до «Подождать»: ставим следующее, а не его
   const want = useRef<Target | null>(null);
@@ -184,7 +185,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     if (expiry.current) clearTimeout(expiry.current);
   }, []);
   const centerSoon = () => {
-    if (!want.current || want.current.awaitingReply) return;
+    if (!want.current || want.current.awaitingRow) return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       timer.current = null;
@@ -200,26 +201,25 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         return;
       }
       if (w.batch) {
-        // Два соседних штампа чаще всего помещаются в одно окно. При
-        // активном поиске учитываем только видимые строки текущего бланка.
-        const positions = w.batch.flatMap(k => rows.current.get(k) ?? []);
-        if (!positions.length) return;
-        const top = Math.min(...positions.map(r => r.y));
-        const bottom = Math.max(...positions.map(r => r.y + r.height));
-        scroll.current?.center(cardY.current.list + top, bottom - top, true);
+        // Фильтр или закрытый раздел могут оставить в бланке только часть штампов.
+        const positions = w.batch.flatMap(k => {
+          const row = rows.current.get(k);
+          return row ? [{ y: cardY.current.list + row.y, height: row.height }] : [];
+        });
+        scroll.current?.showRows?.(positions);
         return;
       }
       const r = rows.current.get(w.key);
-      if (r && !(w.skip && r.id === w.skip)) scroll.current?.center(cardY.current[r.card] + r.y, r.height, w.key === FIRST_FRESH || (r.card === 'list' && tab === 'order'));
+      if (r && !(w.skip && r.id === w.skip)) scroll.current?.center(cardY.current[r.card] + r.y, r.height, w.key === FIRST_FRESH || w.key === HYPOTHESES || (r.card === 'list' && tab === 'order'));
     }, 40);
   };
   const follow = (target: Target, ms = CENTER_MS) => {
     if (timer.current) clearTimeout(timer.current);
     if (expiry.current) clearTimeout(expiry.current);
     want.current = target;
-    // Время на уточнение прокрутки считаем от первого измерения ответа.
-    // Новый вопрос, смена листа или жест сбрасывают и ещё не измеренную цель.
-    if (target.awaitingReply) return;
+    // Время на уточнение прокрутки считаем от первого измерения нужной строки.
+    // Новое действие, смена листа или жест сбрасывают и ещё не измеренную цель.
+    if (target.awaitingRow) return;
     expiry.current = setTimeout(() => {
       want.current = null;
     }, ms);
@@ -232,7 +232,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const placeRow = (k: string, card: Where, { y, height }: { y: number; height: number }, id?: string) => {
     rows.current.set(k, { card, y, height, id });
     const target = want.current;
-    if (target?.awaitingReply && target.key === k) follow({ key: k });
+    if (target?.awaitingRow && target.key === k) follow({ key: k });
     else if (target?.key === k || target?.batch?.includes(k)) centerSoon();
   };
   const remember = (y: number, atEnd: boolean) => {
@@ -269,7 +269,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const doExam = (id: string) => {
     buzz('tap');
     sound(id);
-    follow({ key: `done:${id}`, awaitingReply: true });
+    follow({ key: `done:${id}`, awaitingRow: true });
     actions.act(id);
   };
   // бланк: галочка — отметить или снять; «Отправить» — отмеченное разом, по порядку отметки; к первому — ответ
@@ -472,7 +472,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
                 </Card>
               )}
               {tabbed && <Dangers v={v} actions={actions} explain={explain} />}
-              {tabbed && <Differential v={v} actions={actions} />}
+              {tabbed && <Differential v={v} actions={actions} onLayout={e => placeRow(HYPOTHESES, 'pane', e.nativeEvent.layout)} />}
               {/* правила решения (часть 32): оттавские — нужен ли снимок по уже проверенному */}
               {tabbed && v.rules.length > 0 && (
                 <Card>
@@ -487,6 +487,13 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               {/* «Нелюдимый врач» (часть 91): расспроса нет — что известно и откуда */}
               {v.challenges?.includes('mute') ? <P muted testID="challenge-ask-note">{T.challenges.askNote}</P> : null}
               <Talk key={key} v={v} asks={new Set(groups.ask)} selected={selected?.patient === key ? selected : undefined}
+                board={tabbed ? () => {
+                  // Переход к проверке версии ведёт к своему ряду, даже если
+                  // над ним большой список подсказок. Сам он ряд не меняет.
+                  setTab('card');
+                  setPart('board');
+                  follow({ key: HYPOTHESES, awaitingRow: true });
+                } : undefined}
                 onRow={(id, box) => {
                   placeRow(`done:${id}`, 'list', box);
                   if (id === freshRow) placeRow(FIRST_FRESH, 'list', box, freshKey);
@@ -683,7 +690,7 @@ function KnownGroup({ g, open, onToggle, explain, onLayout }: {
 }) {
   const styles = useStyles();
   const t = T.spikes.patient;
-  const lines = open ? g.lines : g.lines.filter(l => l.shown);
+  const lines = open ? g.lines : g.lines.filter(l => l.shown || l.conflictingReply);
   const hidden = g.lines.length - lines.length;
   return (
     <View testID={g.fresh ? 'visit-fresh' : undefined} onLayout={onLayout} style={[styles.group, g.fresh && styles.groupFresh]}>

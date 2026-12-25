@@ -12,6 +12,15 @@ export function nextGrade(old: AttemptSummary) {
   return old.verdict === 'correct' && old.support !== 'A' ? next[old.support] : undefined;
 }
 
+/** Уверенность на экране округляется вниз. На 24, 49 и 74 % ещё
+ * один целый пункт и следующая буква дают одно условие. */
+export function supportAim(entry: AttemptSummary, challenge: boolean) {
+  const step = nextGrade(entry);
+  const separate = !!step && step.minimum > entry.confidence + 1;
+  const aim: Aim = step && (challenge || !separate) ? 'grade' : 'support';
+  return { aim, separate };
+}
+
 export function canChooseAim(old: AttemptSummary, aim: Aim) {
   return aim === 'grade' ? !!nextGrade(old) : availableAims(old).includes(aim);
 }

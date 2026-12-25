@@ -102,9 +102,14 @@ export async function twoVisits({ id, show, seen, tap, words, wait, shot, order,
   assert.equal(await seen('care-add'), 0);
   assert.equal(await words('goal-result'), 'Цель достигнута');
   assert.match(await words('goal-previous'), /B.*50 %/);
-  assert.match(await words('goal-target'), /выше 74 %/);
+  // 74 % → 75 % и «до A» — одна и та же цель.
+  assert.match(await words('goal-target'), /A.*75 %/);
+  assert.equal(await seen('goal-more-choice'), 0);
+  assert.equal(await seen('goal-grade-choice'), 0);
   await frame('goal-result', 'met');
-  await tap('goal-grade-choice'); assert.match(await words('goal-target'), /A.*75 %/);
+  await tap('goal-time'); await tap('goal-support');
+  assert.match(await words('goal-target'), /A.*75 %/);
+  await frame('goal-target', 'single');
   await tap('daily-replay'); await tap('tab-order'); await order('hba1c', 'гликированный'); await tap('order-send');
   await tap('tab-ask'); await ask('general'); await tap('visit-wait');
   await plan(false, 'fourth');
