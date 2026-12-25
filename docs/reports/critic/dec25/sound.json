@@ -1,0 +1,176 @@
+{
+  "web": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+  "browser": "159.0.8154.112",
+  "samples": {
+    "on-menu.wav": {
+      "sha256": "bab7f092bf9013ed41badb0dcc9abdbd7c194a0fa5e6724e0e955f674aa29ee6",
+      "peak": 0.14676980674266815,
+      "rms": 0.022287080884523976,
+      "seconds": 5.802666666666667
+    },
+    "on-music-stop.wav": {
+      "sha256": "842c7b7c0300054888fd40b9a342ef6b33cfad1874797ad169d9a485e2d99d9a",
+      "peak": 0,
+      "rms": 0,
+      "seconds": 0.6826666666666666
+    },
+    "on-quiet.wav": {
+      "sha256": "23d283e5df758349dda64b446050821ecabaf2f7a30e8649396d7cbeb45411bf",
+      "peak": 0.08879949152469635,
+      "rms": 0.017083440755011964,
+      "seconds": 1.1093333333333333
+    },
+    "on-loud.wav": {
+      "sha256": "533284cd3fe5a3ad0467a44e4732ea09758a883ef6621cf1321a98d4520ff7ad",
+      "peak": 0.2539833188056946,
+      "rms": 0.05080288074736174,
+      "seconds": 1.024
+    },
+    "on-stopped.wav": {
+      "sha256": "842c7b7c0300054888fd40b9a342ef6b33cfad1874797ad169d9a485e2d99d9a",
+      "peak": 0,
+      "rms": 0,
+      "seconds": 0.6826666666666666
+    },
+    "on-choice.wav": {
+      "sha256": "1ebe20ab8349257838aebf2e2213e990ab168b39190ed6a6241114e41d628121",
+      "peak": 0.2338249385356903,
+      "rms": 0.017446028964236592,
+      "seconds": 2.816
+    },
+    "on-picture.wav": {
+      "sha256": "7ee8faa7dab6d4f604c87ed76525db971bb70d38d96f0bd983e60636015c14e3",
+      "peak": 0.19525516033172607,
+      "rms": 0.02445610872663363,
+      "seconds": 1.8773333333333333
+    },
+    "on-lab.wav": {
+      "sha256": "2bc41aae5af912bd455a56f2ef8e19683a77ee350de44937b39d5e373c46f4b7",
+      "peak": 0.3297942280769348,
+      "rms": 0.01669113963051958,
+      "seconds": 5.205333333333333
+    },
+    "on-retry.wav": {
+      "sha256": "b2597d014e0db2e3da90b506b61f7f29d03b11bbe109d36cc861a1097e548cc9",
+      "peak": 0.31760382652282715,
+      "rms": 0.014363625680843883,
+      "seconds": 3.1573333333333333
+    },
+    "on-clinic.wav": {
+      "sha256": "9d428a1ef1d7e657d05b27c2d8e55bf83cb4a5e61fe61b72eafb3a2d223dd513",
+      "peak": 0.22057640552520752,
+      "rms": 0.023424994427402975,
+      "seconds": 2.474666666666667
+    },
+    "off-menu.wav": {
+      "sha256": "599cb87716649b71035f025682af265b5f64cdf8013e8542d2a086394bc8135d",
+      "peak": 0,
+      "rms": 0,
+      "seconds": 3.84
+    },
+    "off-choice.wav": {
+      "sha256": "5c093e5c37fc85b3c85f64001a68e2da82050bd3626e10f3fd6c15c6250b6ac2",
+      "peak": 0,
+      "rms": 0,
+      "seconds": 2.3893333333333335
+    },
+    "off-picture.wav": {
+      "sha256": "df339e8259314e8eba63ce5b4fd8a5bd06a46cb5561b3812ada1cfc96d9bb9be",
+      "peak": 0,
+      "rms": 0,
+      "seconds": 1.792
+    },
+    "off-lab.wav": {
+      "sha256": "e808c1aa515c22628c9903fa7425121552acbc047e5be688d7ee2dc2bdc8d028",
+      "peak": 0,
+      "rms": 0,
+      "seconds": 4.608
+    },
+    "off-retry.wav": {
+      "sha256": "8c98ed5dfe5236bacb50091351425a310b11d73a05fcd6dc35a77500ba1a0904",
+      "peak": 0,
+      "rms": 0,
+      "seconds": 3.1573333333333333
+    },
+    "off-clinic.wav": {
+      "sha256": "5d4b28c4bfd31b85d89208040d4b00ef60b9a96ffbbb509be7eda282751ef06e",
+      "peak": 0,
+      "rms": 0,
+      "seconds": 2.474666666666667
+    }
+  },
+  "background": {
+    "js": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+    "date": "2026-12-24",
+    "viewport": {
+      "width": 360,
+      "height": 740
+    },
+    "cycles": [
+      {
+        "silence": {
+          "start": 444416,
+          "end": 468992,
+          "peak": 0,
+          "rate": 24000,
+          "rms": 0
+        },
+        "music": {
+          "start": 507904,
+          "end": 544768,
+          "peak": 0.09549202769994736,
+          "rate": 24000,
+          "rms": 0.014902681175978559
+        },
+        "after": {
+          "patient": "Волков Дмитрий, 35 лет, м Лесник · 08:12 · 12 мин · 650 ₽ «Слабость, ни на что нет сил» Жалобы ›",
+          "clock": "08:12 · 12 мин · 650 ₽",
+          "next": "Сроки · 2 › 08:52 · 09:37",
+          "wait": "Подождать 40 мин"
+        }
+      },
+      {
+        "silence": {
+          "start": 575488,
+          "end": 591872,
+          "peak": 0,
+          "rate": 24000,
+          "rms": 0
+        },
+        "music": {
+          "start": 632832,
+          "end": 671744,
+          "peak": 0.04433388262987137,
+          "rate": 24000,
+          "rms": 0.009791914381920445
+        },
+        "after": {
+          "patient": "Волков Дмитрий, 35 лет, м Лесник · 08:12 · 12 мин · 650 ₽ «Слабость, ни на что нет сил» Жалобы ›",
+          "clock": "08:12 · 12 мин · 650 ₽",
+          "next": "Сроки · 2 › 08:52 · 09:37",
+          "wait": "Подождать 40 мин"
+        }
+      }
+    ],
+    "errors": [],
+    "playwright": "1.56.1",
+    "browser": "159.0.8154.112",
+    "before": {
+      "patient": "Волков Дмитрий, 35 лет, м Лесник · 08:12 · 12 мин · 650 ₽ «Слабость, ни на что нет сил» Жалобы ›",
+      "clock": "08:12 · 12 мин · 650 ₽",
+      "next": "Сроки · 2 › 08:52 · 09:37",
+      "wait": "Подождать 40 мин"
+    },
+    "visibility": [
+      "hidden",
+      "visible",
+      "hidden",
+      "visible"
+    ],
+    "plays": [
+      "music-shift",
+      "music-shift"
+    ],
+    "passed": true
+  }
+}
