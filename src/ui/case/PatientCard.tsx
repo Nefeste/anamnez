@@ -30,7 +30,7 @@ import { Readings } from './Readings';
 import type { ExamPlace } from './places';
 import { OrderPreview } from './OrderPreview';
 import { longestOf, partsOf, Referral } from './Referral';
-import { ReadyResult, ResultPicture } from './ResultPicture';
+import { MeasurementLink, ReadyResult, ResultPicture } from './ResultPicture';
 import { readyLinks } from './ready';
 import type { SectionChoice } from './sections';
 import { examSound } from './sounds';
@@ -370,12 +370,13 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
             <ScrollView style={styles.messages} contentContainerStyle={styles.messageList} nestedScrollEnabled>
               {v.meanwhile.map((m, i) => {
                 const group = ready[i];
+                const label = group?.image?.kind === 'ecg' ? T.choices.ecgReport : m;
                 return group ? (
                   <Pressable key={group.key} testID={`ready-${group.exam}`}
-                    accessibilityRole="button" accessibilityLabel={m} accessibilityHint={T.choices.reportHint}
+                    accessibilityRole="button" accessibilityLabel={label} accessibilityHint={T.choices.reportHint}
                     style={({ pressed }) => [styles.openReport, pressed && styles.pressed]}
                     onPress={() => setOpenedResult({ patient: key, row: group.key })}>
-                    <Text testID={`meanwhile-${i}`} style={[styles.stripLine, styles.subject]}>{m}</Text>
+                    <Text testID={`meanwhile-${i}`} style={[styles.stripLine, styles.subject]}>{label}</Text>
                     <Text style={styles.openLabel}>{T.choices.reportOpen}</Text>
                   </Pressable>
                 ) : (
@@ -712,6 +713,7 @@ function KnownGroup({ g, open, onToggle, explain, onLayout }: {
         {hidden > 0 && onToggle && <Chip testID={`more-${g.exam}`} text={t.moreQuiet(hidden)} icon={{ icon: examIcon(g.exam), state: 'absent' }} onPress={onToggle} />}
         {open && !g.fresh && onToggle && found(g) && g.lines.some(l => !l.shown) && <Chip text={t.collapse} onPress={onToggle} />}
       </Readings>
+      {open && g.changes && <MeasurementLink key={g.key} group={g} />}
     </View>
   );
 }

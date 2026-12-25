@@ -3,13 +3,14 @@
 // из уведомления можно обойтись без второго холста.
 import type { SkImage } from '@shopify/react-native-skia';
 import { useState } from 'react';
-import { Image, PixelRatio, View } from 'react-native';
+import { Image, PixelRatio, Platform, View } from 'react-native';
 import { T } from '@/i18n';
-import { Ecg12, EcgLabels, type EcgFindings } from '@/render/Ecg12';
+import { Ecg12, EcgLabels, type EcgFindings, useEcgPicture } from '@/render/Ecg12';
 import { ecgSheetLayout } from '@/render/ecg/sheet';
 import { Button } from '@/ui/components';
 import { Text } from '@/ui/text';
 import { makeStyles, space } from '@/ui/theme';
+import { FilmCanvas } from './FilmCanvas';
 import { tapeKey, tapeMemory } from './tapeMemory';
 import { type FilmState, useFilmSurface } from './useFilmSurface';
 
@@ -46,15 +47,30 @@ function TapeView({ id, ...props }: Tape & { id: string }) {
   );
 }
 
+function WebTape({ id, width, seed, findings, report, ready }: Tape & {
+  id: string; report: (state: FilmState) => void; ready: boolean;
+}) {
+  const picture = useEcgPicture(width, findings, seed);
+  const { height } = ecgSheetLayout(width);
+  return (
+    <View style={{ width, height }}>
+      <FilmCanvas w={width} h={height} density={PixelRatio.get()} picture={picture} id={id} onPaint={report} keep={remember} />
+      {ready && <EcgLabels width={width} />}
+    </View>
+  );
+}
+
 function LiveTape({ id, width, seed, findings, retry }: Tape & { id: string; retry: () => void }) {
   const styles = useStyles();
   const [status, report] = useState<FilmState>();
   const { height } = ecgSheetLayout(width);
-  const ref = useFilmSurface(width, height, id, report, remember);
+  const web = Platform.OS === 'web';
+  const ref = useFilmSurface(width, height, web ? undefined : id, report, remember);
   const ready = status?.ready;
   return (
     <View>
-      <Ecg12 canvasRef={ref} showLabels={ready === true} width={width} findings={findings} seed={seed} />
+      {web ? <WebTape width={width} seed={seed} findings={findings} id={id} report={report} ready={ready === true} />
+        : <Ecg12 canvasRef={ref} showLabels={ready === true} width={width} findings={findings} seed={seed} />}
       {ready !== true && (
         <View testID="ecg-cover" style={styles.cover}>
           <Text testID="ecg-status" style={styles.label} accessibilityLiveRegion="polite">

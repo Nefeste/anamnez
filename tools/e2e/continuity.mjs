@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { markEdge, seeTape } from './result-controls.mjs';
 import { twoVisits } from './two-visits.mjs';
+import { faces, labImpact } from './measurement-history.mjs';
 import { exactDecision, sampleOrder, twoAlerts } from './day-precision.mjs';
 import { compareStory, farRows } from './second-look.mjs';
 import { earnedGoal, foldNew } from './earned-goal.mjs';
@@ -487,13 +488,31 @@ async function labHelp() {
   await tap('tab-ask'); await tap('exam-exam.ask_general');
   await tap('visit-wait');
   const time = await words('visit-clock');
-  const position = await id('more-exam.ask_general').boundingBox();
+  // При возврате из единственного результата в беседе полоса исчезает.
+  // Проверяем позицию в листе и допустимую границу смещения при его расширении.
+  const measure = () => id('pane-ask').evaluate(el => {
+    const pane = el.getBoundingClientRect();
+    const row = el.querySelector('[data-testid="more-exam.ask_general"]');
+    const reply = row.getBoundingClientRect();
+    return {
+      text: row.innerText, offset: el.scrollTop, limit: el.scrollHeight - el.clientHeight,
+      start: reply.top - pane.top + el.scrollTop, end: reply.bottom - pane.top + el.scrollTop,
+      visible: Math.min(reply.bottom, pane.bottom) - Math.max(reply.top, pane.top),
+    };
+  });
+  const position = await measure();
   await tap('ready-exam.tsh'); await show('ready-sheet'); await shot('thyroid');
   assert.match(await words('ready-sheet'), /ТТГ 2,24.*не выявлен/i);
   assert.match(await words('ready-sheet'), /щитовидную железу/);
   await tap('ready-sheet-close');
   assert.equal(await words('visit-clock'), time);
-  assert(Math.abs((await id('more-exam.ask_general').boundingBox()).y - position.y) <= 1);
+  assert.equal(await seen('ready-exam.tsh'), 0);
+  const back = await measure();
+  log.samples.returned = { position, back };
+  assert.equal(back.text, position.text);
+  assert(Math.abs(back.start - position.start) <= 1 && Math.abs(back.end - position.end) <= 1);
+  assert(Math.abs(back.offset - Math.min(position.offset, back.limit)) <= 1, 'сдвиг после просмотра результата');
+  assert(back.visible >= position.visible - 1 && back.visible > 0);
   await tap('visit-wait'); await tap('ready-exam.ft4');
   assert.match(await words('ready-sheet'), /Свободный Т4 11,4.*не выявлен/i);
   await p.goBack(); await id('ready-sheet').waitFor({ state: 'hidden' });
@@ -1585,15 +1604,18 @@ async function film() {
   assert.equal(await seen('film-retry'), 0);
   await show('film-next');
 }
-try {
+async function scenario() {
   console.log(fingerprint);
   const delayedReply = ['--leave', '--manual', '--late'].some(flag => process.argv.includes(flag));
   if (delayedReply) await p.addInitScript(holdReply);
-  await p.goto(origin); await tap('accept-disclaimer'); await tap('doctor-portrait-2');
+  await p.goto(origin);
+  if (process.argv.includes('--faces')) return faces({ p, tap, shot, show, wait, log });
+  await tap('accept-disclaimer'); await tap('doctor-portrait-2');
   const account = process.argv.includes('--profile') && [await id('doctor-first').inputValue(), await id('doctor-last').inputValue()];
   await tap('doctor-submit');
   if (account) await identity(...account);
   else if (process.argv.includes('--questions')) await findQuestion();
+  else if (process.argv.includes('--impact')) await labImpact({ p, id, seen, show, words, wait, tap, shot, date, log, promptInView, order });
   else if (process.argv.includes('--lab-help')) await labHelp();
   else if (process.argv.includes('--first-grade')) await firstGrade();
   else if (process.argv.includes('--film-entry')) await exposure();
@@ -1625,6 +1647,10 @@ try {
     if (!process.argv.includes('--film-only')) await calendar();
     await film();
   }
+}
+
+try {
+  await scenario();
   assert.deepEqual(log.issues, []);
   console.log('Проверено', log);
 } catch (error) {

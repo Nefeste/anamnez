@@ -19,8 +19,10 @@ import { examCost } from '@/engine/med/policy';
 import { buildReview } from '@/engine/med/review';
 import { scoreCase } from '@/engine/med/score';
 import type { Observation, Patient } from '@/engine/med/types';
+import type { Belief } from '@/engine/med/infer';
+import { withMeasurementChanges } from './measurementChanges';
 import { T } from '@/i18n';
-import { type Arrival, beliefsOf, candidates, type Decision, DEPARTMENT, decisionOf, type Draft, makeCaseView, type SettingOption, type VisitView } from './caseView';
+import { type Arrival, beliefsOf, candidates, type Decision, DEPARTMENT, decisionOf, type Draft, makeCaseView, observationsOfCase, type SettingOption, type VisitView } from './caseView';
 
 export {
   conditionChoices, conditionTerm, type Decision, diagnosisGroups, type Draft, examInfo, examsByAction, examTerm, findingInfo,
@@ -143,7 +145,7 @@ function flush(s: State) {
   s.pending = s.pending.filter(p => p.readyAt > s.clock);
 }
 
-function makeView(s: State, place?: VisitPlace, daily?: true): VisitView {
+function makeView(s: State, place?: VisitPlace, dayBeliefs?: Belief[]): VisitView {
   const at = place && {
     departments: place.departments,
     ...(place.settings ? { settings: place.settings(s.draft.diagnosis, [...complaintObservations(s.patient), ...resultsOf(s)], s.patient) } : {}),
@@ -154,7 +156,7 @@ function makeView(s: State, place?: VisitPlace, daily?: true): VisitView {
   };
   return makeCaseView({
     ...at,
-    single: true, daily,
+    single: true, ...(dayBeliefs ? { daily: true as const, dayBeliefs } : {}),
     version: s.version,
     patient: s.patient,
     clock: s.clock,
@@ -179,11 +181,24 @@ export function createVisit(first: number, opts: { season?: Season; draw?: Draw;
   let place: VisitPlace | undefined;
   let draw = opts.draw ?? 'order';
   let state = begin(first, opts.season ?? 'winter', 0);
-  let view = makeView(state, undefined, opts.daily);
+  // У приёма дня свой журнал уже полученных оценок. При одновременной
+  // выдаче нескольких проб фиксируем и промежуточные шаги, как в разборе.
+  // Полные таблицы остаются в сессии, на экран идут только видимые изменения.
+  const history: Belief[][] = [];
+  const currentView = () => {
+    if (!opts.daily || place || state.decision) return makeView(state, place);
+    while (history.length <= state.arrived.length) {
+      const facts = observationsOfCase(state.patient, state.arrived.slice(0, history.length));
+      history.push(beliefsOf(state.patient, facts));
+    }
+    const current = makeView(state, undefined, history.at(-1));
+    return { ...current, groups: withMeasurementChanges(current.groups, history) };
+  };
+  let view = currentView();
   const listeners = new Set<() => void>();
   const changed = () => {
     state.version++;
-    view = makeView(state, place, place ? undefined : opts.daily);
+    view = currentView();
     for (const l of listeners) l();
   };
   return {
@@ -192,6 +207,7 @@ export function createVisit(first: number, opts: { season?: Season; draw?: Draw;
       // счёт действий — заново: от него зерно «Следующего пациента» у прототипа
       place = at;
       state = begin(seed, season, 0, place);
+      history.length = 0;
       changed();
     },
     // провести обследование: часы двигаются на время процедуры, результат — сразу или позже

@@ -7,6 +7,7 @@ import type { Aim } from './replay';
 import { type BodySystem, type Condition, type Id, membersOf, type Rule, type Setting, SYSTEMS, type Tactics, type TacticsByParam } from '@/content/types';
 import { fnv1a } from '@/engine/core/hash';
 import { exertionDetail, interviewEvidence, interviewFacts, uncertainAnswers } from './answerScope';
+import type { MeasurementChange } from './measurementChanges';
 import type { Outcome } from '@/engine/med/course';
 import { complaintObservations, examFits, expectedFindings, falseRate } from '@/engine/med/exams';
 import type { CaseHardness } from '@/engine/med/difficulty';
@@ -115,6 +116,10 @@ export interface ResultGroup {
   countedConflict?: true;
   /** Сопоставление общего и частного вопросов. Только по уже полученным репликам. */
   paired?: { general: Line; details: Line[] }[];
+  /** Видимые изменения при получении числового результата. Только приём дня. */
+  changes?: MeasurementChange[];
+  /** Лидер подсказок на том шаге. Может отличаться от версии с наибольшим изменением. */
+  leaderAtResult?: { id: Id; name: string; estimate: ModelEstimate; tied: number };
   image?: ResultImage;
   /** где на снимке то, что нашёл рентгенолог (spec 2026-11-xray-marks): у рентгена груди, живота и костей */
   marks?: ImageMark[];
@@ -405,6 +410,8 @@ export interface CaseInput {
   single?: true;
   /** Только «Случай дня», где цель следующего приёма задаётся в процентах. */
   daily?: true;
+  /** Уже вычисленные доли только для открытых наблюдений текущего шага. */
+  dayBeliefs?: Belief[];
   version: number;
   patient: Patient;
   /** часы — минуты от полуночи */
@@ -986,6 +993,11 @@ const HINTS = 5;
 /** «Ординатор» (spec 2026-10-resident): «Похоже на» — до трёх, словами (09-game-design.md §14). */
 const RESIDENT_HINTS = 3;
 
+/** Верхняя версия видна всегда, следующие — пока их доля не округлится до нуля из десяти. */
+export function hintCandidates(beliefs: readonly Belief[], limit = HINTS) {
+  return beliefs.slice(0, limit).filter((b, i) => i === 0 || Math.round(b.p * 10) > 0);
+}
+
 /**
  * Уверенность словами (FR-DX-8, spec 2026-10-resident): пять слов шкалы, как в «Words of Estimative Probability»
  * Шермана Кента (1964), — от «едва ли» до «почти наверняка»; границы 1, 3, 6 и 9 из 10 — игровая оценка.
@@ -1289,7 +1301,8 @@ export function makeCaseView(c: CaseInput): VisitView {
   let ctx: InferContext | undefined;
   const facts = c.single ? interviewFacts(obs) : obs;
   const context = () => (ctx ??= contextOf(db, p, facts, c.prior));
-  const beliefs = c.difficulty === 'doctor' ? undefined : posterior(db, candidates(c.departments), facts, context());
+  const daily = showPercent(c) ? c.dayBeliefs : undefined;
+  const beliefs = c.difficulty === 'doctor' ? undefined : daily ?? posterior(db, candidates(c.departments), facts, context());
   const differential = differentialOf(p, facts, c, context, beliefs);
   const chosen = c.decision?.diagnosis;
   const reviewHypothesis = chosen && db.conditions[chosen]
@@ -1351,13 +1364,12 @@ export function makeCaseView(c: CaseInput): VisitView {
     settings: c.settings ?? (['home', 'ward', 'phthisiatry', 'ambulance'] as const).map(key => ({ key, title: T.spikes.patient.setting[key] })),
     // «0 из 10» ничего не подсказывает — такие не показываем, первую — всегда
     diagnoses: diagnosisGroups(c.departments),
-    hints: beliefs ? beliefs.slice(0, c.difficulty === 'resident' ? RESIDENT_HINTS : HINTS)
+    hints: beliefs ? hintCandidates(beliefs, c.difficulty === 'resident' ? RESIDENT_HINTS : HINTS)
       .map(b => ({
         id: b.id, name: db.conditions[b.id].name.ru, outOf10: Math.round(b.p * 10),
         ...(c.difficulty === 'resident' ? { word: confidenceWord(b.p) } : {}),
         ...(showPercent(c) ? { estimate: displayedConfidence(b.p) } : {}),
-      }))
-      .filter((h, i) => i === 0 || h.outOf10 > 0) : [],
+      })) : [],
     ...(beliefs && !c.decision ? { interviewContext: { season: p.season, ...(p.job ? { job: p.job } : {}) } } : {}),
     differential, ...(reviewHypothesis ? { reviewHypothesis } : {}), ...(correctHypothesis ? { correctHypothesis } : {}),
     rules: c.difficulty === 'doctor' ? [] : rulesOf(p, obs),

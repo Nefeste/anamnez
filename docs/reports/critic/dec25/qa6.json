@@ -1,0 +1,5615 @@
+{
+  "proof": {
+    "weigh25-faces": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "six": [
+          [
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            }
+          ],
+          [
+            {
+              "loading": true,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 110
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            }
+          ],
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 110
+            },
+            {
+              "loading": true,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 104
+            },
+            {
+              "loading": true,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 110
+            },
+            {
+              "loading": true,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 108
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            }
+          ],
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 110
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 104
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 110
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 108
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 110
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 135
+            }
+          ]
+        ],
+        "menu": [
+          [
+            {
+              "loading": true,
+              "filled": true,
+              "fraction": 0.79833984375,
+              "colors": 252
+            }
+          ],
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.79833984375,
+              "colors": 252
+            }
+          ]
+        ],
+        "patient": [
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7914540816326531,
+              "colors": 158
+            }
+          ]
+        ],
+        "answer": [
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7861570247933884,
+              "colors": 130
+            }
+          ]
+        ]
+      },
+      "issues": []
+    },
+    "weigh25-faces-large": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "six": [
+          [
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            }
+          ],
+          [
+            {
+              "loading": true,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 134
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            }
+          ],
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 134
+            },
+            {
+              "loading": true,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 135
+            },
+            {
+              "loading": true,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 146
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            }
+          ],
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 134
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 135
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 146
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 133
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            },
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            }
+          ],
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 134
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 135
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 146
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 133
+            },
+            {
+              "loading": true,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 143
+            },
+            {
+              "loading": true,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 193
+            }
+          ],
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 134
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 135
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 146
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 133
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 143
+            },
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7925295857988166,
+              "colors": 193
+            }
+          ]
+        ],
+        "menu": [
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7934027777777778,
+              "colors": 208
+            }
+          ]
+        ],
+        "patient": [
+          [
+            {
+              "loading": true,
+              "filled": false,
+              "fraction": 0,
+              "colors": 0
+            }
+          ],
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7914540816326531,
+              "colors": 158
+            }
+          ]
+        ],
+        "answer": [
+          [
+            {
+              "loading": false,
+              "filled": true,
+              "fraction": 0.7861570247933884,
+              "colors": 130
+            }
+          ]
+        ]
+      },
+      "issues": []
+    },
+    "weigh25-impact": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "first-change": {
+          "top": 87,
+          "bottom": 656,
+          "from": 262,
+          "to": 282
+        },
+        "second-change": {
+          "top": 104,
+          "bottom": 656,
+          "from": 343,
+          "to": 363
+        },
+        "first-again": {
+          "top": 104,
+          "bottom": 656,
+          "from": 320,
+          "to": 339
+        },
+        "leader": {
+          "top": 104,
+          "bottom": 656,
+          "from": 371,
+          "to": 390
+        },
+        "evidence": {
+          "first": "08:50 · 23 % → 2 %",
+          "second": "09:35 · 2 % → 20 %",
+          "prior": "08:50 · Глюкоза крови натощак · 23 % → 2 %",
+          "done": "09:35 · 95 мин · 650 ₽",
+          "review": "Ход приёма Шаги Доводы Ответы Сахарный диабет 2 типа, впервые выявленный Уверенность в этой версии · 37 % Что изменили измерения Глюкоза крови натощак Глюкоза 5,5 ммоль/л 23 → 2 % Гликированный гемоглобин Гликированный гемоглобин 11,1 % 2 → 20 % Учтены ответы и результаты на момент решения. Два изме"
+        }
+      },
+      "issues": []
+    },
+    "weigh25-impact-large": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "first-change": {
+          "top": 48,
+          "bottom": 552,
+          "from": 278,
+          "to": 303
+        },
+        "second-change": {
+          "top": 48,
+          "bottom": 552,
+          "from": 354.59375,
+          "to": 379.59375
+        },
+        "first-again": {
+          "top": 48,
+          "bottom": 552,
+          "from": 301.1875,
+          "to": 350.59375
+        },
+        "leader": {
+          "top": 48,
+          "bottom": 552,
+          "from": 387.59375,
+          "to": 437
+        },
+        "evidence": {
+          "first": "08:50 · 23 % → 2 %",
+          "second": "09:35 · 2 % → 20 %",
+          "prior": "08:50 · Глюкоза крови натощак · 23 % → 2 %",
+          "done": "09:35 · 95 мин · 650 ₽",
+          "review": "Ход приёма Шаги Доводы Ответы Сахарный диабет 2 типа, впервые выявленный Уверенность в этой версии · 37 % Что изменили измерения Глюкоза крови натощак Глюкоза 5,5 ммоль/л 23 → 2 % Гликированный гемоглобин Гликированный гемоглобин 11,1 % 2 → 20 % Учтены ответы и результаты на момент решения. Два изме"
+        }
+      },
+      "issues": []
+    },
+    "weigh25-lab-help": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "returned": {
+          "position": {
+            "text": "Жажды нет. Вес не снижался. Не поправлялся\nГоловокружение. Мочится часто и обильно, встаёт ночью\nПодробности по темам ›",
+            "offset": 39,
+            "limit": 100,
+            "start": 71,
+            "end": 199,
+            "visible": 83
+          },
+          "back": {
+            "text": "Жажды нет. Вес не снижался. Не поправлялся\nГоловокружение. Мочится часто и обильно, встаёт ночью\nПодробности по темам ›",
+            "offset": 39,
+            "limit": 39,
+            "start": 71,
+            "end": 199,
+            "visible": 128
+          }
+        },
+        "selected-value": {
+          "top": 48,
+          "bottom": 656,
+          "from": 210,
+          "to": 262
+        },
+        "selected-meaning": {
+          "top": 48,
+          "bottom": 656,
+          "from": 278,
+          "to": 322
+        }
+      },
+      "issues": []
+    },
+    "weigh25-lab-help-large": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "returned": {
+          "position": {
+            "text": "Подробности по темам ›\nЖажды нет. Вес не снижался. Не поправлялся\nГоловокружение. Мочится часто и обильно, встаёт ночью",
+            "offset": 107,
+            "limit": 161,
+            "start": 109,
+            "end": 243.8125,
+            "visible": 97.078125
+          },
+          "back": {
+            "text": "Подробности по темам ›\nЖажды нет. Вес не снижался. Не поправлялся\nГоловокружение. Мочится часто и обильно, встаёт ночью",
+            "offset": 100,
+            "limit": 100,
+            "start": 109,
+            "end": 243.8125,
+            "visible": 134.8125
+          }
+        },
+        "selected-value": {
+          "top": 48,
+          "bottom": 552,
+          "from": 86.1875,
+          "to": 144.1875
+        },
+        "selected-meaning": {
+          "top": 48,
+          "bottom": 552,
+          "from": 160.1875,
+          "to": 217.375
+        }
+      },
+      "issues": []
+    },
+    "weigh25-precision": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "check-first": {
+          "top": 208,
+          "bottom": 400,
+          "from": 217,
+          "to": 235
+        },
+        "check-with-banner": {
+          "top": 269,
+          "bottom": 400,
+          "from": 278,
+          "to": 296
+        },
+        "check-after": {
+          "top": 208,
+          "bottom": 400,
+          "from": 223,
+          "to": 241
+        },
+        "whole-reply": {
+          "top": 208,
+          "bottom": 400,
+          "from": 214,
+          "to": 384
+        },
+        "below-item": {
+          "top": 70,
+          "bottom": 657,
+          "from": 329,
+          "to": 406
+        },
+        "below-selection": {
+          "top": 70,
+          "bottom": 640,
+          "from": 329,
+          "to": 406
+        },
+        "below-chosen": {
+          "top": 0,
+          "bottom": 740,
+          "from": 649,
+          "to": 732
+        },
+        "below-estimate": {
+          "top": 70,
+          "bottom": 601,
+          "from": 219,
+          "to": 240
+        },
+        "below": {
+          "clock": "09:06 · 66 мин · 800 ₽",
+          "hint": "Сахарный диабет 2 типа, впервые выявленный Доводы C · 48 %",
+          "selected": "Далее: лечение Ваш выбор · Сахарный диабет 2 типа, впервые выявленный · 48 %",
+          "preview": "Доводы C · 48 %",
+          "summary": "Доводы C · 48 % · для B нужно 50 %",
+          "result": "Сейчас · A · верно 66 мин · 800 ₽ Обоснованность C · 48 %"
+        },
+        "target": {
+          "top": 70,
+          "bottom": 657,
+          "from": 169,
+          "to": 188
+        },
+        "above-item": {
+          "top": 70,
+          "bottom": 657,
+          "from": 356,
+          "to": 433
+        },
+        "above-selection": {
+          "top": 70,
+          "bottom": 640,
+          "from": 356,
+          "to": 433
+        },
+        "above-chosen": {
+          "top": 0,
+          "bottom": 740,
+          "from": 649,
+          "to": 732
+        },
+        "above-estimate": {
+          "top": 70,
+          "bottom": 601,
+          "from": 246,
+          "to": 267
+        },
+        "above": {
+          "clock": "08:10 · 10 мин · 0 ₽",
+          "hint": "Сахарный диабет 2 типа, впервые выявленный Доводы B · 52 %",
+          "selected": "Далее: лечение Ваш выбор · Сахарный диабет 2 типа, впервые выявленный · 52 %",
+          "preview": "Доводы B · 52 %",
+          "summary": "Доводы B · 52 % · для A нужно 75 %",
+          "result": "Сейчас · A · верно 10 мин · 0 ₽ Обоснованность B · 52 %"
+        }
+      },
+      "issues": []
+    },
+    "weigh25-precision-large": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "check-first": {
+          "top": 244.921875,
+          "bottom": 385,
+          "from": 250.171875,
+          "to": 272.171875
+        },
+        "check-with-banner": {
+          "top": 305.921875,
+          "bottom": 382.78125,
+          "from": 311.171875,
+          "to": 333.171875
+        },
+        "check-after": {
+          "top": 244.921875,
+          "bottom": 382.78125,
+          "from": 250.171875,
+          "to": 272.171875
+        },
+        "below-item": {
+          "top": 65,
+          "bottom": 548,
+          "from": 371.296875,
+          "to": 487.296875
+        },
+        "below-selection": {
+          "top": 65,
+          "bottom": 527,
+          "from": 371.296875,
+          "to": 487.296875
+        },
+        "below-chosen": {
+          "top": 0,
+          "bottom": 640,
+          "from": 536,
+          "to": 632
+        },
+        "below-estimate": {
+          "top": 65,
+          "bottom": 492,
+          "from": 284.59375,
+          "to": 311.890625
+        },
+        "below": {
+          "clock": "09:06 · 66 мин · 800 ₽",
+          "hint": "Сахарный диабет 2 типа, впервые выявленный Доводы C · 48 %",
+          "selected": "Далее: лечение Ваш выбор · Сахарный диабет 2 типа, впервые выявленный · 48 %",
+          "preview": "Доводы C · 48 %",
+          "summary": "Доводы C · 48 % · для B нужно 50 %",
+          "result": "Сейчас · A · верно 66 мин · 800 ₽ Обоснованность C · 48 %"
+        },
+        "target": {
+          "top": 65,
+          "bottom": 548,
+          "from": 201,
+          "to": 224
+        },
+        "above-item": {
+          "top": 65,
+          "bottom": 548,
+          "from": 402.296875,
+          "to": 518.296875
+        },
+        "above-selection": {
+          "top": 65,
+          "bottom": 527,
+          "from": 402.296875,
+          "to": 518.296875
+        },
+        "above-chosen": {
+          "top": 0,
+          "bottom": 640,
+          "from": 536,
+          "to": 632
+        },
+        "above-estimate": {
+          "top": 65,
+          "bottom": 492,
+          "from": 315.59375,
+          "to": 342.890625
+        },
+        "above": {
+          "clock": "08:10 · 10 мин · 0 ₽",
+          "hint": "Сахарный диабет 2 типа, впервые выявленный Доводы B · 52 %",
+          "selected": "Далее: лечение Ваш выбор · Сахарный диабет 2 типа, впервые выявленный · 52 %",
+          "preview": "Доводы B · 52 %",
+          "summary": "Доводы B · 52 % · для A нужно 75 %",
+          "result": "Сейчас · A · верно 10 мин · 0 ₽ Обоснованность B · 52 %"
+        }
+      },
+      "issues": []
+    },
+    "weigh25-tape-lost-tape": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "first": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "status": "Готовим ленту ЭКГ…",
+            "copy": false,
+            "top": 505
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "status": "Готовим ленту ЭКГ…",
+              "copy": false,
+              "top": 505
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": false,
+              "top": 505
+            }
+          ],
+          "ink": {
+            "grid": 12637,
+            "trace": 3237,
+            "columns": 274,
+            "width": 280,
+            "visible": 178
+          }
+        },
+        "open": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "from-alert": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 85
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 85
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 236.31350708007812
+            }
+          ],
+          "ink": {
+            "grid": 24368,
+            "trace": 5796,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "reopen": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 85
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 85
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 825
+            }
+          ],
+          "ink": {
+            "grid": 24368,
+            "trace": 5796,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "restored": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 85
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 85
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 825
+            }
+          ],
+          "ink": {
+            "grid": 24368,
+            "trace": 5796,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        }
+      },
+      "issues": []
+    },
+    "weigh25-tape-lost-tape-large": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "first": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "status": "Готовим ленту ЭКГ…",
+            "copy": false,
+            "top": 414.21875
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "status": "Готовим ленту ЭКГ…",
+              "copy": false,
+              "top": 414.21875
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": false,
+              "top": 414.21875
+            }
+          ],
+          "ink": {
+            "grid": 11875,
+            "trace": 2700,
+            "columns": 274,
+            "width": 280,
+            "visible": 164.78125
+          }
+        },
+        "open": {
+          "top": 226.21875,
+          "bottom": 274.21875,
+          "from": 226.21875,
+          "to": 274.21875
+        },
+        "from-alert": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 89
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 89
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 729
+            }
+          ],
+          "ink": {
+            "grid": 24368,
+            "trace": 5796,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "reopen": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 89
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 89
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 729
+            }
+          ],
+          "ink": {
+            "grid": 24368,
+            "trace": 5796,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "restored": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 89
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 89
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 729
+            }
+          ],
+          "ink": {
+            "grid": 24368,
+            "trace": 5796,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        }
+      },
+      "issues": []
+    },
+    "weigh25-reading": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "hidden": [
+          [
+            0,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            16,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            32,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            48,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            64,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            80,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            96,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            112,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            128,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            144,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            160,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            176,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            192,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            208,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            224,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            240,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            256,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            272,
+            998,
+            1184,
+            269,
+            622,
+            0
+          ],
+          [
+            288,
+            773,
+            959,
+            269,
+            622,
+            225
+          ],
+          [
+            304,
+            773,
+            959,
+            269,
+            622,
+            225
+          ],
+          [
+            320,
+            674,
+            860,
+            269,
+            622,
+            324
+          ],
+          [
+            336,
+            674,
+            860,
+            269,
+            622,
+            324
+          ],
+          [
+            352,
+            512,
+            698,
+            269,
+            622,
+            486
+          ],
+          [
+            368,
+            456,
+            642,
+            269,
+            622,
+            542
+          ],
+          [
+            384,
+            456,
+            642,
+            269,
+            622,
+            542
+          ],
+          [
+            400,
+            405,
+            591,
+            269,
+            622,
+            593
+          ],
+          [
+            416,
+            393,
+            579,
+            269,
+            622,
+            605
+          ],
+          [
+            432,
+            369,
+            555,
+            269,
+            622,
+            629
+          ],
+          [
+            448,
+            364,
+            550,
+            269,
+            622,
+            634
+          ],
+          [
+            464,
+            359,
+            545,
+            269,
+            622,
+            639
+          ],
+          [
+            480,
+            356,
+            542,
+            269,
+            622,
+            642
+          ],
+          [
+            496,
+            354,
+            540,
+            269,
+            622,
+            644
+          ],
+          [
+            512,
+            353,
+            539,
+            269,
+            622,
+            645
+          ],
+          [
+            528,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            544,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            560,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            576,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            592,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            608,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            624,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            640,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            656,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            672,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            688,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            704,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            720,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            736,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            752,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            768,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            784,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            800,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            816,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            832,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            848,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            864,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            880,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            896,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            912,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            928,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            944,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            960,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            976,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            992,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1008,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1024,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1040,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1056,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1072,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1088,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1104,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1120,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1136,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1152,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1168,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1184,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1200,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1216,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1232,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1248,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1264,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1280,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1296,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1312,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1328,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1344,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1360,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1376,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1392,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1408,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1424,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1440,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1456,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1472,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1488,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1504,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1520,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1536,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1552,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1568,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1584,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1600,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1616,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1632,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1648,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1664,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1680,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1696,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1712,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1728,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1744,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1760,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1776,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1792,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1808,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1824,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1840,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1856,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1872,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1888,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1904,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1920,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1936,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1952,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1968,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            1984,
+            352,
+            538,
+            269,
+            622,
+            646
+          ],
+          [
+            2000,
+            352,
+            538,
+            269,
+            622,
+            646
+          ]
+        ],
+        "reading": [
+          [
+            0,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            16,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            32,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            48,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            64,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            80,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            96,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            112,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            128,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            144,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            160,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            176,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            192,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            208,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            224,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            240,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            256,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            272,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            288,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            304,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            320,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            336,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            352,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            368,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            384,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            400,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            416,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            432,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            448,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            464,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            480,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            496,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            512,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            528,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            544,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            560,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            576,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            592,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            608,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            624,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            640,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            656,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            672,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            688,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            704,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            720,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            736,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            752,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            768,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            784,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            800,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            816,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            832,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            848,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            864,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            880,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            896,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            912,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            928,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            944,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            960,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            976,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            992,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1008,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1024,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1040,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1056,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1072,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1088,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1104,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1120,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1136,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1152,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1168,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1184,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1200,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1216,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1232,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1248,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1264,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1280,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1296,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1312,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1328,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1344,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1360,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1376,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1392,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1408,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1424,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1440,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1456,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1472,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1488,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1504,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1520,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1536,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1552,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1568,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1584,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1600,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1616,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1632,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1648,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1664,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1680,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1696,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1712,
+            299,
+            433,
+            269,
+            683,
+            620
+          ],
+          [
+            1728,
+            299,
+            433,
+            269,
+            683,
+            620
+          ]
+        ]
+      },
+      "issues": [],
+      "readingMotion": 0
+    },
+    "weigh25-reading-large": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "hidden": [
+          [
+            0,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            16,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            32,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            48,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            64,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            80,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            96,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            112,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            128,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            144,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            160,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            176,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            192,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            208,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            224,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            240,
+            1210.21875,
+            1449.21875,
+            281.21875,
+            495.78125,
+            0
+          ],
+          [
+            256,
+            1208.21875,
+            1447.21875,
+            281.21875,
+            495.78125,
+            2
+          ],
+          [
+            272,
+            1200.21875,
+            1439.21875,
+            281.21875,
+            495.78125,
+            10
+          ],
+          [
+            288,
+            1156.21875,
+            1395.21875,
+            281.21875,
+            495.78125,
+            54
+          ],
+          [
+            304,
+            1109.21875,
+            1348.21875,
+            281.21875,
+            495.78125,
+            101
+          ],
+          [
+            320,
+            1030.21875,
+            1269.21875,
+            281.21875,
+            495.78125,
+            180
+          ],
+          [
+            336,
+            912.21875,
+            1151.21875,
+            281.21875,
+            495.78125,
+            298
+          ],
+          [
+            352,
+            787.21875,
+            1026.21875,
+            281.21875,
+            495.78125,
+            423
+          ],
+          [
+            368,
+            688.21875,
+            927.21875,
+            281.21875,
+            495.78125,
+            522
+          ],
+          [
+            384,
+            614.21875,
+            853.21875,
+            281.21875,
+            495.78125,
+            596
+          ],
+          [
+            400,
+            511.21875,
+            750.21875,
+            281.21875,
+            495.78125,
+            699
+          ],
+          [
+            416,
+            473.21875,
+            712.21875,
+            281.21875,
+            495.78125,
+            737
+          ],
+          [
+            432,
+            442.21875,
+            681.21875,
+            281.21875,
+            495.78125,
+            768
+          ],
+          [
+            448,
+            415.21875,
+            654.21875,
+            281.21875,
+            495.78125,
+            795
+          ],
+          [
+            464,
+            374.21875,
+            613.21875,
+            281.21875,
+            495.78125,
+            836
+          ],
+          [
+            480,
+            374.21875,
+            613.21875,
+            281.21875,
+            495.78125,
+            836
+          ],
+          [
+            496,
+            343.21875,
+            582.21875,
+            281.21875,
+            495.78125,
+            867
+          ],
+          [
+            512,
+            331.21875,
+            570.21875,
+            281.21875,
+            495.78125,
+            879
+          ],
+          [
+            528,
+            320.21875,
+            559.21875,
+            281.21875,
+            495.78125,
+            890
+          ],
+          [
+            544,
+            311.21875,
+            550.21875,
+            281.21875,
+            495.78125,
+            899
+          ],
+          [
+            560,
+            304.21875,
+            543.21875,
+            281.21875,
+            495.78125,
+            906
+          ],
+          [
+            576,
+            298.21875,
+            537.21875,
+            281.21875,
+            495.78125,
+            912
+          ],
+          [
+            592,
+            293.21875,
+            532.21875,
+            281.21875,
+            495.78125,
+            917
+          ],
+          [
+            608,
+            285.21875,
+            524.21875,
+            281.21875,
+            495.78125,
+            925
+          ],
+          [
+            624,
+            282.21875,
+            521.21875,
+            281.21875,
+            495.78125,
+            928
+          ],
+          [
+            640,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            656,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            672,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            688,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            704,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            720,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            736,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            752,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            768,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            784,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            800,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            816,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            832,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            848,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            864,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            880,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            896,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            912,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            928,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            944,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            960,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            976,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            992,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1008,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1024,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1040,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1056,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1072,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1088,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1104,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1120,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1136,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1152,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1168,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1184,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1200,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1216,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1232,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1248,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1264,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1280,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1296,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1312,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1328,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1344,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1360,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1376,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1392,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1408,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1424,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1440,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1456,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1472,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1488,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1504,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1520,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1536,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1552,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1568,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ],
+          [
+            1584,
+            281.21875,
+            520.21875,
+            281.21875,
+            495.78125,
+            929
+          ]
+        ],
+        "reading": [
+          [
+            0,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            16,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            32,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            48,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            64,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            80,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            96,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            112,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            128,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            144,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            160,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            176,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            192,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            208,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            224,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            240,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            256,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            272,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            288,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            304,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            320,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            336,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            352,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            368,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            384,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            400,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            416,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            432,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            448,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            464,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            480,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            496,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            512,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            528,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            544,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            560,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            576,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            592,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            608,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            624,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            640,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            656,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            672,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            688,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            704,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            720,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            736,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            752,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            768,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            784,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            800,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            816,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            832,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            848,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            864,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            880,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            896,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            912,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            928,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            944,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            960,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            976,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            992,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1008,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1024,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1040,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1056,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1072,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1088,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1104,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1120,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1136,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1152,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1168,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1184,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1200,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1216,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1232,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1248,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1264,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1280,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1296,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1312,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1328,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1344,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1360,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1376,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1392,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1408,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1424,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1440,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1456,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1472,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1488,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1504,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1520,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1536,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1552,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1568,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1584,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1600,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1616,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ],
+          [
+            1632,
+            333.4375,
+            542.4375,
+            303.4375,
+            579,
+            812
+          ]
+        ]
+      },
+      "issues": [],
+      "readingMotion": 0
+    },
+    "weigh25-story": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "entry": {
+          "top": 208,
+          "bottom": 461,
+          "from": 263,
+          "to": 281
+        },
+        "to-board": {
+          "top": 48,
+          "bottom": 656,
+          "from": 155,
+          "to": 221
+        },
+        "detail-hx.angina_low_threshold": {
+          "top": 48,
+          "bottom": 656,
+          "from": 233,
+          "to": 315
+        },
+        "detail-sym.chest_pain_exertion": {
+          "top": 48,
+          "bottom": 656,
+          "from": 319,
+          "to": 367
+        },
+        "can-add": {
+          "top": 262,
+          "bottom": 683,
+          "from": 602,
+          "to": 650
+        },
+        "reading": {
+          "before": "08:07 · 7 мин · 0 ₽",
+          "weights": [
+            [
+              "400",
+              "rgb(31, 45, 61)"
+            ],
+            [
+              "400",
+              "rgb(31, 45, 61)"
+            ]
+          ],
+          "evidence": [
+            "ЗА По словам пациента · Приступы при ходьбе до 500 м или на 1–2 пролёта. Есть расхождение. Одышка — у 3 из 10 с этой болезнью",
+            "ПРОТИВ Слабость, быстрая утомляемость — этой болезнью не объяснить «Боль за грудиной при нагрузке» отрицает в общем вопросе. В уточнении ответ другой."
+          ],
+          "now": "Сейчас · A · верно 95 мин · 750 ₽ Обоснованность D · 24 %",
+          "one": "Дойти до C · от 25 %"
+        }
+      },
+      "issues": []
+    },
+    "weigh25-story-large": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "entry": {
+          "top": 244.921875,
+          "bottom": 431,
+          "from": 249.84375,
+          "to": 271.84375
+        },
+        "to-board": {
+          "top": 48,
+          "bottom": 552,
+          "from": 177.59375,
+          "to": 278.40625
+        },
+        "detail-hx.angina_low_threshold": {
+          "top": 48,
+          "bottom": 552,
+          "from": 290.40625,
+          "to": 420.78125
+        },
+        "detail-sym.chest_pain_exertion": {
+          "top": 48,
+          "bottom": 552,
+          "from": 424.78125,
+          "to": 497.96875
+        },
+        "can-add": {
+          "top": 302.921875,
+          "bottom": 579,
+          "from": 505.265625,
+          "to": 557.265625
+        },
+        "reading": {
+          "before": "08:07 · 7 мин · 0 ₽",
+          "weights": [
+            [
+              "400",
+              "rgb(228, 241, 238)"
+            ],
+            [
+              "400",
+              "rgb(228, 241, 238)"
+            ]
+          ],
+          "evidence": [
+            "ЗА По словам пациента · Приступы при ходьбе до 500 м или на 1–2 пролёта. Есть расхождение. Одышка — у 3 из 10 с этой болезнью",
+            "ПРОТИВ Слабость, быстрая утомляемость — этой болезнью не объяснить «Боль за грудиной при нагрузке» отрицает в общем вопросе. В уточнении ответ другой."
+          ],
+          "now": "Сейчас · A · верно 95 мин · 750 ₽ Обоснованность D · 24 %",
+          "one": "Дойти до C · от 25 %"
+        }
+      },
+      "issues": []
+    },
+    "weigh25-two-visits": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "first-summary-overall": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "first-summary-treatment": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "first-summary-support": {
+          "top": 70,
+          "bottom": 675,
+          "from": 233,
+          "to": 254
+        },
+        "first-day-options": {
+          "top": 70,
+          "bottom": 675,
+          "from": 287,
+          "to": 335
+        },
+        "first-summary-credit": {
+          "top": 70,
+          "bottom": 675,
+          "from": 258,
+          "to": 279
+        },
+        "first-points": {
+          "top": 70,
+          "bottom": 675,
+          "from": 188,
+          "to": 229
+        },
+        "first-results": {
+          "top": 70,
+          "bottom": 675,
+          "from": 135,
+          "to": 225
+        },
+        "first": {
+          "outcome": "Через неделю без изменений — придёт снова",
+          "attempt": "Сейчас · A · верно 187 мин · 2 150 ₽ Обоснованность C · 44 %",
+          "action": "Доводы C · 44 % · для B нужно 50 %",
+          "points": "Всего 24 из 27 баллов · A от 23 Из них за доводы 1 из 3"
+        },
+        "second-summary-overall": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "second-summary-treatment": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "second-summary-support": {
+          "top": 70,
+          "bottom": 675,
+          "from": 233,
+          "to": 254
+        },
+        "second-day-options": {
+          "top": 70,
+          "bottom": 675,
+          "from": 312,
+          "to": 360
+        },
+        "second-summary-credit": {
+          "top": 70,
+          "bottom": 675,
+          "from": 283,
+          "to": 304
+        },
+        "second-points": {
+          "top": 70,
+          "bottom": 675,
+          "from": 188,
+          "to": 229
+        },
+        "second-gain": {
+          "top": 70,
+          "bottom": 675,
+          "from": 258,
+          "to": 279
+        },
+        "second-results": {
+          "top": 70,
+          "bottom": 675,
+          "from": 218,
+          "to": 308
+        },
+        "second": {
+          "outcome": "Через неделю ему лучше, но болезнь ещё не прошла",
+          "attempt": "Сейчас · A · верно 101 мин · 650 ₽ Обоснованность C · 45 %",
+          "action": "Доводы C · 45 % · для B нужно 50 %",
+          "points": "Всего 25 из 27 баллов · A от 23 Из них за доводы 1 из 3"
+        },
+        "outcomes": {
+          "top": 70,
+          "bottom": 675,
+          "from": 302,
+          "to": 443
+        },
+        "objective": {
+          "top": 208,
+          "bottom": 683,
+          "from": 216,
+          "to": 253
+        },
+        "third-summary-overall": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "third-summary-treatment": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "third-summary-support": {
+          "top": 70,
+          "bottom": 675,
+          "from": 233,
+          "to": 254
+        },
+        "third-day-options": {
+          "top": 70,
+          "bottom": 675,
+          "from": 312,
+          "to": 360
+        },
+        "third-summary-credit": {
+          "top": 70,
+          "bottom": 675,
+          "from": 283,
+          "to": 304
+        },
+        "third-points": {
+          "top": 70,
+          "bottom": 675,
+          "from": 188,
+          "to": 229
+        },
+        "third-gain": {
+          "top": 70,
+          "bottom": 675,
+          "from": 258,
+          "to": 279
+        },
+        "third-results": {
+          "top": 70,
+          "bottom": 675,
+          "from": 218,
+          "to": 308
+        },
+        "third": {
+          "outcome": "Через неделю ему лучше, но болезнь ещё не прошла",
+          "attempt": "Сейчас · A · верно 95 мин · 500 ₽ Обоснованность B · 74 %",
+          "action": "Доводы B · 74 % · для A нужно 75 %",
+          "points": "Всего 26 из 27 баллов · A от 23 Из них за доводы 2 из 3"
+        },
+        "fourth-summary-overall": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "fourth-summary-treatment": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "fourth-summary-support": {
+          "top": 70,
+          "bottom": 675,
+          "from": 233,
+          "to": 254
+        },
+        "fourth-day-options": {
+          "top": 70,
+          "bottom": 675,
+          "from": 287,
+          "to": 335
+        },
+        "fourth-summary-credit": {
+          "top": 70,
+          "bottom": 675,
+          "from": 258,
+          "to": 279
+        },
+        "fourth-points": {
+          "top": 70,
+          "bottom": 675,
+          "from": 188,
+          "to": 229
+        },
+        "fourth-results": {
+          "top": 70,
+          "bottom": 675,
+          "from": 218,
+          "to": 308
+        },
+        "fourth": {
+          "outcome": "Через неделю без изменений — придёт снова",
+          "attempt": "Сейчас · A · верно 95 мин · 500 ₽ Обоснованность B · 74 %",
+          "action": "Доводы B · 74 % · для A нужно 75 %",
+          "points": "Всего 26 из 27 баллов · A от 23 Из них за доводы 2 из 3"
+        }
+      },
+      "issues": []
+    },
+    "weigh25-two-visits-large": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "first-summary-overall": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "first-summary-treatment": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "first-summary-support": {
+          "top": 65,
+          "bottom": 571,
+          "from": 276.890625,
+          "to": 331.484375
+        },
+        "first-day-options": {
+          "top": 65,
+          "bottom": 571,
+          "from": 370.78125,
+          "to": 418.78125
+        },
+        "first-summary-credit": {
+          "top": 65,
+          "bottom": 571,
+          "from": 335.484375,
+          "to": 362.78125
+        },
+        "first-points": {
+          "top": 65,
+          "bottom": 571,
+          "from": 195.59375,
+          "to": 272.890625
+        },
+        "first-results": {
+          "top": 65,
+          "bottom": 571,
+          "from": 118.53125,
+          "to": 221.53125
+        },
+        "first": {
+          "outcome": "Через неделю без изменений — придёт снова",
+          "attempt": "Сейчас · A · верно 187 мин · 2 150 ₽ Обоснованность C · 44 %",
+          "action": "Доводы C · 44 % · для B нужно 50 %",
+          "points": "Всего 24 из 27 баллов · A от 23 Из них за доводы 1 из 3"
+        },
+        "second-summary-overall": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "second-summary-treatment": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "second-summary-support": {
+          "top": 65,
+          "bottom": 571,
+          "from": 276.890625,
+          "to": 331.484375
+        },
+        "second-day-options": {
+          "top": 65,
+          "bottom": 571,
+          "from": 456.671875,
+          "to": 504.671875
+        },
+        "second-summary-credit": {
+          "top": 65,
+          "bottom": 571,
+          "from": 394.078125,
+          "to": 448.671875
+        },
+        "second-points": {
+          "top": 65,
+          "bottom": 571,
+          "from": 195.59375,
+          "to": 272.890625
+        },
+        "second-gain": {
+          "top": 65,
+          "bottom": 571,
+          "from": 335.484375,
+          "to": 390.078125
+        },
+        "second-results": {
+          "top": 65,
+          "bottom": 571,
+          "from": 230.125,
+          "to": 333.125
+        },
+        "second": {
+          "outcome": "Через неделю ему лучше, но болезнь ещё не прошла",
+          "attempt": "Сейчас · A · верно 101 мин · 650 ₽ Обоснованность C · 45 %",
+          "action": "Доводы C · 45 % · для B нужно 50 %",
+          "points": "Всего 25 из 27 баллов · A от 23 Из них за доводы 1 из 3"
+        },
+        "outcomes": {
+          "top": 65,
+          "bottom": 571,
+          "from": 222.71875,
+          "to": 412.71875
+        },
+        "objective": {
+          "top": 220.21875,
+          "bottom": 579,
+          "from": 228.21875,
+          "to": 271.515625
+        },
+        "third-summary-overall": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "third-summary-treatment": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "third-summary-support": {
+          "top": 65,
+          "bottom": 571,
+          "from": 276.890625,
+          "to": 331.484375
+        },
+        "third-day-options": {
+          "top": 65,
+          "bottom": 571,
+          "from": 456.671875,
+          "to": 504.671875
+        },
+        "third-summary-credit": {
+          "top": 65,
+          "bottom": 571,
+          "from": 394.078125,
+          "to": 448.671875
+        },
+        "third-points": {
+          "top": 65,
+          "bottom": 571,
+          "from": 195.59375,
+          "to": 272.890625
+        },
+        "third-gain": {
+          "top": 65,
+          "bottom": 571,
+          "from": 335.484375,
+          "to": 390.078125
+        },
+        "third-results": {
+          "top": 65,
+          "bottom": 571,
+          "from": 230.125,
+          "to": 333.125
+        },
+        "third": {
+          "outcome": "Через неделю ему лучше, но болезнь ещё не прошла",
+          "attempt": "Сейчас · A · верно 95 мин · 500 ₽ Обоснованность B · 74 %",
+          "action": "Доводы B · 74 % · для A нужно 75 %",
+          "points": "Всего 26 из 27 баллов · A от 23 Из них за доводы 2 из 3"
+        },
+        "fourth-summary-overall": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "fourth-summary-treatment": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "fourth-summary-support": {
+          "top": 65,
+          "bottom": 571,
+          "from": 276.890625,
+          "to": 331.484375
+        },
+        "fourth-day-options": {
+          "top": 65,
+          "bottom": 571,
+          "from": 398.078125,
+          "to": 446.078125
+        },
+        "fourth-summary-credit": {
+          "top": 65,
+          "bottom": 571,
+          "from": 335.484375,
+          "to": 390.078125
+        },
+        "fourth-points": {
+          "top": 65,
+          "bottom": 571,
+          "from": 195.59375,
+          "to": 272.890625
+        },
+        "fourth-results": {
+          "top": 65,
+          "bottom": 571,
+          "from": 229.828125,
+          "to": 332.828125
+        },
+        "fourth": {
+          "outcome": "Через неделю без изменений — придёт снова",
+          "attempt": "Сейчас · A · верно 95 мин · 500 ₽ Обоснованность B · 74 %",
+          "action": "Доводы B · 74 % · для A нужно 75 %",
+          "points": "Всего 26 из 27 баллов · A от 23 Из них за доводы 2 из 3"
+        }
+      },
+      "issues": []
+    },
+    "weigh25-queue-large": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "start-order": {
+          "sequence": "",
+          "positions": [
+            [
+              0,
+              74
+            ],
+            [
+              82,
+              74
+            ],
+            [
+              164,
+              74
+            ]
+          ]
+        },
+        "slow": {
+          "top": 0,
+          "bottom": 640,
+          "from": 524,
+          "to": 547
+        },
+        "slow-total": {
+          "top": 0,
+          "bottom": 640,
+          "from": 524,
+          "to": 547
+        },
+        "slow-order": {
+          "sequence": "Анна → Борис → Вера",
+          "positions": [
+            [
+              0,
+              74
+            ],
+            [
+              82,
+              74
+            ],
+            [
+              164,
+              74
+            ]
+          ]
+        },
+        "reset-order": {
+          "sequence": "",
+          "positions": [
+            [
+              0,
+              74
+            ],
+            [
+              82,
+              74
+            ],
+            [
+              164,
+              74
+            ]
+          ]
+        },
+        "swift": {
+          "top": 0,
+          "bottom": 640,
+          "from": 524,
+          "to": 547
+        },
+        "swift-total": {
+          "top": 0,
+          "bottom": 640,
+          "from": 524,
+          "to": 547
+        },
+        "swift-order": {
+          "sequence": "Борис → Вера → Анна",
+          "positions": [
+            [
+              0,
+              74
+            ],
+            [
+              82,
+              74
+            ],
+            [
+              164,
+              74
+            ]
+          ]
+        },
+        "undo": {
+          "top": 0,
+          "bottom": 640,
+          "from": 524,
+          "to": 547
+        },
+        "undo-total": {
+          "top": 0,
+          "bottom": 640,
+          "from": 524,
+          "to": 547
+        },
+        "undo-order": {
+          "sequence": "Борис → Вера",
+          "positions": [
+            [
+              0,
+              74
+            ],
+            [
+              82,
+              74
+            ],
+            [
+              164,
+              74
+            ]
+          ]
+        },
+        "resumed": {
+          "top": 0,
+          "bottom": 640,
+          "from": 524,
+          "to": 547
+        },
+        "resumed-total": {
+          "top": 0,
+          "bottom": 640,
+          "from": 524,
+          "to": 547
+        },
+        "resumed-order": {
+          "sequence": "Борис → Вера",
+          "positions": [
+            [
+              0,
+              74
+            ],
+            [
+              82,
+              74
+            ],
+            [
+              164,
+              74
+            ]
+          ]
+        },
+        "planned": {
+          "top": 0,
+          "bottom": 640,
+          "from": 524,
+          "to": 547
+        },
+        "planned-total": {
+          "top": 0,
+          "bottom": 640,
+          "from": 524,
+          "to": 547
+        },
+        "planned-order": {
+          "sequence": "Борис → Вера → Анна",
+          "positions": [
+            [
+              0,
+              74
+            ],
+            [
+              82,
+              74
+            ],
+            [
+              164,
+              74
+            ]
+          ]
+        },
+        "third-order": {
+          "top": 0,
+          "bottom": 640,
+          "from": 524,
+          "to": 547
+        }
+      },
+      "issues": []
+    },
+    "weigh25-earned": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "first-button": {
+          "top": 70,
+          "bottom": 675,
+          "from": 287,
+          "to": 335
+        },
+        "first": {
+          "visit": "Сейчас · A · верно 89 мин · 800 ₽ Обоснованность C · 41 %",
+          "credit": "В зачёт дня идёт A.",
+          "outcome": "A",
+          "result": ""
+        },
+        "economy": {
+          "top": 208,
+          "bottom": 683,
+          "from": 216,
+          "to": 274
+        },
+        "search": {
+          "top": 70,
+          "bottom": 657,
+          "from": 236,
+          "to": 284
+        },
+        "clear": {
+          "top": 70,
+          "bottom": 657,
+          "from": 236,
+          "to": 284
+        },
+        "match": {
+          "top": 70,
+          "bottom": 657,
+          "from": 351,
+          "to": 409
+        },
+        "selected": {
+          "top": 0,
+          "bottom": 740,
+          "from": 649,
+          "to": 732
+        },
+        "weak-button": {
+          "top": 70,
+          "bottom": 675,
+          "from": 312,
+          "to": 360
+        },
+        "weak": {
+          "visit": "Сейчас · A · верно 51 мин · 150 ₽ Обоснованность D · 8 %",
+          "credit": "Засчитана первая попытка: A, верно.",
+          "outcome": "A",
+          "result": "Цель не засчитана. Не хватило доводов."
+        },
+        "weak-result": {
+          "top": 70,
+          "bottom": 675,
+          "from": 362,
+          "to": 382
+        },
+        "weak-required": {
+          "top": 70,
+          "bottom": 675,
+          "from": 316,
+          "to": 358
+        },
+        "again": {
+          "top": 208,
+          "bottom": 683,
+          "from": 216,
+          "to": 274
+        },
+        "earned-button": {
+          "top": 70,
+          "bottom": 675,
+          "from": 312,
+          "to": 360
+        },
+        "earned": {
+          "visit": "Сейчас · A · верно 4 мин · 0 ₽ Обоснованность C · 26 %",
+          "credit": "Засчитана первая попытка: A, верно.",
+          "outcome": "A",
+          "result": "Цель достигнута"
+        },
+        "earned-result": {
+          "top": 70,
+          "bottom": 675,
+          "from": 362,
+          "to": 382
+        },
+        "earned-required": {
+          "top": 70,
+          "bottom": 675,
+          "from": 316,
+          "to": 358
+        }
+      },
+      "issues": []
+    },
+    "weigh25-alerts": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "pair": {
+          "clock": "09:07 · 67 мин · 1 850 ₽",
+          "first": "09:07 · Мокрота на кислотоустойчивые микобактерии Микроскопия мокроты: кислотоус"
+        }
+      },
+      "issues": []
+    },
+    "weigh25-moved": {
+      "fingerprint": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "ready-ecg": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "ready-tsh": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "ready-ft4": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "before": {
+          "top": 269,
+          "bottom": 683,
+          "from": 365,
+          "to": 420
+        },
+        "neighbour": {
+          "top": 269,
+          "bottom": 683,
+          "from": 302,
+          "to": 357
+        },
+        "one": {
+          "top": 269,
+          "bottom": 599,
+          "from": 365,
+          "to": 420
+        },
+        "second-target": {
+          "top": 269,
+          "bottom": 599,
+          "from": 302,
+          "to": 357
+        },
+        "cbc": {
+          "top": 269,
+          "bottom": 599,
+          "from": 365,
+          "to": 420
+        },
+        "salt": {
+          "top": 269,
+          "bottom": 599,
+          "from": 302,
+          "to": 357
+        },
+        "returned": {
+          "top": 269,
+          "bottom": 599,
+          "from": 365,
+          "to": 420
+        },
+        "stamp": {
+          "top": 208,
+          "bottom": 622,
+          "from": 355.4407653808594,
+          "to": 379.5592346191406
+        },
+        "stamp-second": {
+          "top": 208,
+          "bottom": 622,
+          "from": 276.4407653808594,
+          "to": 300.5592346191406
+        }
+      },
+      "issues": []
+    }
+  },
+  "png": {
+    "faces-six-entry.png": "95c1a19eb7f79fbf234d93924c02ad2a52460e91828cab4e451db9f06460f608",
+    "faces-six.png": "95c1a19eb7f79fbf234d93924c02ad2a52460e91828cab4e451db9f06460f608",
+    "faces-menu-entry.png": "cc9b3fdb9a5f7ca0428a9c982787d73409e9fae7ce20de84de58cbc844801592",
+    "faces-patient-entry.png": "b1ea41672d8a9818ce014018a0912d7484af2db965786fa63a950a8ee68fca2f",
+    "faces-answer-entry.png": "6fe7ebd477fd2044b433d0b81f25747e87a76f8f9d3fd8141667067d899614a8",
+    "faces-large-six-entry.png": "c25960212cae0d4d8fceb1296aa8ea3a386e3fbd254beedb07194a75180e8bd3",
+    "faces-large-six.png": "c25960212cae0d4d8fceb1296aa8ea3a386e3fbd254beedb07194a75180e8bd3",
+    "faces-large-menu-entry.png": "4d4c6c73f732952ab1d50cd7952918ec74866a6f30d12c1028e5b448c9e5a5b9",
+    "faces-large-patient-entry.png": "9d735172ed3d5a4ea0fb5ea56f8b134abba0bf875f5fa0c65395a176992b9f05",
+    "faces-large-answer-entry.png": "7c6afdc31708c1525301ea839e7c61beecf129f79b600e6fac3100ff09dfbd64",
+    "impact-glucose.png": "f6d1be5ead767d5b1e3679062d4f8a9564b57db2feea774939007b348b7d10b9",
+    "impact-restored-first.png": "e429e4f213a6d08c1a3b46476c1a7ecec5de5ae6a34adbcfeaed5ca26dd3637c",
+    "impact-both-steps.png": "bd01384638892aca87bed7cebf95cd4a03506b85d79a0e9d775aedc0d78eb7e4",
+    "impact-alternative.png": "401f57eab6063659f01707a9848b35ba184ea53556ad2ed9ceb204c2d7e75eb4",
+    "impact-closed.png": "241f178b223c4ace900add734fe91abd1cd5f04a64900691d562244f5946be9f",
+    "impact-large-glucose.png": "dbc95dc9f4ea461ba1536899f68943faccde7034cd641a0f09c34de4d921cbf8",
+    "impact-large-restored-first.png": "e1759786a943540768e45f2705680ed6c8562326b39a2319fdca3ce95292b154",
+    "impact-large-both-steps.png": "0e2fed4fc233cad6c858ef04c14c8920b2b1a9060be3b37c736270c4b4d8b706",
+    "impact-large-alternative.png": "223f3b0bc8afa84bd80e86145cb87989d08cc3dbf0a215c3099770f16a9077d5",
+    "impact-large-closed.png": "5595eeecdf2d08415bcd7a4a244440dadd955f68a9cf87d935741962d74826c1",
+    "lab-help-blood.png": "2103e3763817b16a574eb2343a765a9a58a32bf2f952d5335012e90c4c89c668",
+    "lab-help-marked.png": "e2fa3d6d44d8dd563ebdc3b3ab977b4376f621a06e47441e0b8275ad948a5423",
+    "lab-help-large-blood.png": "991b2b1deeb9293424fc6a394ad7c0328e0dc9053bfc6938e5a8636d49f4c44b",
+    "lab-help-large-marked.png": "278c4054853230b753bb38ed7697030d8430e161931a74cb259d5255516f65ba",
+    "tape-lost-tape-first-entry.png": "f3bd9a554c51d9696348181e59c0a4cedff18fca40e941f50c02452b37c51515",
+    "tape-lost-tape-first-ready.png": "f3bd9a554c51d9696348181e59c0a4cedff18fca40e941f50c02452b37c51515",
+    "tape-lost-tape-from-alert-ready.png": "795591ce978c4105880a91a2e735092c740e4937176aa57903a2e445f4fc3340",
+    "tape-lost-tape-recovered.png": "4ee41dd02ac81fa411f88fe5c3e2f76079a5ea6804cc2da4f4c7370409ec19c4",
+    "tape-lost-tape-reopen-ready.png": "795591ce978c4105880a91a2e735092c740e4937176aa57903a2e445f4fc3340",
+    "tape-lost-tape-large-first-entry.png": "6b8e219d72be62ceb07e9295a8d0a20dd534db359416b15cd24430bf054e5170",
+    "tape-lost-tape-large-first-ready.png": "6b8e219d72be62ceb07e9295a8d0a20dd534db359416b15cd24430bf054e5170",
+    "tape-lost-tape-large-from-alert-ready.png": "e99be1f64c69cae07f4a7efe33a208407ed5276c6acd7cd26bcb37f2a45c7f9a",
+    "tape-lost-tape-large-recovered.png": "d543ec72d0747008716063baadbdd7232f217b5c78bed18dced146e0a68471fb",
+    "tape-lost-tape-large-reopen-ready.png": "e99be1f64c69cae07f4a7efe33a208407ed5276c6acd7cd26bcb37f2a45c7f9a",
+    "reading-reading-last.png": "d5885bd82ce87f99885e4be3b95c2104b7c86d7182be0da0193d623dd936abef",
+    "reading-large-reading-last.png": "5ec405a7da73a85fb4e78c88667e5bda9bc55cc2b87b783e117add7c0113a8bd"
+  }
+}

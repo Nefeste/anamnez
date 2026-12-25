@@ -2,8 +2,9 @@
 // как у рентгена (Xray.tsx). `uniform` — сотрудник больницы (FR-AV-4, 0.5.7): та же внешность, но в форме, цвета —
 // как у его фигурки на карте (map/sprites.ts): врач — в белом халате со стетоскопом, медсестра — в голубом костюме и
 // шапочке, остальные — в сиреневой блузе с бейджем.
-import { Canvas, Circle, Group, Oval, Path, Rect, RoundedRect, Skia } from '@shopify/react-native-skia';
+import { Circle, Group, Oval, Path, Rect, RoundedRect, Skia } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
+import { PortraitSurface } from './PortraitSurface';
 import { lookOf } from './look';
 import type { Uniform } from './map/figures';
 
@@ -43,7 +44,7 @@ export function Portrait({ seed, sex, age, size = 72, still = false, uniform }: 
   const [coat, edge] = uniform ? COAT[uniform] : [look.clothes, undefined];
 
   return (
-    <Canvas style={{ width: s, height: s }} __destroyWebGLContextAfterRender={still}>
+    <PortraitSurface key={`${seed}:${age}:${sex}:${uniform}:${s}`} size={s} still={still}>
       <Circle cx={s / 2} cy={s / 2} r={s / 2} color={look.bg} />
       <Group>
         {/* длинные волосы за головой */}
@@ -83,6 +84,6 @@ export function Portrait({ seed, sex, age, size = 72, still = false, uniform }: 
           </Group>
         )}
       </Group>
-    </Canvas>
+    </PortraitSurface>
   );
 }

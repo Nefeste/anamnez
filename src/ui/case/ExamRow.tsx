@@ -13,7 +13,7 @@ import { makeStyles, space } from '@/ui/theme';
 import { Text } from '../text';
 import { examMark } from './marks';
 import { Readings } from './Readings';
-import { ResultPicture } from './ResultPicture';
+import { MeasurementLink, ResultPicture } from './ResultPicture';
 
 export function ExamRow({ v, id, open: opened, onToggle, onExam, explain, onLayout, indent }: {
   v: VisitView; id: string;
@@ -49,6 +49,7 @@ export function ExamRow({ v, id, open: opened, onToggle, onExam, explain, onLayo
         {open ? <Readings key={g?.key} id={id} lines={lines} explain={explain} />
           : !g && ready ? <Text testID={`stamp-${id}`} style={styles.stamp}>{t.readyAt(ready.at)}</Text>
           : <Text numberOfLines={2} style={styles.summary}>{summary}</Text>}
+        {open && g.changes && <MeasurementLink key={g.key} group={g} />}
       </View>
     );
   }

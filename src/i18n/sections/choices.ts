@@ -14,6 +14,18 @@ export const choices = {
   term: 'Справка о признаке',
   noReplyMatch: 'В этом ответе такого слова нет.',
   reportOpen: 'Открыть ›',
+  reportHistory: 'Что изменилось в версиях',
+  cardMovement: 'Уверенность по всей карте',
+  strongestMove: 'Наибольшее изменение',
+  leadingAt: (name: string, percent: string) => `На первом месте · ${name} · ${percent}`,
+  leadingTie: (n: number, percent: string) => `Поровну у ${n} версий · ${percent}`,
+  resultMove: (before: string, after: string) => `${before} → ${after}`,
+  previousMove: (at: string, name: string, change: string) => `${at} · ${name} · ${change}`,
+  currentMove: (at: string, change: string) => `${at} · ${change}`,
+  noShift: 'Оценки видимых версий в целых процентах не изменились.',
+  otherMoves: (n: number) => `Другие изменения · ${n} ›`,
+  fewerMoves: 'Скрыть другие изменения',
+  ecgReport: 'Протокол ЭКГ получен',
   reportHint: 'Открыть результат поверх приёма',
   measurement: (text: string) => text
     .replace(/(\d)\s+(%|ммоль\/л|мм рт\. ст\.|мг\/л|г\/л|мл\/мин|фл|мМЕ\/л|пмоль\/л|×10⁹\/л)/g, '$1\u00a0$2')

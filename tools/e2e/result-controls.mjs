@@ -86,6 +86,8 @@ export async function seeTape({ p, id, show, tap, words, wait, shot, date, log, 
   };
   await inspect('visit-wait', 'first', 'done-exam.ecg');
   await show('ready-exam.ecg');
+  assert.match(await words('ready-exam.ecg'), /Протокол ЭКГ получен/);
+  assert.doesNotMatch(await words('ready-exam.ecg'), /Готово/);
   await promptInView(id('ready-exam.ecg'), 'open');
   const clock = await words('visit-clock');
   for (const name of ['from-alert', 'reopen']) {
