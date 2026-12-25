@@ -1,0 +1,1911 @@
+{
+  "schema": 1,
+  "base": 88,
+  "date": "2026-12-24",
+  "tasks": [
+    "exam.ask_onset",
+    "exam.ask_complaints"
+  ],
+  "basis": "База 88 для всех трёх проходов. Расхождения в ряду подсказок на момент шага.",
+  "jsReference": [
+    "4b66f51442548131e4efb0767c7536bd4065698836b700266fc72ae060eef3b5",
+    "91de762c1e086ae4402b95de78303929e239021af35ac82684b60c2b8b556917",
+    "3405ec216b6bf1fb40b613803e110aa96129f546ef936d25f8fac4349d90f43d"
+  ],
+  "inputs": {
+    "src/engine/med/answers.ts": "441a16ae36a3e1e5700051bba707c4132129482e6b3b0ad40e1f5d0b1f0f540f",
+    "src/engine/med/infer.ts": "06df8591324e7b49a73d559a860d37ae1c5b128e7038e92cd0ee65ca8ee33a8c",
+    "src/engine/med/differential.ts": "5d92c5c26877452f5f98bd936be5d96041a52d9fc4d3bc3045f0741dc3e9ebf2",
+    "src/state/caseView.ts": "4c8beeea29241db756ca33daeb8f98b68eef62f205f5bb0b1d35de762e872054",
+    "tools/e2e/answers.ts": "a6a70aea71a1ba2354a33d9c3af4c929318d69c7524dab5e5172657988a8db19"
+  },
+  "initialToFirstFix": {
+    "changedAfterFirstQuestion": [
+      "2026-12-24",
+      "2026-12-16",
+      "2026-11-28",
+      "2026-11-25"
+    ],
+    "changedAfterSecondQuestion": [
+      "2026-12-24",
+      "2026-12-18",
+      "2026-12-17",
+      "2026-12-16",
+      "2026-12-06",
+      "2026-12-02",
+      "2026-11-25"
+    ]
+  },
+  "initialToSecondFix": {
+    "changedAfterFirstQuestion": [
+      "2026-12-24",
+      "2026-12-16",
+      "2026-11-28",
+      "2026-11-25"
+    ],
+    "changedAfterSecondQuestion": [
+      "2026-12-24",
+      "2026-12-18",
+      "2026-12-17",
+      "2026-12-16",
+      "2026-12-06",
+      "2026-12-03",
+      "2026-12-02",
+      "2026-12-01",
+      "2026-11-25"
+    ]
+  },
+  "calendar": [
+    {
+      "date": "2026-12-24",
+      "sameSeed": 3705885060,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.gastroenteritis",
+          3
+        ],
+        [
+          "cond.diabetes2_new",
+          2
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.diabetes2_new",
+          2
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.diabetes2_new",
+          2
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "sameSeed": 2845749426,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.dyspepsia_functional",
+          2
+        ],
+        [
+          "cond.gastritis_hp",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ],
+        [
+          "cond.peptic_ulcer",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.dyspepsia_functional",
+          2
+        ],
+        [
+          "cond.gastritis_hp",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ],
+        [
+          "cond.peptic_ulcer",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.dyspepsia_functional",
+          2
+        ],
+        [
+          "cond.gastritis_hp",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ],
+        [
+          "cond.peptic_ulcer",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "sameSeed": 2965209435,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.migraine",
+          2
+        ],
+        [
+          "cond.tension_headache",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.migraine",
+          2
+        ],
+        [
+          "cond.tension_headache",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.migraine",
+          2
+        ],
+        [
+          "cond.tension_headache",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "sameSeed": 3144246971,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.allergic_rhinitis",
+          7
+        ],
+        [
+          "cond.thyrotoxicosis",
+          1
+        ],
+        [
+          "cond.uc_attack",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.allergic_rhinitis",
+          7
+        ],
+        [
+          "cond.thyrotoxicosis",
+          1
+        ],
+        [
+          "cond.uc_attack",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.allergic_rhinitis",
+          7
+        ],
+        [
+          "cond.thyrotoxicosis",
+          1
+        ],
+        [
+          "cond.uc_attack",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "sameSeed": 1400330245,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.sepsis",
+          4
+        ],
+        [
+          "cond.gastroenteritis",
+          3
+        ],
+        [
+          "cond.pyelonephritis",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.sepsis",
+          4
+        ],
+        [
+          "cond.gastroenteritis",
+          3
+        ],
+        [
+          "cond.pyelonephritis",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.sepsis",
+          4
+        ],
+        [
+          "cond.gastroenteritis",
+          3
+        ],
+        [
+          "cond.pyelonephritis",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "sameSeed": 866917543,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.acute_bronchitis",
+          4
+        ],
+        [
+          "cond.arvi",
+          3
+        ],
+        [
+          "cond.covid19",
+          1
+        ],
+        [
+          "cond.sinusitis_acute",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.acute_bronchitis",
+          4
+        ],
+        [
+          "cond.arvi",
+          3
+        ],
+        [
+          "cond.covid19",
+          1
+        ],
+        [
+          "cond.sinusitis_acute",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.acute_bronchitis",
+          4
+        ],
+        [
+          "cond.arvi",
+          3
+        ],
+        [
+          "cond.covid19",
+          1
+        ],
+        [
+          "cond.sinusitis_acute",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "sameSeed": 2807784194,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.thyrotoxicosis",
+          3
+        ],
+        [
+          "cond.sinusitis_acute",
+          2
+        ],
+        [
+          "cond.diabetes2_new",
+          1
+        ],
+        [
+          "cond.pulmonary_tb",
+          1
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.thyrotoxicosis",
+          3
+        ],
+        [
+          "cond.sinusitis_acute",
+          2
+        ],
+        [
+          "cond.diabetes2_new",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.thyrotoxicosis",
+          3
+        ],
+        [
+          "cond.sinusitis_acute",
+          2
+        ],
+        [
+          "cond.diabetes2_new",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "sameSeed": 2057855814,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.dyspepsia_functional",
+          2
+        ],
+        [
+          "cond.acs",
+          1
+        ],
+        [
+          "cond.pneumonia_cap",
+          1
+        ],
+        [
+          "cond.peptic_ulcer",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.pneumonia_cap",
+          3
+        ],
+        [
+          "cond.dyspepsia_functional",
+          1
+        ],
+        [
+          "cond.acs",
+          1
+        ],
+        [
+          "cond.peptic_ulcer",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.pneumonia_cap",
+          3
+        ],
+        [
+          "cond.dyspepsia_functional",
+          1
+        ],
+        [
+          "cond.acs",
+          1
+        ],
+        [
+          "cond.peptic_ulcer",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "sameSeed": 2531868316,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.low_back_pain",
+          4
+        ],
+        [
+          "cond.copd_exacerbation",
+          1
+        ],
+        [
+          "cond.pneumonia_cap",
+          1
+        ],
+        [
+          "cond.radiculopathy",
+          1
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.low_back_pain",
+          3
+        ],
+        [
+          "cond.pneumonia_cap",
+          1
+        ],
+        [
+          "cond.copd_exacerbation",
+          1
+        ],
+        [
+          "cond.radiculopathy",
+          1
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.low_back_pain",
+          3
+        ],
+        [
+          "cond.pneumonia_cap",
+          1
+        ],
+        [
+          "cond.copd_exacerbation",
+          1
+        ],
+        [
+          "cond.radiculopathy",
+          1
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "sameSeed": 1110234090,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.tension_headache",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          3
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ],
+        [
+          "cond.migraine",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.tension_headache",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          3
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ],
+        [
+          "cond.migraine",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.tension_headache",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          3
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ],
+        [
+          "cond.migraine",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "sameSeed": 1131769942,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.gastroenteritis",
+          6
+        ],
+        [
+          "cond.influenza",
+          1
+        ],
+        [
+          "cond.arvi",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.gastroenteritis",
+          6
+        ],
+        [
+          "cond.influenza",
+          1
+        ],
+        [
+          "cond.arvi",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.gastroenteritis",
+          6
+        ],
+        [
+          "cond.influenza",
+          1
+        ],
+        [
+          "cond.arvi",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "sameSeed": 4076235763,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.acute_bronchitis",
+          8
+        ],
+        [
+          "cond.arvi",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.acute_bronchitis",
+          8
+        ],
+        [
+          "cond.arvi",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.acute_bronchitis",
+          8
+        ],
+        [
+          "cond.arvi",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "sameSeed": 1218102371,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.low_back_pain",
+          2
+        ],
+        [
+          "cond.dyspepsia_functional",
+          2
+        ],
+        [
+          "cond.gastritis_hp",
+          2
+        ],
+        [
+          "cond.peptic_ulcer",
+          1
+        ],
+        [
+          "cond.cystitis",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.low_back_pain",
+          2
+        ],
+        [
+          "cond.dyspepsia_functional",
+          2
+        ],
+        [
+          "cond.gastritis_hp",
+          2
+        ],
+        [
+          "cond.peptic_ulcer",
+          1
+        ],
+        [
+          "cond.cystitis",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.low_back_pain",
+          2
+        ],
+        [
+          "cond.dyspepsia_functional",
+          2
+        ],
+        [
+          "cond.gastritis_hp",
+          2
+        ],
+        [
+          "cond.peptic_ulcer",
+          1
+        ],
+        [
+          "cond.cystitis",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "sameSeed": 3551278926,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.low_back_pain",
+          2
+        ],
+        [
+          "cond.hypocalcemia_acute",
+          1
+        ],
+        [
+          "cond.adhf",
+          1
+        ],
+        [
+          "cond.cystitis",
+          1
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.low_back_pain",
+          2
+        ],
+        [
+          "cond.hypocalcemia_acute",
+          1
+        ],
+        [
+          "cond.adhf",
+          1
+        ],
+        [
+          "cond.cystitis",
+          1
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.low_back_pain",
+          2
+        ],
+        [
+          "cond.hypocalcemia_acute",
+          1
+        ],
+        [
+          "cond.adhf",
+          1
+        ],
+        [
+          "cond.cystitis",
+          1
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "sameSeed": 1432067734,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.dyspepsia_functional",
+          1
+        ],
+        [
+          "cond.gastritis_hp",
+          1
+        ],
+        [
+          "cond.anemia_iron",
+          1
+        ],
+        [
+          "cond.acs",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.dyspepsia_functional",
+          1
+        ],
+        [
+          "cond.gastritis_hp",
+          1
+        ],
+        [
+          "cond.anemia_iron",
+          1
+        ],
+        [
+          "cond.acs",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.dyspepsia_functional",
+          1
+        ],
+        [
+          "cond.gastritis_hp",
+          1
+        ],
+        [
+          "cond.anemia_iron",
+          1
+        ],
+        [
+          "cond.acs",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "sameSeed": 1582692461,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.tension_headache",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          3
+        ],
+        [
+          "cond.migraine",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.tension_headache",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          3
+        ],
+        [
+          "cond.migraine",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.tension_headache",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          3
+        ],
+        [
+          "cond.migraine",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "sameSeed": 1762668441,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.arvi",
+          2
+        ],
+        [
+          "cond.asthma_exacerbation",
+          2
+        ],
+        [
+          "cond.covid19",
+          2
+        ],
+        [
+          "cond.cirrhosis_ascites",
+          2
+        ],
+        [
+          "cond.pneumonia_cap",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.arvi",
+          2
+        ],
+        [
+          "cond.asthma_exacerbation",
+          2
+        ],
+        [
+          "cond.covid19",
+          2
+        ],
+        [
+          "cond.cirrhosis_ascites",
+          2
+        ],
+        [
+          "cond.pneumonia_cap",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.arvi",
+          2
+        ],
+        [
+          "cond.asthma_exacerbation",
+          2
+        ],
+        [
+          "cond.covid19",
+          2
+        ],
+        [
+          "cond.cirrhosis_ascites",
+          2
+        ],
+        [
+          "cond.pneumonia_cap",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "sameSeed": 4062748254,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.tension_headache",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ],
+        [
+          "cond.migraine",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.tension_headache",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ],
+        [
+          "cond.migraine",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.tension_headache",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ],
+        [
+          "cond.migraine",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "sameSeed": 165033857,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.strep_pharyngitis",
+          5
+        ],
+        [
+          "cond.arvi",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.strep_pharyngitis",
+          3
+        ],
+        [
+          "cond.arvi",
+          3
+        ],
+        [
+          "cond.acute_bronchitis",
+          2
+        ],
+        [
+          "cond.covid19",
+          1
+        ],
+        [
+          "cond.influenza",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.strep_pharyngitis",
+          3
+        ],
+        [
+          "cond.arvi",
+          3
+        ],
+        [
+          "cond.acute_bronchitis",
+          2
+        ],
+        [
+          "cond.covid19",
+          1
+        ],
+        [
+          "cond.influenza",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "sameSeed": 3392863138,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.diabetes2_new",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ],
+        [
+          "cond.hypothyroidism",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.diabetes2_new",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ],
+        [
+          "cond.hypothyroidism",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.diabetes2_new",
+          2
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ],
+        [
+          "cond.low_back_pain",
+          1
+        ],
+        [
+          "cond.hypothyroidism",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "sameSeed": 3152695586,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.pulmonary_tb",
+          6
+        ],
+        [
+          "cond.copd_exacerbation",
+          4
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.pulmonary_tb",
+          6
+        ],
+        [
+          "cond.copd_exacerbation",
+          4
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.pulmonary_tb",
+          6
+        ],
+        [
+          "cond.copd_exacerbation",
+          4
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "sameSeed": 1810904352,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.bp_uncontrolled",
+          7
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.bp_uncontrolled",
+          7
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.bp_uncontrolled",
+          6
+        ],
+        [
+          "cond.adhf",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "sameSeed": 3682607281,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.diabetes2_new",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          2
+        ],
+        [
+          "cond.anemia_iron",
+          2
+        ],
+        [
+          "cond.af",
+          1
+        ],
+        [
+          "cond.pulmonary_tb",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.diabetes2_new",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          2
+        ],
+        [
+          "cond.anemia_iron",
+          2
+        ],
+        [
+          "cond.af",
+          1
+        ],
+        [
+          "cond.hypothyroidism",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.diabetes2_new",
+          2
+        ],
+        [
+          "cond.hypertension_new",
+          2
+        ],
+        [
+          "cond.anemia_iron",
+          2
+        ],
+        [
+          "cond.af",
+          1
+        ],
+        [
+          "cond.hypothyroidism",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "sameSeed": 140768416,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.migraine",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.dyspepsia_functional",
+          1
+        ],
+        [
+          "cond.gastritis_hp",
+          1
+        ],
+        [
+          "cond.peptic_ulcer",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.migraine",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.dyspepsia_functional",
+          1
+        ],
+        [
+          "cond.gastritis_hp",
+          1
+        ],
+        [
+          "cond.peptic_ulcer",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.migraine",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.dyspepsia_functional",
+          1
+        ],
+        [
+          "cond.gastritis_hp",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-11-30",
+      "sameSeed": 4020211825,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.arvi",
+          2
+        ],
+        [
+          "cond.covid19",
+          1
+        ],
+        [
+          "cond.influenza",
+          1
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ],
+        [
+          "cond.sinusitis_acute",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.arvi",
+          2
+        ],
+        [
+          "cond.covid19",
+          1
+        ],
+        [
+          "cond.influenza",
+          1
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ],
+        [
+          "cond.sinusitis_acute",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.arvi",
+          2
+        ],
+        [
+          "cond.covid19",
+          1
+        ],
+        [
+          "cond.influenza",
+          1
+        ],
+        [
+          "cond.hypertension_new",
+          1
+        ],
+        [
+          "cond.sinusitis_acute",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "sameSeed": 2990615836,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.covid19",
+          6
+        ],
+        [
+          "cond.influenza",
+          2
+        ],
+        [
+          "cond.pneumonia_cap",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.covid19",
+          6
+        ],
+        [
+          "cond.influenza",
+          2
+        ],
+        [
+          "cond.pneumonia_cap",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.covid19",
+          6
+        ],
+        [
+          "cond.influenza",
+          2
+        ],
+        [
+          "cond.pneumonia_cap",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-11-28",
+      "sameSeed": 754718188,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.sepsis",
+          7
+        ],
+        [
+          "cond.pneumonia_cap",
+          2
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.sepsis",
+          7
+        ],
+        [
+          "cond.pneumonia_cap",
+          2
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.sepsis",
+          7
+        ],
+        [
+          "cond.pneumonia_cap",
+          2
+        ]
+      ]
+    },
+    {
+      "date": "2026-11-27",
+      "sameSeed": 3198374154,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.allergic_rhinitis",
+          4
+        ],
+        [
+          "cond.sinusitis_acute",
+          3
+        ],
+        [
+          "cond.acute_bronchitis",
+          2
+        ],
+        [
+          "cond.arvi",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.allergic_rhinitis",
+          4
+        ],
+        [
+          "cond.sinusitis_acute",
+          3
+        ],
+        [
+          "cond.acute_bronchitis",
+          2
+        ],
+        [
+          "cond.arvi",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.allergic_rhinitis",
+          4
+        ],
+        [
+          "cond.sinusitis_acute",
+          3
+        ],
+        [
+          "cond.acute_bronchitis",
+          2
+        ],
+        [
+          "cond.arvi",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "sameSeed": 2580764054,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.low_back_pain",
+          3
+        ],
+        [
+          "cond.arvi",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.covid19",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.low_back_pain",
+          3
+        ],
+        [
+          "cond.arvi",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.covid19",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.low_back_pain",
+          3
+        ],
+        [
+          "cond.arvi",
+          3
+        ],
+        [
+          "cond.gastroenteritis",
+          2
+        ],
+        [
+          "cond.covid19",
+          1
+        ]
+      ]
+    },
+    {
+      "date": "2026-11-25",
+      "sameSeed": 1724979504,
+      "sameTime": 5,
+      "sameCost": 0,
+      "initial": [
+        [
+          "cond.gastroenteritis",
+          7
+        ],
+        [
+          "cond.arvi",
+          1
+        ],
+        [
+          "cond.pulmonary_tb",
+          1
+        ]
+      ],
+      "firstFix": [
+        [
+          "cond.gastroenteritis",
+          6
+        ],
+        [
+          "cond.acute_bronchitis",
+          2
+        ],
+        [
+          "cond.pulmonary_tb",
+          1
+        ],
+        [
+          "cond.arvi",
+          1
+        ]
+      ],
+      "secondFix": [
+        [
+          "cond.gastroenteritis",
+          6
+        ],
+        [
+          "cond.acute_bronchitis",
+          2
+        ],
+        [
+          "cond.pulmonary_tb",
+          1
+        ],
+        [
+          "cond.arvi",
+          1
+        ]
+      ]
+    }
+  ],
+  "observed": [
+    {
+      "label": "calendar",
+      "patients": 30,
+      "base": 88,
+      "measures": 29,
+      "asked": 642,
+      "unaltered": 30,
+      "missed": 0,
+      "before": {
+        "sym.epigastric_pain / sym.abdominal_pain": 6,
+        "sym.dagger_pain / sym.abdominal_pain": 2,
+        "sym.llq_pain / sym.abdominal_pain": 3,
+        "sym.headache_pressing / sym.headache": 4,
+        "sym.bloody_diarrhea / sym.diarrhea": 1,
+        "sym.bloody_diarrhea / sym.stool_blood": 1,
+        "sym.back_radiation / sym.abdominal_pain": 1,
+        "sym.hemoptysis / sym.cough": 2,
+        "sym.flank_pain / sym.back_pain": 2,
+        "sym.rlq_pain / sym.abdominal_pain": 1,
+        "sym.orthopnea / sym.dyspnea": 2,
+        "sym.nasal_long / sym.rhinorrhea": 1,
+        "sym.chest_pain_rest_long / sym.chest_pain_pressing": 1
+      },
+      "after": {}
+    },
+    {
+      "label": "clinic",
+      "patients": 500,
+      "base": 88,
+      "measures": 29,
+      "asked": 10641,
+      "unaltered": 500,
+      "missed": 0,
+      "before": {
+        "sym.dagger_pain / sym.abdominal_pain": 10,
+        "sym.fatigue_evening / sym.fatigue": 22,
+        "sym.orthopnea / sym.dyspnea": 18,
+        "sym.headache_pressing / sym.headache": 30,
+        "sym.nasal_long / sym.rhinorrhea": 28,
+        "sym.nasal_long / sym.nasal_congestion": 32,
+        "sym.ruq_pain / sym.abdominal_pain": 7,
+        "sym.epigastric_pain / sym.abdominal_pain": 62,
+        "sym.back_radiation / sym.abdominal_pain": 20,
+        "sym.headache_severe / sym.headache": 9,
+        "sym.flank_pain / sym.back_pain": 45,
+        "sym.thunderclap / sym.headache": 10,
+        "sym.rlq_pain / sym.abdominal_pain": 13,
+        "sym.headache_unilateral / sym.headache": 26,
+        "sym.bloody_diarrhea / sym.diarrhea": 7,
+        "sym.bloody_diarrhea / sym.stool_blood": 5,
+        "sym.hematemesis / sym.vomiting": 5,
+        "hx.vomiting_before_blood / sym.vomiting": 11,
+        "sym.dyspnea_sudden / sym.dyspnea": 14,
+        "sym.constipation_long / sym.constipation": 8,
+        "sym.hemoptysis / sym.cough": 4,
+        "sym.chest_pain_rest_long / sym.chest_pain_pressing": 6,
+        "hx.vomiting_before_blood / sym.hematemesis": 12,
+        "sym.llq_pain / sym.abdominal_pain": 7,
+        "sym.suprapubic_pain / sym.abdominal_pain": 20,
+        "sym.pain_with_stool / sym.abdominal_pain": 5,
+        "sym.melena / sym.stool_blood": 9,
+        "sym.mucus_blood_stool / sym.stool_blood": 8
+      },
+      "after": {}
+    }
+  ]
+}

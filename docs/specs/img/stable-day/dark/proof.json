@@ -1,0 +1,21 @@
+{
+  "fingerprint": "129cb98974c614ef094838c3d3cba28231cb8b0782b964ecb00cdd5e54004229",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "lab-title": {
+      "top": 0,
+      "bottom": 640,
+      "from": 526.1875,
+      "to": 573
+    },
+    "chat": {
+      "x": 0,
+      "y": 305.921875,
+      "width": 360,
+      "height": 76.859375
+    }
+  },
+  "issues": [],
+  "sameQuestions": 4
+}

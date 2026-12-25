@@ -1,0 +1,21 @@
+{
+  "fingerprint": "fb436034d98a9570ad8afe4ad7ff4d6a2ea5bc1e78b1e48e3ab9a0b589f64f96",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "first-choice": {
+      "text": "Далее: лечение Ваш выбор · Сахарный диабет 2 типа, впервые выявленный",
+      "checked": 1
+    },
+    "alternate": {
+      "text": "Далее: лечение Ваш выбор · COVID-19",
+      "checked": 1
+    },
+    "other": {
+      "text": "Далее: лечение Ваш выбор · Аллергический ринит",
+      "checked": 1
+    },
+    "before": "08:04 · 4 мин · 0 ₽"
+  },
+  "issues": []
+}

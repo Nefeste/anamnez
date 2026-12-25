@@ -1,0 +1,50 @@
+{
+  "fingerprint": "e9d825a151fab5a9251c7d51030c4625ecd3e7fe57d14dd3198916c0a3582e98",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "first-film": [
+      [
+        "loading",
+        true,
+        true
+      ],
+      [
+        "ready",
+        true,
+        false
+      ]
+    ],
+    "first-film-contrast": 146,
+    "fieldTop": [
+      177,
+      177,
+      177,
+      177
+    ],
+    "zoom": [
+      328,
+      820,
+      328
+    ],
+    "picture": {
+      "moved": 52.84375,
+      "projected": 2.920625,
+      "restored": 0
+    },
+    "second-film": [
+      [
+        "loading",
+        true,
+        true
+      ],
+      [
+        "ready",
+        true,
+        false
+      ]
+    ],
+    "second-film-contrast": 158
+  },
+  "issues": []
+}

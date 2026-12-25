@@ -28,7 +28,7 @@ test('рост без прямой улики, возражение против
   expect(rival.against.map(l => l.f)).toContain('sym.diarrhea');
   expect(rival.pro?.f).toBe('sym.anorexia');
   const ids = highlighted(ev).map(l => l.f);
-  const short = replyOf(g.lines, false, ids);
+  const short = replyOf(g.lines, false);
   expect(short.said.map(x => x.f)).toEqual(expect.arrayContaining(['sym.fatty_food', 'sym.dagger_pain', 'sym.diarrhea']));
   expect(short.said.length + short.more).toBe(g.lines.length);
   const all = sectionsOf(g.lines, ids);

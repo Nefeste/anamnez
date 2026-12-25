@@ -5,17 +5,16 @@
 // Общая для прототипа П4, смены, «Случая дня» и «Разобрать случай»: вид и действия приходят снаружи.
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { type LayoutChangeEvent, Pressable, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { type LayoutChangeEvent, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { buzz, play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { StaffPortrait } from '@/render/look';
 import { Portrait } from '@/render/Portrait';
-import { examInfo, examsByAction, findingInfo, type Line, type ResultGroup, type TermInfo, type VisitView } from '@/state/caseView';
+import { examInfo, examsByAction, type Line, type ResultGroup, type TermInfo, type VisitView } from '@/state/caseView';
 import { useSettings } from '@/state/settings';
-import { Button, Card, Chip, Chips, H, P, Pane, Screen, type ScreenScroll, Tabs } from '@/ui/components';
+import { Button, Card, Chip, H, P, Pane, Screen, type ScreenScroll, Sheet, Tabs } from '@/ui/components';
 import { examIcon } from '@/ui/itemIcons';
-import { useReduceMotion } from '@/ui/motion';
+import { ArrivalMark } from './ArrivalMark';
 import { TermSheet } from '@/ui/TermSheet';
 import { makeStyles, space, touch } from '@/ui/theme';
 import { Text } from '../text';
@@ -27,11 +26,14 @@ import { BodyMap, PlacePanel } from './Examine';
 import { FirstMeasures } from './FirstMeasures';
 import { Possibilities } from './Possibilities';
 import { CaseImagesContext } from './caseImages';
-import { lineMark, lineText } from './marks';
+import { Readings } from './Readings';
 import type { ExamPlace } from './places';
+import { OrderPreview } from './OrderPreview';
 import { longestOf, partsOf, Referral } from './Referral';
-import { ResultPicture } from './ResultPicture';
+import { ReadyResult, ResultPicture } from './ResultPicture';
+import { readyLinks } from './ready';
 import { examSound } from './sounds';
+import { useQuestionTap } from './useQuestionTap';
 import { Questions, ReadReply, Talk } from './Talk';
 
 /** Звук прибора или процедуры по обследованию (spec 2026-10-premium-polish); у расспроса и осмотра руками его нет. */
@@ -80,6 +82,11 @@ const lastPart = recent<CardPart>();
 /** закрытые полосы над картой (часть 105): «Похоже на» и опасные причины — у этого пациента */
 type Strip = 'likely' | 'danger';
 const lastClosed = recent<Strip[]>();
+/** Новый заход к тому же пациенту не наследует неотправленные галочки и закрытые подсказки. */
+export function clearVisitControls(key: number) {
+  for (const cache of [lastTab, lastPlace, lastMarked, lastPart, lastClosed]) cache.set(key, undefined);
+}
+
 const startTab = (v: VisitView, readOnly: boolean): CardTab => lastTab.get(v.portrait.key) ?? firstTab(v, readOnly);
 
 /**
@@ -89,6 +96,7 @@ const startTab = (v: VisitView, readOnly: boolean): CardTab => lastTab.get(v.por
 export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; actions: CaseActions; readOnly?: { note: string; portrait?: StaffPortrait; footer: FooterAction & { hint?: string } } }) {
   const styles = useStyles();
   const key = v.portrait.key;
+  const { rootRef, picked: fromPicker, capture } = useQuestionTap();
   // вкладка привязана к пациенту; приём закончен или его ведёт нанятый врач — только «Карта»
   const [picked, setPicked] = useState<{ patient: number; tab: CardTab }>(() => ({ patient: key, tab: startTab(v, !!readOnly) }));
   if (picked.patient !== key) setPicked({ patient: key, tab: startTab(v, !!readOnly) });
@@ -102,7 +110,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const [term, setTerm] = useState<TermInfo | null>(null);
   // что раскрыл игрок — у этого пациента; новый пациент начинается свёрнутым
   const [opened, setOpened] = useState<{ patient: number; keys: string[] }>({ patient: key, keys: [] });
-  const [selected, setSelected] = useState<{ patient: number; exam: string; ids: string[] }>();
+  const [selected, setSelected] = useState<{ patient: number; exam: string; ids: string[]; focus?: string }>();
   const openKeys = opened.patient === key ? opened.keys : [];
   const isOpen = (k: string) => openKeys.includes(k);
   const toggle = (k: string) => setOpened({ patient: key, keys: isOpen(k) ? openKeys.filter(x => x !== k) : [...openKeys, k] });
@@ -125,6 +133,9 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   };
   const shown = (x: Strip) => hintStrips && !closedNow.includes(x);
   const [heard, setHeard] = useState<readonly string[]>();
+  const [openedResult, setOpenedResult] = useState<{ patient: number; row: string }>();
+  const openedGroup = openedResult?.patient === key ? v.groups.find(g => g.key === openedResult.row) : undefined;
+  const ready = readyLinks(v);
   // отмеченное в бланке направления, по порядку отметки, — у этого пациента; сделанное и недоступное — не в счёт
   const [marks, setMarks] = useState<{ patient: number; ids: string[] }>(() => ({ patient: key, ids: lastMarked.get(key) ?? [] }));
   const marked = (marks.patient === key ? marks.ids : lastMarked.get(key) ?? []).filter(id => !v.done.includes(id) && !v.unavailable[id]);
@@ -138,7 +149,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const d = T.spikes.decision;
   const groups = examsByAction(v.portrait);
   // «Известно»: новое, то, где что-то нашли, и снимки — на виду; где ничего не нашли — одной строкой
-  const loud = v.groups.filter(g => g.fresh || found(g) || g.image);
+  const loud = v.groups.filter(g => g.fresh || g.unclear || found(g) || g.image);
   const quiet = v.groups.filter(g => !loud.includes(g));
   const firstFresh = loud.find(x => x.fresh);
 
@@ -157,7 +168,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const cardY = useRef<Record<Where, number>>({ known: 0, list: 0 });
   const rows = useRef(new Map<string, { card: Where; y: number; height: number; id?: string }>());
   // `skip` — новое, что было до «Подождать»: ставим следующее, а не его
-  const want = useRef<{ key: string; skip?: string } | null>(null);
+  const want = useRef<{ key: string; skip?: string; batch?: string[] } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const expiry = useRef<ReturnType<typeof setTimeout> | null>(null);
   // где был лист каждой вкладки — у этого пациента: вернулись на вкладку — там же
@@ -172,12 +183,23 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     timer.current = setTimeout(() => {
       timer.current = null;
       const w = want.current;
-      const r = w && rows.current.get(w.key);
-      if (r && !(w.skip && r.id === w.skip)) scroll.current?.center(cardY.current[r.card] + r.y, r.height);
+      if (!w) return;
+      if (w.batch) {
+        // Два соседних штампа чаще всего помещаются в одно окно. При
+        // активном поиске учитываем только видимые строки текущего бланка.
+        const positions = w.batch.flatMap(k => rows.current.get(k) ?? []);
+        if (!positions.length) return;
+        const top = Math.min(...positions.map(r => r.y));
+        const bottom = Math.max(...positions.map(r => r.y + r.height));
+        scroll.current?.center(cardY.current.list + top, bottom - top, true);
+        return;
+      }
+      const r = rows.current.get(w.key);
+      if (r && !(w.skip && r.id === w.skip)) scroll.current?.center(cardY.current[r.card] + r.y, r.height, w.key === FIRST_FRESH || (r.card === 'list' && tab === 'order'));
     }, 40);
   };
-  const follow = (k: string, ms = CENTER_MS, skip?: string) => {
-    want.current = { key: k, skip };
+  const follow = (k: string, ms = CENTER_MS, skip?: string, batch?: string[]) => {
+    want.current = { key: k, skip, batch };
     if (expiry.current) clearTimeout(expiry.current);
     expiry.current = setTimeout(() => {
       want.current = null;
@@ -190,11 +212,11 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   };
   const placeRow = (k: string, card: Where, { y, height }: { y: number; height: number }, id?: string) => {
     rows.current.set(k, { card, y, height, id });
-    if (want.current?.key === k) centerSoon();
+    if (want.current?.key === k || want.current?.batch?.includes(k)) centerSoon();
   };
-  const remember = (y: number) => {
+  const remember = (y: number, atEnd: boolean) => {
     if (offsets.current.patient !== key) offsets.current = { patient: key, y: {} };
-    offsets.current.y[pane] = y;
+    offsets.current.y[pane] = tab === 'ask' && atEnd ? Infinity : y;
   };
   const setTab = (next: CardTab) => {
     want.current = null;
@@ -213,10 +235,15 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const focus = v.focus ? new Set(v.focus) : undefined;
   const askMain = focus ? groups.ask.filter(id => focus.has(id) || v.done.includes(id)) : groups.ask;
   const askRest = focus ? groups.ask.filter(id => !askMain.includes(id)) : [];
+  // До первого ответа подсказка и вопросы живут в одной прокрутке. Пустая
+  // лента со scrollToEnd обрезала текст цели на небольшом экране.
+  const opening = tab === 'ask' && !v.challenges?.includes('mute')
+    && !v.groups.some(g => !g.card && groups.ask.includes(g.exam));
   // первое новое на листе вкладки — к нему после «Подождать»; в бланке — по порядку разделов
   const rowsOfTab = tab === 'order' ? partsOf(groups.order, focus).flatMap(x => x.ids) : tab === 'ask' ? groups.ask : [];
   const freshRow = rowsOfTab.find(id => v.done.includes(id) && v.groups.some(g => g.exam === id && g.fresh));
 
+  const freshKey = v.groups.find(g => g.fresh && g.exam === freshRow)?.key;
   // касание — вибрацией: звук касания на телефоне не понравился (отзыв на 0.0.2)
   const doExam = (id: string) => {
     buzz('tap');
@@ -225,7 +252,16 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     actions.act(id);
   };
   // бланк: галочка — отметить или снять; «Отправить» — отмеченное разом, по порядку отметки; к первому — ответ
-  const mark = (id: string) => setMarked(marked.includes(id) ? marked.filter(x => x !== id) : [...marked, id]);
+  const mark = (id: string) => {
+    if (marked.includes(id)) {
+      want.current = null;
+      setMarked(marked.filter(x => x !== id));
+    } else {
+      // Панель меняет высоту листа. Уже видимую строку оставляем на месте.
+      follow(`mark:${id}`);
+      setMarked([...marked, id]);
+    }
+  };
   // «Скупой главврач» (часть 91): сколько стоит отмеченное и не больше ли оставшегося на пациента
   const markedCost = marked.reduce((a, id) => a + examInfo(id).cost, 0);
   const over = v.budget !== undefined && markedCost > v.budget.left;
@@ -233,7 +269,9 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     if (marked.length === 0 || over) return;
     buzz('tap');
     sound(marked[0]);
-    follow(`done:${marked[0]}`);
+    const batch = marked.map(id => `done:${id}`);
+    if (batch.length > 1) for (const k of batch) rows.current.delete(k);
+    follow(batch[0], CENTER_MS, undefined, batch.length > 1 ? batch : undefined);
     setMarked([]);
     if (actions.actAll) actions.actAll(marked);
     else for (const id of marked) actions.act(id);
@@ -242,7 +280,10 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const wait = () => {
     // новое придёт в журнал: с доски гипотез — к нему
     if (tab === 'card' && part === 'board') setPart('results');
-    follow(FIRST_FRESH, WAIT_MS, tab === 'card' ? firstFresh?.key : freshRow);
+    // На прошлом шаге в этом месте могла быть ЭКГ. Нельзя начинать прокрутку
+    // к старой строке, пока новый результат ещё не получил свой onLayout.
+    rows.current.delete(FIRST_FRESH);
+    follow(FIRST_FRESH, WAIT_MS, tab === 'card' ? firstFresh?.key : freshKey);
     actions.waitForResults();
   };
   const explain = (info: TermInfo) => {
@@ -267,6 +308,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
           decide={{ title: d.open, hint: v.draft.diagnosis ? d.diagnosis(v.draftDiagnosisName ?? '') : undefined, onPress: () => router.push(actions.routes.decision) }} />;
 
   // ждём результатов или пациента из другого кабинета — полосой над вкладками, видно с любой из них
+  const [showTimes, setShowTimes] = useState(false);
   const waiting = (v.pending.length > 0 || !!v.away) && !v.decision && !readOnly;
   // ждать нечего, а ждёт кто-то срочнее (часть 37): привезли с болью в груди — к нему
   const stepOut = !waiting && !!v.canStepOut && !!sendAway && !readOnly && !v.decision;
@@ -277,13 +319,13 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   return (
     <CaseImagesContext.Provider value={images}>
     <Screen scroll={false}>
-      <View style={styles.page}>
+      <View ref={rootRef} onStartShouldSetResponderCapture={capture} style={styles.page}>
         <Head v={v} readOnly={readOnly} open={isOpen('complaints')} onToggle={() => toggle('complaints')} />
         {/* «Похоже на» — полосой под шапкой: видно с любой вкладки; в ряд — на «Карте» */}
         {v.hints.length > 0 && !v.decision && !readOnly && shown('likely') ? (
           <View testID="likely-strip" style={styles.likely}>
             <Possibilities key={key} v={v} ask={id => { setTab('ask'); doExam(id); }}
-              remember={(exam, ids) => setSelected({ patient: key, exam, ids })}
+              remember={(exam, ids, focus) => setSelected({ patient: key, exam, ids, focus })}
               board={() => { setTab('card'); setPart('board'); }} />
             <CloseStrip testID="likely-close" label={t.closeStrip(t.likelyShort)} onPress={() => closeStrip('likely')} />
           </View>
@@ -303,14 +345,25 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         {/* за это время (смена): пришёл срочный, у больного в смотровой остановилось сердце — сразу, с любой вкладки */}
         {v.meanwhile.length > 0 && v.meanwhile !== heard ? (
           <View style={styles.meanwhile}>
-            <View style={styles.stripMain}>
-              {v.meanwhile.map((m, i) => (
-                <Text key={i} testID={`meanwhile-${i}`} style={styles.stripLine}>
-                  {i === 0 ? <Text style={styles.meanwhileLabel}>{`${t.meanwhile}: `}</Text> : null}
-                  {m}
-                </Text>
-              ))}
-            </View>
+            <ScrollView style={styles.messages} contentContainerStyle={styles.messageList} nestedScrollEnabled>
+              {v.meanwhile.map((m, i) => {
+                const group = ready[i];
+                return group ? (
+                  <Pressable key={group.key} testID={`ready-${group.exam}`}
+                    accessibilityRole="button" accessibilityLabel={m} accessibilityHint={T.choices.reportHint}
+                    style={({ pressed }) => [styles.openReport, pressed && styles.pressed]}
+                    onPress={() => setOpenedResult({ patient: key, row: group.key })}>
+                    <Text testID={`meanwhile-${i}`} style={[styles.stripLine, styles.subject]}>{m}</Text>
+                    <Text style={styles.openLabel}>{T.choices.reportOpen}</Text>
+                  </Pressable>
+                ) : (
+                  <Text key={i} testID={`meanwhile-${i}`} style={styles.stripLine}>
+                    {i === 0 ? <Text style={styles.meanwhileLabel}>{`${t.meanwhile}: `}</Text> : null}
+                    {m}
+                  </Text>
+                );
+              })}
+            </ScrollView>
             <CloseStrip testID="meanwhile-close" label={t.closeStrip(t.meanwhile)} onPress={() => setHeard(v.meanwhile)} />
           </View>
         ) : null}
@@ -325,7 +378,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
           </View>
         ) : null}
 
-        <Pane key={`${key}:${pane}`} startAt={() => (offsets.current.patient === key ? offsets.current.y[pane] : undefined) ?? (tab === 'ask' ? Infinity : 0)}
+        {!opening && <Pane key={`${key}:${pane}`} startAt={() => (offsets.current.patient === key ? offsets.current.y[pane] : undefined) ?? (tab === 'ask' ? Infinity : 0)}
           onScrollY={remember} scrollRef={scroll} onDrag={() => { want.current = null; }} testID={`pane-${tab}`}>
           {tab === 'card' && part === 'results' ? (
             <>
@@ -414,7 +467,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               <Talk key={key} v={v} asks={new Set(groups.ask)} selected={selected?.patient === key ? selected : undefined}
                 onRow={(id, box) => {
                   placeRow(`done:${id}`, 'list', box);
-                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', box, id);
+                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', box, freshKey);
                 }} />
             </View>
           ) : tab === 'examine' ? (
@@ -426,15 +479,17 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               {v.challenges?.includes('rural') ? <P muted testID="challenge-order-note">{T.challenges.orderNote}</P> : null}
               <Referral v={v} ids={groups.order} focus={focus} marked={marked} onMark={mark} isOpen={isOpen} toggle={toggle} explain={explain}
                 onRow={(id, e) => {
-                  placeRow(`done:${id}`, 'list', e.nativeEvent.layout);
-                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', e.nativeEvent.layout, id);
+                  const key = v.done.includes(id) ? `done:${id}` : `mark:${id}`;
+                  placeRow(key, 'list', e.nativeEvent.layout);
+                  if (id === freshRow) placeRow(FIRST_FRESH, 'list', e.nativeEvent.layout, freshKey);
                 }} />
             </View>
           )}
-        </Pane>
+        </Pane>}
 
         {tab === 'ask' ? (
-          <Questions v={v} ids={askMain} rest={askRest} restOpen={isOpen('rest:ask')} onRest={() => toggle('rest:ask')} onAsk={doExam} explain={explain} />
+          <Questions v={v} opening={opening} ids={askMain} rest={askRest} restOpen={isOpen('rest:ask')} onRest={() => toggle('rest:ask')}
+            onAsk={(id, event) => { if (event) fromPicker(event); doExam(id); }} explain={explain} />
         ) : null}
         {tab === 'examine' && place ? (
           <PlacePanel v={v} place={place} ids={groups.examine} focus={focus} isOpen={isOpen} toggle={toggle}
@@ -446,13 +501,18 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
             explain={explain} onClose={() => pickPlace(place)} />
         ) : null}
         {tab === 'order' && marked.length > 0 ? (
-          // бланк: сколько отмечено, во что обойдётся, сколько ждать самого долгого — и «Отправить»; «Скупой главврач»
+          // При записи через диспетчера смены точный срок зависит от очереди. «Скупой главврач»
           // (часть 91): отмечено дороже, чем осталось на пациента, — отправить нельзя, сказано, сколько осталось
-          <View testID="order-bar" style={[styles.strip, styles.orderBar]}>
+          <View testID="order-bar" onLayout={centerSoon} style={[styles.strip, styles.orderBar]}>
             <View style={styles.stripText}>
-              <Text testID="order-sum" style={styles.stripLine}>
-                {T.spikes.referral.marked(marked.length, T.common.rub(markedCost), longestOf(v, marked))}
-              </Text>
+              {actions.actAll ? (
+                <>
+                  <Text testID="order-sum" style={styles.stripLine}>{T.choices.marked(marked.length, T.common.rub(markedCost))}</Text>
+                  <Text style={styles.stripLine}>{T.choices.duringShift(longestOf(v, marked))}</Text>
+                </>
+              ) : (
+                <OrderPreview key={key} start={v.clockMinutes} ids={marked} cost={markedCost} save={setMarked} />
+              )}
               {over ? <Text testID="order-over" style={[styles.stripLine, styles.stripUrgent]}>{T.challenges.overBudget(T.common.rub(v.budget!.left))}</Text> : null}
             </View>
             <Pressable testID="order-send" accessibilityRole="button" accessibilityHint={T.spikes.referral.sendHint} onPress={send} disabled={over}
@@ -469,7 +529,21 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               {v.urgentWaiting ? <Text testID="visit-urgent" style={[styles.stripLine, styles.stripUrgent]}>{t.urgentWaiting}</Text> : null}
               {v.away ? <Text testID="visit-away" style={styles.stripLine}>{v.away}</Text> : null}
               {v.pending.length > 0 ? (
-                <Text testID="visit-pending" numberOfLines={2} style={styles.stripLine}>{t.waiting(v.pending.map(p => t.pendingShort(p.name, p.at)).join('; '))}</Text>
+                <Pressable testID="visit-pending" accessibilityRole="button" accessibilityLabel={t.waiting(v.pending.map(p => t.pendingShort(p.name, p.at)).join('; '))}
+                  accessibilityHint={t.pendingHelp} onPress={() => setShowTimes(true)}
+                  style={({ pressed }) => [styles.pending, pressed && styles.pressed]}>
+                  {v.pending.length === 1 ? (
+                    <>
+                      <Text style={styles.pendingHead}>{T.choices.pendingOne(v.pending[0].at)}</Text>
+                      <Text testID="pending-name" style={styles.stripLine}>{v.pending[0].name}</Text>
+                    </>
+                  ) : (
+                    <>
+                      <Text style={styles.pendingHead}>{t.pendingHead(v.pending.length)}</Text>
+                      <Text style={styles.stripLine}>{t.pendingTimes(v.pending)}</Text>
+                    </>
+                  )}
+                </Pressable>
               ) : null}
             </View>
             <View style={styles.stripButtons}>
@@ -496,6 +570,15 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         {bottom}
       </View>
 
+      {openedGroup && <ReadyResult group={openedGroup} close={() => setOpenedResult(undefined)} />}
+      {waiting && showTimes && (
+        <Sheet testID="pending-times" visible onClose={() => setShowTimes(false)} closeTitle={t.gotIt}>
+          <H>{t.pendingDetails}</H>
+          {v.pending.map((item, i) => (
+            <P key={i}>{t.pendingAt(item.at, item.name)}</P>
+          ))}
+        </Sheet>
+      )}
       <TermSheet term={term} onClose={() => setTerm(null)} label={t.whatIsIt} closeTitle={t.gotIt} />
     </Screen>
     </CaseImagesContext.Provider>
@@ -512,15 +595,19 @@ function Head({ v, readOnly, open, onToggle }: {
 }) {
   const styles = useStyles();
   const t = T.spikes.patient;
+  // При крупном шрифте оставляем место для ответа даже при двух полосах
+  // результатов. Имя, возраст и работа доступны целиком из той же шапки.
+  const { height, fontScale } = useWindowDimensions();
+  const compact = height < 540 * fontScale * useSettings().textScale && v.complaints.length > 0;
   const identity = (
     <View style={styles.row}>
-      <Portrait seed={v.portrait.key} sex={v.portrait.sex} age={v.portrait.age} size={48} />
+      <Portrait seed={v.portrait.key} sex={v.portrait.sex} age={v.portrait.age} size={compact ? 36 : 48} />
       <View style={styles.headText}>
-        <Text style={styles.title}>{v.title}</Text>
+        <Text numberOfLines={compact ? 1 : undefined} style={compact ? styles.compactTitle : styles.title}>{v.title}</Text>
         <Text style={styles.meta}>
           {/* кем работает — с регистратуры (0.5.10) */}
-          {v.job ? <Text testID="visit-job">{v.job}</Text> : null}
-          {v.job ? ' · ' : null}
+          {v.job && !compact ? <Text testID="visit-job">{v.job}</Text> : null}
+          {v.job && !compact ? ' · ' : null}
           {/* «Скупой главврач» (часть 91): потрачено — из скольких */}
           <Text testID="visit-clock" style={styles.mono}>
             {`${v.clock} · ${t.spentShort(v.minutesSpent, v.budget ? T.challenges.budget(T.common.rub(v.money), T.common.rub(v.budget.of)) : T.common.rub(v.money))}`}
@@ -536,7 +623,7 @@ function Head({ v, readOnly, open, onToggle }: {
           onPress={onToggle} style={({ pressed }) => [styles.patient, pressed && styles.pressed]}>
           {identity}
           <View style={styles.row}>
-            <Text numberOfLines={2} style={styles.said}>{v.complaints.map(c => `«${c.text}»`).join(' · ')}</Text>
+            <Text numberOfLines={compact ? 1 : 2} style={styles.said}>{v.complaints.map(c => `«${c.text}»`).join(' · ')}</Text>
             <Text style={styles.toggle}>{`${t.complaints} ›`}</Text>
           </View>
         </Pressable>
@@ -546,7 +633,7 @@ function Head({ v, readOnly, open, onToggle }: {
           <Text testID="visit-checkup" style={styles.meta}>{t.checkup(v.portrait.sex === 'f')}</Text>
         </>
       )}
-      {open && v.complaints.length > 0 && <ReadReply complaints={v.complaints} close={onToggle} />}
+      {open && v.complaints.length > 0 && <ReadReply complaints={v.complaints} fullName={compact ? v.title : undefined} job={compact ? v.job : undefined} close={onToggle} />}
       {/* срок по рекомендации, который ещё идёт, — справка: ЭКГ при боли в груди в первые 10 минут; сделанные — на «Карте» */}
       {v.targets?.map((x, i) => (x.done ? null : <Text key={i} testID={`visit-target-${i}`} style={styles.target}>{x.text}</Text>))}
       {/* приём ведёт нанятый врач — строкой во всю ширину, с его портретом (0.5.7) */}
@@ -573,23 +660,23 @@ function KnownGroup({ g, open, onToggle, explain, onLayout }: {
   g: ResultGroup; open: boolean; onToggle?: () => void; explain: (info: TermInfo) => void; onLayout?: (e: LayoutChangeEvent) => void;
 }) {
   const styles = useStyles();
-  const motion = useReduceMotion();
   const t = T.spikes.patient;
   const lines = open ? g.lines : g.lines.filter(l => l.shown);
   const hidden = g.lines.length - lines.length;
   return (
-    <Animated.View entering={FadeInDown.duration(350).reduceMotion(motion)} testID={g.fresh ? 'visit-fresh' : undefined} onLayout={onLayout} style={[styles.group, g.fresh && styles.groupFresh]}>
+    <View testID={g.fresh ? 'visit-fresh' : undefined} onLayout={onLayout} style={[styles.group, g.fresh && styles.groupFresh]}>
+      {g.fresh && <ArrivalMark />}
       <View style={styles.groupHead}>
         <Text style={styles.groupTitle}>{`${g.name} · ${t.at(g.at)}`}</Text>
         {g.fresh && <Text style={styles.badge}>{t.fresh}</Text>}
       </View>
+      {g.unclear && <P testID={`known-unclear-${g.exam}`}>{g.unclear}</P>}
       {g.image && <ResultPicture image={g.image} title={g.name} lines={g.lines} marks={g.marks} />}
-      <Chips>
-        {lines.map((r, i) => <Chip key={`${r.f}${i}`} text={lineText(r)} strong={r.shown} icon={lineMark(r)} onPress={() => explain(findingInfo(r.f))} />)}
+      <Readings id={g.exam} lines={lines} explain={explain}>
         {hidden > 0 && onToggle && <Chip testID={`more-${g.exam}`} text={t.moreQuiet(hidden)} icon={{ icon: examIcon(g.exam), state: 'absent' }} onPress={onToggle} />}
         {open && !g.fresh && onToggle && found(g) && g.lines.some(l => !l.shown) && <Chip text={t.collapse} onPress={onToggle} />}
-      </Chips>
-    </Animated.View>
+      </Readings>
+    </View>
   );
 }
 
@@ -610,6 +697,7 @@ const useStyles = makeStyles(t => ({
   head: { gap: space.xs, paddingHorizontal: space.l, paddingVertical: space.s, backgroundColor: t.colors.card, borderBottomWidth: 1, borderBottomColor: t.colors.edge },
   row: { flexDirection: 'row', gap: space.m, alignItems: 'center' },
   headText: { flex: 1, gap: 2 },
+  compactTitle: { fontFamily: t.fonts.title, fontSize: 15, lineHeight: 19, fontWeight: '700', color: t.colors.ink },
   title: { fontFamily: t.fonts.title, fontSize: 17, lineHeight: 21, fontWeight: '700', color: t.colors.ink },
   meta: { fontSize: 13, lineHeight: 18, color: t.colors.muted },
   mono: { fontFamily: t.fonts.mono, color: t.shape.ruled ? t.colors.muted : t.colors.info },
@@ -633,18 +721,25 @@ const useStyles = makeStyles(t => ({
   stripClose: { alignSelf: 'center', width: touch, height: touch, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   stripCloseText: { fontSize: 23, lineHeight: 26, color: t.colors.muted },
   meanwhileLabel: { fontWeight: '700' },
+  messages: { flex: 1, maxHeight: touch * 3 },
+  messageList: { gap: space.xs, justifyContent: 'center', minHeight: touch },
+  openReport: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: space.s },
+  subject: { flex: 1, fontWeight: '700' },
+  openLabel: { fontSize: 14, fontWeight: '700', color: t.colors.accent },
   footer: { paddingHorizontal: space.l, paddingVertical: space.s, borderTopWidth: 1, borderTopColor: t.colors.edge, backgroundColor: t.colors.bg },
   strip: {
     flexDirection: 'row', alignItems: 'center', gap: space.s, paddingLeft: space.l, paddingRight: space.s, paddingVertical: space.xs + 2,
     backgroundColor: t.colors.fresh, borderTopWidth: 1, borderTopColor: t.colors.freshLine,
   },
   stripTall: { flexDirection: 'column', alignItems: 'stretch' },
-  stripText: { flexGrow: 1, flexShrink: 1, gap: 2 },
+  stripText: { flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 2 },
+  pending: { minHeight: touch, minWidth: touch, justifyContent: 'center' },
+  pendingHead: { fontSize: 13, fontWeight: '700', lineHeight: 18, color: t.colors.accent },
   stripLine: { fontSize: 13, lineHeight: 18, color: t.colors.ink },
   stripUrgent: { fontWeight: '700' },
   stripButtons: { flexDirection: 'row', justifyContent: 'flex-end', gap: space.xs },
   stripButton: {
-    minHeight: 40, justifyContent: 'center', paddingHorizontal: space.m, borderRadius: t.shape.radius, borderWidth: 1.5,
+    minHeight: touch, justifyContent: 'center', paddingHorizontal: space.m, borderRadius: t.shape.radius, borderWidth: 1.5,
     borderColor: t.colors.freshLine, backgroundColor: t.colors.card,
   },
   stripButtonText: { fontSize: 13, fontWeight: '700', color: t.colors.ink },

@@ -1,0 +1,70 @@
+{
+  "fingerprint": "eb53191b105aa8040c84642fbde636c2bf7ee0c7bb444134146ecabc725d8bd7",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "first": {
+      "entry": {
+        "at": 8930,
+        "labels": false,
+        "status": "Готовим ленту ЭКГ…",
+        "top": 406.21875
+      },
+      "events": [
+        {
+          "at": 8930,
+          "labels": false,
+          "status": "Готовим ленту ЭКГ…",
+          "top": 406.21875
+        },
+        {
+          "at": 9231,
+          "labels": true,
+          "top": 406.21875
+        }
+      ],
+      "ink": {
+        "grid": 18126,
+        "trace": 3291,
+        "columns": 274,
+        "width": 280,
+        "visible": 172.78125
+      }
+    },
+    "open": {
+      "top": 226.21875,
+      "bottom": 274.21875,
+      "from": 226.21875,
+      "to": 274.21875
+    },
+    "from-alert": {
+      "entry": {
+        "at": 10582,
+        "labels": false,
+        "status": "Готовим ленту ЭКГ…",
+        "top": 89
+      },
+      "events": [
+        {
+          "at": 10582,
+          "labels": false,
+          "status": "Готовим ленту ЭКГ…",
+          "top": 89
+        },
+        {
+          "at": 10959,
+          "labels": true,
+          "top": 89
+        }
+      ],
+      "ink": {
+        "grid": 35856,
+        "trace": 6028,
+        "columns": 274,
+        "width": 280,
+        "visible": 334
+      }
+    }
+  },
+  "issues": []
+}

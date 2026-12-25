@@ -1,0 +1,14 @@
+{
+  "fingerprint": "2da402df405fdf84b7ad00f7921af56e9a7794f227d702d5762c84d05e4c86e4",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "selected-value": {
+      "top": 48,
+      "bottom": 552,
+      "from": -61.8125,
+      "to": -3.8125
+    }
+  },
+  "issues": []
+}

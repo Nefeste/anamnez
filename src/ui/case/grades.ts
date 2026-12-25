@@ -1,6 +1,8 @@
 // Объясняем буквы уже закрытого приёма. Уверенность и заметки получены от игры до округления шкалы.
 import { T } from '@/i18n';
+import { db } from '@/content';
 import type { Decision } from '@/state/caseView';
+import { biggestSwings } from './changes';
 import { turningPoint } from './turn';
 
 const t = T.spikes.patient;
@@ -13,6 +15,34 @@ export function breakdown(x: Decision): Mark[] {
   return marks;
 }
 
+/** Воспроизводим понятные игроку слагаемые по буквам уже закрытого приёма.
+ * Порог и результат в движке не меняем. Для старого архива без режима подсчёта
+ * и для незавершённого разбора не выдаём приблизительную арифметику за точную. */
+export function gradeSum(x: Decision) {
+  if (x.fullScoring !== true) return;
+  const points = { A: 3, B: 2, C: 1, D: 0 };
+  const weighted = new Set(['accuracy', 'treatment', 'safety']);
+  const terms = breakdown(x).filter(g => g.key !== 'overall').map(g => ({
+    ...g, weight: weighted.has(g.key) ? 2 : 1, value: points[g.grade] * (weighted.has(g.key) ? 2 : 1),
+  }));
+  const total = terms.reduce((n, g) => n + g.weight, 0);
+  const score = terms.reduce((n, g) => n + g.value, 0);
+  const cap = x.verdict === 'wrong' || terms.some(g => g.key === 'safety' && g.grade === 'D');
+  return { terms, score, max: 3 * total, need: Math.ceil(2.5 * total), cap };
+}
+
+/** В шапке те же числа, что в разборе оценки. У старых записей расчёт мог быть другим. */
+export function firstScore(x: Decision) {
+  const sum = gradeSum(x);
+  const support = sum?.terms.find(t => t.key === 'defensibility');
+  if (!sum || !support) return;
+  const unsafe = sum.terms.some(t => t.key === 'safety' && t.grade === 'D');
+  return {
+    total: sum.cap ? T.daily.capped(sum.score, sum.max, unsafe) : T.daily.totalPoints(sum.score, sum.max, sum.need),
+    support: T.daily.reasonPoints(support.value),
+  };
+}
+
 export function gradeDetails(x: Decision, mark: Mark): string[] {
   const why = t.whyGrade;
   const notes = mark.notes;
@@ -22,11 +52,15 @@ export function gradeDetails(x: Decision, mark: Mark): string[] {
     case 'defensibility': {
       if (!x.diagnosis) return [t.noDiagnosis, ...notes];
       const pivot = turningPoint(x.timeline, true);
+      const confirm = db.conditions[x.diagnosis]?.confirm;
       // На границе 49,9 % запись «50 %» ошибочно обещала бы B.
       const shown = Math.floor(x.confidence * 100);
       return [
-        t.support(x.outOf10, shown), t.supportRule[mark.grade], why.defensibility,
-        ...(pivot ? [t.stepImpact(pivot.label, pivot.before, pivot.after)] : []),
+        t.support(x.outOf10, shown, x.confidence > 0 && shown === 0), t.supportRule[mark.grade],
+        ...biggestSwings(x.timeline, confirm === 'clinical' ? [] : confirm).map(step => t.changedBy(step.label, step.before, step.after, step.beforeSmall, step.afterSmall)),
+        why.defensibility,
+        ...(pivot && pivot.before && pivot.after ? [t.stepImpact(pivot.label, pivot.before, pivot.after)] : []),
+        t.evidenceRule,
         ...(!x.referenceSolved ? [t.notCertain] : []),
         ...(mark.grade !== 'A' ? [x.verdict === 'wrong' ? t.tryAlternative : t.tryComparison] : []),
         ...notes,
@@ -40,7 +74,16 @@ export function gradeDetails(x: Decision, mark: Mark): string[] {
     case 'setting': return [why.setting, x.settingName, ...notes];
     case 'safety': return [why.safety, ...notes];
     case 'targets': return [why.targets, ...notes];
-    case 'overall': return [why.overall, ...(x.verdict === 'wrong' ? [t.wrongCap] : []), t.lenientRule];
+    case 'overall': {
+      const sum = gradeSum(x);
+      return [
+        ...(sum ? [t.scoreTotal(sum.score, sum.max, sum.cap, sum.need)] : []),
+        why.overall,
+        ...(x.verdict === 'wrong' && !x.lenient ? [t.wrongCap] : []),
+        ...(x.lenient ? [t.lenientRule] : []),
+        ...(sum ? [t.letterWeights, ...sum.terms.map(g => t.scorePart(g.label, g.grade, g.value, g.weight))] : []),
+      ];
+    }
     default: return notes;
   }
 }

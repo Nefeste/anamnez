@@ -1,0 +1,19 @@
+{
+  "fingerprint": "9cc59d358d6990fc0f575ac029c355e8c061bc5db414acadcd22e9b2529177e6",
+  "large": false,
+  "samples": {
+    "new-timing": {
+      "top": 84,
+      "bottom": 656,
+      "from": 245,
+      "to": 281
+    },
+    "apply": {
+      "top": 84,
+      "bottom": 656,
+      "from": 305,
+      "to": 353
+    }
+  },
+  "issues": []
+}

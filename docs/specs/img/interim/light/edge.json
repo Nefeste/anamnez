@@ -1,0 +1,119 @@
+{
+  "fingerprint": "fb436034d98a9570ad8afe4ad7ff4d6a2ea5bc1e78b1e48e3ab9a0b589f64f96",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "first-film": [
+      [
+        "loading",
+        true,
+        true
+      ],
+      [
+        "ready",
+        true,
+        false
+      ]
+    ],
+    "first-film-contrast": 146,
+    "fieldTop": [
+      177,
+      177,
+      177,
+      177
+    ],
+    "zoom": [
+      328,
+      820,
+      328
+    ],
+    "picture": {
+      "moved": 52.38875,
+      "projected": 2.999375,
+      "restored": 0
+    },
+    "ink-fixed-pin": {
+      "x": 219.36000061035156,
+      "y": 343.49249267578125,
+      "diameter": 24,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": []
+    },
+    "ink-pin-zoom": {
+      "x": 278.40000915527344,
+      "y": 343.49298095703125,
+      "diameter": 60.000030517578125,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": []
+    },
+    "ink-pin-fit": {
+      "x": 219.36000061035156,
+      "y": 343.49249267578125,
+      "diameter": 24,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": []
+    },
+    "second-film": [
+      [
+        "loading",
+        true,
+        true
+      ],
+      [
+        "ready",
+        true,
+        false
+      ]
+    ],
+    "second-film-contrast": 158,
+    "ink-chest": {
+      "x": 259.98863983154297,
+      "y": 363.5,
+      "diameter": 24.000015258789062,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": []
+    },
+    "ink-chest-return": {
+      "x": 259.98863983154297,
+      "y": 363.5,
+      "diameter": 24.000015258789062,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": []
+    },
+    "ink-chest-checked": {
+      "x": 259.98863983154297,
+      "y": 363.5,
+      "diameter": 10.000015258789062,
+      "ring": {
+        "ink": "rgb(255, 201, 77)",
+        "hits": 32
+      },
+      "contours": [
+        {
+          "ink": "rgb(232, 238, 238)",
+          "hits": 32
+        },
+        {
+          "ink": "rgb(232, 238, 238)",
+          "hits": 32
+        }
+      ]
+    }
+  },
+  "issues": []
+}

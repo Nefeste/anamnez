@@ -1,0 +1,1218 @@
+{
+  "base": 88,
+  "dates": 30,
+  "paired": 25,
+  "distinctQuestions": 7,
+  "differentLeaders": 24,
+  "differentOrder": 25,
+  "differentConfidence": 25,
+  "differentMinutes": 15,
+  "reports": [
+    {
+      "date": "2026-12-24",
+      "seed": 3705885060,
+      "chosen": "cond.covid19",
+      "routes": [
+        {
+          "exam": "exam.ask_abdomen",
+          "time": 3,
+          "order": [
+            "cond.uc_attack",
+            "cond.covid19",
+            "cond.arvi",
+            "cond.diabetes2_new"
+          ],
+          "before": 22,
+          "after": 19,
+          "differences": 3,
+          "next": [
+            "exam.covid_rapid",
+            "exam.ask_complaints",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.gastroenteritis",
+            "cond.diabetes2_new",
+            "cond.low_back_pain",
+            "cond.hypertension_new"
+          ],
+          "before": 22,
+          "after": 1,
+          "differences": 0,
+          "next": [
+            "exam.covid_rapid",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "seed": 2845749426,
+      "chosen": "cond.arvi",
+      "routes": [
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.dyspepsia_functional",
+            "cond.gastritis_hp",
+            "cond.gastroenteritis",
+            "cond.low_back_pain",
+            "cond.peptic_ulcer"
+          ],
+          "before": 13,
+          "after": 3,
+          "differences": 1,
+          "next": [
+            "exam.throat"
+          ]
+        },
+        {
+          "exam": "exam.ask_abdomen",
+          "time": 3,
+          "order": [
+            "cond.arvi",
+            "cond.dyspepsia_functional",
+            "cond.low_back_pain",
+            "cond.gastritis_hp",
+            "cond.influenza"
+          ],
+          "before": 13,
+          "after": 20,
+          "differences": 0,
+          "next": [
+            "exam.throat",
+            "exam.ask_complaints"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "seed": 2965209435,
+      "chosen": "cond.influenza",
+      "routes": [
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.migraine",
+            "cond.tension_headache",
+            "cond.hypertension_new",
+            "cond.gastroenteritis",
+            "cond.low_back_pain"
+          ],
+          "before": 57,
+          "after": 2,
+          "differences": 1,
+          "next": [
+            "exam.flu_rapid",
+            "exam.throat",
+            "exam.general_exam",
+            "exam.vitals"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "seed": 3144246971,
+      "chosen": "cond.allergic_rhinitis",
+      "routes": [
+        {
+          "exam": "exam.ask_nose",
+          "time": 2,
+          "order": [
+            "cond.thyrotoxicosis",
+            "cond.uc_attack",
+            "cond.gastroenteritis"
+          ],
+          "before": 26,
+          "after": 0,
+          "differences": 0,
+          "next": [
+            "exam.ask_complaints",
+            "exam.nose_exam"
+          ]
+        },
+        {
+          "exam": "exam.ask_general",
+          "time": 2,
+          "order": [
+            "cond.allergic_rhinitis",
+            "cond.uc_attack",
+            "cond.covid19",
+            "cond.thyrotoxicosis",
+            "cond.pulmonary_tb"
+          ],
+          "before": 26,
+          "after": 33,
+          "differences": 2,
+          "next": [
+            "exam.ask_nose",
+            "exam.ask_complaints",
+            "exam.nose_exam"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "seed": 1400330245,
+      "chosen": "cond.covid19",
+      "routes": [
+        {
+          "exam": "exam.ask_nose",
+          "time": 2,
+          "order": [
+            "cond.influenza",
+            "cond.sepsis",
+            "cond.covid19",
+            "cond.pyelonephritis",
+            "cond.gastroenteritis"
+          ],
+          "before": 32,
+          "after": 17,
+          "differences": 2,
+          "next": [
+            "exam.covid_rapid",
+            "exam.ask_complaints",
+            "exam.throat"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.sepsis",
+            "cond.gastroenteritis",
+            "cond.pyelonephritis"
+          ],
+          "before": 32,
+          "after": 3,
+          "differences": 2,
+          "next": [
+            "exam.covid_rapid",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "seed": 866917543,
+      "chosen": "cond.arvi",
+      "routes": [
+        {
+          "exam": "exam.ask_general",
+          "time": 2,
+          "order": [
+            "cond.covid19",
+            "cond.arvi",
+            "cond.acute_bronchitis"
+          ],
+          "before": 28,
+          "after": 13,
+          "differences": 2,
+          "next": [
+            "exam.throat",
+            "exam.ask_complaints"
+          ]
+        },
+        {
+          "exam": "exam.ask_nose",
+          "time": 2,
+          "order": [
+            "cond.arvi",
+            "cond.acute_bronchitis",
+            "cond.covid19",
+            "cond.pneumonia_cap"
+          ],
+          "before": 28,
+          "after": 35,
+          "differences": 0,
+          "next": [
+            "exam.throat",
+            "exam.ask_complaints"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "seed": 2807784194,
+      "chosen": "cond.pulmonary_tb",
+      "routes": [
+        {
+          "exam": "exam.ask_general",
+          "time": 2,
+          "order": [
+            "cond.pulmonary_tb",
+            "cond.sinusitis_acute",
+            "cond.sinusitis_bacterial",
+            "cond.uc_attack"
+          ],
+          "before": 32,
+          "after": 30,
+          "differences": 1,
+          "next": [
+            "exam.xray_chest",
+            "exam.ask_complaints"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.thyrotoxicosis",
+            "cond.sinusitis_acute",
+            "cond.diabetes2_new"
+          ],
+          "before": 32,
+          "after": 1,
+          "differences": 1,
+          "next": [
+            "exam.xray_chest",
+            "exam.ask_general"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "seed": 2057855814,
+      "chosen": "cond.gastroenteritis",
+      "routes": [
+        {
+          "exam": "exam.ask_abdomen",
+          "time": 3,
+          "order": [
+            "cond.low_back_pain",
+            "cond.pneumonia_cap",
+            "cond.dyspepsia_functional",
+            "cond.influenza",
+            "cond.gastritis_hp"
+          ],
+          "before": 16,
+          "after": 0,
+          "differences": 1,
+          "next": [
+            "exam.ask_general"
+          ]
+        },
+        {
+          "exam": "exam.ask_chest_pain",
+          "time": 2,
+          "order": [
+            "cond.dyspepsia_functional",
+            "cond.peptic_ulcer",
+            "cond.gerd",
+            "cond.gastroenteritis",
+            "cond.gastritis_hp"
+          ],
+          "before": 16,
+          "after": 9,
+          "differences": 2,
+          "next": [
+            "exam.ask_abdomen",
+            "exam.ask_general"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "seed": 2531868316,
+      "chosen": "cond.covid19",
+      "routes": [
+        {
+          "exam": "exam.ask_general",
+          "time": 2,
+          "order": [
+            "cond.pneumonia_cap",
+            "cond.low_back_pain",
+            "cond.arvi",
+            "cond.influenza",
+            "cond.covid19"
+          ],
+          "before": 20,
+          "after": 9,
+          "differences": 2,
+          "next": [
+            "exam.covid_rapid",
+            "exam.ask_complaints",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.low_back_pain",
+            "cond.pneumonia_cap",
+            "cond.copd_exacerbation",
+            "cond.radiculopathy",
+            "cond.gastroenteritis"
+          ],
+          "before": 20,
+          "after": 4,
+          "differences": 0,
+          "next": [
+            "exam.covid_rapid",
+            "exam.ask_general",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "seed": 1110234090,
+      "chosen": "cond.covid19",
+      "routes": [
+        {
+          "exam": "exam.ask_abdomen",
+          "time": 3,
+          "order": [
+            "cond.covid19",
+            "cond.tension_headache",
+            "cond.arvi",
+            "cond.influenza"
+          ],
+          "before": 32,
+          "after": 42,
+          "differences": 0,
+          "next": [
+            "exam.covid_rapid",
+            "exam.ask_complaints",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.tension_headache",
+            "cond.gastroenteritis",
+            "cond.hypertension_new",
+            "cond.migraine"
+          ],
+          "before": 32,
+          "after": 1,
+          "differences": 0,
+          "next": [
+            "exam.covid_rapid",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "seed": 1131769942,
+      "chosen": "cond.influenza",
+      "routes": [
+        {
+          "exam": "exam.ask_abdomen",
+          "time": 3,
+          "order": [
+            "cond.influenza",
+            "cond.covid19",
+            "cond.arvi"
+          ],
+          "before": 64,
+          "after": 74,
+          "differences": 1,
+          "next": [
+            "exam.flu_rapid",
+            "exam.ask_complaints",
+            "exam.throat"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.gastroenteritis",
+            "cond.influenza",
+            "cond.arvi"
+          ],
+          "before": 64,
+          "after": 13,
+          "differences": 0,
+          "next": [
+            "exam.flu_rapid",
+            "exam.throat",
+            "exam.general_exam",
+            "exam.vitals"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "seed": 4076235763,
+      "chosen": "cond.arvi",
+      "routes": [
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.acute_bronchitis",
+            "cond.arvi"
+          ],
+          "before": 41,
+          "after": 12,
+          "differences": 0,
+          "next": [
+            "exam.throat"
+          ]
+        },
+        {
+          "exam": "exam.ask_chest_pain",
+          "time": 2,
+          "order": [
+            "cond.arvi",
+            "cond.acute_bronchitis",
+            "cond.covid19",
+            "cond.influenza",
+            "cond.sinusitis_acute"
+          ],
+          "before": 41,
+          "after": 42,
+          "differences": 0,
+          "next": [
+            "exam.throat",
+            "exam.ask_complaints"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "seed": 1218102371,
+      "chosen": "cond.pyelonephritis",
+      "routes": [
+        {
+          "exam": "exam.ask_back",
+          "time": 2,
+          "order": [
+            "cond.pyelonephritis",
+            "cond.dyspepsia_functional",
+            "cond.gastritis_hp",
+            "cond.arvi",
+            "cond.sepsis"
+          ],
+          "before": 23,
+          "after": 21,
+          "differences": 0,
+          "next": [
+            "exam.urinalysis",
+            "exam.urine_dipstick",
+            "exam.cbc",
+            "exam.crp",
+            "exam.ask_complaints",
+            "exam.cva_percussion"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.low_back_pain",
+            "cond.dyspepsia_functional",
+            "cond.gastritis_hp",
+            "cond.peptic_ulcer",
+            "cond.cystitis"
+          ],
+          "before": 23,
+          "after": 3,
+          "differences": 1,
+          "next": [
+            "exam.urinalysis",
+            "exam.urine_dipstick",
+            "exam.cbc",
+            "exam.crp",
+            "exam.cva_percussion",
+            "exam.vitals"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "seed": 3551278926,
+      "chosen": "cond.arvi",
+      "routes": [
+        {
+          "exam": "exam.ask_back",
+          "time": 2,
+          "order": [
+            "cond.low_back_pain",
+            "cond.arvi",
+            "cond.hypocalcemia_acute",
+            "cond.gastroenteritis",
+            "cond.influenza"
+          ],
+          "before": 18,
+          "after": 15,
+          "differences": 1,
+          "next": [
+            "exam.throat",
+            "exam.ask_complaints"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.low_back_pain",
+            "cond.hypocalcemia_acute",
+            "cond.adhf",
+            "cond.cystitis",
+            "cond.gastroenteritis"
+          ],
+          "before": 18,
+          "after": 1,
+          "differences": 1,
+          "next": [
+            "exam.throat"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "seed": 1432067734,
+      "chosen": "cond.covid19",
+      "routes": [
+        {
+          "exam": "exam.ask_general",
+          "time": 2,
+          "order": [
+            "cond.pneumonia_cap",
+            "cond.arvi",
+            "cond.dyspepsia_functional",
+            "cond.gastritis_hp",
+            "cond.covid19"
+          ],
+          "before": 16,
+          "after": 7,
+          "differences": 0,
+          "next": [
+            "exam.covid_rapid",
+            "exam.ask_complaints",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.dyspepsia_functional",
+            "cond.gastritis_hp",
+            "cond.anemia_iron",
+            "cond.acs",
+            "cond.low_back_pain"
+          ],
+          "before": 16,
+          "after": 0,
+          "differences": 0,
+          "next": [
+            "exam.covid_rapid",
+            "exam.ask_general",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "seed": 1582692461,
+      "chosen": "cond.covid19",
+      "routes": [
+        {
+          "exam": "exam.ask_nose",
+          "time": 2,
+          "order": [
+            "cond.influenza",
+            "cond.covid19",
+            "cond.gastroenteritis",
+            "cond.tension_headache",
+            "cond.arvi"
+          ],
+          "before": 40,
+          "after": 23,
+          "differences": 1,
+          "next": [
+            "exam.covid_rapid",
+            "exam.ask_complaints",
+            "exam.throat"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.tension_headache",
+            "cond.gastroenteritis",
+            "cond.migraine"
+          ],
+          "before": 40,
+          "after": 3,
+          "differences": 1,
+          "next": [
+            "exam.covid_rapid",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "seed": 1762668441,
+      "chosen": "cond.pneumonia_cap",
+      "routes": [
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.arvi",
+            "cond.asthma_exacerbation",
+            "cond.covid19",
+            "cond.cirrhosis_ascites",
+            "cond.pneumonia_cap"
+          ],
+          "before": 25,
+          "after": 10,
+          "differences": 2,
+          "next": [
+            "exam.xray_chest",
+            "exam.crp",
+            "exam.cbc",
+            "exam.vitals",
+            "exam.lung_auscultation"
+          ]
+        },
+        {
+          "exam": "exam.ask_chest_pain",
+          "time": 2,
+          "order": [
+            "cond.influenza",
+            "cond.covid19",
+            "cond.pneumonia_cap",
+            "cond.cirrhosis_ascites",
+            "cond.arvi"
+          ],
+          "before": 25,
+          "after": 23,
+          "differences": 1,
+          "next": [
+            "exam.xray_chest",
+            "exam.crp",
+            "exam.ask_complaints",
+            "exam.cbc",
+            "exam.vitals"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "seed": 4062748254,
+      "chosen": "cond.influenza",
+      "routes": [
+        {
+          "exam": "exam.ask_general",
+          "time": 2,
+          "order": [
+            "cond.influenza",
+            "cond.arvi"
+          ],
+          "before": 60,
+          "after": 68,
+          "differences": 2,
+          "next": [
+            "exam.flu_rapid",
+            "exam.ask_complaints",
+            "exam.throat"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.tension_headache",
+            "cond.hypertension_new",
+            "cond.gastroenteritis",
+            "cond.migraine",
+            "cond.low_back_pain"
+          ],
+          "before": 60,
+          "after": 3,
+          "differences": 1,
+          "next": [
+            "exam.flu_rapid",
+            "exam.throat",
+            "exam.general_exam",
+            "exam.vitals"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "seed": 165033857,
+      "chosen": "cond.arvi",
+      "routes": [
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.strep_pharyngitis",
+            "cond.arvi",
+            "cond.acute_bronchitis",
+            "cond.covid19",
+            "cond.influenza"
+          ],
+          "before": 22,
+          "after": 26,
+          "differences": 1,
+          "next": [
+            "exam.throat"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "seed": 3392863138,
+      "chosen": "cond.covid19",
+      "routes": [
+        {
+          "exam": "exam.ask_abdomen",
+          "time": 3,
+          "order": [
+            "cond.covid19",
+            "cond.diabetes2_new",
+            "cond.arvi",
+            "cond.hypertension_new",
+            "cond.tension_headache"
+          ],
+          "before": 19,
+          "after": 26,
+          "differences": 2,
+          "next": [
+            "exam.covid_rapid",
+            "exam.ask_complaints",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.diabetes2_new",
+            "cond.gastroenteritis",
+            "cond.hypertension_new",
+            "cond.low_back_pain",
+            "cond.hypothyroidism"
+          ],
+          "before": 19,
+          "after": 0,
+          "differences": 1,
+          "next": [
+            "exam.covid_rapid",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "seed": 3152695586,
+      "chosen": "cond.copd_exacerbation",
+      "routes": [
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.pulmonary_tb",
+            "cond.copd_exacerbation"
+          ],
+          "before": 70,
+          "after": 36,
+          "differences": 1,
+          "next": [
+            "exam.lung_auscultation",
+            "exam.vitals"
+          ]
+        },
+        {
+          "exam": "exam.ask_chest_pain",
+          "time": 2,
+          "order": [
+            "cond.copd_exacerbation",
+            "cond.pneumonia_cap"
+          ],
+          "before": 70,
+          "after": 73,
+          "differences": 0,
+          "next": [
+            "exam.lung_auscultation",
+            "exam.ask_complaints",
+            "exam.vitals"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "seed": 1810904352,
+      "chosen": "cond.adhf",
+      "routes": [
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.bp_uncontrolled"
+          ],
+          "before": 22,
+          "after": 3,
+          "differences": 1,
+          "next": [
+            "exam.nt_probnp",
+            "exam.xray_chest",
+            "exam.vitals",
+            "exam.lung_auscultation"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "seed": 3682607281,
+      "chosen": "cond.pulmonary_tb",
+      "routes": [
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.diabetes2_new",
+            "cond.hypertension_new",
+            "cond.anemia_iron",
+            "cond.af",
+            "cond.hypothyroidism"
+          ],
+          "before": 25,
+          "after": 0,
+          "differences": 0,
+          "next": [
+            "exam.xray_chest",
+            "exam.ask_general"
+          ]
+        },
+        {
+          "exam": "exam.ask_general",
+          "time": 2,
+          "order": [
+            "cond.anemia_iron",
+            "cond.pulmonary_tb",
+            "cond.hypertension_new",
+            "cond.covid19",
+            "cond.acute_bronchitis"
+          ],
+          "before": 25,
+          "after": 13,
+          "differences": 1,
+          "next": [
+            "exam.xray_chest",
+            "exam.ask_complaints"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "seed": 140768416,
+      "chosen": "cond.arvi",
+      "routes": [
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.migraine",
+            "cond.gastroenteritis",
+            "cond.dyspepsia_functional",
+            "cond.gastritis_hp",
+            "cond.peptic_ulcer"
+          ],
+          "before": 15,
+          "after": 3,
+          "differences": 0,
+          "next": [
+            "exam.throat"
+          ]
+        },
+        {
+          "exam": "exam.ask_abdomen",
+          "time": 3,
+          "order": [
+            "cond.dyspepsia_functional",
+            "cond.gastritis_hp",
+            "cond.gerd",
+            "cond.arvi"
+          ],
+          "before": 15,
+          "after": 5,
+          "differences": 1,
+          "next": [
+            "exam.throat",
+            "exam.ask_complaints"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-11-30",
+      "seed": 4020211825,
+      "chosen": "cond.influenza",
+      "routes": [
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.arvi",
+            "cond.covid19",
+            "cond.influenza",
+            "cond.hypertension_new",
+            "cond.sinusitis_acute"
+          ],
+          "before": 28,
+          "after": 11,
+          "differences": 1,
+          "next": [
+            "exam.flu_rapid",
+            "exam.throat",
+            "exam.general_exam",
+            "exam.vitals"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "seed": 2990615836,
+      "chosen": "cond.covid19",
+      "routes": [
+        {
+          "exam": "exam.ask_general",
+          "time": 2,
+          "order": [
+            "cond.pneumonia_cap",
+            "cond.sepsis",
+            "cond.covid19",
+            "cond.influenza"
+          ],
+          "before": 39,
+          "after": 8,
+          "differences": 2,
+          "next": [
+            "exam.covid_rapid",
+            "exam.throat",
+            "exam.ask_complaints",
+            "exam.ask_nose"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.covid19",
+            "cond.influenza",
+            "cond.pneumonia_cap"
+          ],
+          "before": 39,
+          "after": 59,
+          "differences": 0,
+          "next": [
+            "exam.covid_rapid",
+            "exam.ask_general",
+            "exam.throat",
+            "exam.ask_nose"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-11-28",
+      "seed": 754718188,
+      "chosen": "cond.sepsis",
+      "routes": [
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.sepsis",
+            "cond.pneumonia_cap"
+          ],
+          "before": 31,
+          "after": 70,
+          "differences": 2,
+          "next": [
+            "exam.cbc",
+            "exam.crp",
+            "exam.vitals",
+            "exam.creatinine"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-11-27",
+      "seed": 3198374154,
+      "chosen": "cond.covid19",
+      "routes": [
+        {
+          "exam": "exam.ask_general",
+          "time": 2,
+          "order": [
+            "cond.covid19",
+            "cond.allergic_rhinitis",
+            "cond.sinusitis_acute",
+            "cond.acute_bronchitis",
+            "cond.arvi"
+          ],
+          "before": 23,
+          "after": 53,
+          "differences": 2,
+          "next": [
+            "exam.covid_rapid",
+            "exam.throat",
+            "exam.ask_complaints"
+          ]
+        },
+        {
+          "exam": "exam.ask_nose",
+          "time": 2,
+          "order": [
+            "cond.sinusitis_acute",
+            "cond.covid19",
+            "cond.acute_bronchitis",
+            "cond.arvi",
+            "cond.allergic_rhinitis"
+          ],
+          "before": 23,
+          "after": 19,
+          "differences": 2,
+          "next": [
+            "exam.covid_rapid",
+            "exam.ask_general",
+            "exam.throat",
+            "exam.ask_complaints"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "seed": 2580764054,
+      "chosen": "cond.gastroenteritis",
+      "routes": [
+        {
+          "exam": "exam.ask_headache",
+          "time": 2,
+          "order": [
+            "cond.low_back_pain",
+            "cond.arvi",
+            "cond.gastroenteritis",
+            "cond.covid19"
+          ],
+          "before": 29,
+          "after": 12,
+          "differences": 0,
+          "next": [
+            "exam.ask_general",
+            "exam.ask_abdomen"
+          ]
+        },
+        {
+          "exam": "exam.ask_back",
+          "time": 2,
+          "order": [
+            "cond.gastroenteritis",
+            "cond.arvi",
+            "cond.covid19",
+            "cond.low_back_pain"
+          ],
+          "before": 29,
+          "after": 37,
+          "differences": 0,
+          "next": [
+            "exam.ask_abdomen",
+            "exam.ask_general"
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-11-25",
+      "seed": 1724979504,
+      "chosen": "cond.gastroenteritis",
+      "routes": [
+        {
+          "exam": "exam.ask_headache",
+          "time": 2,
+          "order": [
+            "cond.arvi",
+            "cond.covid19",
+            "cond.acute_bronchitis",
+            "cond.gastroenteritis",
+            "cond.influenza"
+          ],
+          "before": 30,
+          "after": 12,
+          "differences": 0,
+          "next": [
+            "exam.ask_general",
+            "exam.ask_abdomen"
+          ]
+        },
+        {
+          "exam": "exam.ask_complaints",
+          "time": 3,
+          "order": [
+            "cond.gastroenteritis",
+            "cond.acute_bronchitis",
+            "cond.pulmonary_tb",
+            "cond.arvi"
+          ],
+          "before": 30,
+          "after": 58,
+          "differences": 0,
+          "next": [
+            "exam.ask_abdomen",
+            "exam.ask_general"
+          ]
+        }
+      ]
+    }
+  ]
+}

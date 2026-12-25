@@ -1,0 +1,20 @@
+{
+  "fingerprint": "2fee8e0a9922480b8b07d293eecdaad533e304696bb6f1e808af85a0cd5ab0ee",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "alert": {
+      "first": 281.484375,
+      "last": 304.484375,
+      "top": 244.921875,
+      "bottom": 431
+    },
+    "both": {
+      "first": 394.671875,
+      "last": 444.96875,
+      "top": 244.921875,
+      "bottom": 431
+    }
+  },
+  "issues": []
+}

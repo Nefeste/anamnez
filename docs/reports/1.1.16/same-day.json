@@ -1,0 +1,676 @@
+{
+  "dates": 30,
+  "oldChanged": 30,
+  "stable": 30,
+  "timings": 30,
+  "sequences": [
+    [
+      "ask_onset",
+      "ask_complaints",
+      "ask_general",
+      "ask_back",
+      "ask_abdomen",
+      "ask_urinary",
+      "hba1c",
+      "glucose_lab",
+      "glucometer",
+      "us_abdomen"
+    ],
+    [
+      "hba1c",
+      "glucose_lab",
+      "glucometer",
+      "us_abdomen",
+      "ask_onset",
+      "ask_complaints",
+      "ask_general",
+      "ask_back",
+      "ask_abdomen",
+      "ask_urinary"
+    ],
+    [
+      "us_abdomen",
+      "glucometer",
+      "glucose_lab",
+      "hba1c",
+      "ask_urinary",
+      "ask_abdomen",
+      "ask_back",
+      "ask_general",
+      "ask_complaints",
+      "ask_onset"
+    ]
+  ],
+  "samples": [
+    {
+      "day": "2026-12-24",
+      "seed": 3705885060,
+      "count": 10,
+      "identity": "26259d2c8011a04ad367b5e3a720ac223a9f4e59a49bc5517243d657f286aa4d",
+      "before": [
+        "af5491ef7cd186fca4316d2909ed16f828e5a291031455b5d9f57368f220b67a",
+        "2d18e29cee1641d61c0b48f1cd0bfeb00c79b9cc38fc46198f9b23c493c96d59"
+      ],
+      "current": [
+        "36a6b4bff32c9d0dc64c272c73a4465105acc5059e7c7fe7b60f5baa0a284a62",
+        "36a6b4bff32c9d0dc64c272c73a4465105acc5059e7c7fe7b60f5baa0a284a62",
+        "36a6b4bff32c9d0dc64c272c73a4465105acc5059e7c7fe7b60f5baa0a284a62"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-23",
+      "seed": 2845749426,
+      "count": 10,
+      "identity": "27bd76a23bb6e2d6ae1290f9bd8b41abe4fc6dbdbe86cffd60e702f7b0cb345d",
+      "before": [
+        "6ed029253342b2a3ef2b955bb2dcaf2c5f14f4976b5f16c1ac1a65809739807e",
+        "679e7ff5ef34acd77328153f2d05846663a8c0ca81a6e46a9a5785e3d02240a8"
+      ],
+      "current": [
+        "d4714c13dd9204be77762e9bfe1e1fa88fa8557b145c59b62d9ae30079070bb9",
+        "d4714c13dd9204be77762e9bfe1e1fa88fa8557b145c59b62d9ae30079070bb9",
+        "d4714c13dd9204be77762e9bfe1e1fa88fa8557b145c59b62d9ae30079070bb9"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-22",
+      "seed": 2965209435,
+      "count": 10,
+      "identity": "85c42114a3136936dee1387ffb3fea915524c316da5b348ba1f2a33041f11f51",
+      "before": [
+        "de1d3456e40bde1912a171f7bd89f30b8a510d3460ff0c65d5a24926b5cc4b09",
+        "9a57c302aca27160d4fd49ff0a94871b0dbf0b2279ab72bd251470f6b183658c"
+      ],
+      "current": [
+        "5a3617d42966fb97fa0a410379f9c181a9d4991fa52222d2880898d9e7ccc0c0",
+        "5a3617d42966fb97fa0a410379f9c181a9d4991fa52222d2880898d9e7ccc0c0",
+        "5a3617d42966fb97fa0a410379f9c181a9d4991fa52222d2880898d9e7ccc0c0"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-21",
+      "seed": 3144246971,
+      "count": 10,
+      "identity": "230d22a158ac0a54b9b3310e0bee48c4d4e2adab62ab644081f60d57037c327f",
+      "before": [
+        "148a0895c0811f51468cff4c102a44a93308e8b195969b929d7d5fe3c4d027b4",
+        "01cdad7cd350e78647f6772ee82981e1c634a1b10fb3fa68763d97bb427fff50"
+      ],
+      "current": [
+        "b8080475ca72243e615142ac23a4a2cd04b08e96bccc59f3895b06ee8e3e700b",
+        "b8080475ca72243e615142ac23a4a2cd04b08e96bccc59f3895b06ee8e3e700b",
+        "b8080475ca72243e615142ac23a4a2cd04b08e96bccc59f3895b06ee8e3e700b"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-20",
+      "seed": 1400330245,
+      "count": 10,
+      "identity": "de296d2b6cc120c0db121edd62e5599ff6cb625dccf3b76fcae2533c36e37254",
+      "before": [
+        "6ac2860698885c4a0d2c9a7a4fac87d7a6f55d05ddc1400a679ab8e997195808",
+        "5cd88356f12935449e580ad8a58782ea69b40ece273bbc0dd72227b5a2135eeb"
+      ],
+      "current": [
+        "65b5688bd156b0ad43121e2f71d543383737d182922fd4607f39b58c3388a5ca",
+        "65b5688bd156b0ad43121e2f71d543383737d182922fd4607f39b58c3388a5ca",
+        "65b5688bd156b0ad43121e2f71d543383737d182922fd4607f39b58c3388a5ca"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-19",
+      "seed": 866917543,
+      "count": 10,
+      "identity": "260d47322d26adb029e1745c9a177a8805ab1b81476b340efdaa1e4b09fbaec2",
+      "before": [
+        "014d233b963adfa1d17852769d7577964e65f639592c6b69b842575e1fb58617",
+        "4c577fc4ddbb840b1ca20e6629f489b2d8204a775724117c5e79b0f328f2b18c"
+      ],
+      "current": [
+        "0563c63539d3c950eb97b2a8c177dcede90c869adfb770016c0bb4e25897e7a8",
+        "0563c63539d3c950eb97b2a8c177dcede90c869adfb770016c0bb4e25897e7a8",
+        "0563c63539d3c950eb97b2a8c177dcede90c869adfb770016c0bb4e25897e7a8"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-18",
+      "seed": 2807784194,
+      "count": 10,
+      "identity": "adf9093e318b65ead9cbf1b27ec462f67e6ce5b66bfbb09f33ea6f9426a76fad",
+      "before": [
+        "db909c94fc8459a2728e6a7ca3be155e83dc3b90083e062e2eac53981bd32205",
+        "850538878fb09509d2b17bf318bae12340c5b382d5dcfc197541dd08d1715868"
+      ],
+      "current": [
+        "1cd3bc8b20a1767587d5475a899a6c7590b1efba755726dbadc53288f1ace4cc",
+        "1cd3bc8b20a1767587d5475a899a6c7590b1efba755726dbadc53288f1ace4cc",
+        "1cd3bc8b20a1767587d5475a899a6c7590b1efba755726dbadc53288f1ace4cc"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-17",
+      "seed": 2057855814,
+      "count": 10,
+      "identity": "bdb4d85f6a59cd0055b82d11cfc9d059ada40beaaabbe7229e74b62c7a534fc6",
+      "before": [
+        "d22644a996d465a51b8c555c588bd58a8f52f1dd4e82775aaf43f3c4491e15f1",
+        "c41679f9c80c094d6654d83d78d2757b0d259b83513be58a8bf8fa38c67e7bc6"
+      ],
+      "current": [
+        "7d9ec877f2f25a049e69053ad4f3f0350b69c49fd1b4a8d5e62aae7f809d34a3",
+        "7d9ec877f2f25a049e69053ad4f3f0350b69c49fd1b4a8d5e62aae7f809d34a3",
+        "7d9ec877f2f25a049e69053ad4f3f0350b69c49fd1b4a8d5e62aae7f809d34a3"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-16",
+      "seed": 2531868316,
+      "count": 10,
+      "identity": "4b413cf2ca99f14137fa7400b38e2d451eb01ad7c5e1b7dd2be1c8a4c49b78d5",
+      "before": [
+        "f704211c77973c68fd40e900f16f8685cab2a792a6a99741f4da550f59655b34",
+        "3586f8851a0ee9abafdf5fb981fbb6fd57307abc9bf97682cb179212f17daf11"
+      ],
+      "current": [
+        "c0ed16f19b9150f9f0cd5268672b866d86ac28e8419c1617b6c97eb2859fe26c",
+        "c0ed16f19b9150f9f0cd5268672b866d86ac28e8419c1617b6c97eb2859fe26c",
+        "c0ed16f19b9150f9f0cd5268672b866d86ac28e8419c1617b6c97eb2859fe26c"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-15",
+      "seed": 1110234090,
+      "count": 10,
+      "identity": "8eaad8739906d3d2644ecb4d8632b6069f11712c1e703533759d63f267bb7f2a",
+      "before": [
+        "fdd4b03568fc76a60730d8ce1c520b62bdbe5706d31c12038d48cf10cab5fc83",
+        "7c22c41d0c7894487a94142d646ebd81c2680668d842541c540ea1fc4b4cfe71"
+      ],
+      "current": [
+        "5afe096fddca0b6a224498ab55a9ea142e51cd6132e5b6cfbd2a3bc23fdfe982",
+        "5afe096fddca0b6a224498ab55a9ea142e51cd6132e5b6cfbd2a3bc23fdfe982",
+        "5afe096fddca0b6a224498ab55a9ea142e51cd6132e5b6cfbd2a3bc23fdfe982"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-14",
+      "seed": 1131769942,
+      "count": 10,
+      "identity": "98cdcff4962694381dc604ff71f12d97fa2b94416756b8bab278ed394f772319",
+      "before": [
+        "195b2ea1eb6f87cd7a66e94e78a47ee8dbaae619b20d68a5a90640ea91ec55e4",
+        "2384f09fdf244d4abf5f53598ea0b0a923fd497c11907e02abea3f3c01506e29"
+      ],
+      "current": [
+        "8cbe93a6306656d0f7544011bccf1f3a1663b16eb0e4b13b45bf4498511e6dcc",
+        "8cbe93a6306656d0f7544011bccf1f3a1663b16eb0e4b13b45bf4498511e6dcc",
+        "8cbe93a6306656d0f7544011bccf1f3a1663b16eb0e4b13b45bf4498511e6dcc"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-13",
+      "seed": 4076235763,
+      "count": 10,
+      "identity": "08f0a6c908fc5601da30712cdebaef05900356603101c5183efca03185cf97a0",
+      "before": [
+        "50282f5c63fdd92cd95811c64e2a9256e582a1fc338bc70fcccb1d8e21556f8b",
+        "e8abb10d94bd687db587bf5f2e59c14fe784771c9161463c2276c96fdf5272bc"
+      ],
+      "current": [
+        "d34a7c0a58f4d149460b4aee63aa1100d14168963032b47cee22723cb027cbdd",
+        "d34a7c0a58f4d149460b4aee63aa1100d14168963032b47cee22723cb027cbdd",
+        "d34a7c0a58f4d149460b4aee63aa1100d14168963032b47cee22723cb027cbdd"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-12",
+      "seed": 1218102371,
+      "count": 10,
+      "identity": "4d9b903adbbf1e967b0fc46d4190a2da59e0b2e0a7775f198646c6af494191f2",
+      "before": [
+        "03dbe4bb2c9cff0812869c77534c951915e8b119fb57569e686c7667a2ca017e",
+        "6e7abb58e8a02f951542ae6f41f2dca9544eace4059f96706bc7fac95396a13f"
+      ],
+      "current": [
+        "1fab4faaf3feb7a3b867f09342dad04a79917ce40b76c6915dcf00e3ce01a6a6",
+        "1fab4faaf3feb7a3b867f09342dad04a79917ce40b76c6915dcf00e3ce01a6a6",
+        "1fab4faaf3feb7a3b867f09342dad04a79917ce40b76c6915dcf00e3ce01a6a6"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-11",
+      "seed": 3551278926,
+      "count": 10,
+      "identity": "061168b520481f0c718ecd72e5a42fc2b89eabf9409ba9346770a01ede201a52",
+      "before": [
+        "56d834e4864ddfdcea18a4eba91da97ee7486be44bc5775a89ae700b740bd563",
+        "fbdf66795f2674e712262feeaefc11e6f7ae236d75905d8419c80786b9fabaf5"
+      ],
+      "current": [
+        "ab1390045be94e1dc9188b035433b1418d7c3cd6b5ef9254b1a5c8f908725fe6",
+        "ab1390045be94e1dc9188b035433b1418d7c3cd6b5ef9254b1a5c8f908725fe6",
+        "ab1390045be94e1dc9188b035433b1418d7c3cd6b5ef9254b1a5c8f908725fe6"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-10",
+      "seed": 1432067734,
+      "count": 10,
+      "identity": "2b871fd8d292cc9a7f2bdce7a502575ad4c2799feff4337c5c006ca98849fb3b",
+      "before": [
+        "84030f09ac6e2b1d5885bfc31442c458fdac130a326d74119a24a90982d44e4d",
+        "547267e0970a07b70f41a4def9fde83206db0f6f01780b622713c3d351eed699"
+      ],
+      "current": [
+        "c197e84b88c97fec25812f98157a97d6fb39df454abb222597bb1c37859ef4bc",
+        "c197e84b88c97fec25812f98157a97d6fb39df454abb222597bb1c37859ef4bc",
+        "c197e84b88c97fec25812f98157a97d6fb39df454abb222597bb1c37859ef4bc"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-09",
+      "seed": 1582692461,
+      "count": 10,
+      "identity": "45f20beb8b455e1acf1988caf5f7ff6e07cfd83be2a0cf4626e0471e0b28ac44",
+      "before": [
+        "c56454d01f9bf842cb45a5323c7416910765a5d65213a49d4c863d16969ebb91",
+        "895ae71b3f4e7afbaa9b1962243a607d61944e4f9bcab94852a5b2197c221b96"
+      ],
+      "current": [
+        "86153ff6b8aaaf584b5f066909f8690da686f3d8ea787c489b9b69efc6dec573",
+        "86153ff6b8aaaf584b5f066909f8690da686f3d8ea787c489b9b69efc6dec573",
+        "86153ff6b8aaaf584b5f066909f8690da686f3d8ea787c489b9b69efc6dec573"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-08",
+      "seed": 1762668441,
+      "count": 10,
+      "identity": "57955e627b43fb730d6611082e609e6c16051259cba538a9a0578adef1487ceb",
+      "before": [
+        "cffafed8867485a137fe8c6fddcd6787c9d8193a1f8c5eac203587514c951420",
+        "9e97d7fb465ed0936644cd34bf7e981e7db6bbc03f7045659022d177343ae2eb"
+      ],
+      "current": [
+        "6e30580d568a9a9bdb0a9489e250a3dba532b10c71c1d6b5736253c706a0ff1a",
+        "6e30580d568a9a9bdb0a9489e250a3dba532b10c71c1d6b5736253c706a0ff1a",
+        "6e30580d568a9a9bdb0a9489e250a3dba532b10c71c1d6b5736253c706a0ff1a"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-07",
+      "seed": 4062748254,
+      "count": 10,
+      "identity": "68b177355f0bdf0ab7d3131bbafb35d8d779d65cbcf6be1cbeb1d692f6b0514b",
+      "before": [
+        "e74b9884fd58d30a11adbda2f806b65d6806f792bf1fc530bd41561450a44e55",
+        "67d6aae18404eb0c38d6fa76d8d371daaa7e0dc85463cbca0bb9683a5241a9e4"
+      ],
+      "current": [
+        "26ede37498e4061395324c2fe59905213d55d4b2d2b8c72e660a0424766c5d1e",
+        "26ede37498e4061395324c2fe59905213d55d4b2d2b8c72e660a0424766c5d1e",
+        "26ede37498e4061395324c2fe59905213d55d4b2d2b8c72e660a0424766c5d1e"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-06",
+      "seed": 165033857,
+      "count": 10,
+      "identity": "18b244ef796a0a85e8baf64f5f15d0ed9f5188ab7bfa542fc441ae2138847570",
+      "before": [
+        "49936e1d433d187e8266156015e28f009df5f259b3a2f94f870640e132a67a64",
+        "11c8b86d5379109b300979e1c47eccbfce9ed0606f50a5a38328a8b4d76965b1"
+      ],
+      "current": [
+        "bcbd5291cabc539d8a9997f1962cf43f78a1bdcadf22aa8162f18396f4f6c278",
+        "bcbd5291cabc539d8a9997f1962cf43f78a1bdcadf22aa8162f18396f4f6c278",
+        "bcbd5291cabc539d8a9997f1962cf43f78a1bdcadf22aa8162f18396f4f6c278"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-05",
+      "seed": 3392863138,
+      "count": 10,
+      "identity": "27478b7c209a6a6a88baad063e7ddcc1f95568ad01bb793807ff553b5f8510a1",
+      "before": [
+        "99117c892e6e2798c25c815907d91f7f1b3ba93bfc31ff8004f8468965c908ad",
+        "62db5f4efcddaabd1f51acd3321a859837d4dd89a434bd58ff9871ea984a3d44"
+      ],
+      "current": [
+        "17f29209492562ed7cbfcfeafda4dd762854e869253a5e3ec70ac7c519feecb9",
+        "17f29209492562ed7cbfcfeafda4dd762854e869253a5e3ec70ac7c519feecb9",
+        "17f29209492562ed7cbfcfeafda4dd762854e869253a5e3ec70ac7c519feecb9"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-04",
+      "seed": 3152695586,
+      "count": 10,
+      "identity": "19f9a0706ff0cb6938be07c1dbcc1112db31b2f3059a2aef9c073477e943d560",
+      "before": [
+        "5713ed613ce711fa2370026a218106dd90a4cf1e3b094130f86b90c0c51fb792",
+        "3d1d618cc1ac3303b3304fa455e6442594eaa5ac56ec4a20b7d68b269b516c67"
+      ],
+      "current": [
+        "9b913e7b027c16730892a8b8f266d2965acad344c5a0ffca82dadd2371dbd7f6",
+        "9b913e7b027c16730892a8b8f266d2965acad344c5a0ffca82dadd2371dbd7f6",
+        "9b913e7b027c16730892a8b8f266d2965acad344c5a0ffca82dadd2371dbd7f6"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-03",
+      "seed": 1810904352,
+      "count": 10,
+      "identity": "cfe87beda6962556806b5aaef7869a671454375bba0c2935d39fa5c00212f22a",
+      "before": [
+        "13cfa2fcc8122704cc0c7b9bf4435c46b2e7b23f76b679948679c3a9b83d263e",
+        "4793e9b922cb336a1397c634d418b8551e078f7b1a49157075ad42bc958f33e0"
+      ],
+      "current": [
+        "bd849217ac7b48f554e97faa59c36eb0a90253f33c25a8bdb2a48923b2ff717c",
+        "bd849217ac7b48f554e97faa59c36eb0a90253f33c25a8bdb2a48923b2ff717c",
+        "bd849217ac7b48f554e97faa59c36eb0a90253f33c25a8bdb2a48923b2ff717c"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-02",
+      "seed": 3682607281,
+      "count": 10,
+      "identity": "6f50c992d7d4e12ef5f632bbcb0cfe093c262e5ad8ceb44ed06f693ca81cfe97",
+      "before": [
+        "1a57c84e934a336c2be633f9ceefbbfad37fbdd28928eef752e4ead81580dce5",
+        "093096a09ba0e6cbd3b824e5b685400f2500dd41f174a4a31ec222fb85e4b64c"
+      ],
+      "current": [
+        "548cb131ad65506f7cb6f68da68b9e475e6160d53e8a4c3fd51af61b79c8be76",
+        "548cb131ad65506f7cb6f68da68b9e475e6160d53e8a4c3fd51af61b79c8be76",
+        "548cb131ad65506f7cb6f68da68b9e475e6160d53e8a4c3fd51af61b79c8be76"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-12-01",
+      "seed": 140768416,
+      "count": 10,
+      "identity": "8b5f9df8c5064fbaa45bc9ab7947d70696c5eca38ae2a07dfa7b3167eedaca53",
+      "before": [
+        "20de05451e6e14968f94a9ac4b3f3a779598602393061b5cdf00237acc02a959",
+        "15f7df574b80604374b156f264dabbf6be42a5de0ab2b966d334174ee0c75606"
+      ],
+      "current": [
+        "dcf265c5937405c17182647e913c8f43c6f9b436333570b045aa427640d30c7f",
+        "dcf265c5937405c17182647e913c8f43c6f9b436333570b045aa427640d30c7f",
+        "dcf265c5937405c17182647e913c8f43c6f9b436333570b045aa427640d30c7f"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-11-30",
+      "seed": 4020211825,
+      "count": 10,
+      "identity": "8bf4ee0e771847982d2cf51912b8ebd163ef72bac671d15b2d9d6777f1fd4ad4",
+      "before": [
+        "eda8122e4efafe81088d2d15d9d2b3e3d6f8f9e33d1725cde09969e4433c699a",
+        "6f3683361146d8dc6da2e2b997d292aecad98ec72ce3065747ef5a825966597b"
+      ],
+      "current": [
+        "e785c92ed39b6a1d00a2bf9232e42af4e2743f71e029b4f9051957a6d096349c",
+        "e785c92ed39b6a1d00a2bf9232e42af4e2743f71e029b4f9051957a6d096349c",
+        "e785c92ed39b6a1d00a2bf9232e42af4e2743f71e029b4f9051957a6d096349c"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-11-29",
+      "seed": 2990615836,
+      "count": 10,
+      "identity": "9c03ee06b7feb4fc7c767d9a538ab571ce72ce411a6daa79077b919a9a0bf003",
+      "before": [
+        "df3355c5fe930e2a2176918b53add3af96f021d62fe8f4e5cf82440b9e7619f8",
+        "94814b4daf89fa8b9cec1d60f2cd7d61312ae46e247cc00f46c41d065177c0df"
+      ],
+      "current": [
+        "32fdaae8144510bb306e9627139e3b285c7960cccc14230ea6bd03565a6dc186",
+        "32fdaae8144510bb306e9627139e3b285c7960cccc14230ea6bd03565a6dc186",
+        "32fdaae8144510bb306e9627139e3b285c7960cccc14230ea6bd03565a6dc186"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-11-28",
+      "seed": 754718188,
+      "count": 10,
+      "identity": "3df69a227c1a794ed2cad33c46093e812743a109d0060b3e2af17103bf814e2f",
+      "before": [
+        "856e27361a7f97b4aec9d6cd2a7caec56716cba029f6b84b5c7b3c9bf60903cd",
+        "72744d75a0f06430f7a479383167e50aff6ac9d3df1e9af9e13b73e51053e1f2"
+      ],
+      "current": [
+        "8700fba42d35f62dbd08cbda2e030e3d0d537a7002bc1a807f262592c72a448b",
+        "8700fba42d35f62dbd08cbda2e030e3d0d537a7002bc1a807f262592c72a448b",
+        "8700fba42d35f62dbd08cbda2e030e3d0d537a7002bc1a807f262592c72a448b"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-11-27",
+      "seed": 3198374154,
+      "count": 10,
+      "identity": "9d1d72c1e227815b9e2f46307b9e8db011e4ff2d5386f7f6a210e3857e0255fc",
+      "before": [
+        "39199bb04934a3048fce1cbc313e173af9c47d8de1f5d28ef659d2aecd61cca8",
+        "ac9a9ecac9bf3209cf06bc4970e75534d55ef25f421372d1ca42b24cbe783830"
+      ],
+      "current": [
+        "85d3348a5576e71c0d222f8d4ddc2e40cd7a14216f3ea066600ae42f789e5c41",
+        "85d3348a5576e71c0d222f8d4ddc2e40cd7a14216f3ea066600ae42f789e5c41",
+        "85d3348a5576e71c0d222f8d4ddc2e40cd7a14216f3ea066600ae42f789e5c41"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-11-26",
+      "seed": 2580764054,
+      "count": 10,
+      "identity": "adeda98695b235b3b7d1dc71648f5643508a2cdce61204ef1f3d6ddcaf922230",
+      "before": [
+        "ca1980d219fe196c65d88ff63562e5ab3daaf8ea6e27bfcb8ce5ab5f9be941af",
+        "19d6ae9d2bba49a6f830ec353cb318ef4b49ed46626cee3f1eb8d6387c798c7e"
+      ],
+      "current": [
+        "1a829ada6fc0bc7099c78012b907fff184833b42c553851dfb2cfdba10715d75",
+        "1a829ada6fc0bc7099c78012b907fff184833b42c553851dfb2cfdba10715d75",
+        "1a829ada6fc0bc7099c78012b907fff184833b42c553851dfb2cfdba10715d75"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    },
+    {
+      "day": "2026-11-25",
+      "seed": 1724979504,
+      "count": 10,
+      "identity": "7de9ac284f5cbabfdd3de3f299c4e5830d05a2c6dd5b664160a276a91283125f",
+      "before": [
+        "b0dad0599ff532c644d4706fd2495dfc539b3d4af714f4adf894f222bebd16f9",
+        "ad73ce4c722d8c45e336ddd2860a21538e1698450e3119358fcf804623c16411"
+      ],
+      "current": [
+        "fa574c784b1aa5f72d99f517d3d5f973bc2cc2ab6bdcf8efa24c46e03d613d1f",
+        "fa574c784b1aa5f72d99f517d3d5f973bc2cc2ab6bdcf8efa24c46e03d613d1f",
+        "fa574c784b1aa5f72d99f517d3d5f973bc2cc2ab6bdcf8efa24c46e03d613d1f"
+      ],
+      "clock": [
+        "09:49",
+        "09:35",
+        "10:02"
+      ],
+      "money": 2000
+    }
+  ]
+}

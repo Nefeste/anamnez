@@ -1,0 +1,98 @@
+[
+  {
+    "path": "tools/test/cirrhosis.test.ts",
+    "test": "цирроз — фон осложнений > запись по 715_2: с циррозом не приходят; у одного из ста, у пьющих вчетверо чаще; подтверждает УЗИ",
+    "runs": [
+      {
+        "batch": "batch-00",
+        "elapsedMs": 64497.19,
+        "outcome": "fail",
+        "limitMs": 60000
+      },
+      {
+        "batch": "batch-02",
+        "elapsedMs": 39562.68,
+        "outcome": "pass"
+      },
+      {
+        "batch": "batch-03",
+        "elapsedMs": 34293.04,
+        "outcome": "pass"
+      }
+    ]
+  },
+  {
+    "path": "tools/test/cirrhosis.test.ts",
+    "test": "среди кровотечений из верхних отделов ЖКТ > из вен — примерно каждое седьмое: пришедших сами втрое больше, чем привезённых",
+    "runs": [
+      {
+        "batch": "batch-00",
+        "elapsedMs": 190311.02,
+        "outcome": "fail",
+        "limitMs": 120000
+      },
+      {
+        "batch": "batch-02",
+        "elapsedMs": 130812.55,
+        "outcome": "fail",
+        "limitMs": 120000
+      },
+      {
+        "batch": "batch-03",
+        "elapsedMs": 119530.38,
+        "outcome": "pass"
+      }
+    ]
+  },
+  {
+    "path": "tools/test/nste.test.ts",
+    "test": "срок решения > разумный врач: без подъёма ST — тропонин; с подъёмом на ЭКГ решает, не дожидаясь тропонина (157_5, раздел 2.3)",
+    "runs": [
+      {
+        "batch": "batch-00",
+        "elapsedMs": 31262.34,
+        "outcome": "fail",
+        "limitMs": 30000
+      },
+      {
+        "batch": "batch-02",
+        "elapsedMs": 15373.13,
+        "outcome": "pass"
+      }
+    ]
+  },
+  {
+    "path": "tools/test/golden.test.ts",
+    "test": "золотые случаи > тысяча пациентов и их обследования дают записанный отпечаток",
+    "runs": [
+      {
+        "batch": "batch-01",
+        "elapsedMs": 60918.88,
+        "outcome": "fail",
+        "limitMs": 30000
+      },
+      {
+        "batch": "batch-02",
+        "elapsedMs": 16057.64,
+        "outcome": "pass"
+      }
+    ]
+  },
+  {
+    "path": "tools/test/veins.test.ts",
+    "test": "записи: кто болеет и что находят > варикоз: у пришедших с тромбофлебитом — у большинства (668_2: до 80 %), у остальных — у каждого пятого",
+    "runs": [
+      {
+        "batch": "batch-01",
+        "elapsedMs": 30875.96,
+        "outcome": "fail",
+        "limitMs": 30000
+      },
+      {
+        "batch": "batch-02",
+        "elapsedMs": 16596.87,
+        "outcome": "pass"
+      }
+    ]
+  }
+]

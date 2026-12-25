@@ -2,13 +2,13 @@
 // обследование, — как в спецификации карты пациента (рентген, ЭКГ, УЗИ, КТ, МРТ и ЭГДС кодом, ADR 0013). Снимок
 // касанием открывается крупно (spec 2026-11-xray, ImageViewer.tsx); ЭКГ — нет: лента и так во всю ширину, а подписи
 // отведений — текстом поверх.
-import { useContext, useMemo, useState } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import { T } from '@/i18n';
 import { ChestSlice } from '@/render/ChestSlice';
 import { recordChestSlice } from '@/render/ct/chest';
 import { recordHeadSlice } from '@/render/ct/head';
-import { Ecg12 } from '@/render/Ecg12';
+import { EcgCard } from './EcgCard';
 import { recordEgdView } from '@/render/egd/view';
 import { EgdView } from '@/render/EgdView';
 import { HeadSlice } from '@/render/HeadSlice';
@@ -18,14 +18,15 @@ import { recordUsSector } from '@/render/us/sector';
 import { type UsImage, UsSector } from '@/render/UsSector';
 import { Xray } from '@/render/Xray';
 import { ABDOMEN_ASPECT, recordAbdomenXray } from '@/render/xray/abdomen';
-import { BONE_ASPECT } from '@/render/xray/boneGeometry';
-import { recordBoneXray } from '@/render/xray/bones';
-import { recordChestXray, XRAY_ASPECT } from '@/render/xray/chest';
+import { radiograph } from './radiograph';
 import { XrayAbdomen } from '@/render/XrayAbdomen';
 import { XrayBone } from '@/render/XrayBone';
-import { abdomenFindingsOf, chestFindingsOf, type ImageMark, type Line, type ResultImage } from '@/state/caseView';
+import { abdomenFindingsOf, chestFindingsOf, type ImageMark, type Line, type ResultGroup, type ResultImage } from '@/state/caseView';
 import { space } from '@/ui/theme';
-import { CaseImagesContext } from './caseImages';
+import { type CaseImages, CaseImagesContext } from './caseImages';
+import { H, P, type ScreenScroll, Sheet } from '@/ui/components';
+import { Readings } from './Readings';
+import { useViewerBack } from './viewerBack';
 import { ImageViewer, MarksOverlay, type ViewerPicture, ZoomBadge } from './ImageViewer';
 
 /** Что рисует УЗИ по результату: вид и что нашли; вены ноги — линейным датчиком (часть 33а). */
@@ -40,16 +41,12 @@ function usImageOf(image: Extract<ResultImage, { kind: 'us' }>): UsImage {
 /** Тот же рисунок для просмотра крупно: запись по ширине и высота к ширине. ЭКГ — без просмотра. */
 export function viewerOf(image: ResultImage): ViewerPicture | undefined {
   switch (image.kind) {
-    case 'xray': {
-      const f = chestFindingsOf(image);
-      return { record: w => recordChestXray(w, f, image.seed), aspect: XRAY_ASPECT, sideMark: true };
-    }
+    case 'xray':
+    case 'bone': return radiograph(image);
     case 'abdomen': {
       const f = abdomenFindingsOf(image);
       return { record: w => recordAbdomenXray(w, f, image.seed), aspect: ABDOMEN_ASPECT };
     }
-    case 'bone':
-      return { record: w => recordBoneXray(w, image, image.seed), aspect: BONE_ASPECT[image.view] };
     case 'head':
       return { record: w => recordHeadSlice(w, image.findings, image.seed, image.mode ?? 'ct'), aspect: 1 };
     case 'chestCt':
@@ -71,6 +68,33 @@ export function viewerOf(image: ResultImage): ViewerPicture | undefined {
  * `marks` — где на снимке находки (spec 2026-11-xray-marks); `overlay` — контуры видны и на самом снимке в строке: в
  * разборе.
  */
+// Просмотр из уведомления не меняет открытую вкладку, положение прокрутки или шаг.
+// Для снимка используем то же задание и состояние разметки, что и в самой карте.
+function viewerMarks(marks: readonly ImageMark[] | undefined, how: CaseImages) {
+  return marks && marks.length > 0
+    ? { marks, mode: how.mode, looked: how.looked, ...(how.look ? { onLook: how.look } : {}) }
+    : undefined;
+}
+
+export function ReadyResult({ group, close }: { group: ResultGroup; close: () => void }) {
+  const pane = useRef<ScreenScroll>(null);
+  const how = useContext(CaseImagesContext);
+  const viewer = useMemo(() => group.image && viewerOf(group.image), [group.image]);
+  useViewerBack(!viewer, close);
+  if (viewer) return (
+    <ImageViewer visible onClose={close} title={group.name} picture={viewer} lines={group.lines}
+      marks={viewerMarks(group.marks, how)} />
+  );
+  return (
+    <Sheet testID="ready-sheet" scrollRef={pane} visible onClose={close} closeTitle={T.spikes.patient.gotIt}>
+      <H>{T.spikes.patient.pendingAt(group.at, group.name)}</H>
+      {group.image && <ResultPicture image={group.image} title={group.name} lines={group.lines} />}
+      <Readings key={group.key} id={`sheet-${group.exam}`} lines={group.lines} report={pane} />
+      {!group.lines.length && !group.image && <P>{T.choices.reportEmpty}</P>}
+    </Sheet>
+  );
+}
+
 export function ResultPicture({ image, title, lines, marks, overlay }: {
   image: ResultImage; title: string; lines: readonly Line[]; marks?: readonly ImageMark[]; overlay?: boolean;
 }) {
@@ -94,7 +118,7 @@ export function ResultPicture({ image, title, lines, marks, overlay }: {
         <ZoomBadge />
       </Pressable>
       <ImageViewer visible={open} onClose={() => setOpen(false)} title={title} picture={viewer} lines={lines}
-        marks={marks && marks.length > 0 ? { marks, mode: how.mode, looked: how.looked, ...(how.look ? { onLook: how.look } : {}) } : undefined} />
+        marks={viewerMarks(marks, how)} />
     </>
   );
 }
@@ -164,10 +188,5 @@ function pictureOf(image: ResultImage, w: number) {
       </View>
     );
   }
-  return (
-    <View testID="result-ecg" style={{ borderRadius: 6, overflow: 'hidden' }}>
-      {/* двенадцать отведений во всю ширину: шесть строк по два и полоса ритма (часть 36) */}
-      <Ecg12 width={w} findings={image.ecg} seed={image.seed} />
-    </View>
-  );
+  return <EcgCard width={w} findings={image.ecg} seed={image.seed} />;
 }

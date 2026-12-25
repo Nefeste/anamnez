@@ -1,0 +1,41 @@
+{
+  "js": "eb53191b105aa8040c84642fbde636c2bf7ee0c7bb444134146ecabc725d8bd7",
+  "browser": "159.0.8154.112",
+  "viewport": {
+    "width": 360,
+    "height": 740
+  },
+  "during": false,
+  "inputMs": 182,
+  "hostMs": 10796,
+  "events": [],
+  "captures": [],
+  "timeline": {
+    "start": 11580.199999988079,
+    "status": 164,
+    "canvas": 234,
+    "ready": 10616,
+    "paint": 10624,
+    "after": 10770
+  },
+  "frames": 7,
+  "largestGap": 9841,
+  "longTasks": [
+    [
+      3,
+      165
+    ],
+    [
+      174,
+      59
+    ],
+    [
+      247,
+      511
+    ],
+    [
+      759,
+      9832
+    ]
+  ]
+}

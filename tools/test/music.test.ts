@@ -5,6 +5,10 @@ import { musicSceneOf } from '../../src/audio/scene';
 
 describe('музыка по экрану', () => {
   test('смена, «Случай дня» и «Разобрать случай» — музыка приёма, меню — своя', () => {
+    expect(musicSceneOf('/briefing', 'shift')).toBe('briefing');
+    expect(musicSceneOf('/settings', 'briefing')).toBe('briefing');
+    expect(musicSceneOf('/briefing-old', 'briefing')).toBe('menu');
+    expect(musicSceneOf('/shifted', 'briefing')).toBe('menu');
     expect(musicSceneOf('/shift', 'menu')).toBe('shift');
     expect(musicSceneOf('/shift/patient', 'menu')).toBe('shift');
     expect(musicSceneOf('/daily/case', 'menu')).toBe('shift');

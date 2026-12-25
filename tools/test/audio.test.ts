@@ -1,9 +1,11 @@
-// Звуки игры (assets/audio, ADR 0013 и 0019): каждый файл — WAV моно 16 бит 22 050 Гц, как пишут
-// tools/audio/gen.ts и clinic.ts; у каждого — строка в LICENSES.md; фон амбулатории — петля 40 с
+// Звуки игры (assets/audio, ADR 0013 и 0019): каждый файл — WAV моно 16 бит 22 050 Гц, как в
+// tools/audio/prepare.py; у каждого — строка в LICENSES.md; фон амбулатории — петля 40 с
 // без щелчка на стыке, приход пациента — короткий и тише сигналов; тревога монитора (0.5.7) — мелодия
 // «сердечной» тревоги, а не одна нота «срочного»; телефон регистратуры (0.6.6) — три звонка по-нашему,
 // вдали.
 import { describe, expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
+import audioFiles from '../audio/outputs.json';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ALARM_MELODY, ALARM_NOTES, ALARM_PULSE, ALARM_STARTS } from '../audio/gen';
@@ -43,7 +45,7 @@ describe('звуки', () => {
   const licenses = readFileSync(join(DIR, 'LICENSES.md'), 'utf8');
 
   test('каждый файл — WAV моно 16 бит 22 050 Гц, без перегрузки, со строкой в LICENSES.md', () => {
-    expect(files).toEqual(['alarm.wav', 'ambient.wav', 'arrived.wav', 'cuff.wav', 'monitor.wav', 'phone.wav', 'ready.wav', 'tap.wav', 'tubes.wav', 'urgent.wav', 'xray.wav']);
+    expect(files).toEqual(['alarm.wav', 'ambient.wav', 'arrived.wav', 'cuff.wav', 'monitor.wav', 'page.wav', 'phone.wav', 'ready.wav', 'stamp.wav', 'tap.wav', 'tubes.wav', 'urgent.wav', 'xray.wav']);
     for (const f of files) {
       const { header, x } = read(f);
       expect({ f, ...header }).toEqual({ f, riff: 'RIFF', wave: 'WAVE', pcm: 1, channels: 1, rate: RATE, bits: 16, data: 'data' });
@@ -54,7 +56,24 @@ describe('звуки', () => {
 
   test('игра берёт все звуки из assets/audio', () => {
     const code = readFileSync(join(import.meta.dir, '..', '..', 'src', 'audio', 'sounds.ts'), 'utf8');
-    for (const f of files) expect(code).toContain(`assets/audio/${f}`);
+    const all = readdirSync(DIR).filter(f => /\.(mp3|wav)$/.test(f)).sort();
+    expect(all).toEqual(Object.keys(audioFiles).sort());
+    expect(all.filter(f => f.endsWith('.mp3'))).toEqual(['music-briefing.mp3', 'music-menu.mp3', 'music-shift.mp3']);
+    for (const [f, checksum] of Object.entries(audioFiles)) {
+      expect(code).toContain(`assets/audio/${f}`);
+      expect(licenses).toContain('| `' + f + '` |');
+      expect(createHash('sha256').update(readFileSync(join(DIR, f))).digest('hex')).toBe(checksum);
+    }
+  });
+
+  test('подтверждения короткие, начинаются сразу, не обрываются на пике и не забивают сигнал', () => {
+    for (const name of ['page', 'tap', 'stamp', 'tubes', 'arrived', 'cuff', 'xray', 'ready']) {
+      const { x } = read(name + '.wav');
+      expect({ name, immediate: peak(x.subarray(0, Math.round(0.11 * RATE))) > 0.02 }).toEqual({ name, immediate: true });
+      expect(Math.abs(x[0]) + Math.abs(x[x.length - 1])).toBeLessThan(0.0001);
+      if (name !== 'ready') expect(peak(x)).toBeLessThan(peak(read('ready.wav').x));
+    }
+    for (const id of ['page', 'tap', 'stamp']) expect(read(id + '.wav').x.length / RATE).toBeLessThan(0.55);
   });
 
   test('фон амбулатории — петля 40 с: стык без скачка, шаги и двери слышны над гулом и голосами', () => {

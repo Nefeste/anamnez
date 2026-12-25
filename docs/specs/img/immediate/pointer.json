@@ -1,0 +1,45 @@
+{
+  "fingerprint": "f3aa3f1691d17c76824941ca9a562ee471c12a34e31cd6d1c0bfcb21df7590fc",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "first-film": [
+      [
+        "loading",
+        true,
+        true
+      ],
+      [
+        "ready",
+        true,
+        false
+      ]
+    ],
+    "first-film-contrast": 145,
+    "fieldTop": [
+      177,
+      177,
+      177,
+      177
+    ],
+    "zoom": [
+      328,
+      820,
+      328
+    ],
+    "second-film": [
+      [
+        "loading",
+        true,
+        true
+      ],
+      [
+        "ready",
+        true,
+        false
+      ]
+    ],
+    "second-film-contrast": 158
+  },
+  "issues": []
+}

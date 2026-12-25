@@ -2,17 +2,17 @@
 // (отзыв на 0.0.37): только что пришедшее — целиком, прежнее — строкой «что нашли», касание раскрывает; ещё не пришло —
 // штампом «Будет в 10:25». Снимок, лента, срез — всегда на виду. Одна для осмотров места на фигуре и бланка направления
 // (0.6.0). Значок строки (0.6.8): не сделано — серым пунктиром с «?»; сделано — что нашли красным, ничего — синим.
-import { type LayoutChangeEvent, Pressable } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 import { T } from '@/i18n';
-import { examInfo, examTerm, findingInfo, type TermInfo, type VisitView } from '@/state/caseView';
-import { Button, Chip, Chips } from '@/ui/components';
+import { examInfo, examTerm, type TermInfo, type VisitView } from '@/state/caseView';
+import { Button } from '@/ui/components';
 import { examIcon } from '@/ui/itemIcons';
 import { RowIcon } from '@/ui/RowIcon';
-import { useReduceMotion } from '@/ui/motion';
+import { ArrivalMark } from './ArrivalMark';
 import { makeStyles, space } from '@/ui/theme';
 import { Text } from '../text';
-import { examMark, lineMark, lineText } from './marks';
+import { examMark } from './marks';
+import { Readings } from './Readings';
 import { ResultPicture } from './ResultPicture';
 
 export function ExamRow({ v, id, open: opened, onToggle, onExam, explain, onLayout, indent }: {
@@ -24,7 +24,6 @@ export function ExamRow({ v, id, open: opened, onToggle, onExam, explain, onLayo
   indent?: boolean;
 }) {
   const styles = useStyles();
-  const motion = useReduceMotion();
   const t = T.spikes.patient;
   const info = examInfo(id);
   if (v.done.includes(id)) {
@@ -38,7 +37,8 @@ export function ExamRow({ v, id, open: opened, onToggle, onExam, explain, onLayo
     const summary = g ? (ready ? `${seen} · ${t.readyAt(ready.at)}` : seen) : ready ? t.readyAt(ready.at) : t.done;
     const mark = examMark(v, id);
     return (
-      <Animated.View entering={FadeInDown.duration(250).reduceMotion(motion)} testID={`done-${id}`} onLayout={onLayout} style={[styles.done, indent && styles.indent, g?.fresh && styles.fresh]}>
+      <View testID={`done-${id}`} onLayout={onLayout} style={[styles.done, indent && styles.indent, g?.fresh && styles.fresh]}>
+        {g?.fresh && <ArrivalMark />}
         <Pressable accessibilityRole="button" aria-expanded={open} accessibilityLabel={`${info.name}: ${open ? t.collapse : t.expand}`} disabled={!g || g.fresh}
           hitSlop={HEAD_SLOP} onPress={onToggle} style={({ pressed }) => [styles.head, pressed && styles.pressed]}>
           <RowIcon icon={mark.icon} state={mark.state} size={20} testID={`ic-${mark.state}`} />
@@ -46,10 +46,10 @@ export function ExamRow({ v, id, open: opened, onToggle, onExam, explain, onLayo
           {g?.fresh ? <Text style={styles.badge}>{t.fresh}</Text> : g ? <Text style={styles.chevron}>{open ? '▴' : '▾'}</Text> : null}
         </Pressable>
         {g?.image ? <ResultPicture image={g.image} title={info.name} lines={lines} marks={g.marks} /> : null}
-        {open ? <Chips>{lines.map((r, i) => <Chip key={`${r.f}${i}`} text={lineText(r)} strong={r.shown} icon={lineMark(r)} onPress={() => explain(findingInfo(r.f))} />)}</Chips>
+        {open ? <Readings key={g?.key} id={id} lines={lines} explain={explain} />
           : !g && ready ? <Text testID={`stamp-${id}`} style={styles.stamp}>{t.readyAt(ready.at)}</Text>
           : <Text numberOfLines={2} style={styles.summary}>{summary}</Text>}
-      </Animated.View>
+      </View>
     );
   }
   // своя больница: нет помещения, аппарата или человека — серым, с причиной

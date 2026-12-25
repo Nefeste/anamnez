@@ -1,0 +1,476 @@
+{
+  "purpose": "Повторная диагностика одной главы с событиями дольше 2 мс. Измерение с наблюдением за процессором и включённым другим локальным заданием. Вне зачёта контрольного прогона.",
+  "inputsSha256": "4455588d56b5c6d4356613b87d956cc1333608edbd1f34351e45f26b28df50a1",
+  "options": "--stall --chapter city --runs 1 --days 3",
+  "speed": "ms, cpu includes other runtime threads",
+  "commands": [
+    {
+      "day": 3,
+      "journalLength": 61,
+      "kind": "waitResults",
+      "elapsedMs": 472.684,
+      "processCpuMs": 498.409,
+      "simulationSeconds": 1513,
+      "events": [
+        {
+          "kind": "colleague",
+          "simulationOffset": 37,
+          "ms": 32.132,
+          "processCpuMs": 32.148
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 175,
+          "ms": 68.531,
+          "processCpuMs": 68.922
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 187,
+          "ms": 24.591,
+          "processCpuMs": 24.576
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 309,
+          "ms": 22.912,
+          "processCpuMs": 22.927
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 391,
+          "ms": 22.308,
+          "processCpuMs": 22.662
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 473,
+          "ms": 40.245,
+          "processCpuMs": 45.877
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 484,
+          "ms": 38.577,
+          "processCpuMs": 38.591
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 595,
+          "ms": 63.158,
+          "processCpuMs": 75.667
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 691,
+          "ms": 15.543,
+          "processCpuMs": 15.561
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 737,
+          "ms": 23.397,
+          "processCpuMs": 26.863
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 916,
+          "ms": 20.035,
+          "processCpuMs": 22.835
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 1002,
+          "ms": 15.018,
+          "processCpuMs": 15.032
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 1123,
+          "ms": 29.467,
+          "processCpuMs": 29.481
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 1165,
+          "ms": 2.229,
+          "processCpuMs": 2.241
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 1447,
+          "ms": 3.588,
+          "processCpuMs": 3.606
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 1510,
+          "ms": 28.155,
+          "processCpuMs": 28.173
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "journalLength": 287,
+      "kind": "waitResults",
+      "elapsedMs": 402.936,
+      "processCpuMs": 412.992,
+      "simulationSeconds": 1539,
+      "events": [
+        {
+          "kind": "colleague",
+          "simulationOffset": 238,
+          "ms": 33.311,
+          "processCpuMs": 33.326
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 380,
+          "ms": 75.254,
+          "processCpuMs": 75.234
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 397,
+          "ms": 48.341,
+          "processCpuMs": 48.338
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 471,
+          "ms": 60.758,
+          "processCpuMs": 60.774
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 639,
+          "ms": 44.092,
+          "processCpuMs": 53.688
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 747,
+          "ms": 45.568,
+          "processCpuMs": 45.844
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 909,
+          "ms": 39.851,
+          "processCpuMs": 39.85
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 1077,
+          "ms": 53.009,
+          "processCpuMs": 53.271
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "journalLength": 96,
+      "kind": "exam",
+      "elapsedMs": 382.704,
+      "processCpuMs": 382.197,
+      "simulationSeconds": 60,
+      "events": [
+        {
+          "kind": "colleague",
+          "simulationOffset": 32,
+          "ms": 380.57,
+          "processCpuMs": 380.06
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "journalLength": 159,
+      "kind": "waitResults",
+      "elapsedMs": 343.02,
+      "processCpuMs": 359.38,
+      "simulationSeconds": 686,
+      "events": [
+        {
+          "kind": "colleague",
+          "simulationOffset": 28,
+          "ms": 46.729,
+          "processCpuMs": 46.748
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 76,
+          "ms": 76.075,
+          "processCpuMs": 84.421
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 82,
+          "ms": 50.841,
+          "processCpuMs": 50.753
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 193,
+          "ms": 16.365,
+          "processCpuMs": 16.497
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 202,
+          "ms": 27.113,
+          "processCpuMs": 29.229
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 244,
+          "ms": 15.355,
+          "processCpuMs": 15.367
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 298,
+          "ms": 15.273,
+          "processCpuMs": 15.287
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 340,
+          "ms": 17.615,
+          "processCpuMs": 17.626
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 433,
+          "ms": 17.139,
+          "processCpuMs": 17.153
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 466,
+          "ms": 57.983,
+          "processCpuMs": 63.298
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "journalLength": 110,
+      "kind": "exam",
+      "elapsedMs": 220.449,
+      "processCpuMs": 221.491,
+      "simulationSeconds": 180,
+      "events": [
+        {
+          "kind": "colleague",
+          "simulationOffset": 19,
+          "ms": 73.004,
+          "processCpuMs": 73.207
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 64,
+          "ms": 26.782,
+          "processCpuMs": 26.728
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 103,
+          "ms": 22.488,
+          "processCpuMs": 22.505
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 157,
+          "ms": 62.976,
+          "processCpuMs": 63.901
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 172,
+          "ms": 33.519,
+          "processCpuMs": 33.531
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "journalLength": 81,
+      "kind": "exam",
+      "elapsedMs": 188.283,
+      "processCpuMs": 211.257,
+      "simulationSeconds": 300,
+      "events": [
+        {
+          "kind": "colleague",
+          "simulationOffset": 3,
+          "ms": 31.448,
+          "processCpuMs": 32.798
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 21,
+          "ms": 27.831,
+          "processCpuMs": 32.889
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 141,
+          "ms": 34.726,
+          "processCpuMs": 38.199
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 159,
+          "ms": 41.586,
+          "processCpuMs": 42.358
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 279,
+          "ms": 42.721,
+          "processCpuMs": 54.762
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "journalLength": 243,
+      "kind": "exam",
+      "elapsedMs": 176.498,
+      "processCpuMs": 176.854,
+      "simulationSeconds": 180,
+      "events": [
+        {
+          "kind": "colleague",
+          "simulationOffset": 24,
+          "ms": 41.218,
+          "processCpuMs": 41.256
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 27,
+          "ms": 35.908,
+          "processCpuMs": 35.922
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 81,
+          "ms": 47.947,
+          "processCpuMs": 48.281
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 132,
+          "ms": 17.898,
+          "processCpuMs": 17.91
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 162,
+          "ms": 28.791,
+          "processCpuMs": 28.802
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "journalLength": 165,
+      "kind": "exam",
+      "elapsedMs": 176.377,
+      "processCpuMs": 218.721,
+      "simulationSeconds": 300,
+      "events": [
+        {
+          "kind": "colleague",
+          "simulationOffset": 3,
+          "ms": 2.14,
+          "processCpuMs": 2.156
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 18,
+          "ms": 21.005,
+          "processCpuMs": 21.019
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 79,
+          "ms": 54.843,
+          "processCpuMs": 81.642
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 87,
+          "ms": 28.952,
+          "processCpuMs": 43.886
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 195,
+          "ms": 43.383,
+          "processCpuMs": 43.357
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 210,
+          "ms": 3.317,
+          "processCpuMs": 3.986
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 225,
+          "ms": 20.695,
+          "processCpuMs": 20.708
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "journalLength": 224,
+      "kind": "exam",
+      "elapsedMs": 171.469,
+      "processCpuMs": 176.86,
+      "simulationSeconds": 360,
+      "events": [
+        {
+          "kind": "colleague",
+          "simulationOffset": 12,
+          "ms": 22.839,
+          "processCpuMs": 22.854
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 105,
+          "ms": 14.234,
+          "processCpuMs": 17.741
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 120,
+          "ms": 46.012,
+          "processCpuMs": 46.006
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 150,
+          "ms": 30.7,
+          "processCpuMs": 32.64
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 288,
+          "ms": 24.831,
+          "processCpuMs": 24.818
+        },
+        {
+          "kind": "colleague",
+          "simulationOffset": 327,
+          "ms": 26.171,
+          "processCpuMs": 26.186
+        }
+      ]
+    }
+  ]
+}

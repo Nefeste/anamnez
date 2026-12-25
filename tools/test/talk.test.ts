@@ -1,10 +1,10 @@
 // «Спросить» беседой (spec 2026-10-patient-card, 0.6.0): у каждого расспроса базы — вопрос врача живой речью, лишних
-// нет; реплика пациента — найденное первым, из «нет» — до трёх, остальное — числом; вопросы — «О жалобах» и «О жизни».
+// нет. Порядок ответов по теме проверяется отдельно в question-topics.test.ts.
 import { describe, expect, test } from 'bun:test';
 import { db } from '../../src/content';
 import { T } from '../../src/i18n';
 import { examsByAction, type Line, lifeHistory, withoutRepeats } from '../../src/state/caseView';
-import { joinSaid, NO_SAID, replyOf } from '../../src/ui/case/reply';
+import { comparisonReply, joinSaid, NO_SAID, replyOf } from '../../src/ui/case/reply';
 
 const asks = Object.values(db.exams).filter(e => e.kind === 'ask').map(e => e.id).sort();
 const line = (text: string, shown: boolean): Line => ({ f: `hx.${text}`, shown, exam: 'exam.ask_onset', text });
@@ -26,8 +26,10 @@ describe('беседа', () => {
     });
     const keys = ['sym.chest_pain_pressing', 'hx.angina_progressive'];
     for (const selected of [[], ['sym.sweating']]) {
-      const { said, more } = replyOf(lines, false, selected);
-      expect(said.map(l => l.f)).toEqual(expect.arrayContaining([...keys, ...selected]));
+      const { said, more, extra } = comparisonReply(lines, selected[0]);
+      expect(said).toEqual(replyOf(lines, false).said);
+      const answer = extra ? [...said, extra] : said;
+      expect(answer.map(l => l.f)).toEqual(expect.arrayContaining([...keys, ...selected]));
       expect(said.length).toBe(NO_SAID);
       expect(more).toBe(lines.length - said.length);
     }
@@ -43,7 +45,7 @@ describe('беседа', () => {
     }
   });
 
-  test('реплика: найденное — первым, из «нет» — до трёх, остальное — числом; раскрытая — всё', () => {
+  test('без названных в вопросе признаков сначала идут находки, затем до трёх «нет», раскрытая реплика полная', () => {
     const lines = [line('нет1', false), line('есть1', true), line('нет2', false), line('нет3', false), line('нет4', false), line('есть2', true), line('нет5', false)];
     const short = replyOf(lines, false);
     expect(short.said.map(l => l.text)).toEqual(['есть1', 'есть2', 'нет1', 'нет2', 'нет3']);

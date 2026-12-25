@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { db } from '../../src/content';
 import {
-  DAILY_SCHEMA_VERSION, DAILY_SLOT, dailyDays, dailyMenuHint, dailyPlay, dailyRows, dailySaved, dailySeed, dailyStarted, dailyView, dailyVisit, dayOf,
+  DAILY_SCHEMA_VERSION, DAILY_SLOT, attemptOf, dayForVisit, ensureDailyLoaded, dailyDays, dailyMenuHint, dailyPlay, dailyRows, dailySaved, dailySeed, dailyStarted, dailyView, dailyVisit, dayOf,
   forgetDaily, loadDaily, openDaily, sanitizeDaily, seasonOfDay, setDailyStore, subscribeDailyStarted,
 } from '../../src/state/daily';
 import { achievementsBy, DAILY_KEEP, dailyKey, forgetProfile, loadProfile, PROFILE_SLOT, profile, profileSaved, recordDaily, sanitizeProfile, setProfileStore } from '../../src/state/profile';
@@ -212,3 +212,118 @@ describe('случай дня: начатый приём (0.6.3)', () => {
     expect(dailyStarted()).toEqual({});
   });
 });
+
+test('адрес дня принимает только реальную дату из списка, в том числе на границе года', () => {
+  const today = new Date(2027, 0, 1);
+  expect(dayForVisit('2027-01-01', today)).toBe(true);
+  expect(dayForVisit('2026-12-03', today)).toBe(true);
+  for (const d of [undefined, ['2027-01-01'], '2026-12-02', '2026-12-33', '2027-01-02', '2026-12-31/']) {
+    expect(dayForVisit(d, today)).toBe(false);
+  }
+});
+
+test('повтор дня сохраняет признанную оценку и помечает незаконченный повтор даже после загрузки', async () => {
+  const today = new Date(2026, 11, 24);
+  const day = dayOf(today);
+  await Promise.all([loadProfile(), ensureDailyLoaded()]);
+  openDaily(day);
+  play();
+  const first = profile().daily[day];
+  openDaily(day);
+  for (const exam of ['ask_onset', 'ask_complaints', 'hba1c', 'glucose_lab']) dailyPlay.act('exam.' + exam);
+  const a = dailyView();
+  expect(a.pending.length).toBe(2);
+  // Два вопроса (2 + 3 мин) и два забора (5 + 5 мин). Сроки считают от окончания каждого забора.
+  expect(a.clock).toBe('08:15');
+  expect(a.pending.map(x => x.at)).toEqual(['08:55', '09:40']);
+  expect(a.waitMinutes).toBe(40);
+  expect(a.money).toBe(650);
+  expect(dailyRows(profile().daily, today)[0].hint).toContain('Продолжить повтор');
+  expect(dailyMenuHint(profile().daily, today)).toContain(first.grade);
+  await dailySaved();
+  forgetDaily();
+  await loadDaily(today);
+  openDaily(day);
+  const b = dailyView();
+  expect([b.title, b.clock, b.pending, b.money]).toEqual([a.title, a.clock, a.pending, a.money]);
+  expect(profile().daily[day]).toEqual(first);
+  dailyPlay.waitForResults();
+  expect(dailyView().pending.length).toBe(1);
+  expect(dailyView().waitMinutes).toBe(45);
+  dailyPlay.waitForResults();
+  expect(dailyView().pending.length).toBe(0);
+}, 45000);
+
+test('сводка сравнивает только прошлое завершение того же дня, не подменяя первый зачёт', async () => {
+  await loadProfile();
+  const day = '2026-12-24';
+  const complete = (steps: string[]) => {
+    openDaily(day);
+    for (const name of steps) dailyPlay.act('exam.' + name);
+    dailyPlay.chooseDiagnosis('cond.diabetes2_new');
+    dailyPlay.finish();
+    dailyPlay.finish();
+    return dailyView();
+  };
+  const a = complete(['ask_onset', 'ask_complaints']);
+  const record = profile().daily[day];
+  const b = complete(['ask_complaints']);
+  expect(b.previousVisit?.minutes).toBe(a.minutesSpent);
+  expect(b.previousVisit?.money).toBe(a.money);
+  expect(b.previousCare?.plan).toEqual([]);
+  expect(b.previousVisit?.confidence).toBe(Math.floor(100 * a.decision!.confidence));
+  openDaily('2026-12-23');
+  dailyPlay.chooseDiagnosis(dailyView().hints[0].id);
+  dailyPlay.finish();
+  expect(dailyView().previousVisit).toBeUndefined();
+  const c = complete(['ask_onset']);
+  expect(c.previousVisit?.minutes).toBe(b.minutesSpent);
+  expect(profile().daily[day]).toEqual(record);
+  forgetDaily();
+  const d = complete(['ask_onset']);
+  expect(d.previousVisit).toBeUndefined();
+  expect(d.previousCare).toBeUndefined();
+  expect(profile().daily[day]).toEqual(record);
+}, 60000);
+
+test('187 и 101 минута. До итога предыдущие назначения и исход скрыты, после него можно сравнить', async () => {
+  await loadProfile();
+  const day = '2026-12-24';
+  const finish = (steps: string[], both: boolean) => {
+    for (const step of steps) step === 'wait' ? dailyPlay.waitForResults() : dailyPlay.act('exam.' + step);
+    dailyPlay.chooseDiagnosis('cond.diabetes2_new');
+    dailyPlay.toggleTreatment('tx.lifestyle');
+    if (both) dailyPlay.toggleTreatment('tx.metformin');
+    expect(dailyView().previousCare).toBeUndefined();
+    dailyPlay.finish();
+    return dailyView();
+  };
+  openDaily(day);
+  const a = finish(['ask_onset', 'ask_complaints', 'ask_chest_pain', 'ferritin', 'cbc', 'general_exam', 'tsh', 'ft4',
+    'wait', 'wait', 'wait', 'wait', 'ask_general', 'glucometer', 'vitals', 'ecg', 'wait', 'ask_urinary', 'ask_back', 'ask_abdomen'], false);
+  const first = profile().daily[day];
+  expect(attemptOf(a)).toMatchObject({ minutes: 187, money: 2150, confidence: 44, overall: 'A', support: 'C' });
+  expect(a.previousCare).toBeUndefined();
+  openDaily(day);
+  expect(dailyView().replayAim).toBeUndefined();
+  const b = finish(['hba1c', 'glucose_lab', 'ask_general', 'wait', 'wait', 'ask_complaints', 'ask_abdomen'], true);
+  expect(attemptOf(b)).toMatchObject({ minutes: 101, money: 650, confidence: 45, overall: 'A', support: 'C' });
+  expect(b.previousCare).toEqual({ setting: a.decision!.settingName, plan: a.decision!.plan.map(p => p.name), outcome: a.decision!.outcome });
+  expect(b.previousCare!.outcome).not.toEqual(b.decision!.outcome);
+  expect(b.decision!.plan.length).toBe(b.previousCare!.plan.length + 1);
+  openDaily(day, 'grade');
+  expect(dailyView().replayAim).toBe('grade');
+  dailyPlay.act('exam.hba1c');
+  openDaily(day);
+  expect(dailyView().replayAim).toBe('grade');
+  const c = finish(['ask_general', 'wait'], true);
+  expect(attemptOf(c)).toMatchObject({ minutes: 95, confidence: 74, support: 'B' });
+  expect(c.previousCare?.outcome).toEqual(b.decision!.outcome);
+  expect(c.previousCare?.plan).toEqual(c.decision!.plan.map(p => p.name));
+  expect(profile().daily[day]).toEqual(first);
+  expect(dailyStarted()[day]).toBeUndefined();
+  forgetDaily();
+  openDaily(day, 'grade');
+  expect(dailyView().previousCare).toBeUndefined();
+  expect(dailyView().replayAim).toBeUndefined();
+}, 60000);

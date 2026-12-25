@@ -1,5 +1,4 @@
-// bun tools/audio/gen.ts — звуки, синтезированные кодом (ADR 0013: только CC0 или свои):
-// касание, «готов результат», «срочный», тревога монитора. Гул вентиляции (makeAmbient) — основа фона
+// bun tools/audio/gen.ts — срочность, тревога и монитор. Предметные звуки 1.1.16 монтирует prepare.py.
 // амбулатории: сам фон с шагами и дверями из наборов CC0 собирает tools/audio/clinic.ts.
 // Детерминированы: шум — из генератора игры с фиксированным зерном.
 //
@@ -260,13 +259,8 @@ export function makeTubes(): Float32Array {
 }
 
 if (import.meta.main) {
-  writeFileSync(join(OUT, 'tap.wav'), wav(makeTap()));
-  writeFileSync(join(OUT, 'ready.wav'), wav(makeReady()));
   writeFileSync(join(OUT, 'urgent.wav'), wav(makeUrgent()));
   writeFileSync(join(OUT, 'alarm.wav'), wav(makeAlarm()));
-  writeFileSync(join(OUT, 'cuff.wav'), wav(makeCuff()));
   writeFileSync(join(OUT, 'monitor.wav'), wav(makeMonitor()));
-  writeFileSync(join(OUT, 'xray.wav'), wav(makeXray()));
-  writeFileSync(join(OUT, 'tubes.wav'), wav(makeTubes()));
-  console.log('звуки записаны в assets/audio; фон амбулатории — tools/audio/clinic.ts');
+  console.log('сохранены сигналы срочности, тревоги и монитора');
 }

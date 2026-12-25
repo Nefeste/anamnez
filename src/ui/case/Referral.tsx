@@ -40,7 +40,7 @@ export function Referral({ v, ids, focus, marked, onMark, isOpen, toggle, explai
   marked: readonly string[]; onMark: (id: string) => void;
   isOpen: (key: string) => boolean; toggle: (key: string) => void;
   explain: (info: TermInfo) => void;
-  /** где легла сделанная строка — к ответу после действия */
+  /** где лежит строка при выборе и после получения результата */
   onRow: (id: string, e: LayoutChangeEvent) => void;
 }) {
   const styles = useStyles();
@@ -51,7 +51,10 @@ export function Referral({ v, ids, focus, marked, onMark, isOpen, toggle, explai
   const p = T.spikes.patient;
   const row = (id: string) => {
     if (v.done.includes(id)) {
-      return <ExamRow key={id} v={v} id={id} open={isOpen(`done:${id}`)} onToggle={() => toggle(`done:${id}`)} onExam={onMark} explain={explain} onLayout={e => onRow(id, e)}
+      // Собственная раскладка нужна и при той же высоте строки,
+      // например при повторном заборе одной пробы.
+      const record = v.groups.find(g => g.exam === id);
+      return <ExamRow key={record?.key ?? id} v={v} id={id} open={isOpen(`done:${id}`)} onToggle={() => toggle(`done:${id}`)} onExam={onMark} explain={explain} onLayout={e => onRow(id, e)}
         indent={!found} />;
     }
     // не сделать здесь — серым, с причиной; у постели — так и сказано
@@ -59,7 +62,7 @@ export function Referral({ v, ids, focus, marked, onMark, isOpen, toggle, explai
     const why = v.unavailable[id];
     const hint = why ?? (v.bedside?.[id] !== undefined ? p.costBedside(v.bedside[id], info.cost) : p.cost(v.minutes?.[id] ?? info.minutes, info.cost));
     return (
-      <CheckRow key={id} testID={`exam-${id}`} title={info.name} hint={hint} hintMono={!why} on={marked.includes(id)} disabled={!!why} onPress={() => onMark(id)}
+      <CheckRow key={id} onLayout={e => onRow(id, e)} testID={`exam-${id}`} title={info.name} hint={hint} hintMono={!why} on={marked.includes(id)} disabled={!!why} onPress={() => onMark(id)}
         onInfo={() => explain(examTerm(id))} infoLabel={p.whatIsIt} indent={!found} icon={{ icon: examIcon(id), state: 'unknown' }} />
     );
   };

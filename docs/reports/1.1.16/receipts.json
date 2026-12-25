@@ -1,0 +1,380 @@
+{
+  "base": 88,
+  "sha256": "4455588d56b5c6d4356613b87d956cc1333608edbd1f34351e45f26b28df50a1",
+  "inputs": 1304,
+  "drivers": {
+    "doctor": "d5ff5c3913f11d67884025b4c68778bc186746730ddb46404bb1a4b3cb0752ca",
+    "economy": "add27e7119ff00d2abbbe68bd488b166aaef30161451e6f51263cc070344bec3",
+    "district": "a189af0db04ee31ac7114d1b0f42d73d0ce8dcb6c94b86b4cc2f6e98b5011093"
+  },
+  "reports": [
+    {
+      "type": "doctor",
+      "command": "bun tools/sim/doctor.ts --jobs 4 --json",
+      "file": "office.json",
+      "reportSha256": "80e4b1ef2ccad2d2577e00a117c2be806e7c13b92eb8e86327ab222c1d293aa1",
+      "tasks": 8200,
+      "checkpoints": "89478f7ec281fc33",
+      "launches": 2,
+      "exit": 0,
+      "gates": 10,
+      "passed": true,
+      "groupAccuracy": 93.56666666666666,
+      "balanced": 94.86621336070445,
+      "money": 992.4833333333333,
+      "top": [
+        [
+          "cond.acute_bronchitis → cond.arvi",
+          26
+        ],
+        [
+          "cond.arvi → cond.covid19",
+          11
+        ]
+      ],
+      "infoOnly": []
+    },
+    {
+      "type": "doctor",
+      "command": "bun tools/sim/doctor.ts --jobs 4 --json --departments therapy,surgery,trauma",
+      "file": "intake.json",
+      "reportSha256": "6e3bf9fc88e55a81826039deceed058073aa8f120ee5dfdc27306d0cdbe3ecc3",
+      "tasks": 8200,
+      "checkpoints": "532b39c4a4714cca",
+      "launches": 5,
+      "exit": 0,
+      "gates": 16,
+      "passed": true,
+      "groupAccuracy": 93.46666666666667,
+      "balanced": 93.90759194492858,
+      "money": 1043.3833333333334,
+      "top": [
+        [
+          "cond.acute_bronchitis → cond.arvi",
+          19
+        ],
+        [
+          "cond.influenza → cond.arvi",
+          8
+        ]
+      ],
+      "infoOnly": []
+    },
+    {
+      "type": "doctor",
+      "command": "bun tools/sim/doctor.ts --jobs 4 --json --departments therapy,surgery,trauma,neurology",
+      "file": "vascular.json",
+      "reportSha256": "de3cc602c95261e73b903efb13297e22c9c4289bfec8728cebc09348ebbef6a3",
+      "tasks": 11800,
+      "checkpoints": "52576bf38fcae2ac",
+      "launches": 2,
+      "exit": 0,
+      "gates": 27,
+      "passed": true,
+      "groupAccuracy": 93.6,
+      "balanced": 94.89936995937049,
+      "money": 1089.55,
+      "top": [
+        [
+          "cond.acute_bronchitis → cond.arvi",
+          18
+        ],
+        [
+          "cond.influenza → cond.arvi",
+          8
+        ]
+      ],
+      "infoOnly": [
+        "hiredBalancedGap"
+      ]
+    },
+    {
+      "type": "doctor",
+      "command": "bun tools/sim/doctor.ts --jobs 4 --json --departments therapy,surgery,trauma,neurology,infectious",
+      "file": "city.json",
+      "reportSha256": "a75a054101c2eebcab75890167a566af97cd87c10f59a3e5b8358bd0ddca485d",
+      "tasks": 19000,
+      "checkpoints": "46a7723df1a01007",
+      "launches": 1,
+      "exit": 0,
+      "gates": 43,
+      "passed": true,
+      "groupAccuracy": 93.63333333333334,
+      "balanced": 93.55189598860456,
+      "money": 1085.5833333333333,
+      "top": [
+        [
+          "cond.acute_bronchitis → cond.arvi",
+          18
+        ],
+        [
+          "cond.covid19 → cond.arvi",
+          7
+        ]
+      ],
+      "infoOnly": [
+        "hiredBalancedGap"
+      ]
+    },
+    {
+      "type": "district",
+      "command": "bun tools/sim/district.ts --jobs 4 --json --chapter hospital",
+      "file": "hospital.json",
+      "reportSha256": "c6107126802b85791e40e85b56e5d6798a80cd0a96e183c851e805ec73acee8c",
+      "tasks": 20,
+      "checkpoints": "b2f33c5980d1c5c6",
+      "launches": 3,
+      "exit": 0,
+      "gates": 13,
+      "passed": true,
+      "restoredDayBoundaries": [
+        [
+          "career-3500.v8.trace",
+          "resume 45"
+        ],
+        [
+          "career-3501.v8.trace",
+          "resume 57"
+        ],
+        [
+          "career-3502.v8.trace",
+          "resume 48"
+        ],
+        [
+          "career-3503.v8.trace",
+          "resume 57"
+        ],
+        [
+          "career-3503.v8.trace",
+          "resume 81"
+        ],
+        [
+          "month-chapter.hospital-rational-3502.v8.trace",
+          "resume 18"
+        ]
+      ],
+      "days": 30,
+      "runs": 8
+    },
+    {
+      "type": "district",
+      "command": "bun tools/sim/district.ts --jobs 4 --json --chapter vascular --no-career",
+      "file": "district-vascular.json",
+      "reportSha256": "3727c64d783685dfa654f70b9aa34538e48e3ca66d925138d837bc0467243040",
+      "tasks": 16,
+      "checkpoints": "f2b70cf1ddd1e751",
+      "launches": 2,
+      "exit": 0,
+      "gates": 12,
+      "passed": true,
+      "restoredDayBoundaries": [
+        [
+          "month-chapter.vascular-lazy-3504.v8.trace",
+          "resume 6"
+        ],
+        [
+          "month-chapter.vascular-lazy-3505.v8.trace",
+          "resume 9"
+        ],
+        [
+          "month-chapter.vascular-lazy-3506.v8.trace",
+          "resume 9"
+        ],
+        [
+          "month-chapter.vascular-lazy-3507.v8.trace",
+          "resume 18"
+        ]
+      ],
+      "days": 30,
+      "runs": 8
+    },
+    {
+      "type": "district",
+      "command": "bun tools/sim/district.ts --jobs 4 --json --chapter city --no-career",
+      "file": "district-city.json",
+      "reportSha256": "856eeb13ad193ec78450c18e0c3d8b697430a0e36a330fa896b1017c12099e3a",
+      "tasks": 16,
+      "checkpoints": "6382cca98ad2e5b6",
+      "launches": 7,
+      "exit": 0,
+      "gates": 15,
+      "passed": true,
+      "restoredDayBoundaries": [
+        [
+          "month-chapter.city-lazy-3505.v8.trace",
+          "resume 24"
+        ],
+        [
+          "month-chapter.city-rational-3501.v8.trace",
+          "resume 27"
+        ],
+        [
+          "month-chapter.city-rational-3504.v8.trace",
+          "resume 6"
+        ],
+        [
+          "month-chapter.city-rational-3504.v8.trace",
+          "resume 15"
+        ],
+        [
+          "month-chapter.city-rational-3504.v8.trace",
+          "resume 18"
+        ],
+        [
+          "month-chapter.city-rational-3504.v8.trace",
+          "resume 18"
+        ],
+        [
+          "month-chapter.city-rational-3505.v8.trace",
+          "resume 3"
+        ],
+        [
+          "month-chapter.city-rational-3505.v8.trace",
+          "resume 12"
+        ],
+        [
+          "month-chapter.city-rational-3505.v8.trace",
+          "resume 15"
+        ],
+        [
+          "month-chapter.city-rational-3505.v8.trace",
+          "resume 15"
+        ],
+        [
+          "month-chapter.city-rational-3506.v8.trace",
+          "resume 6"
+        ],
+        [
+          "month-chapter.city-rational-3506.v8.trace",
+          "resume 15"
+        ],
+        [
+          "month-chapter.city-rational-3506.v8.trace",
+          "resume 21"
+        ],
+        [
+          "month-chapter.city-rational-3506.v8.trace",
+          "resume 21"
+        ],
+        [
+          "month-chapter.city-rational-3507.v8.trace",
+          "resume 3"
+        ],
+        [
+          "month-chapter.city-rational-3507.v8.trace",
+          "resume 12"
+        ],
+        [
+          "month-chapter.city-rational-3507.v8.trace",
+          "resume 18"
+        ],
+        [
+          "month-chapter.city-rational-3507.v8.trace",
+          "resume 18"
+        ]
+      ],
+      "days": 30,
+      "runs": 8
+    },
+    {
+      "type": "economy",
+      "command": "bun tools/sim/economy.ts --jobs 4 --json",
+      "file": "budget.json",
+      "reportSha256": "ac9d44bd396212c062f5e41f23fe88678088ec5cdbea06da5dc514ce92048092",
+      "tasks": 80,
+      "checkpoints": "0fe8abf76b360be6",
+      "launches": 15,
+      "exit": 0,
+      "gates": 9,
+      "passed": true,
+      "restoredDayBoundaries": [
+        [
+          "economy-endo3-7002.v8.trace",
+          "resume 21"
+        ],
+        [
+          "economy-endo3-7006.v8.trace",
+          "resume 6"
+        ],
+        [
+          "economy-gastro3-7000.v8.trace",
+          "resume 3"
+        ],
+        [
+          "economy-gastro3-7000.v8.trace",
+          "resume 15"
+        ],
+        [
+          "economy-gastro3-7001.v8.trace",
+          "resume 15"
+        ],
+        [
+          "economy-gastro3-7002.v8.trace",
+          "resume 15"
+        ],
+        [
+          "economy-gastro3-7002.v8.trace",
+          "resume 21"
+        ],
+        [
+          "economy-gastro3-7003.v8.trace",
+          "resume 9"
+        ],
+        [
+          "economy-gastro3-7003.v8.trace",
+          "resume 21"
+        ],
+        [
+          "economy-gastro3-7004.v8.trace",
+          "resume 9"
+        ],
+        [
+          "economy-gastro3-7004.v8.trace",
+          "resume 12"
+        ],
+        [
+          "economy-gastro3-7005.v8.trace",
+          "resume 3"
+        ],
+        [
+          "economy-gastro3-7005.v8.trace",
+          "resume 6"
+        ],
+        [
+          "economy-gastro3-7007.v8.trace",
+          "resume 18"
+        ],
+        [
+          "economy-gastro3-7007.v8.trace",
+          "resume 21"
+        ],
+        [
+          "economy-therapist3-7004.v8.trace",
+          "resume 18"
+        ],
+        [
+          "economy-therapist3-7004.v8.trace",
+          "resume 24"
+        ],
+        [
+          "economy-therapist3-7005.v8.trace",
+          "resume 18"
+        ],
+        [
+          "economy-therapist3-7005.v8.trace",
+          "resume 24"
+        ],
+        [
+          "economy-therapist3-7007.v8.trace",
+          "resume 21"
+        ],
+        [
+          "economy-therapist3-7007.v8.trace",
+          "resume 27"
+        ]
+      ],
+      "days": 30,
+      "runs": 8
+    }
+  ]
+}

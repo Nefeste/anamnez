@@ -5,11 +5,11 @@ import { observe } from '../../src/engine/med/course';
 import { complaintObservations } from '../../src/engine/med/exams';
 import { generatePatient } from '../../src/engine/med/generate';
 import { evaluatePlan } from '../../src/engine/med/plan';
-import { scoreBase } from '../../src/engine/med/score';
+import { scoreBase, scoreThrift } from '../../src/engine/med/score';
 import { T } from '../../src/i18n';
 import { DEPARTMENT } from '../../src/state/caseView';
 import { createVisit } from '../../src/state/visit';
-import { breakdown, gradeDetails } from '../../src/ui/case/grades';
+import { breakdown, firstScore, gradeDetails, gradeSum } from '../../src/ui/case/grades';
 
 const seed = 2845749426;
 function closed() {
@@ -63,4 +63,46 @@ test('буквы сверены с движком. Ни одна граница 
       { A: 'от 75 %', B: 'от 50 %', C: 'от 25 %', D: 'до 25 %' }[expected],
     );
   }
+}, 30000);
+
+test('за слабое обоснование теряются три балла. В дне нет исключения «Практиканта»', () => {
+  const decision = closed();
+  const marks = decision.grades.map(g => ({ ...g, grade: g.key === 'defensibility' ? 'D' as const : 'A' as const }));
+  const day = { ...decision, grades: marks };
+  const sum = gradeSum(day)!;
+  expect([sum.score, sum.max, sum.need, sum.cap]).toEqual([24, 27, 23, false]);
+  const total = breakdown(day).at(-1)!;
+  const explanation = gradeDetails(day, total).join(' ');
+  expect(explanation).toContain('24 из 27');
+  expect(explanation).toContain('Обоснованность · D · 0 из 3');
+  expect(explanation).not.toContain('Практикант');
+  const lenient = { ...day, fullScoring: undefined, lenient: true as const };
+  expect(gradeSum(lenient)).toBeUndefined();
+  expect(firstScore(lenient)).toBeUndefined();
+  expect(firstScore(day)?.total).toMatch(/24 из 27.*A от 23/);
+  expect(firstScore(day)?.support).toContain('0 из 3');
+  expect(firstScore({ ...day, verdict: 'wrong' })?.total).toContain('не выше C');
+  const unsafe = { ...day, grades: day.grades.map(g => g.key === 'safety' ? { ...g, grade: 'D' as const } : g) };
+  expect(firstScore(unsafe)?.total).toMatch(/Безопасность D.*не выше C/);
+  expect(gradeDetails(lenient, total)).toContain(T.spikes.patient.lenientRule);
+}, 30000);
+
+test('сумма совпадает с расчётом игры при всех сочетаниях букв, включая верхнюю границу для опасного ответа', () => {
+  const x = closed();
+  const letters = ['A', 'B', 'C', 'D'] as const;
+  let n = 0;
+  for (const accuracy of letters) for (const defensibility of letters) for (const treatment of letters)
+    for (const setting of letters) for (const safety of letters) for (const cost of [10, 20, 30, 40]) {
+      const verdict = accuracy === 'D' ? 'wrong' : accuracy === 'A' ? 'correct' : 'partly';
+      const result = scoreThrift({ accuracy, defensibility, treatment, setting, safety, verdict, lenient: false, notes: [] }, cost, 10);
+      const { thrift } = result;
+      const values = [accuracy, defensibility, thrift, treatment, setting, safety];
+      const sum = gradeSum({ ...x, verdict, grades: x.grades.map((g, i) => ({ ...g, grade: values[i] })) })!;
+      const mean = sum.score / 9;
+      const given = mean >= 2.5 ? 'A' : mean >= 1.75 ? 'B' : mean >= 1 ? 'C' : 'D';
+      const actual = sum.cap && (given === 'A' || given === 'B') ? 'C' : given;
+      if (actual !== result.overall) throw new Error(JSON.stringify({ values, sum, result }));
+      n++;
+    }
+  expect(n).toBe(4096);
 }, 30000);

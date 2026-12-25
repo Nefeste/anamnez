@@ -1,12 +1,12 @@
 {
   "name": "anamnez",
-  "version": "1.1.15",
+  "version": "1.1.16",
   "main": "index",
   "private": true,
   "scripts": {
     "start": "npm run content && expo start",
     "android": "npm run content && expo run:android",
-    "web": "npm run content && setup-skia-web public && expo start --web",
+    "web": "npm run content && setup-skia-web public && bun tools/imaging/briefing.ts && expo start --web",
     "content": "bun tools/content/build.ts",
     "doctor": "bun tools/sim/doctor.ts",
     "shift-sim": "bun tools/sim/shift.ts",
@@ -16,7 +16,7 @@
     "typecheck": "npm run content && tsc --noEmit && tsc --noEmit -p tools",
     "lint": "expo lint src --max-warnings 0",
     "test": "npm run content && bun test tools/test",
-    "export:web": "npm run content && setup-skia-web public && expo export --platform web --output-dir dist-web --clear",
+    "export:web": "npm run content && setup-skia-web public && bun tools/imaging/briefing.ts && expo export --platform web --output-dir dist-web --clear",
     "e2e": "bun tools/e2e/smoke.ts",
     "store": "bun tools/store/render.ts",
     "licenses": "bun tools/licenses/build.ts",

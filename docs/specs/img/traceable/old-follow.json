@@ -1,0 +1,68 @@
+{
+  "fingerprint": "e9d825a151fab5a9251c7d51030c4625ecd3e7fe57d14dd3198916c0a3582e98",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "pending": {
+      "cbc": [
+        278,
+        349
+      ],
+      "tape": [
+        -2032,
+        -1626
+      ],
+      "viewport": [
+        208,
+        622
+      ],
+      "offset": 2439
+    },
+    "first": {
+      "cbc": [
+        339,
+        541
+      ],
+      "tape": [
+        -1971,
+        -1565
+      ],
+      "viewport": [
+        269,
+        683
+      ],
+      "offset": 2439
+    },
+    "arrived": {
+      "cbc": [
+        2579,
+        2781
+      ],
+      "tape": [
+        269,
+        675
+      ],
+      "viewport": [
+        269,
+        683
+      ],
+      "offset": 199
+    },
+    "returned": {
+      "cbc": [
+        2579,
+        2781
+      ],
+      "tape": [
+        269,
+        675
+      ],
+      "viewport": [
+        269,
+        683
+      ],
+      "offset": 199
+    }
+  },
+  "issues": []
+}

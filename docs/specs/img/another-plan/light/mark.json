@@ -1,0 +1,39 @@
+{
+  "fingerprint": "eb53191b105aa8040c84642fbde636c2bf7ee0c7bb444134146ecabc725d8bd7",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "bottom": {
+      "top": 208,
+      "bottom": 622,
+      "from": 561,
+      "to": 616
+    },
+    "after": {
+      "top": 208,
+      "bottom": 538,
+      "from": 361,
+      "to": 416
+    },
+    "top": {
+      "top": 208,
+      "bottom": 622,
+      "from": 224,
+      "to": 279
+    },
+    "kept": {
+      "top": 208,
+      "bottom": 538,
+      "from": 224,
+      "to": 279
+    },
+    "moved": 0,
+    "sent": {
+      "top": 208,
+      "bottom": 622,
+      "from": 259.4407653808594,
+      "to": 283.5592346191406
+    }
+  },
+  "issues": []
+}

@@ -1,0 +1,13 @@
+{
+  "fingerprint": "c4b9003a0a85beb4d82b72362a10fc918b8d397578703aa9bec7d057e67aad2b",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "profile": {
+      "sameName": true,
+      "sameVisit": true,
+      "reloads": 2
+    }
+  },
+  "issues": []
+}

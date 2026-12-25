@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { QueueStep } from '@/state/briefing';
 import { addSample, labTask, lastSamples, schedule, type Sample } from '@/state/lab';
@@ -16,7 +17,11 @@ export function Lab({ number, next, nextLabel, step, update }: {
 }) {
   const { samples, target, best } = useMemo(() => labTask(number), [number]);
   const { order, first, checked } = step;
-  const setOrder = (value: readonly number[]) => update({ ...step, order: value });
+  const setOrder = (value: readonly number[]) => {
+    if (value.length === order.length) return;
+    play(value.length > order.length ? 'tubes' : 'tap');
+    update({ ...step, order: value });
+  };
   const [show, setShow] = useState(false);
   const styles = useStyles();
   const plan = schedule(samples, order);
@@ -27,7 +32,8 @@ export function Lab({ number, next, nextLabel, step, update }: {
   const late = samples.some(b => b.ready > 0);
   const label = (s: Sample) => t.names[s.name];
   const check = () => {
-    if (!complete) return;
+    if (!complete || checked) return;
+    play('stamp');
     update({ ...step, first: first ?? success, checked: true });
   };
   const replay = () => {

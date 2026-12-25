@@ -62,6 +62,10 @@ interface Pending {
   obs: Observation[];
 }
 
+/** В одиночном приёме одно обследование можно сделать только один раз.
+ * Новые дни различают результаты по исследованию, прежние — по номеру шага и исследованию. */
+type Draw = 'exam' | 'order';
+
 interface State {
   patient: Patient;
   rng: Rng;
@@ -81,7 +85,7 @@ interface State {
 /** Приём одного пациента: действия врача, вид для экранов, подписка. */
 export interface Visit {
   /** новый приём: пациент из зерна; `place` — больница из статьи (часть 74), нет — кабинет терапевта */
-  start(seed: number, season?: Season, place?: VisitPlace): void;
+  start(seed: number, season?: Season, place?: VisitPlace, draw?: Draw): void;
   act(examId: Id): void;
   waitForResults(): void;
   chooseDiagnosis(id: Id): void;
@@ -150,6 +154,7 @@ function makeView(s: State, place?: VisitPlace): VisitView {
   };
   return makeCaseView({
     ...at,
+    single: true,
     version: s.version,
     patient: s.patient,
     clock: s.clock,
@@ -157,7 +162,8 @@ function makeView(s: State, place?: VisitPlace): VisitView {
     money: s.money,
     step: s.step,
     arrived: s.arrived,
-    pending: s.pending,
+    pending: [...s.pending].sort((a, b) => a.readyAt - b.readyAt),
+    ...(s.pending.length ? { waitMinutes: Math.min(...s.pending.map(p => p.readyAt)) - s.clock } : {}),
     meanwhile: s.meanwhile,
     done: s.done,
     draft: s.draft,
@@ -169,8 +175,9 @@ function makeView(s: State, place?: VisitPlace): VisitView {
  * Приём со своим пациентом и часами. `onFinish` — после «Завершить приём», с итогом: так
  * «Случай дня» записывает первую попытку в профиль.
  */
-export function createVisit(first: number, opts: { season?: Season; onFinish?: (d: Decision) => void } = {}): Visit {
+export function createVisit(first: number, opts: { season?: Season; draw?: Draw; onFinish?: (d: Decision) => void } = {}): Visit {
   let place: VisitPlace | undefined;
+  let draw = opts.draw ?? 'order';
   let state = begin(first, opts.season ?? 'winter', 0);
   let view = makeView(state);
   const listeners = new Set<() => void>();
@@ -180,7 +187,8 @@ export function createVisit(first: number, opts: { season?: Season; onFinish?: (
     for (const l of listeners) l();
   };
   return {
-    start(seed, season = 'winter', at) {
+    start(seed, season = 'winter', at, mode = opts.draw ?? 'order') {
+      draw = mode;
       // счёт действий — заново: от него зерно «Следующего пациента» у прототипа
       place = at;
       state = begin(seed, season, 0, place);
@@ -197,7 +205,8 @@ export function createVisit(first: number, opts: { season?: Season; onFinish?: (
       s.clock += e.time.procedure;
       s.money += e.cost;
       s.done.push(examId);
-      const obs = runExam(db, s.patient, examId, s.rng.fork(`order:${s.done.length}:${examId}`));
+      const key = draw === 'exam' ? `exam:${examId}` : `order:${s.done.length}:${examId}`;
+      const obs = runExam(db, s.patient, examId, s.rng.fork(key));
       const wait = (e.time.turnaround ?? 0) + (e.time.report ?? 0);
       if (wait > 0) s.pending.push({ exam: examId, readyAt: s.clock + wait, obs });
       else s.arrived.push({ exam: examId, step: s.step, at: s.clock, obs });
@@ -247,8 +256,15 @@ export function createVisit(first: number, opts: { season?: Season; onFinish?: (
       const p = s.patient;
       const truth = p.truth.conditions[0].id;
       const cond = db.conditions[truth];
-      const obs = [...complaintObservations(p), ...resultsOf(s)];
-      const confidence = beliefsOf(p, obs, place?.departments).find(x => x.id === dx)?.p ?? 0;
+      // В начале каждого шага разбора доступны только пришедшие к нему
+      // ответы. Поздняя оговорка не переписывает предыдущую уверенность.
+      const obs = complaintObservations(p);
+      const beliefs = [beliefsOf(p, obs, place?.departments)];
+      for (const a of s.arrived) {
+        obs.push(...a.obs);
+        beliefs.push(beliefsOf(p, obs, place?.departments));
+      }
+      const confidence = beliefs.at(-1)!.find(x => x.id === dx)?.p ?? 0;
       // в операционную — операцией поставленного диагноза (часть 28), как при закрытии случая на смене
       const op = s.draft.setting === 'surgery' ? place?.operation?.(dx, obs, p) : undefined;
       const plan = { treatments: op ? [...new Set([...s.draft.treatments, op])].sort() : s.draft.treatments, setting: s.draft.setting };
@@ -260,7 +276,7 @@ export function createVisit(first: number, opts: { season?: Season; onFinish?: (
         : evaluatePlan(db, p, plan, obs, { done: s.done });
       const outcome = (place && examHarmOutcome(db, plan, ev, s.rng.fork('outcome'))) || observe(db, p, plan, ev, s.rng.fork('outcome'));
       const exams = Object.keys(db.exams).filter(id => !place?.unavailable?.[id]).sort();
-      const review = buildReview(db, p, s.arrived.map(a => ({ exam: a.exam, obs: a.obs })), dx, candidates(place?.departments), exams, s.rng.fork('review'));
+      const review = buildReview(db, p, s.arrived.map(a => ({ exam: a.exam, obs: a.obs })), dx, candidates(place?.departments), exams, s.rng.fork('review'), { beliefs });
       const verdict = verdictOf(db, dx, p);
       const present = new Set(p.truth.findings.map(f => f.f));
       const score = scoreCase({
@@ -268,7 +284,7 @@ export function createVisit(first: number, opts: { season?: Season; onFinish?: (
         plan: ev, outcome, selfLimiting: selfLimits(db, primaryOf(p)),
         redFlags: (cond.redFlags ?? []).filter(f => present.has(f)).map(f => ({ f, seen: obs.some(o => o.f === f && o.shown) })),
       });
-      s.decision = decisionOf({ patient: p, arrived: s.arrived, diagnosis: dx, verdict, confidence, plan, ev, outcome, score, review });
+      s.decision = decisionOf({ fullScoring: true, patient: p, arrived: s.arrived, diagnosis: dx, verdict, confidence, plan, ev, outcome, score, review });
       opts.onFinish?.(s.decision);
       changed();
     },

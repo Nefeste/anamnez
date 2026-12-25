@@ -2,19 +2,22 @@
 // делает обычный расспрос. После него можно сопоставить версии до и после.
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
+import { db } from '@/content';
 import type { VisitView } from '@/state/caseView';
 import { type Hint, type Lead, highlighted, openQuestions, replyEvidence, shiftOf } from '@/state/leads';
 import { Button, H, P, Sheet } from '@/ui/components';
 import { Text } from '@/ui/text';
 import { makeStyles, space, touch } from '@/ui/theme';
-import { joinSaid, replyOf } from './reply';
+import { AnswerNotes } from './AnswerNotes';
+import { comparisonReply, joinSaid } from './reply';
 
 const t = T.spikes.patient;
 const labels = t.possibilities;
 
 export function Possibilities({ v, ask, board, remember }: {
-  remember: (exam: string, ids: string[]) => void;
+  remember: (exam: string, ids: string[], focus?: string) => void;
   v: VisitView; ask: (id: string) => void; board: () => void;
 }) {
   const styles = useStyles();
@@ -22,6 +25,7 @@ export function Possibilities({ v, ask, board, remember }: {
   const [picked, setPicked] = useState<Lead>();
   const sent = useRef(false);
   const open = () => {
+    play('page');
     sent.current = false;
     setPicked(undefined);
     setBefore(v.hints);
@@ -36,9 +40,9 @@ export function Possibilities({ v, ask, board, remember }: {
   const result = picked && v.groups.find(g => g.exam === picked.exam);
   const rows = result && before ? replyEvidence(v, before, result) : [];
   const highlights = highlighted(rows).map(l => l.f);
-  const words = result ? replyOf(result.lines, false, highlights).said : [];
+  const { said, extra } = comparisonReply(result?.lines ?? [], picked?.finding);
   const close = () => {
-    if (result) remember(result.exam, highlights);
+    if (result) remember(result.exam, highlights, picked?.finding);
     setBefore(undefined);
   };
   // Сначала виден сдвиг и ближайшее возражение. Остальные версии остаются на листе.
@@ -66,14 +70,16 @@ export function Possibilities({ v, ask, board, remember }: {
               <P muted>{leads.length ? labels.explain : labels.none}</P>
               {leads.map(q => (
                 <Button key={q.exam} testID={`likely-ask-${q.exam}`} title={T.spikes.talk.questions[q.exam]}
-                  hint={labels.price(q.minutes)} kind="plain" onPress={() => send(q)} />
+                  hint={T.choices.focus(db.findings[q.finding].name.ru, q.minutes)} kind="plain" onPress={() => send(q)} />
               ))}
             </>
           )}
           {picked && (
-            <View testID="likely-reply" style={styles.fact}>
+            <View testID="likely-reply" style={[styles.fact, !!extra && !!result?.unclear && styles.withNote]}>
               <Text style={styles.caption}>{T.spikes.talk.questions[picked.exam]}</Text>
-              {result && <P testID="likely-answer">{joinSaid(words.map(l => l.text)).join(' ') || labels.outside}</P>}
+              {result && <P testID="likely-answer">{joinSaid(said.map(l => l.text)).join(' ') || labels.outside}</P>}
+              {extra && <Text style={styles.why} testID="likely-focus">{T.choices.forComparison(extra.text)}</Text>}
+              {result?.unclear && <AnswerNotes key={result.key} group={result} prefix="likely" compact />}
             </View>
           )}
           <View style={styles.box}>
@@ -129,5 +135,8 @@ const useStyles = makeStyles(t => ({
   box: { gap: space.m, padding: space.m, backgroundColor: t.colors.accentSoft, borderRadius: t.shape.radius },
   item: { gap: space.xs },
   why: { fontSize: 14, lineHeight: 20, color: t.colors.ink },
+  // У ответа с отдельным доводом и пояснением сохраняем всю кнопку
+  // «Сверить реплики» над нижней панелью при крупном тексте.
+  withNote: { gap: space.xs, paddingHorizontal: space.s, paddingVertical: space.xs },
   fact: { gap: space.s, padding: space.m, backgroundColor: t.colors.fresh, borderLeftWidth: 3, borderColor: t.colors.freshLine },
 }));

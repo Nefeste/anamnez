@@ -1,0 +1,301 @@
+{
+  "tests": [
+    {
+      "command": "bun tools/sim/district.ts --chapter hospital --days 3 --runs 1 --no-career --worker 0/2",
+      "driver": "a189af0db04ee31ac7114d1b0f42d73d0ce8dcb6c94b86b4cc2f6e98b5011093",
+      "uninterruptedSha256": "d3076bfa68b9e81ca0207c5daceac04453927d39c5b3be793af967a74a7a8d41",
+      "resumedSha256": "d3076bfa68b9e81ca0207c5daceac04453927d39c5b3be793af967a74a7a8d41",
+      "bytes": 2222,
+      "trace": [
+        "save 1",
+        "save 2",
+        "resume 2"
+      ],
+      "pauseExit": 33,
+      "data": {
+        "j": 0,
+        "out": {
+          "profit": 41110,
+          "minCash": 585700,
+          "cash": 641110,
+          "reputation": 62,
+          "arrived": 57,
+          "seen": 53,
+          "left": 4,
+          "unseen": 0,
+          "correct": 50,
+          "wrong": 2,
+          "departments": {
+            "dept.trauma": {
+              "seen": 9,
+              "correct": 9
+            },
+            "dept.therapy": {
+              "seen": 40,
+              "correct": 37
+            },
+            "dept.surgery": {
+              "seen": 4,
+              "correct": 4
+            }
+          },
+          "ambulance": {
+            "arrived": 10,
+            "sorted": 10,
+            "under": 0,
+            "over": 0
+          },
+          "measures": {
+            "needed": 0,
+            "onTime": 0,
+            "worse": 0,
+            "died": 0
+          },
+          "waits": {
+            "reception": {
+              "n": 47,
+              "total": 60,
+              "max": 60,
+              "busy": 5640
+            },
+            "triage": {
+              "n": 47,
+              "total": 120,
+              "max": 60,
+              "busy": 8460
+            },
+            "office.you": {
+              "n": 43,
+              "total": 54179,
+              "max": 7433,
+              "busy": 66932
+            },
+            "xray": {
+              "n": 9,
+              "total": 0,
+              "max": 0,
+              "busy": 6600
+            },
+            "emergency": {
+              "n": 10,
+              "total": 0,
+              "max": 0,
+              "busy": 0
+            },
+            "ecg": {
+              "n": 3,
+              "total": 0,
+              "max": 0,
+              "busy": 1800
+            },
+            "lab": {
+              "n": 31,
+              "total": 379,
+              "max": 379,
+              "busy": 11580
+            },
+            "procedure": {
+              "n": 26,
+              "total": 0,
+              "max": 0,
+              "busy": 7680
+            }
+          },
+          "ward": {
+            "admitted": 6,
+            "discharged": 2,
+            "early": 0,
+            "transferred": 0,
+            "died": 0,
+            "severe": 0,
+            "stayDays": 3,
+            "stayNorm": 6,
+            "returnsWorse": 0,
+            "heavy": 0,
+            "heavyDied": 0,
+            "heavyEarly": 0
+          },
+          "heavyWeek": null,
+          "ops": {
+            "done": 3,
+            "onTime": 3,
+            "late": 0,
+            "complicated": 0,
+            "waited": 0,
+            "complications": 1,
+            "good": 2
+          },
+          "money": {
+            "income": 78000,
+            "opIncome": 34000,
+            "bedDays": 13200,
+            "opConsumables": 30000,
+            "closedBedDays": 3600,
+            "closedOpCost": 9000,
+            "opCases": 64000,
+            "opCasesBedDays": 1200,
+            "units": {
+              "ward": {
+                "upkeep": 1500,
+                "staff": 10200
+              },
+              "or": {
+                "upkeep": 2160,
+                "staff": 38700
+              },
+              "ct": {
+                "upkeep": 0,
+                "staff": 0
+              },
+              "icu": {
+                "upkeep": 0,
+                "staff": 0
+              },
+              "ricu": {
+                "upkeep": 0,
+                "staff": 0
+              },
+              "box": {
+                "upkeep": 0,
+                "staff": 0
+              },
+              "endo": {
+                "upkeep": 0,
+                "staff": 0
+              },
+              "mri": {
+                "upkeep": 0,
+                "staff": 0
+              }
+            },
+            "ledgerWard": 78000,
+            "stays": 78000
+          },
+          "wing": {
+            "cn": {
+              "ctExams": 0,
+              "ctFees": 0,
+              "ctConsumables": 0,
+              "icuStays": 0,
+              "icuIncome": 0,
+              "icuBedDays": 0
+            },
+            "other": {
+              "ctExams": 0,
+              "ctFees": 0,
+              "ctConsumables": 0,
+              "icuStays": 0,
+              "icuIncome": 0,
+              "icuBedDays": 0
+            },
+            "neuroIncome": 0,
+            "neuroCosts": 0,
+            "neuroSeen": 0
+          },
+          "city": {
+            "ricuStays": 0,
+            "ricuIncome": 0,
+            "ricuBedDays": 0,
+            "boxStays": 0,
+            "boxIncome": 0,
+            "boxBedDays": 0,
+            "endoExams": 0,
+            "endoFees": 0,
+            "endoConsumables": 0,
+            "bleedSeen": 0,
+            "bleedIncome": 0,
+            "bleedCosts": 0,
+            "mriExams": 0,
+            "mriFees": 0,
+            "mriConsumables": 0
+          },
+          "missions": {
+            "triage": 3,
+            "operation": 1
+          },
+          "harmed": 0,
+          "targets": {
+            "onTime": 4,
+            "total": 4,
+            "by": {
+              "target.paracentesis_ascites": {
+                "onTime": 1,
+                "total": 1
+              },
+              "target.ecg_chest_pain": {
+                "onTime": 2,
+                "total": 2
+              },
+              "target.sepsis_abx": {
+                "onTime": 1,
+                "total": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "command": "bun tools/sim/economy.ts --days 3 --runs 1 --worker 0/100",
+      "driver": "add27e7119ff00d2abbbe68bd488b166aaef30161451e6f51263cc070344bec3",
+      "uninterruptedSha256": "fcbd5ea48249035c68edcf858e7e8e48b890fa0c0c29a5997fa5fa3645a12980",
+      "resumedSha256": "fcbd5ea48249035c68edcf858e7e8e48b890fa0c0c29a5997fa5fa3645a12980",
+      "bytes": 472,
+      "trace": [
+        "save 1",
+        "save 2",
+        "resume 2"
+      ],
+      "pauseExit": 33,
+      "data": {
+        "key": "rational",
+        "i": 0,
+        "run": {
+          "profit": 35015,
+          "minCash": 300000,
+          "reputation": 55,
+          "value": 1081200,
+          "byColleague": 0,
+          "arrived": 41,
+          "seen": 35,
+          "left": 6,
+          "unseen": 0,
+          "correct": 33,
+          "wrong": 2,
+          "income": {
+            "oms": 78250,
+            "dms": 13100,
+            "self": 7300
+          },
+          "expenses": {
+            "salaries": 41250,
+            "equipment": 2055,
+            "rooms": 6210,
+            "consumables": 14120,
+            "interest": 0
+          },
+          "payers": {
+            "oms": 30,
+            "dms": 3,
+            "self": 2
+          },
+          "defensibility": {
+            "A": 24,
+            "B": 5,
+            "C": 1,
+            "D": 0
+          },
+          "unconfirmed": 1,
+          "oms": 30,
+          "cut": 6700,
+          "unindicated": 8,
+          "repPath": [
+            53,
+            55,
+            55
+          ]
+        }
+      }
+    }
+  ]
+}

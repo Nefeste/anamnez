@@ -1,0 +1,70 @@
+{
+  "fingerprint": "eb53191b105aa8040c84642fbde636c2bf7ee0c7bb444134146ecabc725d8bd7",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "first": {
+      "entry": {
+        "at": 9831,
+        "labels": false,
+        "status": "Готовим ленту ЭКГ…",
+        "top": 505
+      },
+      "events": [
+        {
+          "at": 9831,
+          "labels": false,
+          "status": "Готовим ленту ЭКГ…",
+          "top": 505
+        },
+        {
+          "at": 10179,
+          "labels": true,
+          "top": 505
+        }
+      ],
+      "ink": {
+        "grid": 18803,
+        "trace": 3357,
+        "columns": 274,
+        "width": 280,
+        "visible": 178
+      }
+    },
+    "open": {
+      "top": 214,
+      "bottom": 262,
+      "from": 214,
+      "to": 262
+    },
+    "from-alert": {
+      "entry": {
+        "at": 11621,
+        "labels": false,
+        "status": "Готовим ленту ЭКГ…",
+        "top": 85
+      },
+      "events": [
+        {
+          "at": 11621,
+          "labels": false,
+          "status": "Готовим ленту ЭКГ…",
+          "top": 85
+        },
+        {
+          "at": 11923,
+          "labels": true,
+          "top": 85
+        }
+      ],
+      "ink": {
+        "grid": 35856,
+        "trace": 6028,
+        "columns": 274,
+        "width": 280,
+        "visible": 334
+      }
+    }
+  },
+  "issues": []
+}

@@ -22,9 +22,10 @@ import { type DoctorRun, startRational } from '@/engine/med/policy';
 import { reviewBeliefs } from '@/engine/med/review';
 import type { Patient } from '@/engine/med/types';
 import { T } from '@/i18n';
-import { candidates, DEPARTMENT } from './caseView';
+import { type AttemptSummary, type CareSummary, candidates, DEPARTMENT } from './caseView';
 import { achievementsBy, dailyKey, type DailyRecord, profile, recordDaily } from './profile';
 import { loadSlot, type RawStore, saveSlot } from './saves';
+import { canChooseAim, type Aim } from './replay';
 import { createVisit, type VisitView } from './visit';
 
 /** Сколько последних дней можно сыграть. */
@@ -51,8 +52,10 @@ export function seasonOfDay(day: string): Season {
 /** Сколько зёрен дня пробует подбор: трудной решаемой загадки среди них нет — случай дня — по первому. За 365 дней она
  * находится в среднем на 8-м зерне, у каждого сотого дня — дальше 60-го, позже 81-го — ни разу. */
 export const DAILY_TRIES = 100;
-/** Версия подбора: начатый приём, подобранный иначе (до 0.6.16 — первое зерно дня), начинается заново. */
-export const DAILY_PICK = 1;
+/** Версия воспроизведения. Для 1 и 2 пациент один. В 1 результат зависел
+ * от порядка действий, в 2 у каждого обследования отдельная ветвь генератора. */
+const BY_ORDER = 1;
+export const DAILY_PICK = 2;
 
 const pickSeed = (day: string, base: number, k: number) => (k === 0 ? dailySeed(day, base) : fnv1a(`${dailySeed(day, base)}:${k}`));
 
@@ -91,6 +94,8 @@ function pickStep(day: string, base: number): boolean {
       st.k++;
       return false;
     }
+    // При подборе используем обычный расчёт врача. Иначе возобновление прошлых
+    // приёмов (например, 16.12.2026 на базе 88) применяет шаги к чужой карте.
     const doctor = startRational(db, patient, Rng.seeded(seed).fork('visit').fork('review'), { candidates: [...cands], exams: Object.keys(db.exams).sort() });
     st.trial = { seed, patient, door, doctor };
     return false;
@@ -192,7 +197,7 @@ export interface DailyStarted {
 }
 
 /** Начатый приём того же подбора, что сейчас: тот же пациент, его шаги можно повторить. */
-const sameCase = (s: DailyStarted | undefined): s is DailyStarted => s?.base === db.contentVersion && s.pick === DAILY_PICK;
+const sameCase = (s: DailyStarted | undefined): s is DailyStarted => s?.base === db.contentVersion && (s.pick === DAILY_PICK || s.pick === BY_ORDER);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const SETTINGS: readonly string[] = ['home', 'ward', 'ambulance', 'admit', 'surgery', 'transfer', 'icu', 'ricu', 'box', 'phthisiatry'];
@@ -244,7 +249,20 @@ export function subscribeDailyStarted(cb: () => void): () => void {
   };
 }
 
+let firstRead: Promise<void> | undefined;
+
+/** Корень и прямой вход по адресу ждут одно чтение. */
+export function ensureDailyLoaded() {
+  return firstRead ??= loadDaily();
+}
+
+/** В адресе разрешена только одна дата из тех же тридцати строк календаря. */
+export function dayForVisit(day: unknown, today = new Date()): day is string {
+  return typeof day === 'string' && DAY.test(day) && dailyDays(today).includes(day);
+}
+
 export function setDailyStore(s: RawStore) {
+  if (store !== s) firstRead = undefined;
   store = s;
 }
 
@@ -269,6 +287,14 @@ export const dailySaved = () => saving;
 
 /** Забыть начатое в памяти — как после перезапуска игры (для тестов). */
 export function forgetDaily() {
+  firstRead = undefined;
+  selected = undefined;
+  lastVisits.clear();
+  goals.clear();
+  aim = undefined;
+  previousVisit = undefined;
+  previousCare = undefined;
+  cache = null;
   changed({});
 }
 
@@ -298,7 +324,7 @@ export function dailyRows(
     const r = done[day];
     const begun = sameCase(open[day]) && open[day].steps.length > 0;
     const hint = !r ? (begun ? t.started : t.notPlayed) : r.base === db.contentVersion ? t.played(r.grade, verdictOf(r)) : t.playedBase(r.grade, verdictOf(r), r.base);
-    return { day, title: titleOf(day, today), hint, played: !!r };
+    return { day, title: titleOf(day, today), hint: r && begun ? t.continueReplay(hint) : hint, played: !!r };
   });
 }
 
@@ -306,6 +332,7 @@ export function dailyRows(
 export function dailyMenuHint(done: Readonly<Record<string, DailyRecord>>, today: Date = new Date(), open: Readonly<Record<string, DailyStarted>> = started): string {
   const day = dayOf(today);
   const r = done[day];
+  if (r && sameCase(open[day]) && open[day].steps.length) return T.daily.menuReplay(r.grade);
   return r ? T.daily.menuToday(r.grade) : sameCase(open[day]) ? T.daily.menuStarted : T.daily.menuHint;
 }
 
@@ -313,7 +340,29 @@ export function dailyMenuHint(done: Readonly<Record<string, DailyRecord>>, today
 
 /** Открытый день и его запись в профиле до этого приёма — чтобы сказать про первую попытку. */
 let open = dayOf(new Date());
+let replayVersion: number = DAILY_PICK;
+let selected: string | undefined;
 let before: DailyRecord | undefined;
+let serial = 0;
+// Только сводка, без полного разбора и данных диагноза. Первый зачёт остаётся в профиле.
+const lastVisits = new Map<string, { summary: AttemptSummary; care: CareSummary }>();
+let previousCare: CareSummary | undefined;
+let previousVisit: AttemptSummary | undefined;
+const goals = new Map<string, Aim>();
+let aim: Aim | undefined;
+
+export function attemptOf(v: VisitView): AttemptSummary | undefined {
+  const d = v.decision;
+  const support = d?.grades.find(g => g.key === 'defensibility')?.grade;
+  const treatment = d?.grades.find(g => g.key === 'treatment')?.grade;
+  const safety = d?.grades.find(g => g.key === 'safety')?.grade;
+  if (!d || !support || !treatment || !safety) return;
+  return {
+    minutes: v.minutesSpent, money: v.money, overall: d.overall, support, treatment, safety,
+    confidence: Math.floor(d.confidence * 100), verdict: d.verdict,
+    ...(d.confidence > 0 && d.confidence < 0.01 ? { underOne: true } : {}),
+  };
+}
 
 const visit = createVisit(dailySeed(open), {
   season: seasonOfDay(open),
@@ -335,11 +384,19 @@ const apply = (s: DailyStep) => {
  * Открыть случай дня: тот же пациент — и в первый раз, и при повторе. Начатый и не законченный приём этого дня —
  * с того же места: его шаги повторяются от зерна дня; начат на другой базе — заново.
  */
-export function openDaily(day: string) {
+export function openDaily(day: string, goal?: Aim) {
   open = day;
+  selected = day;
   before = profile().daily[day];
-  visit.start(dailyCaseSeed(day), seasonOfDay(day));
   const s = started[day];
+  replayVersion = sameCase(s) && s.pick === BY_ORDER ? BY_ORDER : DAILY_PICK;
+  const prior = replayVersion === DAILY_PICK ? before && lastVisits.get(day) : undefined;
+  previousVisit = prior?.summary;
+  previousCare = prior?.care;
+  if (goal && previousVisit && canChooseAim(previousVisit, goal)) goals.set(day, goal);
+  aim = previousVisit && goals.get(day);
+  serial++;
+  visit.start(dailyCaseSeed(day), seasonOfDay(day), undefined, replayVersion === DAILY_PICK ? 'exam' : 'order');
   if (s && !sameCase(s)) {
     const { [day]: _, ...rest } = started;
     setStarted(rest);
@@ -353,7 +410,7 @@ function step(s: DailyStep) {
   if (visit.view().decision) return;
   apply(s);
   const was = started[open];
-  setStarted({ ...started, [open]: { base: db.contentVersion, pick: DAILY_PICK, steps: [...(sameCase(was) ? was.steps : []), s] } });
+  setStarted({ ...started, [open]: { base: db.contentVersion, pick: replayVersion, steps: [...(sameCase(was) ? was.steps : []), s] } });
 }
 
 /** Действия приёма дня — с записью шагов; итог убирает начатый приём: повтор — заново. */
@@ -365,8 +422,26 @@ export const dailyPlay = {
   chooseSetting: (setting: Setting) => step({ setting }),
   toggleHypothesis: (id: Id) => step({ hyp: id }),
   finish: () => {
+    if (visit.view().decision) return;
     visit.finish();
-    if (!visit.view().decision || !started[open]) return;
+    const closed = visit.view();
+    const result = attemptOf(closed);
+    const d = closed.decision;
+    if (!result || !d) return;
+    goals.delete(open);
+    lastVisits.delete(open);
+    // Цель сравнивает только приёмы с одинаковыми правилами наблюдения.
+    if (replayVersion === DAILY_PICK) {
+      lastVisits.set(open, {
+        summary: result, care: { plan: d.plan.map(p => p.name), setting: d.settingName, outcome: d.outcome },
+      });
+    }
+    if (lastVisits.size > DAILY_DAYS) {
+      const expired = lastVisits.keys().next().value!;
+      goals.delete(expired);
+      lastVisits.delete(expired);
+    }
+    if (!started[open]) return;
     const { [open]: _, ...rest } = started;
     setStarted(rest);
   },
@@ -376,6 +451,16 @@ export const dailyPlay = {
 export const openDay = () => open;
 
 export const dailyVisit = visit;
+
+const attemptNumber = () => serial;
+export function useDailySerial() {
+  return useSyncExternalStore(visit.subscribe, attemptNumber, attemptNumber);
+}
+
+const opened = () => selected;
+export function useOpenedDay() {
+  return useSyncExternalStore(visit.subscribe, opened, opened);
+}
 
 let cache: { base: VisitView; view: VisitView } | null = null;
 
@@ -389,8 +474,11 @@ function achievementsOf(key: string): Pick<VisitView, 'achievements'> {
 export function dailyView(): VisitView {
   const base = visit.view();
   if (cache?.base === base) return cache.view;
-  const view: VisitView = !base.decision ? base : {
-    ...base,
+  const current = replayVersion === BY_ORDER ? { ...base, legacyDay: true as const }
+    : previousVisit ? { ...base, previousVisit, ...(aim ? { replayAim: aim } : {}) } : base;
+  const view: VisitView = !base.decision ? current : {
+    ...current,
+    ...(previousCare ? { previousCare } : {}),
     ...(before ? { firstTry: T.daily.firstTry(before.grade, verdictOf(before)) } : {}),
     ...(before ? {} : achievementsOf(dailyKey(open))),
   };

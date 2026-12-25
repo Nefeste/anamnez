@@ -1,0 +1,47 @@
+{
+  "music-briefing.mp3": {
+    "sha256": "79a8a06b29a999efdbedb8960c04ddade698373978367b9765da7d50439d9597",
+    "bytes": 1358252,
+    "sampleRate": 48000,
+    "duration": 84.825,
+    "channels": 2,
+    "lufs": -20.451,
+    "samplePeakDbfs": -3.787,
+    "clippedSamples": 0,
+    "loopBoundaryStep": 0.0001105,
+    "monoChangeDb": -1.978,
+    "minOneSecondMonoChangeDb": -4.344,
+    "minOneSecondAt": 20,
+    "stereoRmsDbfsAtMin": -29.029
+  },
+  "music-menu.mp3": {
+    "sha256": "f0908310465cf13b75428c6768c041a7ab35f28db1619193efeaaff639e10864",
+    "bytes": 1945772,
+    "sampleRate": 48000,
+    "duration": 121.55,
+    "channels": 2,
+    "lufs": -19.946,
+    "samplePeakDbfs": -4.113,
+    "clippedSamples": 0,
+    "loopBoundaryStep": 0.0001663,
+    "monoChangeDb": -1.975,
+    "minOneSecondMonoChangeDb": -7.68,
+    "minOneSecondAt": 6,
+    "stereoRmsDbfsAtMin": -21.892
+  },
+  "music-shift.mp3": {
+    "sha256": "5bb06e87862cc71c09c253377ebe725eb0da3576b761ebcc08005643c01ee839",
+    "bytes": 2241068,
+    "sampleRate": 48000,
+    "duration": 140.0,
+    "channels": 2,
+    "lufs": -20.445,
+    "samplePeakDbfs": -3.332,
+    "clippedSamples": 0,
+    "loopBoundaryStep": 0.0005104,
+    "monoChangeDb": -1.777,
+    "minOneSecondMonoChangeDb": -8.352,
+    "minOneSecondAt": 75,
+    "stereoRmsDbfsAtMin": -20.839
+  }
+}

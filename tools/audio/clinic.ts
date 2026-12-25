@@ -1,4 +1,4 @@
-// bun tools/audio/clinic.ts <папка> — звуки амбулатории (spec 2026-09-first-shift: приход
+// bun tools/audio/clinic.ts <папка> <выходная папка> — звуки амбулатории (spec 2026-09-first-shift: приход
 // пациента и фон; spec 2026-10-clinic-voices: голоса и телефон) из набора CC0 и записей под
 // CC BY (ADR 0019): Kenney, RPG Audio — kenney.nl, CC0; голоса — Ed Visoso, телефон — Cloud16
 // Films, CC BY. В <папке> — исходники, переведённые в WAV (tools/audio/ogg2wav.mjs и
@@ -8,12 +8,11 @@
 // голоса и изредка шаги по коридору, дверь вдали, листы бумаги у регистратуры, скрип стула.
 // Телефон регистратуры — отдельный файл: игра звонит им изредка, пока играет фон. Моменты —
 // из генератора игры с фиксированным зерном: файлы каждый раз одинаковые.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { Rng } from '../../src/engine/core/rng';
 import { biquad, fadeOut, makeAmbient, normalize, RATE, wav } from './gen';
 
-const OUT = join(import.meta.dir, '../../assets/audio');
 /** Длина петли фона, с: в неё укладывается целое число петель вентиляции (8 с). */
 export const LOOP = 40;
 
@@ -233,9 +232,12 @@ export function makePhone(dir: string): Float32Array {
 
 if (import.meta.main) {
   const dir = process.argv[2];
-  if (!dir) throw new Error('bun tools/audio/clinic.ts <папка с исходниками в WAV>');
+  const OUT = process.argv[3];
+  if (!dir || !OUT) throw new Error('bun tools/audio/clinic.ts <папка с исходниками в WAV> <новая папка>');
+  // Не перезаписываем сведённый фон и дверь 1.1.16.
+  mkdirSync(OUT);
   writeFileSync(join(OUT, 'arrived.wav'), wav(makeArrived(dir)));
   writeFileSync(join(OUT, 'ambient.wav'), wav(makeClinic(dir)));
   writeFileSync(join(OUT, 'phone.wav'), wav(makePhone(dir)));
-  console.log('приход пациента, фон амбулатории и телефон регистратуры записаны в assets/audio');
+  console.log('приход пациента, фон амбулатории и телефон регистратуры записаны в', OUT);
 }

@@ -1,6 +1,6 @@
 // Корень: стек Expo Router (ADR 0003) внутри корня жестов. Здесь же смене, настройкам и
 // профилю даётся хранилище платформы, и смена сохраняется, когда приложение уходит в фон; музыка — по экрану:
-// на приёме своя, тише, в остальном — меню (часть 62).
+// на приёме своя, тише, у «Летучки» — отдельная тема.
 // Шапка, строка состояния и фон окна — по теме (spec 2026-09-own-look); переход экранов при «Меньше движения» — без
 // анимации (ADR 0023 устава).
 import { Stack, usePathname } from 'expo-router';
@@ -11,9 +11,9 @@ import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { musicSceneOf } from '@/audio/scene';
-import { musicScene, setMusicScene, startMusic } from '@/audio/sounds';
+import { connectAudio, musicScene, setMusicScene } from '@/audio/sounds';
 import { T } from '@/i18n';
-import { loadDaily, setDailyStore } from '@/state/daily';
+import { ensureDailyLoaded, setDailyStore } from '@/state/daily';
 import { installErrorLog } from '@/state/errors';
 import { loadProfile, setProfileStore } from '@/state/profile';
 import { saveNow, setStore, timeInParts } from '@/state/session';
@@ -36,7 +36,7 @@ void installErrorLog(rawStore);
 loadSettings();
 loadProfile();
 // начатый «Случай дня» — с того же места и после перезапуска (0.6.3)
-loadDaily();
+ensureDailyLoaded();
 // веб: шрифты из сборки правилами @font-face; на телефоне они встроены плагином expo-font
 installFonts();
 
@@ -45,9 +45,7 @@ export default function RootLayout() {
   const path = usePathname();
   const lessMotion = useLessMotion();
   // музыка — когда прочитаны настройки: выключившему её она не заиграет на миг
-  useEffect(() => {
-    loadSettings().then(startMusic);
-  }, []);
+  useEffect(connectAudio, []);
   // веб: экран собран — страница загрузки гаснет (на телефоне ничего не делает)
   useEffect(() => {
     hideSplash();

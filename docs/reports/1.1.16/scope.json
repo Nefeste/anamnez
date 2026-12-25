@@ -1,0 +1,15 @@
+{
+  "prior": {
+    "revision": "755545ecd2cf265847429e8ba474e7a4def93d30",
+    "sha256": "4455588d56b5c6d4356613b87d956cc1333608edbd1f34351e45f26b28df50a1",
+    "inputs": 1304,
+    "reports": 8
+  },
+  "handoff": {
+    "revisionForInputs": "e49ed029b2c2f9d6bb97506e4c4872a3ca4958ae",
+    "engineTree": "3374c6ab73c5013f1f46e30bf249007fbd2ce03d",
+    "sha256": "e13648d4e086fe3d5e734d9266d402d890322b43a45b527cb9afe1c1afee5bfe",
+    "inputs": 1303,
+    "sameAsBase": true
+  }
+}
