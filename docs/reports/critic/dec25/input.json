@@ -1,0 +1,737 @@
+{
+  "web": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+  "original": "6c7fb2732435b3771873539cc64dd88a4f89d8a980990f904e9ce51666d08db8",
+  "initial": [
+    {
+      "profile": "360-dark-large",
+      "legacy": true,
+      "exit": 0
+    },
+    {
+      "profile": "360-dark",
+      "legacy": true,
+      "exit": 0
+    },
+    {
+      "profile": "360-light",
+      "legacy": true,
+      "exit": 1
+    },
+    {
+      "profile": "412-dark",
+      "legacy": true,
+      "exit": 0
+    },
+    {
+      "profile": "412-light",
+      "legacy": true,
+      "exit": 0
+    },
+    {
+      "profile": "360-dark-large",
+      "legacy": false,
+      "exit": 0
+    },
+    {
+      "profile": "360-dark",
+      "legacy": false,
+      "exit": 0
+    },
+    {
+      "profile": "360-light-large",
+      "legacy": false,
+      "exit": 0
+    },
+    {
+      "profile": "360-light",
+      "legacy": false,
+      "exit": 0
+    },
+    {
+      "profile": "412-dark",
+      "legacy": false,
+      "exit": 0
+    },
+    {
+      "profile": "412-light",
+      "legacy": false,
+      "exit": 0
+    }
+  ],
+  "failedScreen": "52a1757187913a7c6b5beb9f68b3b7829735789b3adcd01643ceaf57aebde0fe",
+  "failure": "После двух последовательных touchscreen.tap в 360-light с --legacy уже открыто сравнение. Прежний сценарий ждал interview-reply. Время между событиями этого запуска неизвестно.",
+  "test": "Chrome 159, 360 × 740, --legacy, 23.12.2026. После ответа в первой задаче «Летучки» нажать дважды по центру interview-other. Вторая кнопка в этой точке — interview-guess-0.",
+  "methods": {
+    "normal": "Два последовательных вызова touchscreen.tap",
+    "slow": "Между вызовами пауза 465 мс по часам вкладки",
+    "parallel": "Два вызова без ожидания первого",
+    "cdp": "Число после cdp — желаемый интервал при передаче времени через CDP. Он расходится с событиями на странице. Для выводов используем фактический clickDelta.",
+    "clock": "Число после clock — шаг часов страницы между касаниями, в мс."
+  },
+  "fields": [
+    "type",
+    "testID",
+    "timeStampMs",
+    "pageY"
+  ],
+  "probes": [
+    {
+      "method": "normal",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          14889,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          14891,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          14900,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          15139,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          15178,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          15189,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 289
+    },
+    {
+      "method": "normal",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          17189,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          17221,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          17253,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          17500,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          17510,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          17525,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 272
+    },
+    {
+      "method": "slow",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          15484,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          15487,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          15494,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          16242,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          16246,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          16251,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 0,
+        "result": 1,
+        "diff": 1
+      },
+      "clickDelta": 757
+    },
+    {
+      "method": "cdp165",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          16176,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          16212,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          16224,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          16430,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          16469,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          16493,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 269
+    },
+    {
+      "method": "cdp420",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          12401,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          12442,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          12451,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          12650,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          12689,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          12709,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 258
+    },
+    {
+      "method": "parallel",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          16622,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          16627,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          16635,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          16866,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          16884,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          16910,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 275
+    },
+    {
+      "method": "normal",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          17783,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          17790,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          17802,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          18024,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          18033,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          18042,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 240
+    },
+    {
+      "method": "cdp185",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          16128,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          16192,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          16204,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          16337,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          16373,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          16389,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 185
+    },
+    {
+      "method": "clock120",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          19510,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          19510,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          19510,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          19630,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          19630,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          19630,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 120
+    },
+    {
+      "method": "clock359",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          16056,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          16056,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          16056,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          16415,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          16415,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          16415,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 359
+    },
+    {
+      "method": "clock360",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          17710,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          17710,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          17710,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          18070,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          18070,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          18070,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 0,
+        "result": 1,
+        "diff": 1
+      },
+      "clickDelta": 360
+    },
+    {
+      "method": "clock180",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          13453,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          13453,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          13453,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          13633,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          13633,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          13633,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 180
+    },
+    {
+      "method": "normal",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          13899,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          13904,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          13916,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          14155,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          14172,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          14201,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 285
+    },
+    {
+      "method": "normal",
+      "events": [
+        [
+          "touchstart",
+          "interview-other",
+          10915,
+          null
+        ],
+        [
+          "touchend",
+          "interview-other",
+          10924,
+          null
+        ],
+        [
+          "click",
+          "interview-other",
+          10929,
+          643
+        ],
+        [
+          "touchstart",
+          "interview-guess-0",
+          11132,
+          null
+        ],
+        [
+          "touchend",
+          "interview-guess-0",
+          11134,
+          null
+        ],
+        [
+          "click",
+          "interview-guess-0",
+          11154,
+          643
+        ]
+      ],
+      "state": {
+        "answer": 1,
+        "result": 0,
+        "diff": 0
+      },
+      "clickDelta": 225
+    }
+  ]
+}

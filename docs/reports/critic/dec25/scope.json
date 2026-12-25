@@ -1,0 +1,17 @@
+{
+  "source": "18cd410e869a975412b20d3eefaaa17699c67048",
+  "version": "1.1.17",
+  "versionCode": 158,
+  "web": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+  "identical": true,
+  "areas": {
+    "src/engine": 40,
+    "content": 1248,
+    "src/content": 2,
+    "tools/sim": 7,
+    "tools/content": 6
+  },
+  "files": 1303,
+  "scopeSha256": "5fc03c4891101cb0b15594c4d4a9e5fa8351f165b4596e7d7c5eef8531a175f6",
+  "formula": "sha256(json.dumps({path: sha256(bytes)}, sort_keys=True, separators=(',', ':')).encode())"
+}

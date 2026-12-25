@@ -1,0 +1,116 @@
+{
+  "base": 88,
+  "groups": [
+    {
+      "name": "condition",
+      "size": 1,
+      "match": true,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "condition",
+      "size": 67,
+      "match": true,
+      "sha256": "1bf91eef1eb74f496bdfef896492ee3ca26fe19df81f6e04095173bd5ff8d723"
+    },
+    {
+      "name": "condition",
+      "size": 20000,
+      "match": true,
+      "sha256": "d9b63ce396132a51b3f2233c155a768a59cec13a38188c803be826d6c3eec662"
+    },
+    {
+      "name": "primary-3",
+      "size": 1,
+      "match": true,
+      "sha256": "b999c911865abd756f86cb7d5b2122e4dbb84660df7094a03c2590bcadf794c7"
+    },
+    {
+      "name": "primary-3",
+      "size": 67,
+      "match": true,
+      "sha256": "ab58e6245d4d52c4ea481a479ec62083ce1d0d374112bec1d58fe67cf1d303bb"
+    },
+    {
+      "name": "primary-3",
+      "size": 30000,
+      "match": true,
+      "sha256": "4584523d8dc8b84ac53410518ee3c4fad4ebd82cb763a4d918b0f0d4bd289607"
+    },
+    {
+      "name": "first-1",
+      "size": 1,
+      "match": true,
+      "sha256": "cacc78e1fc679239831d729cf3038211b6d755bc62a81a86ab91b1cf0c528a92"
+    },
+    {
+      "name": "first-1",
+      "size": 67,
+      "match": true,
+      "sha256": "22404261e2d6ff9b4a5fa50009a32ebe28fabfddf9ccff50435c6f91fb51dc1f"
+    },
+    {
+      "name": "first-1",
+      "size": 8000,
+      "match": true,
+      "sha256": "a37bd9129dc883d8e740afa0cbb4fe6d94887406c7a0cc273dc372b3d1416c75"
+    },
+    {
+      "name": "first-4",
+      "size": 1,
+      "match": true,
+      "sha256": "cacc78e1fc679239831d729cf3038211b6d755bc62a81a86ab91b1cf0c528a92"
+    },
+    {
+      "name": "first-4",
+      "size": 67,
+      "match": true,
+      "sha256": "37478ac727ae858700fe000e8f33c50e603510e5ebd67781d243dbb47ed1903e"
+    },
+    {
+      "name": "first-4",
+      "size": 6000,
+      "match": true,
+      "sha256": "264eb9a8a377ebacfcad12e07052c0aee4f57ff5547a715cbac6e3b587409c20"
+    }
+  ],
+  "worker": "88deb38ac4dcc792a57b526fec56001aaa3983494986fca528384359f0dffc1a",
+  "previous": "18cd410e869a975412b20d3eefaaa17699c67048",
+  "bun": "1.3.11",
+  "jobs": 4,
+  "testFiles": [
+    {
+      "file": "tools/test/cirrhosis.test.ts",
+      "name": "запись по 715_2: с циррозом",
+      "n": 20000,
+      "limitMs": 60000,
+      "serialMs": 66870.95,
+      "parallelMs": 21366.61
+    },
+    {
+      "file": "tools/test/cirrhosis.test.ts",
+      "name": "из вен — примерно",
+      "n": 60000,
+      "limitMs": 120000,
+      "serialMs": 194486.47,
+      "parallelMs": 55494.54
+    },
+    {
+      "file": "tools/test/variety.test.ts",
+      "name": "разнообразие в амбулатории",
+      "n": 16000,
+      "limitMs": 30000,
+      "serialMs": 50445.82,
+      "parallelMs": 11812.86
+    },
+    {
+      "file": "tools/test/variety.test.ts",
+      "name": "с неврологией: ТИА",
+      "n": 12000,
+      "limitMs": 30000,
+      "serialMs": 32883.51,
+      "parallelMs": 9438.91
+    }
+  ],
+  "instructions": "Суммы для пар указаны по двум отсортированным по ключу словарям целых частот, для condition по массиву отобранных пациентов в порядке зерна. SHA-256 от JSON.stringify без отступов. Размер в groups относится к одной группе. Проверены выборки из одного элемента, 67 элементов и целиком. Исходный и новый результаты сравнивались до вычисления контрольной суммы. Время измерено на общей машине и зависит от её загрузки."
+}

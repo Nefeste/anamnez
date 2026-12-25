@@ -16,7 +16,7 @@ RuStore и support@gornitsa.games; сверка базы консультант�
 [#101](https://github.com/Nefeste/anamnez/issues/101)) для 1.0 снята — записи остаются `review: draft`, ADR
 [0020](docs/adr/0020-release-with-draft-base.md).
 
-**Проверка после №247.** [Проходы и ограничения](docs/reports/critic/dec25.md) · [Задержки команд на смене](https://github.com/Nefeste/anamnez/issues/248).
+**1.1.17, проверка 10.1.** [Все 10 оценок от 8](docs/reports/critic/dec25.md) · [Задержки команд на смене](https://github.com/Nefeste/anamnez/issues/248).
 [Ближайшие обновления](docs/07-roadmap.md#ближайшие-обновления) — части 111–118: показатели в шапке, разбор по шагам,
 подборки, новые болезни. [Решения по вопросам 79–83](docs/journal/2026-12.md) получены 22 ноября.
 

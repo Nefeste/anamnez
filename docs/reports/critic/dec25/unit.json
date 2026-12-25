@@ -1,0 +1,1593 @@
+{
+  "files": 192,
+  "completed": 192,
+  "passed": 2177,
+  "failed": 0,
+  "missing": [],
+  "failFiles": [],
+  "exceptions": [],
+  "attempts": [
+    [
+      "batch-00.log",
+      1,
+      96
+    ],
+    [
+      "batch-01.log",
+      1,
+      96
+    ],
+    [
+      "batch-02.log",
+      1,
+      8
+    ],
+    [
+      "batch-03.log",
+      1,
+      3
+    ],
+    [
+      "batch-04.log",
+      1,
+      2
+    ],
+    [
+      "batch-05.log",
+      1,
+      2
+    ],
+    [
+      "batch-06.log",
+      0,
+      2
+    ],
+    [
+      "batch-07.log",
+      0,
+      6
+    ]
+  ],
+  "byFile": {
+    "tools/test/abdomen.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 20,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/achievements.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 15,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/adrenal.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 8,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/agesex.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 6,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/alcohol.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 18,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/ambulance.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 9,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/answerContext.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 2,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/audio.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 9,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/bones.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 17,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/bowel.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 14,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/brady.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 18,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/briefing.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 6,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/burns.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 19,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/campaign.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 9,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/challenges.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/chapter3.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 19,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/cirrhosis.test.ts": {
+      "batch": "batch-06.log",
+      "passed": 26,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/closing-review.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/code-blue.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/colitis.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 9,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/content.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 60,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/ct.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 18,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/daily.test.ts": {
+      "batch": "batch-07.log",
+      "passed": 14,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/diagnosis-choices.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 2,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/difficulty.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 12,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/diverticulitis.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/ecg.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 30,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/egd.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 20,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/encyclopedia.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/expenses.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 2,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/film-load.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/first-measures.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 12,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/golden.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 2,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/guardrails.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/head.test.ts": {
+      "batch": "batch-03.log",
+      "passed": 24,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/hepatitis.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 8,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/hired.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 12,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/hospital.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 5,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/htn.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 19,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/hypocalcemia.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 8,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/icons.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/ids.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/infer.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/interview.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/itemIcons.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 7,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/lab-flow.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/lazy-review.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/licenses.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/living.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/mapdraw.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 16,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/meningococcal.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 15,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/mine.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 5,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/music.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 2,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/nste.test.ts": {
+      "batch": "batch-02.log",
+      "passed": 18,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/opioid.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/outside.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 7,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/parts.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 7,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/perf.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 6,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/places.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 6,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/portraits.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/pylori.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 14,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/radic.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 14,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/repeat-goal.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/report.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/ricu.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/rsc.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 19,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/sandbox.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/sbo.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/second-look.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 5,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/seizure.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 25,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/session.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 22,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/shift.test.ts": {
+      "batch": "batch-02.log",
+      "passed": 18,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/single.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 9,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/skills.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/specialists.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/staff.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/stepTaps.test.ts": {
+      "batch": "batch-07.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/stroke.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 34,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/study.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/tachy.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 21,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/tape-memory.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 2,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/tb.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/theme.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 14,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/tia.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 22,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/timing.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 7,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/toxic.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 12,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/trainee.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 7,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/trauma.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 17,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/trauma3.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 14,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/ulcer.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/upgrade.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/variety.test.ts": {
+      "batch": "batch-06.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/version.test.ts": {
+      "batch": "batch-07.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/visit.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 15,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/ward.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/wounds.test.ts": {
+      "batch": "batch-00.log",
+      "passed": 16,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/about.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 2,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/adhf.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 19,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/af.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 21,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/alarm.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 1,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/allergy.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/angina.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 9,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/answerPairs.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/bell.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 20,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/botulism.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 9,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/box.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/breakdowns.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/build.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/calm-tutorial.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/case-feedback.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 2,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/chapter2.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 17,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/chapter4.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 22,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/clinic.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 25,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/co.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 8,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/colic.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/consistent-answers.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/core.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/daily-stability.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 2,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/day-precision.test.ts": {
+      "batch": "batch-07.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/differential.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/dissection.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 19,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/dka.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/economy.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/emergencies.test.ts": {
+      "batch": "batch-02.log",
+      "passed": 22,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/endoscopy.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 19,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/falsefind.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 12,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/film.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 2,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/generator.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 15,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/grade-details.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/guidance.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 6,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/hemorrhage.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 26,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/hfrs.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/history-reply.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/hsv.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/hypo.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 21,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/i18n.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/icu.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 8,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/imaging.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 59,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/intake.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/intestinal.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 16,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/knee.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 18,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/lab.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/leads.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/links.test.ts": {
+      "batch": "batch-07.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/map.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 14,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/measurement-changes.test.ts": {
+      "batch": "batch-07.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/mi.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 21,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/mixer.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 7,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/myasthenia.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/occupation.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/order-estimate.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/oxygen.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 8,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/pe.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 23,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/pericarditis.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 19,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/plan.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 22,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/profile.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/question-topics.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/ready-link.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 5,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/replay-advice.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/resident.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 6,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/rowIcon.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 6,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/rules.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 5,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/saves.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 8,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/scenarios.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 14,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/sections.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 5,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/sepsis.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 27,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/settings.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 6,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/short-chapters.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 6,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/site.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/sources.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 4,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/spine.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/status.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/store.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/studio.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/surgery.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 21,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/talk.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 8,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/targets.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/tbe.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 8,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/thyroid.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 9,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/tick.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 13,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/tips.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 11,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/trainee-hint.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 7,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/transfer.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 3,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/trauma2.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 16,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/turn.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 2,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/ultrasound.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 8,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/urticaria.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 7,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/veins.test.ts": {
+      "batch": "batch-02.log",
+      "passed": 24,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/visit-observations.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 1,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/walk.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 12,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/where-waited.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 12,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    },
+    "tools/test/xray-marks.test.ts": {
+      "batch": "batch-01.log",
+      "passed": 10,
+      "failed": 0,
+      "skip": 0,
+      "todo": 0
+    }
+  },
+  "sourceSha256": {
+    "tools/test/abdomen.test.ts": "b734b2533cb3e1e00abe1da1831ea85cc0b66dec8801b19cee29b2b36bd94f6d",
+    "tools/test/achievements.test.ts": "dcffbfc6badfd2f79d580863e6492f9da6f630743ae464708e2ac05c9f84b808",
+    "tools/test/adrenal.test.ts": "c4ddc4ec242b78f2001ca423b6101f9c6242a38c03ad6fe94d605c62f5546e8e",
+    "tools/test/agesex.test.ts": "54e02bf2fa5663a3f1abde2e6b5be870d261b6924c436d7f210022cf93bdd0fa",
+    "tools/test/alcohol.test.ts": "e422b3ec082d1c044c3644ffcd4da14dd47ebaeaa576533154002abc685f9e82",
+    "tools/test/ambulance.test.ts": "9dff511e010e9ce71c7ad92a40f938cfb68045aa80607b2bc9cf048be3f4bead",
+    "tools/test/answerContext.test.ts": "e4cfe51d3f37d3b7d49376672c53ad50f2db008c4ee30ab9cc57b1c91e6c0277",
+    "tools/test/audio.test.ts": "144a166bb39d8fdc788e44e534a00493b01bfdd15614a70fa36eadb19bbb6da9",
+    "tools/test/bones.test.ts": "16c2a27d2e93c8a50db2e805f221ae6276ea3450cd19255cc899ec6fb8867e5e",
+    "tools/test/bowel.test.ts": "8e18708cc0e0131cdfd7dbe9df46196c1c98310a2dec4e3ef7744f73ae58f6ef",
+    "tools/test/brady.test.ts": "0288886f50d819d585edb143529f0361faf52aa2cdedf37d64b00b9a6cc58850",
+    "tools/test/briefing.test.ts": "b662790d3dcb224a4bc3d379f9c941518e851021343fe15162d5c964ecda163e",
+    "tools/test/burns.test.ts": "76ef86b5fc56ca33c3714f96c2051fef9c29f67ddf33340cd69de1b1b088964e",
+    "tools/test/campaign.test.ts": "d97655c1ce97d1a58552aa03c1832c77e6cfbc3096603455f3802c0addf26ae3",
+    "tools/test/challenges.test.ts": "b33fd72459402b6c6ae25936e4a3a4d81982e359c445aa3d48742bda333f1302",
+    "tools/test/chapter3.test.ts": "02ed14304bd37ffab060dbb3244dd9ed6280894bd8455029b516ffaba64012e3",
+    "tools/test/cirrhosis.test.ts": "0073b23e8f812309c2e94fc616bc2d6a147a81a731b13e2de7c033996678dc98",
+    "tools/test/closing-review.test.ts": "e70530592cf646c6cc6fc93b4cafb7380d5112c245a7ca5a1b14d362df824ae6",
+    "tools/test/code-blue.test.ts": "e7c8761116aa9fd76e52e3202ce861a134f5e72d77e6f417e24afeabd777c9cc",
+    "tools/test/colitis.test.ts": "063f485b8ab6c11e1cd864c80e273d96989cc94d3ca585d12ec649a9fd8c9637",
+    "tools/test/content.test.ts": "160ea2b1ac29a3408f38afc1ee6361b980d8d016a012f2068494434d0325395c",
+    "tools/test/ct.test.ts": "c8ebb52cef44ca9a9642dd285987dad502edab2a4d1ce879eebfc9c0fbf6ab51",
+    "tools/test/daily.test.ts": "b4e5b5235eef8256d300f133397f8832b46ce83a1856d619fa946c48d7922c2f",
+    "tools/test/diagnosis-choices.test.ts": "fecf6456921cac640dc6349519f219f3113d2fce0d3edc08b3e643cb2550e6c1",
+    "tools/test/difficulty.test.ts": "0163f7af6612aa05b27075bce29119e7833825387faa6317bc32a8f036ebb40f",
+    "tools/test/diverticulitis.test.ts": "f046d211050467560479dc93fe883a1d94b6e3c567ef0ba36df1224c7b741f45",
+    "tools/test/ecg.test.ts": "e20aa2b1d8fead0b6cd715c020209d9bb074384cbc6aa582217031d9ec2073ba",
+    "tools/test/egd.test.ts": "06beca2a4815064f28585f7e32bb1713192eab4bea240e9d9ca97fd9962fd3df",
+    "tools/test/encyclopedia.test.ts": "fb55ec588fd8bb86826db8f07e8ca243cda1559c7d19fb6b7b13bf8a92b7ee0b",
+    "tools/test/expenses.test.ts": "0d34403f204ab25e6ae517a5eae2ca4d9978b962162ab003f8aa3ad2e8b77c4e",
+    "tools/test/film-load.test.ts": "2129d5d368ce2cb3164319e6ac413519dd006d417e871db6dbf4c9268eb07640",
+    "tools/test/first-measures.test.ts": "1af9cb33144f763a6647f3142a50939e5a62bfd68e1bc7701e09994b21d79b16",
+    "tools/test/golden.test.ts": "e0234d58abf10a3b3bd9f32c5252f7ca42475e6ba9cb01dbb1e0d0f99e682b25",
+    "tools/test/guardrails.test.ts": "5cb20fa8ff0b791a480182454c1c16a11fba4204a7f2985dbc5bb8f459f3f00e",
+    "tools/test/head.test.ts": "a29970259582ee2cb212c469f2c20d4e7407f00195280e02b4064d348f0885e2",
+    "tools/test/hepatitis.test.ts": "34abf1f5af0205048571ef6cbe38dcd11806eb3847e05c1d4b94b07d665c8ef9",
+    "tools/test/hired.test.ts": "6b71f6e10d55f2ef4690146389efe9d69054ce694f4d1fa6a7cb674cbf5ca239",
+    "tools/test/hospital.test.ts": "eaaba1b5b9d75607dd5d3f2330fc2c978cc7d279a103201c8f45c5aa48e121fb",
+    "tools/test/htn.test.ts": "5b16e885e7b38c622ff3ea4e06a6374b7e40f4472196feab9c911c76789ae170",
+    "tools/test/hypocalcemia.test.ts": "655a7c96548e281aa8fc3f242156fd05a53cb27e7cf57e793e62c300da851756",
+    "tools/test/icons.test.ts": "3d6bb4cdc9c7277168b1202ff764a3d4dd38cd57f20d4c9f466e490ab7a84ce5",
+    "tools/test/ids.test.ts": "96c31f996b4304108b08fd81e9b70252b4a2f3f4109d1327ed97b77bbc46fe5e",
+    "tools/test/infer.test.ts": "d55de010e54538288509ff8e61f56693f037540c7063ba844e7b2d775842827e",
+    "tools/test/interview.test.ts": "1419feb215863b0a7591cdc478b5a638ffc169b744350e22d62a710d57d30ef0",
+    "tools/test/itemIcons.test.ts": "10d1c5d656881be44f209007939897ac1978ce29f3d60599e217ba340edcda58",
+    "tools/test/lab-flow.test.ts": "0d97a1ef0b6070cff9d9519e182b96f6f9a795a5ca165c4764a659639e16a49d",
+    "tools/test/lazy-review.test.ts": "f2ced98f662468643fcf2a05a10a81e9112782a28aa016a6dfc1bf4fd58a053d",
+    "tools/test/licenses.test.ts": "46145c57008cf47aab7f54fd3e25b16cda3c432524a04967b41690419a9fdf9c",
+    "tools/test/living.test.ts": "c686fcfe9c3838e562d827e4492944b58ae6154bbdd7a7a23a106d4734d67f6d",
+    "tools/test/mapdraw.test.ts": "8adae84d8dac26b5592256c004f4a742a0015d9409fb42d54d0fc98d82ec50b2",
+    "tools/test/meningococcal.test.ts": "86fb246a5beed1787ff4d7e87b68ffed7185b0fc12697ff1089c42d10b619ebd",
+    "tools/test/mine.test.ts": "8bbfb61e48be7a0a7d607a0c91e4ecee59b15f5ab772d2d17bc04b280202aa8d",
+    "tools/test/music.test.ts": "8403181a1d118b7443c1390dd0f6ed555acca7a7442338ae53aaccd2c7c368bf",
+    "tools/test/nste.test.ts": "5ed90a97314f7e6f0f741d23a59198e5dda38a5f560111b67bb14ffd23bba4df",
+    "tools/test/opioid.test.ts": "b8b0063dfbf2a91e26a778b13394ac60f39ad6ecde3debac8bbec1f7e94c99e6",
+    "tools/test/outside.test.ts": "6c39598e3610013f253f0e86066a051e82feebbcbccf8d4512adb74194d29618",
+    "tools/test/parts.test.ts": "5dad33b75a6b5835c543f4fb367364373dbdedf73431c91c027a26bb1e73c0df",
+    "tools/test/perf.test.ts": "aa530cc2a6826bb9518c0e05d72bfb998d7b254c972676361cc45a0d1d1700ab",
+    "tools/test/places.test.ts": "e4085e477d2d2a6f6cdf01b08d7202d77991af5b2ea39d70ab3065444aa16c24",
+    "tools/test/portraits.test.ts": "c748811972285e60dc090e807ce942fbff1fada2d8806542646832617266fc1b",
+    "tools/test/pylori.test.ts": "f8932efb47d2d06ccff631e618768f0e00d9b1e5b9f489f742dade7cae207bcb",
+    "tools/test/radic.test.ts": "d8def0c46c65e9f1b54ef7257c0cc982e2f373a56bee309aae6a29ac544b11d5",
+    "tools/test/repeat-goal.test.ts": "83d8b593de584aae30482c7395c317897ca83615b514f0ecf0b29c426a2cdc7a",
+    "tools/test/report.test.ts": "c94111c4bf28a98435a359cd5dbd586c39a3d2eff4e8c7ac70387977bd30946c",
+    "tools/test/ricu.test.ts": "94cc476488ba93cc62d5ff5bcaeab0032010cc8080a66c25617d255ae9712330",
+    "tools/test/rsc.test.ts": "7b6dca9e6d596b67503cee235559783e01134d87c34375e47bbe63f5219e8316",
+    "tools/test/sandbox.test.ts": "21f9ffde3c3267b9cde5660649e2d34941b1748e965ff6bc5e8aa2957d4f7bf5",
+    "tools/test/sbo.test.ts": "8a1df72d8f8edb2c812d9ef25579e7c2ad7b7cca08b9d85ce2c36cb8f0bc3d89",
+    "tools/test/second-look.test.ts": "e62ad2e3f49f9a5abcdb44e634c6f61e3b1bab702c0a5acfd913d9defe53d722",
+    "tools/test/seizure.test.ts": "4cd9f99a3d0c369df2b30be016a37ae62ab9e7ad1578afdf6f248ae522c3a750",
+    "tools/test/session.test.ts": "eb234226e3ebadabdc5b205fcf1605fc00f543fe2cb52b47bae6f963e7359ddd",
+    "tools/test/shift.test.ts": "50c531ed7a10307646a62f5b4cb026e578b9cff02306330dac9c20df10bda1dd",
+    "tools/test/single.test.ts": "992147cbdb6eab23e955a3f530401f0b4ba23d4014572b902631e724e961d296",
+    "tools/test/skills.test.ts": "c130cc519efa645081672b686be3875166848b0dcbced050ae623a4b557f3f52",
+    "tools/test/specialists.test.ts": "1e8c8f6a18d49942544dd8e99f8b8b1eb8e219a859679e5b0c8829844ec8a100",
+    "tools/test/staff.test.ts": "f53d0d3900ab71190a3e09ad54f4499e0a002ca1fd8593f141e4ebdf8868601b",
+    "tools/test/stepTaps.test.ts": "670992d1e0901e262f95f6c120e0912b5b5468408a3b15f031485ddd9559388c",
+    "tools/test/stroke.test.ts": "d4152399fd418dc5974b3366b11f1a3bb316b52b02c973f21170360266ba6947",
+    "tools/test/study.test.ts": "0fd830bd0c1805c2e43f20ff4e39f84877e4852059c1ab909ab332c70b359b4f",
+    "tools/test/tachy.test.ts": "8e05b98ba9f7ec2d5895b3ebb4360dd1b4ecf68c1c1aedcc2a793e676ccd7503",
+    "tools/test/tape-memory.test.ts": "8db65ed812ba54184e0b69cb255c780ab5dc5da737df9d8e5528aa726d673a17",
+    "tools/test/tb.test.ts": "684568181c9614b1d02136241fd5f4682078aaccc989fb31c992880a5998f9ae",
+    "tools/test/theme.test.ts": "5548e0b1c964b63665b7e1a3ef74f120f809f61033a39b7ad4395906b46af53a",
+    "tools/test/tia.test.ts": "45a35e8c1e55ad67a9c2eef7ca9d8467427c8dbb83c2142ce58492498fcc4ba0",
+    "tools/test/timing.test.ts": "b12d54d1a9ef8dbe0fabd4be15aacbff95ee544c11d15d194c74e3a80dc0ed78",
+    "tools/test/toxic.test.ts": "5a91070994bbf10dfc9b64a13eee0d37b47d084eb83376141fe48a2f391dd6b7",
+    "tools/test/trainee.test.ts": "b4eead6f8e01bcaf0d91f51c7b2f1ad26a0356457669fc98058bf6da9baeee12",
+    "tools/test/trauma.test.ts": "30536ed52d4cac7177c22349e787596c2e37b7c78a70a01417adbd1112cfce45",
+    "tools/test/trauma3.test.ts": "0577cb6fcc8d738833e42a7fbfd2197056c349f841d208fe0114d43b84477581",
+    "tools/test/ulcer.test.ts": "ecdc59e43ad7ff683367e9829a1d8707f181847a50ae28e983dfdd35e47bb711",
+    "tools/test/upgrade.test.ts": "a83f6f671e90f2c19d25056d5473afe32248698379f886b98e03519b274690be",
+    "tools/test/variety.test.ts": "3892e12ac48fc604c623de5608ce362ca07b5d22f8795713958db86eeb82be60",
+    "tools/test/version.test.ts": "c54c8d2d444b3a6c3cd6c62b8ee2716a2c58b8ad582b1a3f724861a601305d47",
+    "tools/test/visit.test.ts": "d0c000c14da62eb143f8a0d6da3d27865363323cc2a65fa7ad31a33711d86bd2",
+    "tools/test/ward.test.ts": "0c6494a8a0b940fe0a28516379ca297f24413cabcb1f2c9cfa92ff234e11352d",
+    "tools/test/wounds.test.ts": "dbdd5f9a8d834020f750d2b90aa7c1d4344bc95ecdbd5127632474e63e7a458c",
+    "tools/test/about.test.ts": "adf016874e5d4a92d677c29793183e3ad921dd0e45566dbcc52e87cc2e8dafa5",
+    "tools/test/adhf.test.ts": "74a5eb3ab999c13958493e1c22cd041331f5bbb61fd5cca0e3fb1acca79caefd",
+    "tools/test/af.test.ts": "91c572b38c9cc21b26ce1efb82a3d198cd9fc84ff6c48f68fc10af7b8f0519a6",
+    "tools/test/alarm.test.ts": "e773cb7fa9663229bfe64295b5a617a62f3c2e1f040b19193ae5c58e8d4f614e",
+    "tools/test/allergy.test.ts": "c5b51fde50dd9754a0967046c1a457f03ba98580a410829fdb30b948d2fee628",
+    "tools/test/angina.test.ts": "c4fc91620502a988ea50ef2484778770f05411c8571c7df3adb7ba916c852f8b",
+    "tools/test/answerPairs.test.ts": "88fa3126a7737f8d8074265119c9d2fbe7e6a3202ee9ce68c6c9804fee28c2e2",
+    "tools/test/bell.test.ts": "db36d4218987abf711bee4f02a1633885e69d3a8450da37c2f6f9b0040ce0b6c",
+    "tools/test/botulism.test.ts": "f9839e17cb790c8cb5c6fd8526565ff7f20de517b21d7b2576346d83180846fe",
+    "tools/test/box.test.ts": "fd9138e09a5c3bb3b959b9c5efa5cb897384e2f23a21180666c54da0b6272d0b",
+    "tools/test/breakdowns.test.ts": "72b87ee100090e03785d1373d8c71fc419a099472cc5743c1e07318d372a9da5",
+    "tools/test/build.test.ts": "d1ad8a26db17b67a367b9617b683c0f5d34d466e604b0848a152786910ea4073",
+    "tools/test/calm-tutorial.test.ts": "ee599fe1ebaa062b37762f01d74caa9f5e6eb7756ed9872ed8d149be4e15f4ea",
+    "tools/test/case-feedback.test.ts": "3fb85d094331025b85b255bc52bd582d447cb35a552964a128e11d20cd6b79a6",
+    "tools/test/chapter2.test.ts": "342d67bbf85865ed84f568af75818758c04b19fd36be6eee29da62c8ad5d3e07",
+    "tools/test/chapter4.test.ts": "b33e032acbd12bd8ac8f85c371164fc46abe9c028de0ff274f72256b8c539737",
+    "tools/test/clinic.test.ts": "6b326f0e8310cb682fdaf44a18764e57877f97e837589d8b7290b5d8c61d95fb",
+    "tools/test/co.test.ts": "9fa070a349796b1341406d9d68a2b3786a52cb396aba8a1502adfcf6cbf8218f",
+    "tools/test/colic.test.ts": "96b359b0b9705b3173491c2ea80fd3cf80991271ca584f8e0f28e13b993feb7a",
+    "tools/test/consistent-answers.test.ts": "e993a1c0395b446ad81f13d2c694decd96793bef7f2571e0e46af9b2deb91000",
+    "tools/test/core.test.ts": "73944cee0db57a929e895958fc3d62a37a2b85e13d3ba50191414460094351e9",
+    "tools/test/daily-stability.test.ts": "dc351756b67b4c5be2d919c5bf99cf3548ffc323c0676fce800d5d121a51bc34",
+    "tools/test/day-precision.test.ts": "b22931c6e4f0aaf6cf4f3dd54099cb32cfdc311ff7ad840603c637b1e54b0848",
+    "tools/test/differential.test.ts": "34e7b9148c1a9d1b4032d0d6609fa551edd793fcd5d7b490b79de528b2ab8ed3",
+    "tools/test/dissection.test.ts": "f7475a3bce3f27801761a75adb9b4e33bb47417fed8a312ede3eefe2bc397fc3",
+    "tools/test/dka.test.ts": "419e32f5cb5ca20b96243924d41a6e98c2fe702e81645aac8f18ef53cf5ff59b",
+    "tools/test/economy.test.ts": "38898d092b310379258278eda1bb31d879991aee7aa779c029bfb9d521fd7d66",
+    "tools/test/emergencies.test.ts": "156ae9d470f1f97250c2f08553e1aff8fe344e655895e8e56f258b5b454e3d77",
+    "tools/test/endoscopy.test.ts": "bf1125442fcfd1f2da5de22866f76c1f958446ab8f666ab5e25c04a017057443",
+    "tools/test/falsefind.test.ts": "43cd63d651fe9e0ba9e2afef66553e34c14e43afca508c9f3520e6705d9303d2",
+    "tools/test/film.test.ts": "941ccbdb58a94041dd844196dcd699fdf5f2687021551e852e24de7bbffd547a",
+    "tools/test/generator.test.ts": "84b04b2ec611bd7aa3110b5552bb86c92407a10bfd3fd8f9978866dcdedc30d3",
+    "tools/test/grade-details.test.ts": "9f491eaaac772a3d863242636861f9c4b18378f3b4ed30a37cb768f4cff5c071",
+    "tools/test/guidance.test.ts": "148c194d9a63770632e2e966aeb14da7c6d77d2394e5513bd4d313585102c4e8",
+    "tools/test/hemorrhage.test.ts": "96b61c6927d4bf4162b6cd4b0c12ade96d2dd07a34dfd058cf609bc871944a2b",
+    "tools/test/hfrs.test.ts": "9847a1ab4f92b207f6c15c69a8283c6909eb89ff51f7d90cf4eea212e4bf4ab5",
+    "tools/test/history-reply.test.ts": "043d8eebd3d87336e7ca14b6ec6d9381cff50e85bc0e81ee94f35486e6bc705e",
+    "tools/test/hsv.test.ts": "2b4af1fc698207b1ce1375de7c3890301433090bef0877d19a129abe67bb591d",
+    "tools/test/hypo.test.ts": "20402450876de07eb0fe949958665c109e37baa85fda01c759e2f4b7a8a28e64",
+    "tools/test/i18n.test.ts": "9b67f0529e10318ce80a7981cf33ab413ca52b1edfd40eb48a647eb46bbee98c",
+    "tools/test/icu.test.ts": "709d7a0c34d45423c7f0ca5678ce749abf458f0589e8e3a3ba996d682924a09d",
+    "tools/test/imaging.test.ts": "01e48054afdc3c5506731b0b97bcad213d405286d95bbd9476dfa9590cc57e38",
+    "tools/test/intake.test.ts": "81e338a93b1a7fcc336fdde40b3f287f5ab9ca6482569d63d1c007ae75c88d74",
+    "tools/test/intestinal.test.ts": "2c7b3538358527d5a9e0e53374defe831c451518df85f63b348ee01eb52a5fef",
+    "tools/test/knee.test.ts": "1f4c6dea5985ff3f3299b1316b642698547a086ab1c539ab6136026241cc4560",
+    "tools/test/lab.test.ts": "e2f7f672caf187c45492e08573c17a011d123e8f98ac8b27d9dade2329e04ae6",
+    "tools/test/leads.test.ts": "ef736814492485c2b35486d4ad848ee47bcdccab7d42aae917dc56f35cfec473",
+    "tools/test/links.test.ts": "cc58175a2947bf9579c96e6911c1df7a8209d96f65cca1119e4cf65caca12296",
+    "tools/test/map.test.ts": "015cfeaed412541081b518acf0079eb3974db2e153ddffe479cba8bd3fa90cf2",
+    "tools/test/measurement-changes.test.ts": "47d77ee8c125e5a40f827ebbb412e810203c99961978bb9d4ee1aba87ca92f5c",
+    "tools/test/mi.test.ts": "2edf333ea66c4b1253bcc268365b349d87c24305c3e854e830895814d5acda19",
+    "tools/test/mixer.test.ts": "207c636796ca88e6311e35e8028279652ca96ab781d28f53cc9bd8d97bc83f74",
+    "tools/test/myasthenia.test.ts": "a9ff163eb39c387c5c1c135996abe1b13e902a4284d854edfb1f9e340935da98",
+    "tools/test/occupation.test.ts": "96f139aa4b91f4c139d42ba0262e523e6fcc26f0bc882e245a6c3bec177d94d6",
+    "tools/test/order-estimate.test.ts": "d2b49984272d1841e9dfefdcb50c82b2089ea38139058cc36503b9918982d3ff",
+    "tools/test/oxygen.test.ts": "1bf1773fbfd60bd4af6092d2f95b6fa3e70e833f7d6934bba68058236f0fdf05",
+    "tools/test/pe.test.ts": "91fc6baaa557b2386439a1324ca70e809d87231a7737ebe2382e569bf553bd99",
+    "tools/test/pericarditis.test.ts": "3a589973233ab472b902c79c9ea55cbc5fbbf731279907cd9abe22587de49187",
+    "tools/test/plan.test.ts": "97f5995f1ce53123988073d42fbdf4170328c2c147ba612db1740a6482e3255c",
+    "tools/test/profile.test.ts": "72a9e0d934b7a15e2fa06177a854f101186f3618732d3f2d7586f39f8738afe3",
+    "tools/test/question-topics.test.ts": "7a0b5f1829ee331bc155d4b9189b37b81f3a5e353ba492d126e0ad6a8b4c8ae0",
+    "tools/test/ready-link.test.ts": "f07985f97d322d73dca5b307ae135ddd36a5811760a76f914c9afbb7cc3fcbab",
+    "tools/test/replay-advice.test.ts": "3c4522962ef66903df19a196ee3215478753777832d1e170481d1aa4feb4448d",
+    "tools/test/resident.test.ts": "8fe6183bc99176187ddba7031348b3706c0dcc399c1ccc0f3ce7e8d57d94f50b",
+    "tools/test/rowIcon.test.ts": "107fa6d38708a649cb0c5536a088aae3195095333c003301044397a4f9731b4c",
+    "tools/test/rules.test.ts": "01fdd29f3ea70d58cd783cea4f309adde8e19d2476fcd826579f108cb1199f28",
+    "tools/test/saves.test.ts": "d323bd9ae59501b9da7ea7ddc9ffc9af309bdba02efcb933be86df0ebaef5182",
+    "tools/test/scenarios.test.ts": "8a45a028bfd9a6642317e153e55d689bb00303b1ec68fe52a9c69e2d5d1b1547",
+    "tools/test/sections.test.ts": "57d41b70b3ab08cad05e485006ed1053db828b635103643631ffca06133d9dc9",
+    "tools/test/sepsis.test.ts": "0963b4a169ab42b96fdd7b6f762fb8e08b00d8a870255136b58751ef2e208e15",
+    "tools/test/settings.test.ts": "f17f3336571ca24d4863173f376ac00d7629695f18b5765befdcacb1587728dd",
+    "tools/test/short-chapters.test.ts": "f73805690e3a01c5a3d3f809d44628adec61ef91f74bbed383b6caca4e9db7e4",
+    "tools/test/site.test.ts": "e697a858ed3cf9ebf81c4418e49f2ffda9685421307be9d4480a76f94bffa40a",
+    "tools/test/sources.test.ts": "b381dbfd39c07aee0cd2850b177506de666ae49006f3a1a09daa48ab47bbd09d",
+    "tools/test/spine.test.ts": "28d8ca9c51193e5369ddbda15af87c3614477c8ee32354634ea0536c11186a1a",
+    "tools/test/status.test.ts": "1d631113ca62ee4a51fa4b97d5efbd276d4de381e474d440cf1c7a7b3912fd9c",
+    "tools/test/store.test.ts": "936993343cc70df6f3148ee06697071bf7913e0bab1da68ee63a8d05e769cfda",
+    "tools/test/studio.test.ts": "17c6cb7c449d93975734af77c7e6b6750c70e9ec407b02ce899e508d8c36b831",
+    "tools/test/surgery.test.ts": "e19669a0d90dcab6c7a42d4a5993e7b019405b6911a0aae4c402e25343cabd8b",
+    "tools/test/talk.test.ts": "781e5b2f23302845ad75e4f2ecf30220ac7b8ec42cbcb7dfdf4a4685c90426ff",
+    "tools/test/targets.test.ts": "da454b60aaab0cf4c9704f12bbf5b80bf58722f84bb971c6a0cb00e7264f3577",
+    "tools/test/tbe.test.ts": "f83ef55bb2075e562c1f48c799cead14b5d771ccd3b9d4c63a574ed807b603a1",
+    "tools/test/thyroid.test.ts": "84bb387f7ba8000b45a16b1cfb785cc6f0f007fcad278fbb179cbfee9571a71f",
+    "tools/test/tick.test.ts": "7d396f467db6b06edbdec3fd418936f7138b5cbba3056ec70c6f06c67d213abf",
+    "tools/test/tips.test.ts": "46a9bd262ff14212e0bdfa18f155707994f882569f4152a65a6ff9a7f8775658",
+    "tools/test/trainee-hint.test.ts": "e4acc888f28453a1c35b66ab45467224a909be417bc07af07e9c59209737e904",
+    "tools/test/transfer.test.ts": "27b7a664a2b9485325ccd757c2b8c0420908f8507474fa3a8e9440b12ff701db",
+    "tools/test/trauma2.test.ts": "03057e4f1317b38a8e0de9a648b76e27e6fc7557b1b4a48e0c3662eeed340825",
+    "tools/test/turn.test.ts": "38d1435a915e0e9d31050087afc11b44a71ec823bfb09016cd7d7496e8cc6908",
+    "tools/test/ultrasound.test.ts": "991259b45221684dd37cd8518760ce306dba4e4eba7afa4f689ab7a666791c2c",
+    "tools/test/urticaria.test.ts": "7f2a4fe32c60c3c422e7ec1c51f43925b0149781ad0d4ccab88134acd313f308",
+    "tools/test/veins.test.ts": "9ffb586c767fd03ce4a4d046fab6e9788b77ff0aa4f6c659f08f312119804531",
+    "tools/test/visit-observations.test.ts": "7e1bf5f495f4816bcc231ca0b0bf3f4ce336b54fc84f6e18ec36eaf236e0cb96",
+    "tools/test/walk.test.ts": "3c0faaa2c0b4a332c5dbf9ccadc57970ebd0878270074c676ec3606631713d7d",
+    "tools/test/where-waited.test.ts": "88682e53aedafaffc6258333ff8c94cedc5e93bf645f1cb64f65b5b81fa7f212",
+    "tools/test/xray-marks.test.ts": "e039e93e718f5107618cead6612faa8cde008480f1e5318b17b7c95f51306f8a"
+  },
+  "command": "bun test --timeout 600000 <files>",
+  "note": "В byFile для каждого файла указан последний полный прогон. В attempts указаны и прерванные запуски. Их незавершённые файлы в итог не входят."
+}

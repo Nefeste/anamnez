@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { verifyExports } from './verify-exports.mjs';
 import { fileURLToPath } from 'node:url';
 
 const game = fileURLToPath(new URL('../../', import.meta.url));
@@ -99,7 +100,7 @@ if (process.argv.includes('--build')) {
   const files = readdirSync(output).filter(s => /^index-.*\.js$/.test(s));
   assert.equal(files.length, 1);
   // У промежуточной версии после #247 отпечаток отличался от последнего
-  // оценённого пакета. В продолжении цикла проверяем совпадение.
+  // оценённого пакета. В новой серии отдельно сверяем чистый экспорт.
   const build = JSON.parse(readFileSync(join(seriesRoot, 'build.json'), 'utf8'));
   if (resumedCycle) {
     const app = JSON.parse(readFileSync(join(game, 'app.json'), 'utf8')).expo;
@@ -109,9 +110,12 @@ if (process.argv.includes('--build')) {
     assert.equal(build.web, build.lastAssessed);
     assert.equal(build.base, priorPackage.base);
     assert.deepEqual(build.films, priorPackage.films);
+    const pair = JSON.parse(readFileSync(join(seriesRoot, 'exports.json'), 'utf8'));
+    verifyExports(join(game, 'dist-web'), pair, build.lastAssessed, app);
+  } else {
+    assert.equal(hash(readFileSync(join(output, files[0]))), build.web);
   }
   assert.equal(build.lastAssessed, results.at(-1).js);
-  assert.equal(hash(readFileSync(join(output, files[0]))), build.web);
   for (const [name, sha] of Object.entries(build.films)) {
     assert.match(name, /^v1-[0-9a-f]{8}\.png$/);
     assert.equal(hash(readFileSync(join(game, 'dist-web/briefing', name))), sha);

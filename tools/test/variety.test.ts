@@ -11,19 +11,18 @@ import type { ShiftState } from '../../src/engine/shift/types';
 import { closeDay, forgetShift, setStore, shiftState, startShift, startSingle } from '../../src/state/session';
 import { forgetSettings, sanitize, updateSettings } from '../../src/state/settings';
 import { memoryStore } from '../../src/state/saves';
+import { countPair } from './patientSample';
 
 const SEASONS: Season[] = ['winter', 'spring', 'summer', 'autumn'];
 const THERAPY = ['dept.therapy'];
 
 /** Доли основного заболевания у пришедших сами, %. */
-function shares(n: number, variety: boolean, departments = THERAPY): Record<string, number> {
-  const count: Record<string, number> = {};
-  for (let i = 0; i < n; i++) {
-    const p = generatePatient(db, 3_100_000 + i, { department: departments[0], departments, season: SEASONS[i % 4], walkIn: true, ...(variety ? { variety: true } : {}) });
-    const id = p.truth.conditions[0].id;
-    count[id] = (count[id] ?? 0) + 1;
-  }
-  return Object.fromEntries(Object.entries(count).map(([id, k]) => [id, (100 * k) / n]));
+async function shares(n: number, departments = THERAPY) {
+  const visit = { department: departments[0], departments, walkIn: true };
+  const counts = await countPair({
+    seed: 3_100_000, size: n, by: 'first', groups: [visit, { ...visit, variety: true }],
+  });
+  return counts.map(count => Object.fromEntries(Object.entries(count).map(([id, k]) => [id, (100 * k) / n])));
 }
 
 const primaries = (s: ShiftState, day: number) =>
@@ -46,9 +45,8 @@ describe('жребий болезни', () => {
     }
   });
 
-  test('разнообразие в амбулатории: ни одной болезни больше 8 %, ОРВИ меньше 8 %; ОКС, аппендицит и анафилаксия — хотя бы вдвое чаще, чем в жизни', () => {
-    const real = shares(8000, false);
-    const varied = shares(8000, true);
+  test('разнообразие в амбулатории: ни одной болезни больше 8 %, ОРВИ меньше 8 %; ОКС, аппендицит и анафилаксия — хотя бы вдвое чаще, чем в жизни', async () => {
+    const [real, varied] = await shares(8000);
     expect(real['cond.arvi']).toBeGreaterThan(15);
     expect(Math.max(...Object.values(varied))).toBeLessThan(8);
     expect(varied['cond.arvi']).toBeLessThan(8);
@@ -94,10 +92,9 @@ describe('жребий болезни', () => {
     expect(women / cystitis).toBeGreaterThan(0.8);
   }, 30_000);
 
-  test('с неврологией: ТИА и инсульт — чаще, чем в жизни', () => {
+  test('с неврологией: ТИА и инсульт — чаще, чем в жизни', async () => {
     const deps = ['dept.therapy', 'dept.surgery', 'dept.trauma', 'dept.neurology'];
-    const real = shares(6000, false, deps);
-    const varied = shares(6000, true, deps);
+    const [real, varied] = await shares(6000, deps);
     expect(varied['cond.tia']).toBeGreaterThan(2 * real['cond.tia']);
   }, 30_000);
 });
