@@ -11,6 +11,7 @@ import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import { conditionTerm, type TermInfo, treatmentTerm, type VisitView } from '@/state/caseView';
 import { matchesQuery } from '@/state/encyclopedia';
+import { estimateText, targetOf } from '@/state/replay';
 import { Button, Card, H, P, Screen, Sheet } from '@/ui/components';
 import { Icon } from '@/ui/Icon';
 import { SYSTEM_ICONS } from '@/ui/iconShapes';
@@ -83,8 +84,11 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
         if (quick) showWhere(false);
       }} />
   ));
+  const aim = v.previousVisit && v.replayAim && targetOf(v.replayAim, v.previousVisit, v);
+  const choice = v.draftDiagnosisName && (v.draftEstimate
+    ? T.daily.withEstimate(v.draftDiagnosisName, T.daily.percent(v.draftEstimate)) : v.draftDiagnosisName);
   const footer = step === 'diagnosis'
-    ? <Button testID="decision-to-plan" title={d.toPlan} hint={v.draftDiagnosisName ? T.choices.chosen(v.draftDiagnosisName) : d.needDiagnosis} disabled={!v.draft.diagnosis} onPress={() => setStep('plan')} />
+    ? <Button testID="decision-to-plan" title={d.toPlan} hint={choice ? T.choices.chosen(choice) : d.needDiagnosis} disabled={!v.draft.diagnosis} onPress={() => setStep('plan')} />
     : (
       <>
         <Pressable testID="edit-setting" accessibilityRole="button" aria-expanded={where}
@@ -102,9 +106,11 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
       <Card>
         <Text style={styles.label}>{step === 'diagnosis' ? d.stepDiagnosis : d.stepPlan}</Text>
         <H>{v.title}</H>
+        {aim && <Text testID="decision-goal" style={styles.focus}>{T.daily.goal(aim)}</Text>}
         {step === 'plan' && (
           <>
             <P testID="decision-diagnosis">{d.diagnosis(v.draftDiagnosisName ?? '')}</P>
+            {v.draftEstimate && <P testID="decision-estimate">{estimateText(v.draftEstimate)}</P>}
             <Button kind="plain" testID="decision-change" title={d.change} onPress={() => setStep('diagnosis')} />
           </>
         )}
@@ -129,11 +135,11 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
           {choices.row.length > 0 && (
             <Card testID="decision-row">
               <Text style={styles.label}>{T.spikes.differential.fromRow}</Text>
-              <P muted>{T.choices.choose}</P>
+              <P muted>{choices.row[0]?.estimate ? T.daily.estimateHelp : T.choices.choose}</P>
               {choices.row.map(h => (
                 <CheckRow key={h.id} radio testID={`row-${h.id}`} on={v.draft.diagnosis === h.id}
                   titleTestID={`dx-${h.id}`} onInfo={() => setTerm(conditionTerm(h.id))} infoLabel={t.whatIsIt}
-                  title={h.name} hint={h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word}
+                  title={h.name} hint={h.estimate ? estimateText(h.estimate) : h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word}
                   onPress={() => chooseDiagnosis(h.id)} />
               ))}
             </Card>
@@ -141,11 +147,11 @@ export function DecisionScreen({ view: v, actions }: { view: VisitView; actions:
           {choices.hints.length > 0 && (
             <Card>
               <Text style={styles.label}>{d.likely}</Text>
-              {!choices.row.length && <P muted>{T.choices.choose}</P>}
+              {!choices.row.length && <P muted>{choices.hints[0]?.estimate ? T.daily.estimateHelp : T.choices.choose}</P>}
               {choices.hints.map(h => (
                 <CheckRow key={h.id} radio testID={`hint-${h.id}`} on={v.draft.diagnosis === h.id}
                   titleTestID={`dx-${h.id}`} onInfo={() => setTerm(conditionTerm(h.id))} infoLabel={t.whatIsIt}
-                  title={h.name} hint={h.word ?? t.outOf10(h.outOf10)} onPress={() => chooseDiagnosis(h.id)} />
+                  title={h.name} hint={h.estimate ? estimateText(h.estimate) : h.word ?? t.outOf10(h.outOf10)} onPress={() => chooseDiagnosis(h.id)} />
               ))}
             </Card>
           )}
@@ -228,6 +234,7 @@ const useStyles = makeStyles(t => ({
   group: { fontSize: 13, fontWeight: '700', color: t.colors.muted, marginTop: space.xs },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.s },
   groupLabel: { flex: 1, marginTop: 0 },
+  focus: { fontWeight: '700', fontSize: 15, color: t.colors.accent },
   find: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   field: { flex: 1, minWidth: 0 },
   clear: { width: touch, minHeight: touch, justifyContent: 'center', alignItems: 'center',

@@ -58,7 +58,10 @@ export function Talk({ v, asks, selected, onRow, board }: {
       {asked.map(g => {
         const highlights = selected?.exam === g.exam ? selected.ids : [];
         const { said, more } = replyOf(g.lines, false);
-        const hint = <Text testID={`reply-hint-${g.exam}`} style={styles.more}>{g.lines.some(l => l.conflictingReply) ? T.choices.checkStory : more > 0 ? t.moreNo(more) : t.explainReply}</Text>;
+        const check = g.lines.some(l => l.conflictingReply);
+        // Ответ может сузиться с появлением результата другой пробы.
+        const first = compact || check;
+        const hint = <Text testID={`reply-hint-${g.exam}`} style={styles.more}>{check ? T.choices.checkStory : more > 0 ? t.moreNo(more) : t.explainReply}</Text>;
         return (
           <View key={g.key} testID={`done-${g.exam}`} onLayout={e => place(g, 'pair', e)} style={styles.pair}>
             <View style={styles.doc}>
@@ -69,7 +72,7 @@ export function Talk({ v, asks, selected, onRow, board }: {
               <Pressable testID={`more-${g.exam}`} accessibilityRole="button" aria-expanded={full === g.key} onPress={() => setFull(g.key)}
                 onLayout={e => place(g, 'reply', e)}
                 style={({ pressed }) => [styles.pt, compact && styles.room, g.fresh && styles.ptFresh, pressed && styles.pressed]}>
-                {compact && hint}
+                {first && hint}
                 {g.fresh && <ArrivalMark />}
                 {paragraphs(said).map((part, j) => (
                   <Text key={j} testID={`said-${part[0].shown ? 'yes' : 'no'}-${g.exam}${j > 1 ? '-' + j : ''}`}
@@ -80,7 +83,7 @@ export function Talk({ v, asks, selected, onRow, board }: {
                 {g.unclear && g.exam !== 'exam.ask_onset' && (
                   <Text testID={`unclear-${g.exam}`} style={styles.advice}>{g.unclear}</Text>
                 )}
-                {!compact && hint}
+                {!first && hint}
               </Pressable>
             ) : <Text style={styles.ptText}>{t.nothing}</Text>}
             {full === g.key && <ReadReply group={g} board={board} selected={highlights} focus={selected?.exam === g.exam ? selected.focus : undefined} close={() => setFull(undefined)} />}

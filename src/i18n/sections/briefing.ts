@@ -70,6 +70,7 @@ export const briefing = {
     waiting: (n: number) => `Ожидание · ${n}\u00a0мин`,
     now: (n: number) => `Вы свободны на ${n}-й минуте`,
     pick: 'Выберите первую пробу',
+    sequence: (names: string[]) => names.join(' → '),
     undo: 'Отменить шаг',
     check: 'Проверить',
     retry: 'Изменить порядок',

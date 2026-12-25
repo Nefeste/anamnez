@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { markEdge, seeTape } from './result-controls.mjs';
 import { twoVisits } from './two-visits.mjs';
+import { exactDecision, sampleOrder, twoAlerts } from './day-precision.mjs';
 import { compareStory, farRows } from './second-look.mjs';
 import { earnedGoal, foldNew } from './earned-goal.mjs';
 import { holdReply, longTalk, movedForm } from './patient-place.mjs';
@@ -1598,6 +1599,9 @@ try {
   else if (process.argv.includes('--film-entry')) await exposure();
   else if (process.argv.includes('--follow')) await followReport();
   else if (process.argv.includes('--tape')) await seeTape({ p, id, show, tap, words, wait, shot, date, log, promptInView });
+  else if (process.argv.includes('--precision')) await exactDecision({ id, show, seen, words, wait, tap, shot, date, order, log, promptInView, large });
+  else if (process.argv.includes('--alerts')) await twoAlerts({ tap, id, order, date, shot, words, show, log });
+  else if (process.argv.includes('--queue')) await sampleOrder({ p, id, show, seen, tap, wait, shot, words, log, promptInView });
   else if (process.argv.includes('--far')) await farRows({ id, show, words, wait, tap, shot, date, promptInView, log });
   else if (process.argv.includes('--story')) await compareStory({ p, id, show, seen, words, wait, tap, shot, date, order, log, promptInView });
   else if (process.argv.includes('--fold')) await foldNew({ p, id, show, seen, tap, words, wait, shot, date, log, promptInView });

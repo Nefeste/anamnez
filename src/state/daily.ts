@@ -22,7 +22,7 @@ import { type DoctorRun, startRational } from '@/engine/med/policy';
 import { reviewBeliefs } from '@/engine/med/review';
 import type { Patient } from '@/engine/med/types';
 import { T } from '@/i18n';
-import { type AttemptSummary, type CareSummary, candidates, DEPARTMENT } from './caseView';
+import { type AttemptSummary, type CareSummary, candidates, DEPARTMENT, displayedConfidence } from './caseView';
 import { achievementsBy, dailyKey, type DailyRecord, profile, recordDaily } from './profile';
 import { loadSlot, type RawStore, saveSlot } from './saves';
 import { canChooseAim, type Aim } from './replay';
@@ -359,12 +359,12 @@ export function attemptOf(v: VisitView): AttemptSummary | undefined {
   if (!d || !support || !treatment || !safety) return;
   return {
     minutes: v.minutesSpent, money: v.money, overall: d.overall, support, treatment, safety,
-    confidence: Math.floor(d.confidence * 100), verdict: d.verdict,
-    ...(d.confidence > 0 && d.confidence < 0.01 ? { underOne: true } : {}),
+    ...displayedConfidence(d.confidence), verdict: d.verdict,
   };
 }
 
 const visit = createVisit(dailySeed(open), {
+  daily: true,
   season: seasonOfDay(open),
   onFinish: d => {
     recordDaily(open, { verdict: d.verdict, grade: d.overall, base: db.contentVersion });

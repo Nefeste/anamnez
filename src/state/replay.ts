@@ -1,6 +1,6 @@
 // Небольшая задача игрока на повтор. Не влияет на симуляцию и зачёт первой попытки.
 import { T } from '@/i18n';
-import type { AttemptSummary, CareSummary, Decision, VisitView } from './caseView';
+import type { AttemptSummary, CareSummary, Decision, ModelEstimate, VisitView } from './caseView';
 
 export type AimTab = 'diagnosis' | 'support' | 'time' | 'money';
 export type Aim = AimTab | 'grade';
@@ -8,6 +8,14 @@ export type Aim = AimTab | 'grade';
 // Тот же шаг, что и в оценке обоснованности в med/score.ts.
 // В зачёте используем уже поставленную букву, без повторного округления.
 const next = { D: { grade: 'C', minimum: 25 }, C: { grade: 'B', minimum: 50 }, B: { grade: 'A', minimum: 75 } } as const;
+
+/** Предварительные доводы. Общий итог и правильность диагноза здесь неизвестны. */
+export function estimateText(value: ModelEstimate) {
+  const pct = value.confidence;
+  const mark = pct >= next.B.minimum ? 'A' : pct >= next.C.minimum ? 'B' : pct >= next.D.minimum ? 'C' : 'D';
+  return T.daily.prediction(T.daily.percent(value), mark);
+}
+
 export function nextGrade(old: AttemptSummary) {
   return old.verdict === 'correct' && old.support !== 'A' ? next[old.support] : undefined;
 }

@@ -20,7 +20,7 @@ import type { CaseActions } from './actions';
 /** Строка ряда: уверенность (если уровень её показывает) и сколько доводов за и против. */
 function rowHint(h: HypothesisView): string {
   const t = T.spikes.differential;
-  return [h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word, t.count(h.pro.length, h.con.length)].filter(Boolean).join(' · ');
+  return [h.estimate ? T.daily.percent(h.estimate) : h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word, t.count(h.pro.length, h.con.length)].filter(Boolean).join(' · ');
 }
 
 /** Довод строкой со значком признака: значок — сверху строки, длинный довод переносится рядом с ним. */
@@ -52,7 +52,7 @@ function HypothesisCard({ h, actions, close }: { h: HypothesisView; actions: Cas
   return (
     <>
       <H>{h.name}</H>
-      {h.outOf10 !== undefined || h.word ? <P muted testID="hyp-confidence">{h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word}</P> : null}
+      {h.outOf10 !== undefined || h.word ? <P muted testID="hyp-confidence">{h.estimate ? T.daily.percent(h.estimate) : h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word}</P> : null}
       <Lines title={t.proTitle} lines={h.pro} testID="hyp-pro" />
       <Lines title={t.conTitle} lines={h.con} testID="hyp-con" />
       <Lines title={t.uncheckedTitle} lines={h.unchecked} testID="hyp-unchecked" />

@@ -53,6 +53,7 @@ export function shiftOf(before: Hint, after: Hint[]) {
   if (before.word !== undefined || now.word !== undefined) {
     return before.word && now.word ? [before.word, now.word] as const : undefined;
   }
+  if (before.estimate && now.estimate) return [before.estimate.confidence, now.estimate.confidence] as const;
   return [before.outOf10, now.outOf10] as const;
 }
 

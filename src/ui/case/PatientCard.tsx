@@ -463,7 +463,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
                     return (
                       <View key={h.id} style={styles.hint}>
                         <View style={styles.headText}>
-                          <P testID={`likely-${h.id}`}>{`${h.name} — ${h.word ?? t.similar(h.outOf10)}`}</P>
+                          <P testID={`likely-${h.id}`}>{`${h.name} — ${h.word ?? (h.estimate ? T.daily.percent(h.estimate) : t.similar(h.outOf10))}`}</P>
                         </View>
                         <Chip testID={`likely-add-${h.id}`} strong={inRow} text={inRow ? T.spikes.differential.inRow : T.spikes.differential.toRow} onPress={() => actions.toggleHypothesis(h.id)} />
                       </View>
@@ -599,7 +599,14 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         {bottom}
       </View>
 
-      {openedGroup && <ReadyResult group={openedGroup} close={() => setOpenedResult(undefined)} />}
+      {openedGroup && <ReadyResult group={openedGroup} close={() => {
+        // Одно прочитанное уведомление освобождает место беседе. Остальные
+        // результаты, сообщения смены и срочные сигналы нужно оставить.
+        if (tab === 'ask' && !v.alarm && !v.urgent && ready.length === 1 && ready[0]?.key === openedGroup.key) {
+          setHeard(v.meanwhile);
+        }
+        setOpenedResult(undefined);
+      }} />}
       {waiting && showTimes && (
         <Sheet testID="pending-times" visible onClose={() => setShowTimes(false)} closeTitle={t.gotIt}>
           <H>{t.pendingDetails}</H>

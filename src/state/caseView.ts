@@ -150,6 +150,13 @@ export interface CareSummary {
   outcome: string;
 }
 
+/** Тот же целый процент в подсказке и разборе. Отличаем малую долю от нулевой. */
+export function displayedConfidence(value: number) {
+  return { confidence: Math.floor(value * 100), ...(value > 0 && value < 0.01 ? { underOne: true as const } : {}) };
+}
+
+export type ModelEstimate = ReturnType<typeof displayedConfidence>;
+
 export interface AttemptSummary {
   minutes: number;
   money: number;
@@ -280,7 +287,9 @@ export interface VisitView {
   /** где лечить: варианты этой больницы */
   settings: SettingOption[];
   /** `word` — у «Ординатора» вместо числа (spec 2026-10-resident) */
-  hints: { id: Id; name: string; outOf10: number; word?: string }[];
+  hints: { id: Id; name: string; outOf10: number; word?: string; estimate?: ModelEstimate }[];
+  /** В приёме дня — уверенность по открытым записям только для сделанного выбора. */
+  draftEstimate?: ModelEstimate;
   /** Для сопоставления уже полученных ответов. У врача без подсказок этого поля нет. */
   interviewContext?: Pick<InferContext, 'season' | 'job'>;
   /** дифференциальный ряд игрока (FR-DX-7, spec 2026-10-differential): гипотезы с доводами — по порядку добавления */
@@ -394,6 +403,8 @@ export const resultName = (exam: Id, repeat?: true): string => (repeat && db.exa
 export interface CaseInput {
   /** Вне смены можно исключить спорный срок уже в ходе личного приёма. */
   single?: true;
+  /** Только «Случай дня», где цель следующего приёма задаётся в процентах. */
+  daily?: true;
   version: number;
   patient: Patient;
   /** часы — минуты от полуночи */
@@ -1035,6 +1046,7 @@ export interface HypothesisView {
   /** «7 из 10» — у «Практиканта» и «Студента»; у «Ординатора» — словом (`word`); у «Врача» уверенности нет (§14) */
   outOf10?: number;
   word?: string;
+  estimate?: ModelEstimate;
   /** найденное, что при ней чаще, — есть */
   pro: Evidence[];
   /** найденное, чего она не объясняет, — есть; типичное, которого нет, — нет */
@@ -1129,6 +1141,10 @@ function arrivedState(arrived: readonly Arrival[], exam: Id): Known {
   return got.some(a => a.obs.some(o => o.shown)) ? 'present' : 'absent';
 }
 
+function showPercent(c: CaseInput) {
+  return c.single && c.daily && c.difficulty === undefined && !c.decision;
+}
+
 /**
  * Доводы за каждую гипотезу ряда и против неё (`evidenceFor`): что найдено, чего нет, что типичное не проверено и чем
  * подтвердить. Уверенность — из того же вывода, что «Похоже на».
@@ -1151,6 +1167,7 @@ function differentialOf(p: Patient, obs: readonly Observation[], c: CaseInput, c
       id,
       name: cond.name.ru,
       ...(beliefs ? (c.difficulty === 'resident' ? { word: confidenceWord(share.get(id) ?? 0) } : { outOf10: n(share.get(id) ?? 0) }) : {}),
+      ...(beliefs && showPercent(c) ? { estimate: displayedConfidence(share.get(id) ?? 0) } : {}),
       pro: ev.pro.map(x => detail(x.f) || disputed.has(x.f)
         ? { text: T.spikes.talk.disputedYes(name(x.f)), f: x.f, state: 'unknown' as const }
         : { text: t.pro(name(x.f), n(x.p)), f: x.f, state: 'present' as const }),
@@ -1335,7 +1352,11 @@ export function makeCaseView(c: CaseInput): VisitView {
     // «0 из 10» ничего не подсказывает — такие не показываем, первую — всегда
     diagnoses: diagnosisGroups(c.departments),
     hints: beliefs ? beliefs.slice(0, c.difficulty === 'resident' ? RESIDENT_HINTS : HINTS)
-      .map(b => ({ id: b.id, name: db.conditions[b.id].name.ru, outOf10: Math.round(b.p * 10), ...(c.difficulty === 'resident' ? { word: confidenceWord(b.p) } : {}) }))
+      .map(b => ({
+        id: b.id, name: db.conditions[b.id].name.ru, outOf10: Math.round(b.p * 10),
+        ...(c.difficulty === 'resident' ? { word: confidenceWord(b.p) } : {}),
+        ...(showPercent(c) ? { estimate: displayedConfidence(b.p) } : {}),
+      }))
       .filter((h, i) => i === 0 || h.outOf10 > 0) : [],
     ...(beliefs && !c.decision ? { interviewContext: { season: p.season, ...(p.job ? { job: p.job } : {}) } } : {}),
     differential, ...(reviewHypothesis ? { reviewHypothesis } : {}), ...(correctHypothesis ? { correctHypothesis } : {}),
@@ -1349,6 +1370,8 @@ export function makeCaseView(c: CaseInput): VisitView {
     ...(c.budget ? { budget: c.budget } : {}),
     draft: c.draft,
     draftDiagnosisName: c.draft.diagnosis ? db.conditions[c.draft.diagnosis].name.ru : undefined,
+    ...(showPercent(c) && beliefs && c.draft.diagnosis
+      ? { draftEstimate: displayedConfidence(beliefs.find(b => b.id === c.draft.diagnosis)?.p ?? 0) } : {}),
     ...(c.canSendAway ? { canSendAway: true } : {}),
     ...(c.canStepOut ? { canStepOut: true } : {}),
     ...(c.urgentWaiting ? { urgentWaiting: true } : {}),

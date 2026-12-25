@@ -143,7 +143,7 @@ function flush(s: State) {
   s.pending = s.pending.filter(p => p.readyAt > s.clock);
 }
 
-function makeView(s: State, place?: VisitPlace): VisitView {
+function makeView(s: State, place?: VisitPlace, daily?: true): VisitView {
   const at = place && {
     departments: place.departments,
     ...(place.settings ? { settings: place.settings(s.draft.diagnosis, [...complaintObservations(s.patient), ...resultsOf(s)], s.patient) } : {}),
@@ -154,7 +154,7 @@ function makeView(s: State, place?: VisitPlace): VisitView {
   };
   return makeCaseView({
     ...at,
-    single: true,
+    single: true, daily,
     version: s.version,
     patient: s.patient,
     clock: s.clock,
@@ -175,15 +175,15 @@ function makeView(s: State, place?: VisitPlace): VisitView {
  * Приём со своим пациентом и часами. `onFinish` — после «Завершить приём», с итогом: так
  * «Случай дня» записывает первую попытку в профиль.
  */
-export function createVisit(first: number, opts: { season?: Season; draw?: Draw; onFinish?: (d: Decision) => void } = {}): Visit {
+export function createVisit(first: number, opts: { season?: Season; draw?: Draw; daily?: true; onFinish?: (d: Decision) => void } = {}): Visit {
   let place: VisitPlace | undefined;
   let draw = opts.draw ?? 'order';
   let state = begin(first, opts.season ?? 'winter', 0);
-  let view = makeView(state);
+  let view = makeView(state, undefined, opts.daily);
   const listeners = new Set<() => void>();
   const changed = () => {
     state.version++;
-    view = makeView(state, place);
+    view = makeView(state, place, place ? undefined : opts.daily);
     for (const l of listeners) l();
   };
   return {
