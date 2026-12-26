@@ -1,0 +1,93 @@
+{
+  "published": "1.1.11",
+  "publishedCommit": "ee1adad31a78802154b016f53f724236ac17197a",
+  "appCommit": "6f9e57202b63c870cf51de88bfedf5561f198de4",
+  "applicationId": "games.gornitsa.anamnez",
+  "version": "1.1.17",
+  "versionCode": 158,
+  "textLengths": {
+    "Название": 7,
+    "Краткое описание": 72,
+    "Полное описание": 2320,
+    "Что нового": 484
+  },
+  "faq": 10,
+  "maxQuestion": 71,
+  "maxAnswer": 309,
+  "cleanWebBundle": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+  "webFiles": 60,
+  "media": {
+    "store/graphics/cover-1920x1080.png": {
+      "bytes": 267459,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "c158f1d340774bec8286ca4a14a661624e75fab9688d3338b990b47dfe5e4101"
+    },
+    "store/graphics/cover-site-1920x640.png": {
+      "bytes": 339161,
+      "width": 1920,
+      "height": 640,
+      "sha256": "009f4d60ac551d5810f4878aea85824b96d4d58359ff57490884ba9c96dc6d8c"
+    },
+    "store/graphics/feature-1024x500.png": {
+      "bytes": 30129,
+      "width": 1024,
+      "height": 500,
+      "sha256": "29445795a63290fbe277c5e1e09038c84ed1a68a76347d7afa1f47823d28f88e"
+    },
+    "store/icon/icon-512.png": {
+      "bytes": 18721,
+      "width": 512,
+      "height": 512,
+      "sha256": "2d80fe5041148be822bd4db0e8532752627bec2d73baac04bf7e3731b60b49d2"
+    },
+    "store/screenshots/phone/01-exam.png": {
+      "bytes": 213541,
+      "width": 1080,
+      "height": 1920,
+      "sha256": "ba78a60bc2fafca928f7d33690df2e1d022554e64ae88c0fe4d0d8d5ca604b63"
+    },
+    "store/screenshots/phone/02-question.png": {
+      "bytes": 183818,
+      "width": 1080,
+      "height": 1920,
+      "sha256": "acacc4bbbee6b99e35a197e5059df91e905732c768abe146652c898b93b9c77d"
+    },
+    "store/screenshots/phone/03-xray.png": {
+      "bytes": 506530,
+      "width": 1080,
+      "height": 1920,
+      "sha256": "f7beb658dda2c112976eed0de441fe4593fe62cf62a73c3e5c64eefb34241817"
+    },
+    "store/screenshots/phone/04-lab.png": {
+      "bytes": 163267,
+      "width": 1080,
+      "height": 1920,
+      "sha256": "4792150d8b1caf4092c744ec498b1a025f6c3afd65541f2caff1cb92cd08d545"
+    },
+    "store/screenshots/phone/05-ecg.png": {
+      "bytes": 539614,
+      "width": 1080,
+      "height": 1920,
+      "sha256": "24fba5da82a5911722862d4d66e3e87b6903d77a0d59ce6b4ffb0016da174ab2"
+    },
+    "store/screenshots/phone/06-repeat.png": {
+      "bytes": 185219,
+      "width": 1080,
+      "height": 1920,
+      "sha256": "ac5117dfc172f8895daf378131ff2c4645755a9bf1393505d0ba3305839c28ec"
+    },
+    "store/screenshots/phone/07-emergency.png": {
+      "bytes": 285113,
+      "width": 1080,
+      "height": 1920,
+      "sha256": "7d04f72d7b12a3c213c328f0654127033f58631feed8b34ced7f736a17b0a3ba"
+    },
+    "store/screenshots/phone/08-build.png": {
+      "bytes": 194373,
+      "width": 1080,
+      "height": 1920,
+      "sha256": "448f81615592c90e2f0e85c9ef8fbcfd659239459d7cba6014ae1a80c2a1b7c8"
+    }
+  }
+}

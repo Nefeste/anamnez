@@ -1,0 +1,103 @@
+{
+  "from": "ee1adad31a78802154b016f53f724236ac17197a",
+  "to": "6f9e57202b63c870cf51de88bfedf5561f198de4",
+  "runtime": "Bun 1.3.11",
+  "device": false,
+  "finished": "2026-12-22",
+  "interrupted": "2026-12-23",
+  "runs": [
+    {
+      "previous": {
+        "version": "1.1.11",
+        "versionCode": 152,
+        "db": 87
+      },
+      "current": {
+        "version": "1.1.17",
+        "versionCode": 158,
+        "db": 88
+      },
+      "fileTransfer": false,
+      "profile": true,
+      "settings": true,
+      "record": "B",
+      "recordBase": 87,
+      "calendar": "Сыгран: B · почти · база 87",
+      "slots": [
+        {
+          "mode": "shift",
+          "seed": 5,
+          "day": 1,
+          "t": 29400,
+          "patients": 13
+        },
+        {
+          "mode": "campaign",
+          "seed": 3,
+          "day": 0,
+          "t": 0,
+          "chapter": "chapter.district",
+          "rooms": 7,
+          "patients": 0
+        },
+        {
+          "mode": "sandbox",
+          "seed": 4,
+          "day": 0,
+          "t": 0,
+          "rooms": 9,
+          "patients": 0
+        }
+      ],
+      "inProgress": {
+        "oldMinutes": 2,
+        "afterUpdate": 0,
+        "newAttemptAfterRestart": 2
+      }
+    },
+    {
+      "previous": {
+        "version": "1.1.11",
+        "versionCode": 152,
+        "db": 87
+      },
+      "current": {
+        "version": "1.1.17",
+        "versionCode": 158,
+        "db": 88
+      },
+      "fileTransfer": true,
+      "profile": true,
+      "settings": true,
+      "record": "B",
+      "recordBase": 87,
+      "calendar": "Сыгран: B · почти · база 87",
+      "slots": [
+        {
+          "mode": "shift",
+          "seed": 5,
+          "day": 1,
+          "t": 29400,
+          "patients": 13
+        },
+        {
+          "mode": "campaign",
+          "seed": 3,
+          "day": 0,
+          "t": 0,
+          "chapter": "chapter.district",
+          "rooms": 7,
+          "patients": 0
+        },
+        {
+          "mode": "sandbox",
+          "seed": 4,
+          "day": 0,
+          "t": 0,
+          "rooms": 9,
+          "patients": 0
+        }
+      ]
+    }
+  ]
+}

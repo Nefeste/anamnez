@@ -1,0 +1,75 @@
+{
+  "application": "1.1.17",
+  "contentVersion": 88,
+  "web": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+  "unit": {
+    "command": "bun test --timeout 600000 <files>",
+    "total": 2178,
+    "files": 192,
+    "failures": 0,
+    "skipped": 0,
+    "todo": 0,
+    "firstFailure": "В STATUS.md заголовок версии не соответствовал шаблону. Формат восстановлен, все тесты этого файла прошли повторно.",
+    "batches": [
+      [
+        "batch-00.log",
+        0,
+        93
+      ],
+      [
+        "batch-01.log",
+        1,
+        93
+      ],
+      [
+        "batch-02.log",
+        0,
+        7
+      ]
+    ],
+    "sources": "b98df5d018c0c142f1d9e3366f25272dc072d592201cd87f72cb872beb4e7151"
+  },
+  "browser": {
+    "source": "55ad050079a56d5592db54516cb3de1f0b224d4632a7ffc8d89033ae153e4df0",
+    "checks": 471,
+    "runs": [
+      {
+        "run": "fullsmoke",
+        "result": 0,
+        "logSha256": "175600d031a58f05bf55721d8ae8d98a47f99e6561a7601d6a380fa4b7fe826e",
+        "n": 471,
+        "fail": 0
+      }
+    ],
+    "markers": []
+  },
+  "storeControls": [
+    "wrong-android-name rejected correctly",
+    "duplicate-note rejected correctly",
+    "different-release rejected correctly",
+    "stale-faq rejected correctly",
+    "image-order rejected correctly",
+    "oversized rejected correctly"
+  ],
+  "site": {
+    "languages": [
+      "ru",
+      "en"
+    ],
+    "source": "60401596db491270d908cbf68aa76a98ca154474",
+    "result": 0
+  },
+  "sources": {
+    "tool": "bun tools/content/clinrecs.ts",
+    "result": 1,
+    "matches": 94,
+    "mismatch": 1,
+    "issue": 252,
+    "old": "711_2",
+    "listed": "711_3",
+    "documents": {
+      "711_2": "2985ac96156b58203ceaaa10dea77345a117425fd4f9c4786e442cb43c38b86c",
+      "711_3": "bb0dedabab4010e472920e8cc5399cd2bbdc4e9a4488b879f67d1a2d27eb49b7"
+    }
+  }
+}

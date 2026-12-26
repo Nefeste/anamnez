@@ -4,8 +4,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse } from 'yaml';
 import { db } from '../../src/content';
-import { PRIVACY_URL, SUPPORT_EMAIL } from '../../src/info';
+import { BUILD, PRIVACY_URL, SUPPORT_EMAIL, VERSION } from '../../src/info';
 import { findBrand } from '../content/brands';
 import { CAPTIONS } from '../store/captions';
 
@@ -44,12 +45,32 @@ describe('store: тексты', () => {
   const listing = read('listing.ru.md');
 
   test('длины полей карточки: название ≤ 30, краткое ≤ 80, полное ≤ 4000, «Что нового» ≤ 500', () => {
-    expect(field(listing, 'Название').length).toBeLessThanOrEqual(30);
+    const title = field(listing, 'Название');
+    expect(title).toBe(JSON.parse(read('../app.json')).expo.name);
+    expect(title.length).toBeLessThanOrEqual(30);
     const short = field(listing, 'Краткое описание');
     expect(short.length).toBeGreaterThan(20);
     expect(short.length).toBeLessThanOrEqual(80);
     expect(field(listing, 'Полное описание').length).toBeLessThanOrEqual(4000);
     expect(field(listing, 'Что нового').length).toBeLessThanOrEqual(500);
+  });
+
+  test('одно «Что нового» для игрока в карточке и в заметках GitHub Releases', () => {
+    expect(listing.match(/^## Что нового$/gm)).toHaveLength(1);
+    const news = field(listing, 'Что нового');
+    expect(news.trim()).toBe(news);
+    expect(news.length).toBeGreaterThan(0);
+    expect(news.replaceAll('\n', '\r\n').length).toBeLessThanOrEqual(500);
+    // Между публикациями у тестовых версий свои заметки, а карточка ещё от предыдущего выпуска.
+    const release = listing.match(/^Версия (\d+\.\d+\.\d+) · Android \`versionCode\` (\d+)/m);
+    expect(release).not.toBeNull();
+    if (release![1] === VERSION) expect(Number(release![2])).toBe(BUILD);
+    const readme = read('../README.md');
+    const start = readme.indexOf(`### ${release![1]} — `);
+    expect(start).toBeGreaterThanOrEqual(0);
+    // Как в android.yml, следующий заголовок завершает заметки выпуска.
+    const section = readme.slice(start).split(/\n##/, 1)[0];
+    expect(section).toContain(news);
   });
 
   // FAQ карточки (просьба владельца 01.11.2026): десять вопросов, вопрос ≤ 120, ответ ≤ 500; те же — на сайте
@@ -60,8 +81,14 @@ describe('store: тексты', () => {
     expect(faq.length).toBe(10);
     for (const { q, a } of faq) expect({ q, long: q.length > 120 || a.length > 500 || a.length < 20 }).toEqual({ q, long: false });
     const site = read('site/page.ru.md');
-    const asked = site.slice(site.indexOf('## Вопросы'), site.indexOf('## Что дальше')).match(/^### .+$/gm)!.map(h => h.slice(4));
-    expect(asked).toEqual(faq.map(x => x.q));
+    const questions = site.slice(site.indexOf('## Вопросы\n'), site.indexOf('## Что дальше\n'));
+    const norm = (s: string) => s.trim().replace(/\s+/g, ' ');
+    const asked = questions.split(/^### /m).slice(1).map(part => {
+      const [q, ...lines] = part.split('\n');
+      return { q, a: norm(lines.join(' ')) };
+    });
+    expect(new Set(faq.map(x => x.q)).size).toBe(faq.length);
+    expect(asked).toEqual(faq.map(({ q, a }) => ({ q, a: norm(a) })));
   });
 
   test('оговорка — в полном описании и на странице сайта', () => {
@@ -139,7 +166,14 @@ describe('store: тексты', () => {
   });
 
   test('подписи снимков в карточке — те же, что на картинках', () => {
-    for (const { file, caption } of CAPTIONS) expect(listing).toContain(`\`${file}\` — «${caption.replace('\n', ' ')}»`);
+    const gallery = listing.split('## Снимки экрана\n')[1].split('\n## ')[0];
+    const lines = gallery.split('\n').filter(line => /^\d+\. /.test(line));
+    expect(lines).toEqual(CAPTIONS.map(({ file, caption }, i) =>
+      `${i + 1}. \`${file}\` — «${caption.replace('\n', ' ')}»`));
+    for (const lang of ['ru', 'en']) {
+      const page = parse(read(`site/page.${lang}.md`).split('---\n')[1]);
+      expect(page.shots.map((s: { file: string }) => s.file)).toEqual(CAPTIONS.map(s => 'screenshots/phone/' + s.file));
+    }
   });
 });
 
@@ -153,12 +187,17 @@ describe('store: картинки', () => {
     expect(files).toEqual(CAPTIONS.map(c => c.file));
     expect(files.length).toBeGreaterThanOrEqual(4);
     expect(files.length).toBeLessThanOrEqual(8);
-    for (const f of files) expect(png(join(STORE, 'screenshots/phone', f))).toMatchObject({ w: 1080, h: 1920 });
+    for (const f of files) {
+      const path = join(STORE, 'screenshots/phone', f);
+      expect(png(path)).toMatchObject({ w: 1080, h: 1920 });
+      expect(readFileSync(path).byteLength).toBeLessThanOrEqual(3_000_000);
+    }
   });
 
   test('графика: 1024 × 500 и обложка 1920 × 1080', () => {
     expect(png(join(STORE, 'graphics/feature-1024x500.png'))).toMatchObject({ w: 1024, h: 500 });
     expect(png(join(STORE, 'graphics/cover-1920x1080.png'))).toMatchObject({ w: 1920, h: 1080 });
+    expect(png(join(STORE, 'graphics/cover-site-1920x640.png'))).toMatchObject({ w: 1920, h: 640 });
   });
 
   test('иконки приложения: 1024 без прозрачности; слои адаптивной — знак прозрачный', () => {
