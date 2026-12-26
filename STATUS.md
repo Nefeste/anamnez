@@ -1,30 +1,26 @@
 # Состояние «Анамнеза»
 
-Не длиннее 30 строк; правится в том же PR, что меняет версию, этап или вопросы владельцу
-([устав, `docs/04-process.md`](https://github.com/Nefeste/gornitsa/blob/main/docs/04-process.md)).
+**Версия:** 1.1.17, Android `versionCode` 158, база 88. [Изменения для игроков](README.md#версии).
+**В RuStore на 26.12.2026** · [1.1.11](https://www.rustore.ru/catalog/app/games.gornitsa.anamnez).
+[Карточка и «Что нового»](store/listing.ru.md) · [Галерея](store/screenshots/phone/) · [Проверки обновления](docs/reports/1.1.17-rustore.md).
 
-**Версия:** 1.1.17, приём без потери места — `versionCode` 158, база 88, [`README.md`](README.md). Выпущена
-[1.0.0](https://github.com/Nefeste/anamnez/releases/tag/v1.0.0) (31.10.2026); у v0.6.4, v0.6.6 и v0.6.15 APK нет — упал сценарий.
+**Этап 7** · [Выход в магазины](docs/07-roadmap.md). После [№250](https://github.com/Nefeste/anamnez/pull/250)
+[все 10 оценок от 8 на одном пакете](docs/reports/critic/dec25.md). Тег и публикация остаются у владельца.
 
-**Этап:** 7 — выход в магазины ([дорожная карта](docs/07-roadmap.md)): 0.5.x — музыка, «Практикант», ложные находки,
-правила, разбор, умения, свои больные; 0.6.x — новая карта, профиль, доступность, голоса, значки, очередь, код синий,
-живой фон, испытания, сценарии, первые меры, где ждали; 1.1.0 — премиальный вид.
+**Перед выпуском**
 
-**Решения владельца 20.10.2026** — люди к 1.0 больше не держат: проверка на телефоне (приёмка 7) пройдена; живая
-проверка (вопрос 6, [#100](https://github.com/Nefeste/anamnez/issues/100)) — игроками после выхода, замечания — отзывы
-RuStore и support@gornitsa.games; сверка базы консультантом (вопрос 7, приёмка 9,
-[#101](https://github.com/Nefeste/anamnez/issues/101)) для 1.0 снята — записи остаются `review: draft`, ADR
-[0020](docs/adr/0020-release-with-draft-base.md).
+- [№252](https://github.com/Nefeste/anamnez/issues/252) · в рубрикаторе 711_3 вместо 711_2. Не закрыто.
+- [На телефоне](store/README.md#на-телефоне) · обновление с 1.1.11 и [проверка задержек смены](https://github.com/Nefeste/anamnez/issues/248).
+  Изменение базы перезапускает незавершённый «Случай дня». Первые оценки хранятся в профиле.
+- Сверить название по ФИПС, [данные консоли](store/forms.md) и подпись APK.
+  После проверки владелец выбирает ручную загрузку или [workflow RuStore](.github/workflows/rustore.yml).
 
-**1.1.17, проверка 10.1.** [Все 10 оценок от 8](docs/reports/critic/dec25.md) · [Задержки команд на смене](https://github.com/Nefeste/anamnez/issues/248).
-[Ближайшие обновления](docs/07-roadmap.md#ближайшие-обновления) — части 111–118: показатели в шапке, разбор по шагам,
-подборки, новые болезни. [Решения по вопросам 79–83](docs/journal/2026-12.md) получены 22 ноября.
+**Прежние решения и открытые вопросы**
 
-**Ждёт владельца:**
-
-- проверка на телефоне по списку `store/README.md` и название по ФИПС — подтвердить в `store/README.md`;
-- RuStore: [карточка](https://www.rustore.ru/catalog/app/games.gornitsa.anamnez) — описание и снимки из `store/`;
-  ключ API для следующих версий — [`store/README.md`](store/README.md), шаг 8; защита `main` — #127;
-- после публикации — токен сайта, потом закрыть репозиторий (ADR [0021](docs/adr/0021-private-after-release.md));
-- [вопрос 27](https://github.com/Nefeste/anamnez/issues/117) про пограничный результат симуляторов открыт.
-  [Вопросы 39, 48, 63–83](docs/07-roadmap.md#вопросы-владельцу) решены.
+- [Игроки после выхода](https://github.com/Nefeste/anamnez/issues/100) · [сверка консультантом](https://github.com/Nefeste/anamnez/issues/101) для 1.0 снята,
+  записи `review: draft` по [ADR 0020](docs/adr/0020-release-with-draft-base.md).
+- [№117](https://github.com/Nefeste/anamnez/issues/117) · выбор числа зёрен для симуляторов. Защита `main` — №127.
+- Сначала доступ сайта к материалам, затем закрытие репозитория по [ADR 0021](docs/adr/0021-private-after-release.md).
+- [Далее, части 111–118](docs/07-roadmap.md#ближайшие-обновления) · [решения 79–83](docs/journal/2026-12.md).
+- История тегов и сборок до [1.0.0](https://github.com/Nefeste/anamnez/releases/tag/v1.0.0) — в [журнале](docs/journal/2026-10.md).
+  У v0.6.4, v0.6.6 и v0.6.15 нет APK из-за остановки сценария.

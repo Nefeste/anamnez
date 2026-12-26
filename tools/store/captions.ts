@@ -1,12 +1,14 @@
-// Подписи к снимкам экрана магазина: их рисует tools/store/render.ts, они же перечислены
-// в store/listing.ru.md (сверяет tools/test/store.test.ts).
+// Порядок галереи RuStore и сайта. Переносы строк задают композицию заголовка.
+// lightFrame — светлый фон вокруг экрана в тёмной теме игры.
 export const CAPTIONS = [
-  { file: '01-emergency.png', caption: 'Скорая привезла:\nкого смотреть первым?' },
-  { file: '02-xray.png', caption: 'Спросите, осмотрите,\nназначьте снимок' },
-  { file: '03-ct.png', caption: 'Инсульт? КТ покажет,\nрастворять ли тромб' },
-  { file: '04-ecg.png', caption: 'Боль в груди?\nЭКГ покажет, звать ли скорую' },
-  { file: '05-egd.png', caption: 'Рвота кровью? ЭГДС\nнайдёт и остановит кровь' },
-  { file: '06-plan.png', caption: 'Лечение и место:\nдома, стационар, скорая' },
-  { file: '07-outcome.png', caption: 'Честный разбор:\nчто было на самом деле' },
-  { file: '08-build.png', caption: 'Своя больница: стройте,\nнанимайте, ведите кассу' },
+  { file: '01-exam.png', topic: 'Приём', caption: 'С чего начнёте\nосмотр?', lightFrame: false },
+  { file: '02-question.png', topic: 'Летучка', caption: 'О чём спросить\nпациента?', lightFrame: false },
+  { file: '03-xray.png', topic: 'Летучка', caption: 'Найдите перелом\nна снимке', lightFrame: true },
+  { file: '04-lab.png', topic: 'Летучка', caption: 'Три пробы.\nУспеете за 17 минут?', lightFrame: false },
+  { file: '05-ecg.png', topic: 'Диагностика', caption: 'Рассмотрите\nленту ЭКГ', lightFrame: true },
+  { file: '06-repeat.png', topic: 'Случай дня', caption: 'Сравните две\nпопытки', lightFrame: false },
+  { file: '07-emergency.png', topic: 'Смена', caption: 'Кого принять\nпервым?', lightFrame: false },
+  { file: '08-build.png', topic: 'Своя больница', caption: 'Откройте ещё\nодин кабинет', lightFrame: false },
 ] as const;
+
+export type Frame = typeof CAPTIONS[number];
