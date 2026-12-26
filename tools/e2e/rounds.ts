@@ -1,4 +1,4 @@
-// Сценарии 1.1.15. Сначала npm run export:web, затем bun tools/e2e/rounds.ts.
+// Сценарии 1.1.15–1.1.17. Сначала npm run export:web, затем bun tools/e2e/rounds.ts.
 // Отдельно от большого smoke.ts, чтобы зафиксировать игровой день и заново открыть приложение.
 import assert from 'node:assert/strict';
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
@@ -71,13 +71,42 @@ async function play(page: Page, dir: string, right: boolean) {
     assert(bounds, id);
     return bounds;
   };
-  // Между двумя касаниями на том же месте может оказаться другая команда.
-  const doubleTap = async (id: string) => {
-    const r = await box(id);
-    const x = r.x + r.width / 2;
-    const y = r.y + r.height / 2;
-    await page.touchscreen.tap(x, y);
-    await page.touchscreen.tap(x, y);
+  const repeats: { id: string; interval: number; next: string }[] = [];
+  // Последовательные вызовы Playwright на занятой машине могут разделить
+  // больше 360 мс. Сверяем время и смену кнопки по двум событиям самой страницы.
+  const doubleTap = async (id: string, next: RegExp, interval = 180) => {
+    const clock = page.clock;
+    const now = await page.evaluate(() => Date.now());
+    await clock.pauseAt(new Date(now + 2000));
+    try {
+      const r = await box(id);
+      const x = r.x + r.width / 2;
+      const y = r.y + r.height / 2;
+      const log = await page.evaluateHandle(() => {
+        const events: { id: string; at: number }[] = [];
+        const record = (event: MouseEvent) => {
+          const target = event.target as Element;
+          events.push({ id: target.closest('[data-testid]')?.getAttribute('data-testid') ?? '', at: event.timeStamp });
+        };
+        document.addEventListener('click', record, true);
+        return () => {
+          document.removeEventListener('click', record, true);
+          return events;
+        };
+      });
+      await page.touchscreen.tap(x, y);
+      await clock.runFor(interval);
+      await page.touchscreen.tap(x, y);
+      const events = await log.evaluate(readLog => readLog());
+      await log.dispose();
+      assert.equal(events.length, 2, id);
+      assert.equal(events[0].id, id);
+      assert.match(events[1].id, next);
+      assert.equal(events[1].at - events[0].at, interval, id);
+      repeats.push({ id, interval, next: events[1].id });
+    } finally {
+      await clock.resume();
+    }
     await pause(450);
   };
   // У CanvasKit есть и аппаратная поверхность. Проверяем показанный кадр, не перехватывая его контекст.
@@ -198,11 +227,14 @@ async function play(page: Page, dir: string, right: boolean) {
     'ответ не виден целиком после выбора вопроса');
   const words = await read('likely-answer');
   const compare = await read('likely-sheet');
+  // В 1.1.17 до решения видны целые проценты. В старой партии сохранился другой ответ.
+  const delta = await read('comparison-cond.dyspepsia_functional');
+  assert.equal(delta.replaceAll('\u00a0', ' '), carried ? '13 → 10 %' : '13 → 17 %');
   if (carried) {
     assert.match(compare, /Прямого довода/);
     assert.match(compare, /Тошноты нет/);
   } else {
-    assert.match(compare, /Функциональная диспепсия\s+1 → 2 из 10\s+За · Тошнота/);
+    assert.match(compare, /Функциональная диспепсия\s+13 → 17\s+%\s+За · Тошнота/);
     assert.match(compare, /Против · Тяжести после еды нет/);
   }
   await snapshot('shift', 'likely-sheet-close');
@@ -266,7 +298,12 @@ async function play(page: Page, dir: string, right: boolean) {
     if (key === 'defensibility') {
       assert.match((await read('support-scale')).replaceAll('\u00a0', ' '), /от 75 %/);
       assert.match(copy, /90 %/);
-      if (right) for (const phrase of ['Пальпация живота', carried ? '1 → 3' : '2 → 4', 'Для B нужно набрать 50 %']) {
+      if (right) for (const phrase of [
+        carried ? 'Пальпация живота · 10 → 27 %' : 'Пальпация живота · 17 → 37 %',
+        carried ? '1 → 3 из 10' : '2 → 4 из 10',
+        carried ? '30 % по модели игры' : '44 % по модели игры',
+        'Для B нужно набрать 50 %',
+      ]) {
         assert(copy.includes(phrase), phrase);
       }
       await snapshot('confidence', 'grade-sheet-close');
@@ -323,7 +360,7 @@ async function play(page: Page, dir: string, right: boolean) {
   // Быстрый выбор в другой точке сразу после появления версий не теряется.
   await tap('interview-guess-1');
   await shown('interview-result');
-  await doubleTap('interview-other');
+  await doubleTap('interview-other', /^interview-guess-[01]$/, 359);
   await shown('interview-reply');
   assert.equal(await el('interview-result').count(), 0);
   assert.equal(await el('interview-difference').count(), 0);
@@ -334,7 +371,7 @@ async function play(page: Page, dir: string, right: boolean) {
   await shown('film-show');
   await filmReady();
   await snapshot('film', 'film-check', 'film-show');
-  await doubleTap('film-show');
+  await doubleTap('film-show', /^film-retry$/);
   await shown('film-retry');
   assert.equal(await el('film-show').count(), 0);
   await filmReady();
@@ -357,7 +394,7 @@ async function play(page: Page, dir: string, right: boolean) {
   await tap('lab-2');
   assert.match(await read('lab-0'), /Лаборатория/);
   await tap('lab-1');
-  await doubleTap('lab-check');
+  await doubleTap('lab-check', /^lab-next$/);
   await shown('lab-scale');
   assert.equal(await el('briefing-result').count(), 0);
   const scale = await read('lab-scale');
@@ -460,6 +497,7 @@ async function play(page: Page, dir: string, right: boolean) {
   assert.equal(await el('visit-complaints').count(), 0);
   await snapshot('checkup', 'visit-decide');
   assert.deepEqual(errors, []);
+  writeFileSync(join(dir, 'taps.json'), JSON.stringify(repeats, null, 2) + '\n');
   writeFileSync(join(dir, 'sizes.json'), JSON.stringify(measurements, null, 2) + '\n');
 }
 

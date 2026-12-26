@@ -1,0 +1,873 @@
+{
+  "proof": {
+    "visit25-moved": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "ready-ecg": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "ready-tsh": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "ready-ft4": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "before": {
+          "top": 269,
+          "bottom": 683,
+          "from": 365,
+          "to": 420
+        },
+        "neighbour": {
+          "top": 269,
+          "bottom": 683,
+          "from": 302,
+          "to": 357
+        },
+        "one": {
+          "top": 269,
+          "bottom": 599,
+          "from": 365,
+          "to": 420
+        },
+        "second-target": {
+          "top": 269,
+          "bottom": 599,
+          "from": 302,
+          "to": 357
+        },
+        "cbc": {
+          "top": 269,
+          "bottom": 599,
+          "from": 365,
+          "to": 420
+        },
+        "salt": {
+          "top": 269,
+          "bottom": 599,
+          "from": 302,
+          "to": 357
+        },
+        "returned": {
+          "top": 269,
+          "bottom": 599,
+          "from": 365,
+          "to": 420
+        },
+        "stamp": {
+          "top": 208,
+          "bottom": 622,
+          "from": 355.4407653808594,
+          "to": 379.5592346191406
+        },
+        "stamp-second": {
+          "top": 208,
+          "bottom": 622,
+          "from": 276.4407653808594,
+          "to": 300.5592346191406
+        }
+      },
+      "issues": []
+    },
+    "visit25-moved-large": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "ready-ecg": {
+          "top": 226.21875,
+          "bottom": 274.21875,
+          "from": 226.21875,
+          "to": 274.21875
+        },
+        "ready-tsh": {
+          "top": 226.21875,
+          "bottom": 274.21875,
+          "from": 226.21875,
+          "to": 274.21875
+        },
+        "ready-ft4": {
+          "top": 226.21875,
+          "bottom": 274.21875,
+          "from": 226.21875,
+          "to": 274.21875
+        },
+        "before": {
+          "top": 281.21875,
+          "bottom": 579,
+          "from": 383.21875,
+          "to": 475.21875
+        },
+        "neighbour": {
+          "top": 281.21875,
+          "bottom": 579,
+          "from": 283.21875,
+          "to": 375.21875
+        },
+        "one": {
+          "top": 281.21875,
+          "bottom": 476.1875,
+          "from": 383.21875,
+          "to": 475.21875
+        },
+        "second-target": {
+          "top": 281.21875,
+          "bottom": 476.1875,
+          "from": 283.21875,
+          "to": 375.21875
+        },
+        "cbc": {
+          "top": 281.21875,
+          "bottom": 476.1875,
+          "from": 383.21875,
+          "to": 475.21875
+        },
+        "salt": {
+          "top": 281.21875,
+          "bottom": 476.1875,
+          "from": 283.21875,
+          "to": 375.21875
+        },
+        "returned": {
+          "top": 281.21875,
+          "bottom": 476.1875,
+          "from": 383.21875,
+          "to": 475.21875
+        },
+        "stamp": {
+          "top": 220.21875,
+          "bottom": 518,
+          "from": 345.2635498046875,
+          "to": 377.1739501953125
+        },
+        "stamp-second": {
+          "top": 220.21875,
+          "bottom": 518,
+          "from": 258.2635498046875,
+          "to": 290.1739501953125
+        }
+      },
+      "issues": []
+    },
+    "visit25-late": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "held": 1,
+        "hint": {
+          "top": 224,
+          "bottom": 461,
+          "from": 418,
+          "to": 436
+        },
+        "answer": {
+          "top": 224,
+          "bottom": 461,
+          "from": 254,
+          "to": 445
+        }
+      },
+      "issues": []
+    },
+    "visit25-late-large": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "held": 1,
+        "hint": {
+          "top": 244.921875,
+          "bottom": 431,
+          "from": 249.609375,
+          "to": 271.609375
+        }
+      },
+      "issues": []
+    },
+    "visit25-leave": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "held": 1,
+        "offsets": [
+          1490,
+          1490
+        ]
+      },
+      "issues": []
+    },
+    "visit25-leave-large": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "held": 1,
+        "offsets": [
+          2221,
+          2221
+        ]
+      },
+      "issues": []
+    },
+    "visit25-manual": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "held": 1,
+        "offsets": [
+          931,
+          931
+        ]
+      },
+      "issues": []
+    },
+    "visit25-manual-large": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "held": 1,
+        "offsets": [
+          1294,
+          1294
+        ]
+      },
+      "issues": []
+    },
+    "visit25-long": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "hint": {
+          "top": 224,
+          "bottom": 461,
+          "from": 418,
+          "to": 436
+        },
+        "answer": {
+          "top": 224,
+          "bottom": 461,
+          "from": 254,
+          "to": 445
+        }
+      },
+      "issues": []
+    },
+    "visit25-long-large": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "hint": {
+          "top": 244.921875,
+          "bottom": 431,
+          "from": 249.609375,
+          "to": 271.609375
+        }
+      },
+      "issues": []
+    },
+    "visit25-mark": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "bottom": {
+          "top": 208,
+          "bottom": 622,
+          "from": 561,
+          "to": 616
+        },
+        "after": {
+          "top": 208,
+          "bottom": 538,
+          "from": 345,
+          "to": 400
+        },
+        "top": {
+          "top": 208,
+          "bottom": 622,
+          "from": 224,
+          "to": 279
+        },
+        "kept": {
+          "top": 208,
+          "bottom": 538,
+          "from": 224,
+          "to": 279
+        },
+        "moved": 0,
+        "sent": {
+          "top": 208,
+          "bottom": 622,
+          "from": 259.4407653808594,
+          "to": 283.5592346191406
+        }
+      },
+      "issues": []
+    },
+    "visit25-mark-large": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "bottom": {
+          "top": 244.921875,
+          "bottom": 518,
+          "from": 444.921875,
+          "to": 511.921875
+        },
+        "after": {
+          "top": 244.921875,
+          "bottom": 415.1875,
+          "from": 295.921875,
+          "to": 362.921875
+        },
+        "top": {
+          "top": 244.921875,
+          "bottom": 518,
+          "from": 260.921875,
+          "to": 327.921875
+        },
+        "kept": {
+          "top": 244.921875,
+          "bottom": 415.1875,
+          "from": 260.921875,
+          "to": 327.921875
+        },
+        "moved": 0,
+        "sent": {
+          "top": 244.921875,
+          "bottom": 518,
+          "from": 296.9666748046875,
+          "to": 328.8770751953125
+        }
+      },
+      "issues": []
+    },
+    "visit25-tape-lost-tape": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "first": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "status": "Готовим ленту ЭКГ…",
+            "copy": false,
+            "top": 505
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "status": "Готовим ленту ЭКГ…",
+              "copy": false,
+              "top": 505
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": false,
+              "top": 505
+            }
+          ],
+          "ink": {
+            "grid": 18803,
+            "trace": 3357,
+            "columns": 274,
+            "width": 280,
+            "visible": 178
+          }
+        },
+        "open": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "from-alert": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 85
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 85
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 360.1438293457031
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "reopen": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 85
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 85
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 825
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "restored": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 85
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 85
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 825
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        }
+      },
+      "issues": []
+    },
+    "visit25-tape-lost-tape-large": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "first": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "status": "Готовим ленту ЭКГ…",
+            "copy": false,
+            "top": 402.21875
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "status": "Готовим ленту ЭКГ…",
+              "copy": false,
+              "top": 402.21875
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": false,
+              "top": 402.21875
+            }
+          ],
+          "ink": {
+            "grid": 18493,
+            "trace": 3351,
+            "columns": 274,
+            "width": 280,
+            "visible": 176.78125
+          }
+        },
+        "open": {
+          "top": 226.21875,
+          "bottom": 274.21875,
+          "from": 226.21875,
+          "to": 274.21875
+        },
+        "from-alert": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 89
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 89
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 609.2404174804688
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "reopen": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 89
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 89
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 729
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "restored": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 89
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 89
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 729
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        }
+      },
+      "issues": []
+    },
+    "diag-before-moved": {
+      "fingerprint": "16a941a640adbd196c2e84c0d28c87e9782fbe3e48da6fdf9529558b74eb83c0",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "ready-ecg": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "ready-tsh": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "ready-ft4": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "before": {
+          "top": 269,
+          "bottom": 683,
+          "from": 365,
+          "to": 420
+        },
+        "neighbour": {
+          "top": 269,
+          "bottom": 683,
+          "from": 302,
+          "to": 357
+        },
+        "one": {
+          "top": 269,
+          "bottom": 599,
+          "from": 1223,
+          "to": 1278
+        }
+      },
+      "issues": []
+    },
+    "diag-before-late": {
+      "fingerprint": "16a941a640adbd196c2e84c0d28c87e9782fbe3e48da6fdf9529558b74eb83c0",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "held": 1,
+        "hint": {
+          "top": 224,
+          "bottom": 461,
+          "from": 676,
+          "to": 694
+        }
+      },
+      "issues": []
+    },
+    "diag-before-long": {
+      "fingerprint": "16a941a640adbd196c2e84c0d28c87e9782fbe3e48da6fdf9529558b74eb83c0",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "hint": {
+          "top": 224,
+          "bottom": 461,
+          "from": 418,
+          "to": 436
+        },
+        "answer": {
+          "top": 224,
+          "bottom": 461,
+          "from": 254,
+          "to": 445
+        }
+      },
+      "issues": []
+    },
+    "before25-tape": {
+      "fingerprint": "16a941a640adbd196c2e84c0d28c87e9782fbe3e48da6fdf9529558b74eb83c0",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "first": {
+          "entry": {
+            "at": 9964,
+            "labels": false,
+            "status": "Готовим ленту ЭКГ…",
+            "top": 505
+          },
+          "events": [
+            {
+              "at": 9964,
+              "labels": false,
+              "status": "Готовим ленту ЭКГ…",
+              "top": 505
+            },
+            {
+              "at": 10277,
+              "labels": true,
+              "top": 505
+            }
+          ],
+          "ink": {
+            "grid": 18803,
+            "trace": 3357,
+            "columns": 274,
+            "width": 280,
+            "visible": 178
+          }
+        },
+        "open": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "from-alert": {
+          "entry": {
+            "at": 12024,
+            "labels": false,
+            "status": "Готовим ленту ЭКГ…",
+            "top": 85
+          },
+          "events": [
+            {
+              "at": 12024,
+              "labels": false,
+              "status": "Готовим ленту ЭКГ…",
+              "top": 85
+            },
+            {
+              "at": 12257,
+              "labels": true,
+              "top": 85
+            }
+          ],
+          "ink": {
+            "grid": 35856,
+            "trace": 6028,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        }
+      },
+      "issues": []
+    },
+    "diag-replay-c1": {
+      "fingerprint": "16a941a640adbd196c2e84c0d28c87e9782fbe3e48da6fdf9529558b74eb83c0",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "61": {
+          "offset": 1068,
+          "height": 237,
+          "total": 1305
+        },
+        "62": {
+          "offset": 1326,
+          "height": 237,
+          "total": 1563,
+          "new": 254
+        },
+        "63": {
+          "offset": 1326,
+          "height": 237,
+          "total": 1563,
+          "new": 254
+        }
+      },
+      "issues": []
+    },
+    "diag-replay-fix": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "61": {
+          "offset": 1068,
+          "height": 237,
+          "total": 1305
+        },
+        "62": {
+          "offset": 1326,
+          "height": 237,
+          "total": 1563,
+          "new": 254
+        },
+        "63": {
+          "offset": 1326,
+          "height": 237,
+          "total": 1563,
+          "new": 254
+        }
+      },
+      "issues": []
+    }
+  },
+  "png": {
+    "moved-before.png": "8b2b22e64242e8a13f62dec30d7dbacd32dd885f73ba0634f762884b261a9e39",
+    "moved-one.png": "7dfbd310642231a2a6b9535569d8c7b2a1b6759c0c21d14f93c8a0c3cf8ba6c8",
+    "moved-both.png": "6512ea8c0f50365e3b3fd3699f258572d214609c97c8ae14075beacc2a9c4c92",
+    "moved-sent.png": "43589ea9dba9137fe0852c8d3a250b0053c0dcd88ca61044b48b2b79a192a754",
+    "moved-large-before.png": "2c79d37358ce590cf74417cbc13522c8acc3d1aa3cfe2c4b8ff38b539492dd89",
+    "moved-large-one.png": "1d7226eb792f2b684ec1fab71ef440c4e7c387530ec36c18a1eb94f79213b5b9",
+    "moved-large-both.png": "e39764bdb8288ea306758da88b2256f5e5cbeac83e7af142effcb5398436de46",
+    "moved-large-sent.png": "bda013fcb13b54e80ade4445baa34935647764fbd229bfdf5648af9806bea5e3",
+    "late-new.png": "f0c038befe4a2320c0dfc7d6ef9633bedc4decfe1599c10c998b925a1b141ddd",
+    "late-large-new.png": "bc8950bd9bc5fe4467df88770f9528a25e09c4e32192fc8f9856c1d703ccb9cc",
+    "manual-drag.png": "2f0f1a2e0020edd37f5235124103d25a12ae0161e50b08ded4f6851d5bb916a0",
+    "manual-other.png": "2f0f1a2e0020edd37f5235124103d25a12ae0161e50b08ded4f6851d5bb916a0",
+    "manual-large-drag.png": "3ed83bbfde95d0d46eab7ed4e2ceb4f9bcbf6d4093fa4762acad3bbf0760323d",
+    "manual-large-other.png": "3ed83bbfde95d0d46eab7ed4e2ceb4f9bcbf6d4093fa4762acad3bbf0760323d",
+    "mark-bottom.png": "46703c770ea856e8f8cd4392de55c0b3eb3daa455453dd24424381f7f1fe127d",
+    "mark-marked.png": "150dc98adcfd9630a5e2285c3774ebd0fd7b651267e42c01a3361bf3209cef95",
+    "mark-kept.png": "d3b537352b0ade46ecaa93f01ccda2d7b5d6ef74b7ac294f0844cdb146ecce1f",
+    "mark-large-bottom.png": "5ee23ba6b893f12f61524f198e9073b8d7e5698f62ea507397d4177893e2e908",
+    "mark-large-marked.png": "c219e3532f2ce369ebe9c09ed8b1bab8e0efdb392497ff768474c93c21d31948",
+    "mark-large-kept.png": "83a119778f5ba1643f90cee74f8baec3bf4619f890563beaba8ad5a2fb73a023",
+    "tape-lost-tape-first-ready.png": "f6c8d7346064b24415ef1b8c457b16b928b93726704197d9b22fb160aabd0281",
+    "tape-lost-tape-from-alert-entry.png": "cd8583b302816e84e3948a4204632050f6d41e15fe5d236f041e0cd78982a294",
+    "tape-lost-tape-from-alert-ready.png": "cd8583b302816e84e3948a4204632050f6d41e15fe5d236f041e0cd78982a294",
+    "tape-lost-tape-reopen-ready.png": "cd8583b302816e84e3948a4204632050f6d41e15fe5d236f041e0cd78982a294",
+    "tape-lost-tape-recovered.png": "e5eeab7d54dbc39c3279d0ac0cc871e870e17a89bebaa6500b2492707c6875f4",
+    "tape-lost-tape-large-first-ready.png": "1a500caa344105bf83f69d6ea70b30d49ecf69b28b49650f0b6c65bd87b16b97",
+    "tape-lost-tape-large-from-alert-entry.png": "40cc2c648191c29de3a10a42ad58cd666e35ed4fc2ade4369559c40cf4d64c16",
+    "tape-lost-tape-large-from-alert-ready.png": "e70934df4088860c7e39eaa8243ee9d954559f38e1f84df483ec28e31ed1f588",
+    "tape-lost-tape-large-reopen-ready.png": "e70934df4088860c7e39eaa8243ee9d954559f38e1f84df483ec28e31ed1f588",
+    "tape-lost-tape-large-recovered.png": "322b38a9469d57d1682a52e4b8b8b4d5dbe29df117a16ce3635a80f8dd852458",
+    "before-moved-before.png": "8b2b22e64242e8a13f62dec30d7dbacd32dd885f73ba0634f762884b261a9e39",
+    "before-moved-one.png": "341921a5d6338900f1b23d2dbe8300f7d595272fb54b79e70e57a6c8b8f9a38a",
+    "before-late-new.png": "8340422a21cce0137a1381250706f3a41b1d7e6396c33bdecde627ad3f8d0aa8",
+    "before-long-new.png": "fc9001615d54199e9ef4880cdfcc20435b69544000c5943d85463e7fe6018580",
+    "tape-from-alert-entry.png": "07823a3090c9aae5ce088e5f7da1fe950b19ae5f7e6f8ddd70b9b187fc9919f6",
+    "tape-from-alert-ready.png": "e5eeab7d54dbc39c3279d0ac0cc871e870e17a89bebaa6500b2492707c6875f4",
+    "c1-45.png": "753b63022ccc1bb6e431f8d51c509518eccf7ac7173b5e949dcaeca2a8307478",
+    "c1-46.png": "17466436732f86e0c2bbb338e49e7d2d29e27e5413a2baec33e20655d884a585",
+    "c1-48.png": "270c0dd73618fb0d2dfbd87dd1dd7d2b124961640188c9bbf8e4789b62a9c50f",
+    "c1-62.png": "e1b16a07fb2bdd8f517ee0f4a69eae1a77765869a6029a221aee0af945f5cf36",
+    "fix-45.png": "753b63022ccc1bb6e431f8d51c509518eccf7ac7173b5e949dcaeca2a8307478",
+    "fix-46.png": "b5f7bd7a9193afb6480239af4fade218dfabfcf76e2f86133acdad3ed9d77ff0",
+    "fix-48.png": "180bf68dae2ef25de6dfe4ed5d74491ee6425deeb7c597086b0dde5391a121d4",
+    "fix-62.png": "90df166c672cf966759fd24ebcba01338702bfd4ab2dc319240dd17287fa6bcd"
+  }
+}

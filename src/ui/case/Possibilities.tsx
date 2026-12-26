@@ -15,6 +15,7 @@ import { comparisonReply, joinSaid } from './reply';
 
 const t = T.spikes.patient;
 const labels = t.possibilities;
+const shownValue = (h: Hint) => h.word ?? (h.estimate ? T.daily.percent(h.estimate) : t.outOf10(h.outOf10));
 
 export function Possibilities({ v, ask, board, remember }: {
   remember: (exam: string, ids: string[], focus?: string) => void;
@@ -50,14 +51,14 @@ export function Possibilities({ v, ask, board, remember }: {
   const sorted = [...rows].sort((a, b) => rank(a) - rank(b));
   const indirect = sorted.find(r => r.up && !r.pro && !r.added);
   const first = v.hints[0];
-  const tied = v.hints.filter(h => first.word !== undefined ? h.word === first.word : h.outOf10 === first.outOf10).length;
+  const tied = v.hints.filter(h => shownValue(h) === shownValue(first)).length;
   const title = v.hints.length > 1 ? labels.open : labels.one;
   return (
     <>
       <Pressable testID="likely-open" accessibilityRole="button" accessibilityHint={labels.heading} onPress={open}
         style={({ pressed }) => [styles.trigger, pressed && styles.pressed]}>
         <View style={styles.fill}>
-          <Text style={styles.caption}>{`${t.likelyShort} · ${first.word ?? t.outOf10(first.outOf10)}`}</Text>
+          <Text style={styles.caption}>{`${t.likelyShort} · ${shownValue(first)}`}</Text>
           <Text numberOfLines={2} style={styles.name}>{tied > 1 ? labels.tied(tied) : first.name}</Text>
         </View>
         <Text style={styles.action}>{`${title} ›`}</Text>
@@ -89,7 +90,7 @@ export function Possibilities({ v, ask, board, remember }: {
                 <Text style={styles.name}>{r.h.name}</Text>
                 <Text testID={`comparison-${r.h.id}`} style={styles.value}>
                   {before.some(b => b.id === r.h.id)
-                    ? changeLabel(r.h, v.hints) : labels.newEntry(r.h.word ?? t.outOf10(r.h.outOf10))}
+                    ? changeLabel(r.h, v.hints) : labels.newEntry(shownValue(r.h))}
                 </Text>
                 {r === indirect && <Text style={styles.why}>{labels.relative}</Text>}
                 {(r.up || r.down) && r.pro && <Text style={styles.why}>{labels.supports(r.pro.text)}</Text>}
@@ -101,7 +102,7 @@ export function Possibilities({ v, ask, board, remember }: {
               <View key={h.id} style={styles.item}>
                 <Text style={styles.name}>{h.name}</Text>
                 <Text testID={`comparison-${h.id}`} style={styles.value}>
-                  {picked && result ? changeLabel(h, v.hints) : h.word ?? t.outOf10(h.outOf10)}
+                  {picked && result ? changeLabel(h, v.hints) : shownValue(h)}
                 </Text>
               </View>
             ))}
@@ -120,8 +121,11 @@ export function Possibilities({ v, ask, board, remember }: {
 function changeLabel(h: Hint, after: Hint[]) {
   const d = shiftOf(h, after);
   if (!d) return labels.left;
-  if (d[0] === d[1]) return `${h.word ?? t.outOf10(h.outOf10)} · ${labels.unaltered}`;
-  return typeof d[0] === 'number' && typeof d[1] === 'number' ? labels.delta(d[0], d[1]) : `${d[0]} → ${d[1]}`;
+  if (d[0] === d[1]) return `${shownValue(h)} · ${labels.unaltered}`;
+  if (typeof d[0] === 'number' && typeof d[1] === 'number') {
+    return h.estimate ? T.daily.shift(d[0], d[1]) : labels.delta(d[0], d[1]);
+  }
+  return `${d[0]} → ${d[1]}`;
 }
 
 const useStyles = makeStyles(t => ({

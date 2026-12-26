@@ -2,7 +2,7 @@
 // свёрнуты, есть поиск по названию; обследования отмечают галочками, «Отправить» внизу назначает отмеченное разом.
 // Отправленное — со временем, когда будет; пришедшее — ответом на месте строки, как и прежде, и на «Карте».
 import { Fragment, useState } from 'react';
-import type { LayoutChangeEvent } from 'react-native';
+import type { LayoutChangeEvent, View } from 'react-native';
 import { db } from '@/content';
 import { T } from '@/i18n';
 import { examInfo, examTerm, type TermInfo, type VisitView } from '@/state/caseView';
@@ -13,7 +13,7 @@ import { makeStyles, space, touch } from '@/ui/theme';
 import { TextInput } from '../text';
 import { ExamRow } from './ExamRow';
 import { CheckRow, SectionHead } from './FormRow';
-import { SECTIONS, sectionOf } from './sections';
+import { SECTIONS, type SectionChoice, sectionOf, sectionOpen } from './sections';
 
 /** Разделы бланка по порядку; «Практикант» — сначала «По жалобе». Пустых нет. */
 export function partsOf(ids: readonly string[], focus?: ReadonlySet<string>): { key: string; ids: string[] }[] {
@@ -33,20 +33,20 @@ export function longestOf(v: VisitView, ids: readonly string[]): number {
  * Бланк — одним столбцом: заголовок раздела, под ним строки; строки — прямо в столбце, поэтому карта знает, где
  * каждая, и ставит новый ответ посередине (0.5.20).
  */
-export function Referral({ v, ids, focus, marked, onMark, isOpen, toggle, explain, onRow }: {
+export function Referral({ v, ids, focus, marked, onMark, isOpen, toggle, sections, onSection, explain, onRow }: {
   v: VisitView; ids: readonly string[];
   /** «Практикант»: что относится к жалобе — первым разделом, раскрытым */
   focus?: ReadonlySet<string>;
-  marked: readonly string[]; onMark: (id: string) => void;
+  marked: readonly string[]; onMark: (id: string, row?: View | null) => void;
   isOpen: (key: string) => boolean; toggle: (key: string) => void;
+  sections: Partial<Record<string, SectionChoice>>; onSection: (key: string, choice: SectionChoice) => void;
   explain: (info: TermInfo) => void;
-  /** где лежит строка при выборе и после получения результата */
+  /** где лежит штамп направления или полученный результат */
   onRow: (id: string, e: LayoutChangeEvent) => void;
 }) {
   const styles = useStyles();
   const t = T.spikes.referral;
   const [query, setQuery] = useState('');
-  const fresh = (id: string) => v.groups.some(g => g.exam === id && g.fresh);
   const found = query.trim() ? ids.filter(id => matchesQuery(query, examInfo(id).name)) : undefined;
   const p = T.spikes.patient;
   const row = (id: string) => {
@@ -62,7 +62,7 @@ export function Referral({ v, ids, focus, marked, onMark, isOpen, toggle, explai
     const why = v.unavailable[id];
     const hint = why ?? (v.bedside?.[id] !== undefined ? p.costBedside(v.bedside[id], info.cost) : p.cost(v.minutes?.[id] ?? info.minutes, info.cost));
     return (
-      <CheckRow key={id} onLayout={e => onRow(id, e)} testID={`exam-${id}`} title={info.name} hint={hint} hintMono={!why} on={marked.includes(id)} disabled={!!why} onPress={() => onMark(id)}
+      <CheckRow key={id} testID={`exam-${id}`} title={info.name} hint={hint} hintMono={!why} on={marked.includes(id)} disabled={!!why} onPress={row => onMark(id, row)}
         onInfo={() => explain(examTerm(id))} infoLabel={p.whatIsIt} indent={!found} icon={{ icon: examIcon(id), state: 'unknown' }} />
     );
   };
@@ -74,14 +74,14 @@ export function Referral({ v, ids, focus, marked, onMark, isOpen, toggle, explai
         <>
           {focus && <P muted testID="visit-focus">{T.spikes.patient.focusNote}</P>}
           {partsOf(ids, focus).map(s => {
-            // «По жалобе» раскрыт, пока его не свернули; раздел с новым ответом — раскрыт, чтобы ответ был на виду
-            const open = (s.key === 'focus' ? !isOpen('sec:focus') : isOpen(`sec:${s.key}`)) || s.ids.some(fresh);
+            const result = v.groups.find(g => g.fresh && s.ids.includes(g.exam))?.key;
+            const open = sectionOpen(s.key, sections[s.key], result);
             const done = s.ids.filter(id => v.done.includes(id)).length;
             const marks = s.ids.filter(id => marked.includes(id)).length;
             return (
               <Fragment key={s.key}>
                 <SectionHead testID={`order-sec-${s.key}`} title={t.sections[s.key]} state={t.state(marks, done, s.ids.length)} marked={marks > 0}
-                  open={open} onPress={() => toggle(`sec:${s.key}`)} />
+                  open={open} onPress={() => onSection(s.key, { open: !open, result })} />
                 {open ? s.ids.map(row) : null}
               </Fragment>
             );

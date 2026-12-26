@@ -1,0 +1,93 @@
+import { expect, test } from 'bun:test';
+import { createVisit } from '../../src/state/visit';
+import { changesFor } from '../../src/ui/case/changes';
+import { withMeasurementChanges } from '../../src/state/measurementChanges';
+
+const seed = 3705885060;
+const diabetes = 'cond.diabetes2_new';
+const path = ['hba1c', 'glucose_lab', 'ask_general', 'ask_urinary'];
+
+test('один показатель понижает версию, другой возвращает её в список. До решения и в разборе одинаковые сдвиги', () => {
+  const day = createVisit(seed, { season: 'winter', draw: 'exam', daily: true });
+  for (const exam of path) day.act('exam.' + exam);
+  const waiting = day.view();
+  expect(waiting.groups.every(g => !g.changes)).toBe(true);
+  expect(waiting.pending).toHaveLength(2);
+  day.waitForResults();
+  const first = day.view();
+  const changes = first.groups[0].changes!;
+  const glucose = changes[0];
+  expect(glucose.id).toBe(diabetes);
+  expect(glucose.current).toMatchObject({ at: '08:50', before: { confidence: 23 }, after: { confidence: 2 } });
+  expect(glucose.earlier).toBeUndefined();
+  expect(first.hints.some(h => h.id === diabetes)).toBe(false);
+  expect(changes.every(c => [...waiting.hints, ...first.hints].some(h => h.id === c.id))).toBe(true);
+  day.waitForResults();
+  const second = day.view();
+  const next = second.groups[0].changes![0];
+  expect(next.id).toBe(diabetes);
+  expect(next.current).toMatchObject({ at: '09:35', before: { confidence: 2 }, after: { confidence: 20 } });
+  expect(next.earlier).toEqual(glucose.current);
+  expect(second.groups[0].leaderAtResult).toMatchObject({ id: 'cond.covid19', estimate: { confidence: 22 } });
+  expect(second.groups[1].leaderAtResult).toEqual(first.groups[0].leaderAtResult);
+  expect(first.groups[0].leaderAtResult?.estimate.confidence).toBe(27);
+  expect(second.groups[1].changes).toEqual(changes);
+  expect(second.decision).toBeUndefined();
+  expect(second.correctHypothesis).toBeUndefined();
+  expect(second.draft.diagnosis).toBeUndefined();
+  expect(second.hints[0].id).not.toBe(diabetes);
+  day.act('exam.ask_complaints');
+  day.chooseDiagnosis(diabetes);
+  expect(day.view().groups.find(g => g.exam === 'exam.hba1c')?.changes?.[0]).toEqual(next);
+  day.finish();
+  const outcome = changesFor(day.view()).map(c => [c.before, c.after]);
+  expect(outcome).toEqual([[23, 2], [2, 20]]);
+  expect(day.view().groups.every(g => !g.changes)).toBe(true);
+  day.start(seed, 'winter', undefined, 'exam');
+  expect(day.view().groups).toEqual([]);
+  day.act('exam.hba1c');
+  day.waitForResults();
+  expect(day.view().groups[0].changes!.every(c => !c.earlier)).toBe(true);
+}, 30000);
+
+test('вид приёма без подсказки дня не раскрывает доли. Недостаточная история ничего не приписывает', () => {
+  const ordinary = createVisit(seed, { season: 'winter', draw: 'exam' });
+  for (const exam of path) ordinary.act('exam.' + exam);
+  ordinary.waitForResults();
+  const groups = ordinary.view().groups;
+  expect(groups.every(g => !g.changes)).toBe(true);
+  expect(withMeasurementChanges(groups, [])).toBe(groups);
+  const sample = groups[0];
+  const one = [{ id: diabetes, p: 0.201 }];
+  const shifted = withMeasurementChanges([sample], [one, [{ id: diabetes, p: 0.207 }]]);
+  expect(shifted[0].changes).toEqual([]);
+  expect(sample.changes).toBeUndefined();
+});
+
+test('два одновременных ответа с одним временем, доступ к предыдущим шагам и итог совпадают с обычной партией', () => {
+  const play = (daily: boolean) => {
+    const v = createVisit(seed, { season: 'winter', draw: 'exam', ...(daily ? { daily: true } : {}) });
+    for (const exam of ['sputum_afb', 'xray_chest', 'cbc']) v.act('exam.' + exam);
+    v.waitForResults(); v.waitForResults();
+    const before = v.view();
+    expect(before.groups[0].at).toBe(before.groups[1].at);
+    const entry = before.groups[0].changes?.[0];
+    if (daily) expect(entry).toBeDefined();
+    else expect(entry).toBeUndefined();
+    v.chooseDiagnosis(entry?.id ?? before.hints[0].id);
+    return { v, before, entry };
+  };
+  const a = play(true);
+  const b = play(false);
+  expect(a.before.minutesSpent).toEqual(b.before.minutesSpent);
+  expect(a.before.pending).toEqual(b.before.pending);
+  expect(a.before.money).toBe(b.before.money);
+  expect(a.before.hints.map(h => h.id)).toEqual(b.before.hints.map(h => h.id));
+  b.v.chooseDiagnosis(a.entry!.id);
+  a.v.finish(); b.v.finish();
+  const final = a.v.view().decision!;
+  expect(final.timeline).toEqual(b.v.view().decision!.timeline);
+  expect(final.timeline.at(-1)?.chosenPct).toBe(a.entry!.current.after.confidence);
+  expect(final.timeline.at(-2)?.chosenPct).toBe(a.entry!.current.before.confidence);
+  expect(final.overall).toBe(b.v.view().decision!.overall);
+}, 60000);

@@ -1,0 +1,4655 @@
+{
+ "web": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+ "reviewed": "c624041569f010b9adf6cd4e2a29fe385464f9834bd15548e544efd9b8c01d0e",
+ "commands": [
+  {
+   "flags": "--impact",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "first-change": {
+      "top": 87,
+      "bottom": 656,
+      "from": 262,
+      "to": 282
+     },
+     "second-change": {
+      "top": 104,
+      "bottom": 656,
+      "from": 343,
+      "to": 363
+     },
+     "first-again": {
+      "top": 104,
+      "bottom": 656,
+      "from": 320,
+      "to": 339
+     },
+     "leader": {
+      "top": 104,
+      "bottom": 656,
+      "from": 371,
+      "to": 390
+     },
+     "evidence": {
+      "first": "08:50 · 23 % → 2 %",
+      "second": "09:35 · 2 % → 20 %",
+      "prior": "08:50 · Глюкоза крови натощак · 23 % → 2 %",
+      "done": "09:35 · 95 мин · 650 ₽",
+      "review": "Ход приёма Шаги Доводы Ответы Сахарный диабет 2 типа, впервые выявленный Уверенность в этой версии · 37 % Что изменили измерения Глюкоза крови натощак Глюкоза 5,5 ммоль/л 23 → 2 % Гликированный гемоглобин Гликированный гемоглобин 11,1 % 2 → 20 % Учтены ответы и результаты на момент решения. Два изме"
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--faces",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "six": [
+      [
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       }
+      ],
+      [
+       {
+        "loading": true,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 134
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       }
+      ],
+      [
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 134
+       },
+       {
+        "loading": true,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 135
+       },
+       {
+        "loading": true,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 146
+       },
+       {
+        "loading": true,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 133
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       }
+      ],
+      [
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 134
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 135
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 146
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 133
+       },
+       {
+        "loading": true,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 143
+       },
+       {
+        "loading": true,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 193
+       }
+      ],
+      [
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 134
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 135
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 146
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 133
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 143
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 193
+       }
+      ]
+     ],
+     "menu": [
+      [
+       {
+        "loading": true,
+        "filled": true,
+        "fraction": 0.79833984375,
+        "colors": 281
+       }
+      ],
+      [
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.79833984375,
+        "colors": 281
+       }
+      ]
+     ],
+     "patient": [
+      [
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7914540816326531,
+        "colors": 158
+       }
+      ]
+     ],
+     "answer": [
+      [
+       {
+        "loading": true,
+        "filled": true,
+        "fraction": 0.7861570247933884,
+        "colors": 130
+       }
+      ],
+      [
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7861570247933884,
+        "colors": 130
+       }
+      ]
+     ]
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--precision",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "check-first": {
+      "top": 208,
+      "bottom": 400,
+      "from": 217,
+      "to": 235
+     },
+     "check-with-banner": {
+      "top": 269,
+      "bottom": 400,
+      "from": 278,
+      "to": 296
+     },
+     "check-after": {
+      "top": 208,
+      "bottom": 400,
+      "from": 223,
+      "to": 241
+     },
+     "whole-reply": {
+      "top": 208,
+      "bottom": 400,
+      "from": 214,
+      "to": 384
+     },
+     "below-item": {
+      "top": 70,
+      "bottom": 657,
+      "from": 329,
+      "to": 406
+     },
+     "below-selection": {
+      "top": 70,
+      "bottom": 640,
+      "from": 329,
+      "to": 406
+     },
+     "below-chosen": {
+      "top": 0,
+      "bottom": 740,
+      "from": 649,
+      "to": 732
+     },
+     "below-estimate": {
+      "top": 70,
+      "bottom": 601,
+      "from": 219,
+      "to": 240
+     },
+     "below": {
+      "clock": "09:06 · 66 мин · 800 ₽",
+      "hint": "Сахарный диабет 2 типа, впервые выявленный Доводы C · 48 %",
+      "selected": "Далее: лечение Ваш выбор · Сахарный диабет 2 типа, впервые выявленный · 48 %",
+      "preview": "Доводы C · 48 %",
+      "summary": "Доводы C · 48 % · для B нужно 50 %",
+      "result": "Сейчас · A · верно 66 мин · 800 ₽ Обоснованность C · 48 %"
+     },
+     "target": {
+      "top": 70,
+      "bottom": 657,
+      "from": 169,
+      "to": 188
+     },
+     "above-item": {
+      "top": 70,
+      "bottom": 657,
+      "from": 356,
+      "to": 433
+     },
+     "above-selection": {
+      "top": 70,
+      "bottom": 640,
+      "from": 356,
+      "to": 433
+     },
+     "above-chosen": {
+      "top": 0,
+      "bottom": 740,
+      "from": 649,
+      "to": 732
+     },
+     "above-estimate": {
+      "top": 70,
+      "bottom": 601,
+      "from": 246,
+      "to": 267
+     },
+     "above": {
+      "clock": "08:10 · 10 мин · 0 ₽",
+      "hint": "Сахарный диабет 2 типа, впервые выявленный Доводы B · 52 %",
+      "selected": "Далее: лечение Ваш выбор · Сахарный диабет 2 типа, впервые выявленный · 52 %",
+      "preview": "Доводы B · 52 %",
+      "summary": "Доводы B · 52 % · для A нужно 75 %",
+      "result": "Сейчас · A · верно 10 мин · 0 ₽ Обоснованность B · 52 %"
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--queue",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "start-order": {
+      "sequence": "",
+      "positions": [
+       [
+        0,
+        67
+       ],
+       [
+        75,
+        67
+       ],
+       [
+        150,
+        67
+       ]
+      ]
+     },
+     "slow": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+     },
+     "slow-total": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+     },
+     "slow-order": {
+      "sequence": "Анна → Борис → Вера",
+      "positions": [
+       [
+        0,
+        67
+       ],
+       [
+        75,
+        67
+       ],
+       [
+        150,
+        67
+       ]
+      ]
+     },
+     "reset-order": {
+      "sequence": "",
+      "positions": [
+       [
+        0,
+        67
+       ],
+       [
+        75,
+        67
+       ],
+       [
+        150,
+        67
+       ]
+      ]
+     },
+     "swift": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+     },
+     "swift-total": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+     },
+     "swift-order": {
+      "sequence": "Борис → Вера → Анна",
+      "positions": [
+       [
+        0,
+        67
+       ],
+       [
+        75,
+        67
+       ],
+       [
+        150,
+        67
+       ]
+      ]
+     },
+     "undo": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+     },
+     "undo-total": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+     },
+     "undo-order": {
+      "sequence": "Борис → Вера",
+      "positions": [
+       [
+        0,
+        67
+       ],
+       [
+        75,
+        67
+       ],
+       [
+        150,
+        67
+       ]
+      ]
+     },
+     "resumed": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+     },
+     "resumed-total": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+     },
+     "resumed-order": {
+      "sequence": "Борис → Вера",
+      "positions": [
+       [
+        0,
+        67
+       ],
+       [
+        75,
+        67
+       ],
+       [
+        150,
+        67
+       ]
+      ]
+     },
+     "planned": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+     },
+     "planned-total": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+     },
+     "planned-order": {
+      "sequence": "Борис → Вера → Анна",
+      "positions": [
+       [
+        0,
+        67
+       ],
+       [
+        75,
+        67
+       ],
+       [
+        150,
+        67
+       ]
+      ]
+     },
+     "third-order": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--tape --lost-tape",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "first": {
+      "entry": {
+       "step": 1,
+       "labels": false,
+       "status": "Готовим ленту ЭКГ…",
+       "copy": false,
+       "top": 505
+      },
+      "events": [
+       {
+        "step": 1,
+        "labels": false,
+        "status": "Готовим ленту ЭКГ…",
+        "copy": false,
+        "top": 505
+       },
+       {
+        "step": 2,
+        "labels": true,
+        "copy": false,
+        "top": 505
+       }
+      ],
+      "ink": {
+       "grid": 12637,
+       "trace": 3237,
+       "columns": 274,
+       "width": 280,
+       "visible": 178
+      }
+     },
+     "open": {
+      "top": 214,
+      "bottom": 262,
+      "from": 214,
+      "to": 262
+     },
+     "from-alert": {
+      "entry": {
+       "step": 1,
+       "labels": false,
+       "copy": true,
+       "top": 85
+      },
+      "events": [
+       {
+        "step": 1,
+        "labels": false,
+        "copy": true,
+        "top": 85
+       },
+       {
+        "step": 2,
+        "labels": true,
+        "copy": true,
+        "top": 825
+       }
+      ],
+      "ink": {
+       "grid": 24368,
+       "trace": 5796,
+       "columns": 274,
+       "width": 280,
+       "visible": 334
+      }
+     },
+     "reopen": {
+      "entry": {
+       "step": 1,
+       "labels": false,
+       "copy": true,
+       "top": 85
+      },
+      "events": [
+       {
+        "step": 1,
+        "labels": false,
+        "copy": true,
+        "top": 85
+       },
+       {
+        "step": 2,
+        "labels": true,
+        "copy": true,
+        "top": 825
+       }
+      ],
+      "ink": {
+       "grid": 24368,
+       "trace": 5796,
+       "columns": 274,
+       "width": 280,
+       "visible": 334
+      }
+     },
+     "restored": {
+      "entry": {
+       "step": 1,
+       "labels": false,
+       "copy": true,
+       "top": 85
+      },
+      "events": [
+       {
+        "step": 1,
+        "labels": false,
+        "copy": true,
+        "top": 85
+       },
+       {
+        "step": 2,
+        "labels": true,
+        "copy": true,
+        "top": 825
+       }
+      ],
+      "ink": {
+       "grid": 24368,
+       "trace": 5796,
+       "columns": 274,
+       "width": 280,
+       "visible": 334
+      }
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--story",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "entry": {
+      "top": 208,
+      "bottom": 461,
+      "from": 263,
+      "to": 281
+     },
+     "to-board": {
+      "top": 48,
+      "bottom": 656,
+      "from": 155,
+      "to": 221
+     },
+     "detail-hx.angina_low_threshold": {
+      "top": 48,
+      "bottom": 656,
+      "from": 233,
+      "to": 315
+     },
+     "detail-sym.chest_pain_exertion": {
+      "top": 48,
+      "bottom": 656,
+      "from": 319,
+      "to": 367
+     },
+     "can-add": {
+      "top": 262,
+      "bottom": 683,
+      "from": 602,
+      "to": 650
+     },
+     "reading": {
+      "before": "08:07 · 7 мин · 0 ₽",
+      "weights": [
+       [
+        "400",
+        "rgb(31, 45, 61)"
+       ],
+       [
+        "400",
+        "rgb(31, 45, 61)"
+       ]
+      ],
+      "evidence": [
+       "ЗА По словам пациента · Приступы при ходьбе до 500 м или на 1–2 пролёта. Есть расхождение. Одышка — у 3 из 10 с этой болезнью",
+       "ПРОТИВ Слабость, быстрая утомляемость — этой болезнью не объяснить «Боль за грудиной при нагрузке» отрицает в общем вопросе. В уточнении ответ другой."
+      ],
+      "now": "Сейчас · A · верно 95 мин · 750 ₽ Обоснованность D · 24 %",
+      "one": "Дойти до C · от 25 %"
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--earned",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "first-button": {
+      "top": 70,
+      "bottom": 675,
+      "from": 287,
+      "to": 335
+     },
+     "first": {
+      "visit": "Сейчас · A · верно 89 мин · 800 ₽ Обоснованность C · 41 %",
+      "credit": "В зачёт дня идёт A.",
+      "outcome": "A",
+      "result": ""
+     },
+     "economy": {
+      "top": 208,
+      "bottom": 683,
+      "from": 216,
+      "to": 274
+     },
+     "search": {
+      "top": 70,
+      "bottom": 657,
+      "from": 236,
+      "to": 284
+     },
+     "clear": {
+      "top": 70,
+      "bottom": 657,
+      "from": 236,
+      "to": 284
+     },
+     "match": {
+      "top": 70,
+      "bottom": 657,
+      "from": 351,
+      "to": 409
+     },
+     "selected": {
+      "top": 0,
+      "bottom": 740,
+      "from": 649,
+      "to": 732
+     },
+     "weak-button": {
+      "top": 70,
+      "bottom": 675,
+      "from": 312,
+      "to": 360
+     },
+     "weak": {
+      "visit": "Сейчас · A · верно 51 мин · 150 ₽ Обоснованность D · 8 %",
+      "credit": "Засчитана первая попытка: A, верно.",
+      "outcome": "A",
+      "result": "Цель не засчитана. Не хватило доводов."
+     },
+     "weak-result": {
+      "top": 70,
+      "bottom": 675,
+      "from": 362,
+      "to": 382
+     },
+     "weak-required": {
+      "top": 70,
+      "bottom": 675,
+      "from": 316,
+      "to": 358
+     },
+     "again": {
+      "top": 208,
+      "bottom": 683,
+      "from": 216,
+      "to": 274
+     },
+     "earned-button": {
+      "top": 70,
+      "bottom": 675,
+      "from": 312,
+      "to": 360
+     },
+     "earned": {
+      "visit": "Сейчас · A · верно 4 мин · 0 ₽ Обоснованность C · 26 %",
+      "credit": "Засчитана первая попытка: A, верно.",
+      "outcome": "A",
+      "result": "Цель достигнута"
+     },
+     "earned-result": {
+      "top": 70,
+      "bottom": 675,
+      "from": 362,
+      "to": 382
+     },
+     "earned-required": {
+      "top": 70,
+      "bottom": 675,
+      "from": 316,
+      "to": 358
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--lab-help",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "returned": {
+      "position": {
+       "text": "Жажды нет. Вес не снижался. Не поправлялся\nГоловокружение. Мочится часто и обильно, встаёт ночью\nПодробности по темам ›",
+       "offset": 39,
+       "limit": 100,
+       "start": 71,
+       "end": 199,
+       "visible": 83
+      },
+      "back": {
+       "text": "Жажды нет. Вес не снижался. Не поправлялся\nГоловокружение. Мочится часто и обильно, встаёт ночью\nПодробности по темам ›",
+       "offset": 39,
+       "limit": 39,
+       "start": 71,
+       "end": 199,
+       "visible": 128
+      }
+     },
+     "selected-value": {
+      "top": 48,
+      "bottom": 656,
+      "from": 210,
+      "to": 262
+     },
+     "selected-meaning": {
+      "top": 48,
+      "bottom": 656,
+      "from": 278,
+      "to": 322
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--far",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "visible": {
+      "top": 208,
+      "bottom": 599,
+      "from": 302,
+      "to": 357
+     },
+     "kept": {
+      "top": 208,
+      "bottom": 622,
+      "from": 337.4407653808594,
+      "to": 361.5592346191406
+     },
+     "back": {
+      "top": 208,
+      "bottom": 622,
+      "from": 337.4407653808594,
+      "to": 361.5592346191406
+     },
+     "tab": {
+      "top": 208,
+      "bottom": 622,
+      "from": 337.4407653808594,
+      "to": 361.5592346191406
+     },
+     "selection": {
+      "initial": 2079,
+      "after": 2095,
+      "returned": 2095,
+      "list": "Когда будут результаты 08:45 · Общий анализ крови 10:10 · Ферритин Понятно",
+      "clock": "08:10 · 10 мин · 800 ₽"
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--fold",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "lab": {
+      "top": 269,
+      "bottom": 683,
+      "from": 397,
+      "to": 445
+     },
+     "clocks": [
+      "08:20 · 20 мин · 400 ₽",
+      "08:25 · 25 мин · 500 ₽"
+     ]
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--impact --large",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": true,
+    "carried": false,
+    "samples": {
+     "first-change": {
+      "top": 48,
+      "bottom": 552,
+      "from": 278,
+      "to": 303
+     },
+     "second-change": {
+      "top": 48,
+      "bottom": 552,
+      "from": 354.59375,
+      "to": 379.59375
+     },
+     "first-again": {
+      "top": 48,
+      "bottom": 552,
+      "from": 301.1875,
+      "to": 350.59375
+     },
+     "leader": {
+      "top": 48,
+      "bottom": 552,
+      "from": 387.59375,
+      "to": 437
+     },
+     "evidence": {
+      "first": "08:50 · 23 % → 2 %",
+      "second": "09:35 · 2 % → 20 %",
+      "prior": "08:50 · Глюкоза крови натощак · 23 % → 2 %",
+      "done": "09:35 · 95 мин · 650 ₽",
+      "review": "Ход приёма Шаги Доводы Ответы Сахарный диабет 2 типа, впервые выявленный Уверенность в этой версии · 37 % Что изменили измерения Глюкоза крови натощак Глюкоза 5,5 ммоль/л 23 → 2 % Гликированный гемоглобин Гликированный гемоглобин 11,1 % 2 → 20 % Учтены ответы и результаты на момент решения. Два изме"
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--faces --large",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": true,
+    "carried": false,
+    "samples": {
+     "six": [
+      [
+       {
+        "loading": true,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 110
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       },
+       {
+        "loading": true,
+        "filled": false,
+        "fraction": 0,
+        "colors": 0
+       }
+      ],
+      [
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 110
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 104
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 110
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 108
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 110
+       },
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7925295857988166,
+        "colors": 135
+       }
+      ]
+     ],
+     "menu": [
+      [
+       {
+        "loading": true,
+        "filled": true,
+        "fraction": 0.7934027777777778,
+        "colors": 184
+       }
+      ],
+      [
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7934027777777778,
+        "colors": 184
+       }
+      ]
+     ],
+     "patient": [
+      [
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7914540816326531,
+        "colors": 158
+       }
+      ]
+     ],
+     "answer": [
+      [
+       {
+        "loading": false,
+        "filled": true,
+        "fraction": 0.7861570247933884,
+        "colors": 130
+       }
+      ]
+     ]
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--precision --large",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": true,
+    "carried": false,
+    "samples": {
+     "check-first": {
+      "top": 244.921875,
+      "bottom": 385,
+      "from": 250.171875,
+      "to": 272.171875
+     },
+     "check-with-banner": {
+      "top": 305.921875,
+      "bottom": 382.78125,
+      "from": 311.171875,
+      "to": 333.171875
+     },
+     "check-after": {
+      "top": 244.921875,
+      "bottom": 382.78125,
+      "from": 250.171875,
+      "to": 272.171875
+     },
+     "below-item": {
+      "top": 65,
+      "bottom": 548,
+      "from": 371.296875,
+      "to": 487.296875
+     },
+     "below-selection": {
+      "top": 65,
+      "bottom": 527,
+      "from": 371.296875,
+      "to": 487.296875
+     },
+     "below-chosen": {
+      "top": 0,
+      "bottom": 640,
+      "from": 536,
+      "to": 632
+     },
+     "below-estimate": {
+      "top": 65,
+      "bottom": 492,
+      "from": 284.59375,
+      "to": 311.890625
+     },
+     "below": {
+      "clock": "09:06 · 66 мин · 800 ₽",
+      "hint": "Сахарный диабет 2 типа, впервые выявленный Доводы C · 48 %",
+      "selected": "Далее: лечение Ваш выбор · Сахарный диабет 2 типа, впервые выявленный · 48 %",
+      "preview": "Доводы C · 48 %",
+      "summary": "Доводы C · 48 % · для B нужно 50 %",
+      "result": "Сейчас · A · верно 66 мин · 800 ₽ Обоснованность C · 48 %"
+     },
+     "target": {
+      "top": 65,
+      "bottom": 548,
+      "from": 201,
+      "to": 224
+     },
+     "above-item": {
+      "top": 65,
+      "bottom": 548,
+      "from": 402.296875,
+      "to": 518.296875
+     },
+     "above-selection": {
+      "top": 65,
+      "bottom": 527,
+      "from": 402.296875,
+      "to": 518.296875
+     },
+     "above-chosen": {
+      "top": 0,
+      "bottom": 640,
+      "from": 536,
+      "to": 632
+     },
+     "above-estimate": {
+      "top": 65,
+      "bottom": 492,
+      "from": 315.59375,
+      "to": 342.890625
+     },
+     "above": {
+      "clock": "08:10 · 10 мин · 0 ₽",
+      "hint": "Сахарный диабет 2 типа, впервые выявленный Доводы B · 52 %",
+      "selected": "Далее: лечение Ваш выбор · Сахарный диабет 2 типа, впервые выявленный · 52 %",
+      "preview": "Доводы B · 52 %",
+      "summary": "Доводы B · 52 % · для A нужно 75 %",
+      "result": "Сейчас · A · верно 10 мин · 0 ₽ Обоснованность B · 52 %"
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--queue --large",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": true,
+    "carried": false,
+    "samples": {
+     "start-order": {
+      "sequence": "",
+      "positions": [
+       [
+        0,
+        74
+       ],
+       [
+        82,
+        74
+       ],
+       [
+        164,
+        74
+       ]
+      ]
+     },
+     "slow": {
+      "top": 0,
+      "bottom": 640,
+      "from": 524,
+      "to": 547
+     },
+     "slow-total": {
+      "top": 0,
+      "bottom": 640,
+      "from": 524,
+      "to": 547
+     },
+     "slow-order": {
+      "sequence": "Анна → Борис → Вера",
+      "positions": [
+       [
+        0,
+        74
+       ],
+       [
+        82,
+        74
+       ],
+       [
+        164,
+        74
+       ]
+      ]
+     },
+     "reset-order": {
+      "sequence": "",
+      "positions": [
+       [
+        0,
+        74
+       ],
+       [
+        82,
+        74
+       ],
+       [
+        164,
+        74
+       ]
+      ]
+     },
+     "swift": {
+      "top": 0,
+      "bottom": 640,
+      "from": 524,
+      "to": 547
+     },
+     "swift-total": {
+      "top": 0,
+      "bottom": 640,
+      "from": 524,
+      "to": 547
+     },
+     "swift-order": {
+      "sequence": "Борис → Вера → Анна",
+      "positions": [
+       [
+        0,
+        74
+       ],
+       [
+        82,
+        74
+       ],
+       [
+        164,
+        74
+       ]
+      ]
+     },
+     "undo": {
+      "top": 0,
+      "bottom": 640,
+      "from": 524,
+      "to": 547
+     },
+     "undo-total": {
+      "top": 0,
+      "bottom": 640,
+      "from": 524,
+      "to": 547
+     },
+     "undo-order": {
+      "sequence": "Борис → Вера",
+      "positions": [
+       [
+        0,
+        74
+       ],
+       [
+        82,
+        74
+       ],
+       [
+        164,
+        74
+       ]
+      ]
+     },
+     "resumed": {
+      "top": 0,
+      "bottom": 640,
+      "from": 524,
+      "to": 547
+     },
+     "resumed-total": {
+      "top": 0,
+      "bottom": 640,
+      "from": 524,
+      "to": 547
+     },
+     "resumed-order": {
+      "sequence": "Борис → Вера",
+      "positions": [
+       [
+        0,
+        74
+       ],
+       [
+        82,
+        74
+       ],
+       [
+        164,
+        74
+       ]
+      ]
+     },
+     "planned": {
+      "top": 0,
+      "bottom": 640,
+      "from": 524,
+      "to": 547
+     },
+     "planned-total": {
+      "top": 0,
+      "bottom": 640,
+      "from": 524,
+      "to": 547
+     },
+     "planned-order": {
+      "sequence": "Борис → Вера → Анна",
+      "positions": [
+       [
+        0,
+        74
+       ],
+       [
+        82,
+        74
+       ],
+       [
+        164,
+        74
+       ]
+      ]
+     },
+     "third-order": {
+      "top": 0,
+      "bottom": 640,
+      "from": 524,
+      "to": 547
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--tape --lost-tape --large",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": true,
+    "carried": false,
+    "samples": {
+     "first": {
+      "entry": {
+       "step": 1,
+       "labels": false,
+       "status": "Готовим ленту ЭКГ…",
+       "copy": false,
+       "top": 414.21875
+      },
+      "events": [
+       {
+        "step": 1,
+        "labels": false,
+        "status": "Готовим ленту ЭКГ…",
+        "copy": false,
+        "top": 414.21875
+       },
+       {
+        "step": 2,
+        "labels": true,
+        "copy": false,
+        "top": 414.21875
+       }
+      ],
+      "ink": {
+       "grid": 11875,
+       "trace": 2700,
+       "columns": 274,
+       "width": 280,
+       "visible": 164.78125
+      }
+     },
+     "open": {
+      "top": 226.21875,
+      "bottom": 274.21875,
+      "from": 226.21875,
+      "to": 274.21875
+     },
+     "from-alert": {
+      "entry": {
+       "step": 1,
+       "labels": false,
+       "copy": true,
+       "top": 89
+      },
+      "events": [
+       {
+        "step": 1,
+        "labels": false,
+        "copy": true,
+        "top": 89
+       },
+       {
+        "step": 2,
+        "labels": true,
+        "copy": true,
+        "top": 609.3242797851562
+       }
+      ],
+      "ink": {
+       "grid": 24368,
+       "trace": 5796,
+       "columns": 274,
+       "width": 280,
+       "visible": 334
+      }
+     },
+     "reopen": {
+      "entry": {
+       "step": 1,
+       "labels": false,
+       "copy": true,
+       "top": 89
+      },
+      "events": [
+       {
+        "step": 1,
+        "labels": false,
+        "copy": true,
+        "top": 89
+       },
+       {
+        "step": 2,
+        "labels": true,
+        "copy": true,
+        "top": 729
+       }
+      ],
+      "ink": {
+       "grid": 24368,
+       "trace": 5796,
+       "columns": 274,
+       "width": 280,
+       "visible": 334
+      }
+     },
+     "restored": {
+      "entry": {
+       "step": 1,
+       "labels": false,
+       "copy": true,
+       "top": 89
+      },
+      "events": [
+       {
+        "step": 1,
+        "labels": false,
+        "copy": true,
+        "top": 89
+       },
+       {
+        "step": 2,
+        "labels": true,
+        "copy": true,
+        "top": 729
+       }
+      ],
+      "ink": {
+       "grid": 24368,
+       "trace": 5796,
+       "columns": 274,
+       "width": 280,
+       "visible": 334
+      }
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--story --large",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": true,
+    "carried": false,
+    "samples": {
+     "entry": {
+      "top": 244.921875,
+      "bottom": 431,
+      "from": 249.84375,
+      "to": 271.84375
+     },
+     "to-board": {
+      "top": 48,
+      "bottom": 552,
+      "from": 177.59375,
+      "to": 278.40625
+     },
+     "detail-hx.angina_low_threshold": {
+      "top": 48,
+      "bottom": 552,
+      "from": 290.40625,
+      "to": 420.78125
+     },
+     "detail-sym.chest_pain_exertion": {
+      "top": 48,
+      "bottom": 552,
+      "from": 424.78125,
+      "to": 497.96875
+     },
+     "can-add": {
+      "top": 302.921875,
+      "bottom": 579,
+      "from": 505.265625,
+      "to": 557.265625
+     },
+     "reading": {
+      "before": "08:07 · 7 мин · 0 ₽",
+      "weights": [
+       [
+        "400",
+        "rgb(228, 241, 238)"
+       ],
+       [
+        "400",
+        "rgb(228, 241, 238)"
+       ]
+      ],
+      "evidence": [
+       "ЗА По словам пациента · Приступы при ходьбе до 500 м или на 1–2 пролёта. Есть расхождение. Одышка — у 3 из 10 с этой болезнью",
+       "ПРОТИВ Слабость, быстрая утомляемость — этой болезнью не объяснить «Боль за грудиной при нагрузке» отрицает в общем вопросе. В уточнении ответ другой."
+      ],
+      "now": "Сейчас · A · верно 95 мин · 750 ₽ Обоснованность D · 24 %",
+      "one": "Дойти до C · от 25 %"
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--earned --save-money --large",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": true,
+    "carried": false,
+    "samples": {
+     "first-button": {
+      "top": 65,
+      "bottom": 571,
+      "from": 370.78125,
+      "to": 418.78125
+     },
+     "first": {
+      "visit": "Сейчас · A · верно 89 мин · 800 ₽ Обоснованность C · 41 %",
+      "credit": "В зачёт дня идёт A.",
+      "outcome": "A",
+      "result": ""
+     },
+     "economy": {
+      "top": 220.21875,
+      "bottom": 579,
+      "from": 228.21875,
+      "to": 298.8125
+     },
+     "search": {
+      "top": 65,
+      "bottom": 548,
+      "from": 299,
+      "to": 347
+     },
+     "clear": {
+      "top": 65,
+      "bottom": 548,
+      "from": 299,
+      "to": 347
+     },
+     "match": {
+      "top": 65,
+      "bottom": 548,
+      "from": 414,
+      "to": 507
+     },
+     "selected": {
+      "top": 0,
+      "bottom": 640,
+      "from": 536,
+      "to": 632
+     },
+     "weak-button": {
+      "top": 65,
+      "bottom": 571,
+      "from": 456.671875,
+      "to": 504.671875
+     },
+     "weak": {
+      "visit": "Сейчас · A · верно 51 мин · 150 ₽ Обоснованность D · 8 %",
+      "credit": "Засчитана первая попытка: A, верно.",
+      "outcome": "A",
+      "result": "Цель не засчитана. Не хватило доводов."
+     },
+     "weak-result": {
+      "top": 65,
+      "bottom": 571,
+      "from": 292.609375,
+      "to": 342.609375
+     },
+     "weak-required": {
+      "top": 65,
+      "bottom": 571,
+      "from": 206.71875,
+      "to": 288.609375
+     },
+     "again": {
+      "top": 220.21875,
+      "bottom": 579,
+      "from": 228.21875,
+      "to": 298.8125
+     },
+     "earned-button": {
+      "top": 65,
+      "bottom": 571,
+      "from": 456.671875,
+      "to": 504.671875
+     },
+     "earned": {
+      "visit": "Сейчас · A · верно 4 мин · 0 ₽ Обоснованность C · 26 %",
+      "credit": "Засчитана первая попытка: A, верно.",
+      "outcome": "A",
+      "result": "Цель достигнута"
+     },
+     "earned-result": {
+      "top": 65,
+      "bottom": 571,
+      "from": 305.609375,
+      "to": 330.609375
+     },
+     "earned-required": {
+      "top": 65,
+      "bottom": 571,
+      "from": 219.71875,
+      "to": 301.609375
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--lab-help --large",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": true,
+    "carried": false,
+    "samples": {
+     "returned": {
+      "position": {
+       "text": "Подробности по темам ›\nЖажды нет. Вес не снижался. Не поправлялся\nГоловокружение. Мочится часто и обильно, встаёт ночью",
+       "offset": 107,
+       "limit": 161,
+       "start": 109,
+       "end": 243.8125,
+       "visible": 97.078125
+      },
+      "back": {
+       "text": "Подробности по темам ›\nЖажды нет. Вес не снижался. Не поправлялся\nГоловокружение. Мочится часто и обильно, встаёт ночью",
+       "offset": 100,
+       "limit": 100,
+       "start": 109,
+       "end": 243.8125,
+       "visible": 134.8125
+      }
+     },
+     "selected-value": {
+      "top": 48,
+      "bottom": 552,
+      "from": 86.1875,
+      "to": 144.1875
+     },
+     "selected-meaning": {
+      "top": 48,
+      "bottom": 552,
+      "from": 160.1875,
+      "to": 217.375
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--far --large",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": true,
+    "carried": false,
+    "samples": {
+     "visible": {
+      "top": 220.21875,
+      "bottom": 476.1875,
+      "from": 314.21875,
+      "to": 381.21875
+     },
+     "kept": {
+      "top": 220.21875,
+      "bottom": 518,
+      "from": 350.2635498046875,
+      "to": 382.1739501953125
+     },
+     "back": {
+      "top": 220.21875,
+      "bottom": 518,
+      "from": 350.2635498046875,
+      "to": 382.1739501953125
+     },
+     "tab": {
+      "top": 220.21875,
+      "bottom": 518,
+      "from": 350.2635498046875,
+      "to": 382.1739501953125
+     },
+     "selection": {
+      "initial": 2948,
+      "after": 2935,
+      "returned": 2935,
+      "list": "Когда будут результаты 08:45 · Общий анализ крови 10:10 · Ферритин Понятно",
+      "clock": "08:10 · 10 мин · 800 ₽"
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--fold --large",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": true,
+    "carried": false,
+    "samples": {
+     "lab": {
+      "top": 281.21875,
+      "bottom": 579,
+      "from": 413.21875,
+      "to": 461.21875
+     },
+     "clocks": [
+      "08:20 · 20 мин · 400 ₽",
+      "08:25 · 25 мин · 500 ₽"
+     ]
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--reading",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "hidden": [
+      [
+       0,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       16,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       32,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       48,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       64,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       80,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       96,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       112,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       128,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       144,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       160,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       176,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       192,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       208,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       224,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       240,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       256,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       272,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       288,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       304,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       320,
+       998,
+       1184,
+       269,
+       622,
+       0
+      ],
+      [
+       336,
+       969,
+       1155,
+       269,
+       622,
+       29
+      ],
+      [
+       352,
+       936,
+       1122,
+       269,
+       622,
+       62
+      ],
+      [
+       368,
+       936,
+       1122,
+       269,
+       622,
+       62
+      ],
+      [
+       384,
+       603,
+       789,
+       269,
+       622,
+       395
+      ],
+      [
+       400,
+       481,
+       667,
+       269,
+       622,
+       517
+      ],
+      [
+       416,
+       481,
+       667,
+       269,
+       622,
+       517
+      ],
+      [
+       432,
+       481,
+       667,
+       269,
+       622,
+       517
+      ],
+      [
+       448,
+       419,
+       605,
+       269,
+       622,
+       579
+      ],
+      [
+       464,
+       419,
+       605,
+       269,
+       622,
+       579
+      ],
+      [
+       480,
+       419,
+       605,
+       269,
+       622,
+       579
+      ],
+      [
+       496,
+       419,
+       605,
+       269,
+       622,
+       579
+      ],
+      [
+       512,
+       419,
+       605,
+       269,
+       622,
+       579
+      ],
+      [
+       528,
+       419,
+       605,
+       269,
+       622,
+       579
+      ],
+      [
+       544,
+       419,
+       605,
+       269,
+       622,
+       579
+      ],
+      [
+       560,
+       419,
+       605,
+       269,
+       622,
+       579
+      ],
+      [
+       576,
+       356,
+       542,
+       269,
+       622,
+       642
+      ],
+      [
+       592,
+       353,
+       539,
+       269,
+       622,
+       645
+      ],
+      [
+       608,
+       353,
+       539,
+       269,
+       622,
+       645
+      ],
+      [
+       624,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       640,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       656,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       672,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       688,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       704,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       720,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       736,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       752,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       768,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       784,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       800,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       816,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       832,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       848,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       864,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       880,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       896,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       912,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       928,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       944,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       960,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       976,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       992,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1008,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1024,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1040,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1056,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1072,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1088,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1104,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1120,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1136,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1152,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1168,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1184,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1200,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1216,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1232,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1248,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1264,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1280,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1296,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1312,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1328,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1344,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1360,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1376,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1392,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1408,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1424,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1440,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1456,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1472,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1488,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1504,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1520,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1536,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1552,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1568,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1584,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1600,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1616,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1632,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1648,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1664,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1680,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1696,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1712,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1728,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1744,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1760,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1776,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1792,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1808,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1824,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1840,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1856,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1872,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1888,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1904,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1920,
+       352,
+       538,
+       269,
+       622,
+       646
+      ],
+      [
+       1936,
+       352,
+       538,
+       269,
+       622,
+       646
+      ]
+     ],
+     "reading": [
+      [
+       0,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       16,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       32,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       48,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       64,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       80,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       96,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       112,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       128,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       144,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       160,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       176,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       192,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       208,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       224,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       240,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       256,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       272,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       288,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       304,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       320,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       336,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       352,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       368,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       384,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       400,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       416,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       432,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       448,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       464,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       480,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       496,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       512,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       528,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       544,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       560,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       576,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       592,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       608,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       624,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       640,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       656,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       672,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       688,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       704,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       720,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       736,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       752,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       768,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       784,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       800,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       816,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       832,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       848,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       864,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       880,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       896,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       912,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       928,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       944,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       960,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       976,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       992,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1008,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1024,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1040,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1056,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1072,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1088,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1104,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1120,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1136,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1152,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1168,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1184,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1200,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1216,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1232,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1248,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1264,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1280,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1296,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1312,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1328,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1344,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1360,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1376,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1392,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1408,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1424,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1440,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1456,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1472,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1488,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1504,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1520,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1536,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1552,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1568,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1584,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1600,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1616,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1632,
+       299,
+       433,
+       269,
+       683,
+       620
+      ],
+      [
+       1648,
+       299,
+       433,
+       269,
+       683,
+       620
+      ]
+     ]
+    },
+    "issues": [],
+    "readingMotion": 0
+   }
+  },
+  {
+   "flags": "--moved",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "ready-ecg": {
+      "top": 214,
+      "bottom": 262,
+      "from": 214,
+      "to": 262
+     },
+     "ready-tsh": {
+      "top": 214,
+      "bottom": 262,
+      "from": 214,
+      "to": 262
+     },
+     "ready-ft4": {
+      "top": 214,
+      "bottom": 262,
+      "from": 214,
+      "to": 262
+     },
+     "before": {
+      "top": 269,
+      "bottom": 683,
+      "from": 365,
+      "to": 420
+     },
+     "neighbour": {
+      "top": 269,
+      "bottom": 683,
+      "from": 302,
+      "to": 357
+     },
+     "one": {
+      "top": 269,
+      "bottom": 599,
+      "from": 365,
+      "to": 420
+     },
+     "second-target": {
+      "top": 269,
+      "bottom": 599,
+      "from": 302,
+      "to": 357
+     },
+     "cbc": {
+      "top": 269,
+      "bottom": 599,
+      "from": 365,
+      "to": 420
+     },
+     "salt": {
+      "top": 269,
+      "bottom": 599,
+      "from": 302,
+      "to": 357
+     },
+     "returned": {
+      "top": 269,
+      "bottom": 599,
+      "from": 365,
+      "to": 420
+     },
+     "stamp": {
+      "top": 208,
+      "bottom": 622,
+      "from": 355.4407653808594,
+      "to": 379.5592346191406
+     },
+     "stamp-second": {
+      "top": 208,
+      "bottom": 622,
+      "from": 276.4407653808594,
+      "to": 300.5592346191406
+     }
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--manual",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": false,
+    "samples": {
+     "held": 1,
+     "offsets": [
+      931,
+      931
+     ]
+    },
+    "issues": []
+   }
+  },
+  {
+   "flags": "--schedule --legacy",
+   "code": 0,
+   "check": {
+    "fingerprint": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+    "large": false,
+    "carried": true,
+    "samples": {
+     "new-timing": {
+      "top": 84,
+      "bottom": 656,
+      "from": 245,
+      "to": 281
+     },
+     "apply": {
+      "top": 84,
+      "bottom": 656,
+      "from": 305,
+      "to": 353
+     }
+    },
+    "issues": []
+   }
+  }
+ ],
+ "compared": 126,
+ "identical": [
+  {
+   "scenario": "impact",
+   "frame": "alternative.png",
+   "sha256": "401f57eab6063659f01707a9848b35ba184ea53556ad2ed9ceb204c2d7e75eb4"
+  },
+  {
+   "scenario": "impact",
+   "frame": "both-steps.png",
+   "sha256": "bd01384638892aca87bed7cebf95cd4a03506b85d79a0e9d775aedc0d78eb7e4"
+  },
+  {
+   "scenario": "impact",
+   "frame": "closed.png",
+   "sha256": "241f178b223c4ace900add734fe91abd1cd5f04a64900691d562244f5946be9f"
+  },
+  {
+   "scenario": "impact",
+   "frame": "glucose.png",
+   "sha256": "f6d1be5ead767d5b1e3679062d4f8a9564b57db2feea774939007b348b7d10b9"
+  },
+  {
+   "scenario": "impact",
+   "frame": "restored-first.png",
+   "sha256": "e429e4f213a6d08c1a3b46476c1a7ecec5de5ae6a34adbcfeaed5ca26dd3637c"
+  },
+  {
+   "scenario": "faces",
+   "frame": "answer-entry.png",
+   "sha256": "6fe7ebd477fd2044b433d0b81f25747e87a76f8f9d3fd8141667067d899614a8"
+  },
+  {
+   "scenario": "faces",
+   "frame": "answer.png",
+   "sha256": "6fe7ebd477fd2044b433d0b81f25747e87a76f8f9d3fd8141667067d899614a8"
+  },
+  {
+   "scenario": "faces",
+   "frame": "patient-entry.png",
+   "sha256": "b1ea41672d8a9818ce014018a0912d7484af2db965786fa63a950a8ee68fca2f"
+  },
+  {
+   "scenario": "faces",
+   "frame": "patient.png",
+   "sha256": "b1ea41672d8a9818ce014018a0912d7484af2db965786fa63a950a8ee68fca2f"
+  },
+  {
+   "scenario": "precision",
+   "frame": "above-choices.png",
+   "sha256": "c61aa09e78c0ddf6de35071aed060424480c3f96e272107295060d58cccf8397"
+  },
+  {
+   "scenario": "precision",
+   "frame": "above-plan.png",
+   "sha256": "c57057d0a6ddc53fcb3036467fb10b4b051cf04030aa0907be0210257d772af5"
+  },
+  {
+   "scenario": "precision",
+   "frame": "above-score.png",
+   "sha256": "505e1a8cfac3e80716d25c6e4fba187cf0f5a379c0b57d6e9d37490a034da689"
+  },
+  {
+   "scenario": "precision",
+   "frame": "above-selected.png",
+   "sha256": "0c765d1ecba37a66c3970dc8ddedea18dab03be198093daa96bfad8816043a30"
+  },
+  {
+   "scenario": "precision",
+   "frame": "arrived.png",
+   "sha256": "982755a3cbaebf5586292cac18c8de9a995bd14ddad6ec26794302dabdff2066"
+  },
+  {
+   "scenario": "precision",
+   "frame": "below-choices.png",
+   "sha256": "84f48959ad3fd0718a275427f0102db681e09099da078eef714d9bb65aed9167"
+  },
+  {
+   "scenario": "precision",
+   "frame": "below-plan.png",
+   "sha256": "4e6b7838c6af65adda47ce71d095dbc2ad614a35c927e187ef6204aa0e2d7888"
+  },
+  {
+   "scenario": "precision",
+   "frame": "below-score.png",
+   "sha256": "26630da7392dd83e4261bfaaaf2ab2e6cfe8586b843dd3e8941efbd9cc1c666e"
+  },
+  {
+   "scenario": "precision",
+   "frame": "below-selected.png",
+   "sha256": "4d5b063858e1fa152d65cbd51cd4605dc5fbbd521844ff6c028896ff286de3d6"
+  },
+  {
+   "scenario": "precision",
+   "frame": "compared.png",
+   "sha256": "a6486c87ac44132e37cc5ddc2dafd4e2bb6a7fb2caef3c56bf3f9ac717471a85"
+  },
+  {
+   "scenario": "precision",
+   "frame": "returned.png",
+   "sha256": "a0267e9f8557d8e06051fdbd96b62ea0c0bd859cd336c2b1663df2dd2a68f030"
+  },
+  {
+   "scenario": "tape --lost-tape",
+   "frame": "first-entry.png",
+   "sha256": "f3bd9a554c51d9696348181e59c0a4cedff18fca40e941f50c02452b37c51515"
+  },
+  {
+   "scenario": "tape --lost-tape",
+   "frame": "first-ready.png",
+   "sha256": "f3bd9a554c51d9696348181e59c0a4cedff18fca40e941f50c02452b37c51515"
+  },
+  {
+   "scenario": "tape --lost-tape",
+   "frame": "from-alert-entry.png",
+   "sha256": "795591ce978c4105880a91a2e735092c740e4937176aa57903a2e445f4fc3340"
+  },
+  {
+   "scenario": "tape --lost-tape",
+   "frame": "from-alert-ready.png",
+   "sha256": "795591ce978c4105880a91a2e735092c740e4937176aa57903a2e445f4fc3340"
+  },
+  {
+   "scenario": "tape --lost-tape",
+   "frame": "recovered.png",
+   "sha256": "4ee41dd02ac81fa411f88fe5c3e2f76079a5ea6804cc2da4f4c7370409ec19c4"
+  },
+  {
+   "scenario": "tape --lost-tape",
+   "frame": "reopen-entry.png",
+   "sha256": "795591ce978c4105880a91a2e735092c740e4937176aa57903a2e445f4fc3340"
+  },
+  {
+   "scenario": "tape --lost-tape",
+   "frame": "reopen-ready.png",
+   "sha256": "795591ce978c4105880a91a2e735092c740e4937176aa57903a2e445f4fc3340"
+  },
+  {
+   "scenario": "tape --lost-tape",
+   "frame": "restored-ready.png",
+   "sha256": "795591ce978c4105880a91a2e735092c740e4937176aa57903a2e445f4fc3340"
+  },
+  {
+   "scenario": "story",
+   "frame": "article.png",
+   "sha256": "5fca0e4f8fe0a2bacd6dbe56d36789ff8594ea24993c8c187e16af4570dc4145"
+  },
+  {
+   "scenario": "story",
+   "frame": "board.png",
+   "sha256": "097fcd47e6d05a0b9649aacd3135fa7cf1665042111828b229804c6a00f516ef"
+  },
+  {
+   "scenario": "story",
+   "frame": "caution.png",
+   "sha256": "37ebe50ac3979d31701fcb8e7d9a4e36ad166ef81a3b000fe2bf9fb0816ed4e4"
+  },
+  {
+   "scenario": "story",
+   "frame": "check.png",
+   "sha256": "d61c799d2e870fb6ff1dea28474d6fc65458a6bc74d34881fb3a660dee206fcb"
+  },
+  {
+   "scenario": "story",
+   "frame": "explained.png",
+   "sha256": "2ed617646bbc3929ad60e15df432bb36d18e691d0407a499da7c3640541dd7d9"
+  },
+  {
+   "scenario": "story",
+   "frame": "new-score.png",
+   "sha256": "93df36a27536380b00b1c827e4d47577d41a32950c199991d70aff974ddb3504"
+  },
+  {
+   "scenario": "story",
+   "frame": "one-goal.png",
+   "sha256": "1d545ca76aebb38c038a3c4cb680c8d3e2c504543486d71c0fbafeb2b4d5ddb9"
+  },
+  {
+   "scenario": "story",
+   "frame": "reasons.png",
+   "sha256": "0ecd5b3f967987c92b6457e074cbbbc6a959ed74516eb174ee4f66d0c269bd7a"
+  },
+  {
+   "scenario": "earned",
+   "frame": "again.png",
+   "sha256": "ca8346a1f827188c94a309de7650dec146ab2969e01c2d03bcac68112c733677"
+  },
+  {
+   "scenario": "earned",
+   "frame": "earned-goal.png",
+   "sha256": "975a542bbe91148422eba8e92263128be908a23f95f0b0857e4f6afec45b7801"
+  },
+  {
+   "scenario": "earned",
+   "frame": "earned-top.png",
+   "sha256": "5c5a02face82c2fc6bb61d96b0980735941067df7f2253bf0a96fbb30311c263"
+  },
+  {
+   "scenario": "earned",
+   "frame": "economy.png",
+   "sha256": "54db1c7789f578228d1a4d2e2f7b7d864c100458bba39b11b5b97643a31087a2"
+  },
+  {
+   "scenario": "earned",
+   "frame": "empty.png",
+   "sha256": "821a1a3f00a859d15243b76693f0ca1b9ac7e6e9ae0e110bff79f2e410ad7da7"
+  },
+  {
+   "scenario": "earned",
+   "frame": "first-top.png",
+   "sha256": "b1d01c614038130cc18ed9d62a59536f15a0bfbfd36363be8666b1e507fc26a4"
+  },
+  {
+   "scenario": "earned",
+   "frame": "match.png",
+   "sha256": "6689451681cc6f5d97b6f368057a18fc1aa4dc2f98dee001aabc581dac17d9c7"
+  },
+  {
+   "scenario": "earned",
+   "frame": "selected.png",
+   "sha256": "29301207f5b8313724010f762f1537dd9e50f0bf0e2ced8b0d4f1e6e7f880f05"
+  },
+  {
+   "scenario": "earned",
+   "frame": "weak-goal.png",
+   "sha256": "393f747b8ba0e059522b90b8487ceafa1bd1ba9269d31d046b40cec688fad1bd"
+  },
+  {
+   "scenario": "earned",
+   "frame": "weak-top.png",
+   "sha256": "fe906ef1e973c0b1713ec0784e2d6465278f6e139e6567ecebdefb26d5fd84e3"
+  },
+  {
+   "scenario": "lab-help",
+   "frame": "blood.png",
+   "sha256": "2103e3763817b16a574eb2343a765a9a58a32bf2f952d5335012e90c4c89c668"
+  },
+  {
+   "scenario": "lab-help",
+   "frame": "many.png",
+   "sha256": "f3e272c7c3d7fe36497ce62de195a8ddd04220e8a2bf5bcd5bb562561da86316"
+  },
+  {
+   "scenario": "lab-help",
+   "frame": "marked.png",
+   "sha256": "e2fa3d6d44d8dd563ebdc3b3ab977b4376f621a06e47441e0b8275ad948a5423"
+  },
+  {
+   "scenario": "lab-help",
+   "frame": "thyroid.png",
+   "sha256": "b1d3e23f4f97cf766e883ad5db3b70c9b4867fe761b9ac532ee78733a268badd"
+  },
+  {
+   "scenario": "impact --large",
+   "frame": "alternative.png",
+   "sha256": "223f3b0bc8afa84bd80e86145cb87989d08cc3dbf0a215c3099770f16a9077d5"
+  },
+  {
+   "scenario": "impact --large",
+   "frame": "both-steps.png",
+   "sha256": "0e2fed4fc233cad6c858ef04c14c8920b2b1a9060be3b37c736270c4b4d8b706"
+  },
+  {
+   "scenario": "impact --large",
+   "frame": "closed.png",
+   "sha256": "5595eeecdf2d08415bcd7a4a244440dadd955f68a9cf87d935741962d74826c1"
+  },
+  {
+   "scenario": "impact --large",
+   "frame": "glucose.png",
+   "sha256": "dbc95dc9f4ea461ba1536899f68943faccde7034cd641a0f09c34de4d921cbf8"
+  },
+  {
+   "scenario": "impact --large",
+   "frame": "restored-first.png",
+   "sha256": "e1759786a943540768e45f2705680ed6c8562326b39a2319fdca3ce95292b154"
+  },
+  {
+   "scenario": "faces --large",
+   "frame": "answer-entry.png",
+   "sha256": "7c6afdc31708c1525301ea839e7c61beecf129f79b600e6fac3100ff09dfbd64"
+  },
+  {
+   "scenario": "faces --large",
+   "frame": "answer.png",
+   "sha256": "7c6afdc31708c1525301ea839e7c61beecf129f79b600e6fac3100ff09dfbd64"
+  },
+  {
+   "scenario": "faces --large",
+   "frame": "patient-entry.png",
+   "sha256": "9d735172ed3d5a4ea0fb5ea56f8b134abba0bf875f5fa0c65395a176992b9f05"
+  },
+  {
+   "scenario": "faces --large",
+   "frame": "patient.png",
+   "sha256": "9d735172ed3d5a4ea0fb5ea56f8b134abba0bf875f5fa0c65395a176992b9f05"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "above-choices.png",
+   "sha256": "3afb24a58189eff93052d64d57626202b9466a0a66c184227564ed569f3c9811"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "above-plan.png",
+   "sha256": "94f1cd6ee5e0be5ed02c1977f1a15e3b1c272272dab914fb4d798c37de95848e"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "above-score.png",
+   "sha256": "c79d2663d8eea4c966e404a1b912b8cd4c3053269e14e1b4473e9074ece842bd"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "above-selected.png",
+   "sha256": "894a6f2f3991ef92c80180c995bb7bab0e81419bdd70398eab034a428ae58e71"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "arrived.png",
+   "sha256": "705522f3e640286b0f29fa8f1d6bb72e428f5700ff5b72ec47260186e95a96ce"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "before-ecg.png",
+   "sha256": "9b53c134c73b0ec3899fc21eb14ad12a15a6f8a1e09a2127a29665c3612a1919"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "below-choices.png",
+   "sha256": "702719620e83a776664b68a8499c25abe22106f7dca7bc1123914dc31c286014"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "below-plan.png",
+   "sha256": "58684fd88357e23c12aca0ed55262a1fd6487d0f263b34297e32ed325c2ab6c4"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "below-score.png",
+   "sha256": "07672edec6d32f10f972b6577f47fa2626554ab906a348af311aa5641331a003"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "below-selected.png",
+   "sha256": "c125da2857919055a9ccf5532612146b14bce7337df549c795766fae2a901b77"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "compared.png",
+   "sha256": "72bdd9fb9f8a3fe280215203844c5f92d10fc39ec69a2fbaec27bc67d106b1ca"
+  },
+  {
+   "scenario": "precision --large",
+   "frame": "returned.png",
+   "sha256": "07060a9b7961246812a1079778f4eb70c6f418e2ac46290d4d8950718821ac51"
+  },
+  {
+   "scenario": "queue --large",
+   "frame": "late.png",
+   "sha256": "d43c64891db785bed542ff38cf32cfa01f5fdba1468c64061522a70cc3d1cf92"
+  },
+  {
+   "scenario": "queue --large",
+   "frame": "planned.png",
+   "sha256": "3441b1d8e86b9b4228954d5aadb0c5bfeeaa9443f595aa8784618c4256e78f91"
+  },
+  {
+   "scenario": "queue --large",
+   "frame": "reordered.png",
+   "sha256": "80adfb8b8321b323e16396ce240b5426786d4d3f203eb1187ca58d52e2df6339"
+  },
+  {
+   "scenario": "queue --large",
+   "frame": "reset.png",
+   "sha256": "61218092890156084959e678ac0108179b291f508c5b3a9967c0f2279097d1f2"
+  },
+  {
+   "scenario": "queue --large",
+   "frame": "resumed.png",
+   "sha256": "b0b54ec714f30805ee575f0073d50a78746cac80ab2a5ece8ec79bd18017b0f8"
+  },
+  {
+   "scenario": "queue --large",
+   "frame": "slow.png",
+   "sha256": "f5e928ef133e4401d92aa877386886076102da315de7df43d821f9442e6d8086"
+  },
+  {
+   "scenario": "queue --large",
+   "frame": "start.png",
+   "sha256": "61218092890156084959e678ac0108179b291f508c5b3a9967c0f2279097d1f2"
+  },
+  {
+   "scenario": "queue --large",
+   "frame": "swift.png",
+   "sha256": "6db722361764d980cd3933b9fd40c247fbbd085694879631abfa93bf91062581"
+  },
+  {
+   "scenario": "queue --large",
+   "frame": "timeline.png",
+   "sha256": "2f465d47d4f953ceff5cd7f86ac3743ad17be32f7609639c99b2bcb59d076e6a"
+  },
+  {
+   "scenario": "queue --large",
+   "frame": "undo.png",
+   "sha256": "1396645ff118a6744106c85ca81240bf24995b686fdc406a8c8eb2db180e6a2d"
+  },
+  {
+   "scenario": "tape --lost-tape --large",
+   "frame": "first-entry.png",
+   "sha256": "6b8e219d72be62ceb07e9295a8d0a20dd534db359416b15cd24430bf054e5170"
+  },
+  {
+   "scenario": "tape --lost-tape --large",
+   "frame": "first-ready.png",
+   "sha256": "6b8e219d72be62ceb07e9295a8d0a20dd534db359416b15cd24430bf054e5170"
+  },
+  {
+   "scenario": "tape --lost-tape --large",
+   "frame": "from-alert-ready.png",
+   "sha256": "e99be1f64c69cae07f4a7efe33a208407ed5276c6acd7cd26bcb37f2a45c7f9a"
+  },
+  {
+   "scenario": "tape --lost-tape --large",
+   "frame": "recovered.png",
+   "sha256": "d543ec72d0747008716063baadbdd7232f217b5c78bed18dced146e0a68471fb"
+  },
+  {
+   "scenario": "tape --lost-tape --large",
+   "frame": "reopen-ready.png",
+   "sha256": "e99be1f64c69cae07f4a7efe33a208407ed5276c6acd7cd26bcb37f2a45c7f9a"
+  },
+  {
+   "scenario": "tape --lost-tape --large",
+   "frame": "restored-ready.png",
+   "sha256": "e99be1f64c69cae07f4a7efe33a208407ed5276c6acd7cd26bcb37f2a45c7f9a"
+  },
+  {
+   "scenario": "story --large",
+   "frame": "article.png",
+   "sha256": "bd584498ddbb2e6af12b5aa7f82e1fdebbab45776e4ad2bce21db865e88514e1"
+  },
+  {
+   "scenario": "story --large",
+   "frame": "board.png",
+   "sha256": "7bf567212819caa4db5876be3b750386652da09523a01345d1b3ed822169c03f"
+  },
+  {
+   "scenario": "story --large",
+   "frame": "caution.png",
+   "sha256": "ce1adffeb4c04924f496a8f6201aece5428d718ae73518804f7c62e5cc6c4365"
+  },
+  {
+   "scenario": "story --large",
+   "frame": "check.png",
+   "sha256": "32a459b57846213fabe12d588ad5f3a269bdfdff12cba4d68031281f2c306a70"
+  },
+  {
+   "scenario": "story --large",
+   "frame": "explained.png",
+   "sha256": "61cba40816ea92e9a40bd4c86d62caf5f14364b2577d98f4bdc70b09c0902102"
+  },
+  {
+   "scenario": "story --large",
+   "frame": "new-score.png",
+   "sha256": "a60cfc34ce9e9db6c76a872c608bd647df4d96b6231f197a3c645d0454313994"
+  },
+  {
+   "scenario": "story --large",
+   "frame": "one-goal.png",
+   "sha256": "1c135f50b42fa196c241c850e6735f6089cd2c5cbca8155c7fca322c170a878d"
+  },
+  {
+   "scenario": "story --large",
+   "frame": "reasons.png",
+   "sha256": "f44d4a2d9a94acc1468f99c1ea78f535979376bed987e08814228f62e364f4ca"
+  },
+  {
+   "scenario": "story --large",
+   "frame": "story.png",
+   "sha256": "95531ce1a47823f7bda3b60e5333db593ef58c1b04a6be3a1b3a03d98de47f3a"
+  },
+  {
+   "scenario": "lab-help --large",
+   "frame": "blood.png",
+   "sha256": "991b2b1deeb9293424fc6a394ad7c0328e0dc9053bfc6938e5a8636d49f4c44b"
+  },
+  {
+   "scenario": "lab-help --large",
+   "frame": "many.png",
+   "sha256": "b60b17497d623faa1bc9b46eea1e04e379cff70528d6c19a752ba73338784de5"
+  },
+  {
+   "scenario": "lab-help --large",
+   "frame": "marked.png",
+   "sha256": "278c4054853230b753bb38ed7697030d8430e161931a74cb259d5255516f65ba"
+  },
+  {
+   "scenario": "lab-help --large",
+   "frame": "thyroid.png",
+   "sha256": "d87b01fb4f57226de2f6c412e112ed8044a9b9808d569be4ca2efa85135e645a"
+  },
+  {
+   "scenario": "reading",
+   "frame": "notification.png",
+   "sha256": "59363baa2ae664b3114a051e86142ef5be1a3b9bc05385db533f2e8c155fe811"
+  },
+  {
+   "scenario": "reading",
+   "frame": "open.png",
+   "sha256": "12facd1bb9c1c5688c52c5c0e652fd045f114fc9d8a960ef5960564bdb1a95e7"
+  },
+  {
+   "scenario": "reading",
+   "frame": "report.png",
+   "sha256": "1b36ad4cf77f6da453fc3e02e7c4eb234e6ccafb2ea75ad8bdcd5e96dd16ab64"
+  },
+  {
+   "scenario": "reading",
+   "frame": "return.png",
+   "sha256": "59363baa2ae664b3114a051e86142ef5be1a3b9bc05385db533f2e8c155fe811"
+  },
+  {
+   "scenario": "moved",
+   "frame": "both.png",
+   "sha256": "448e0ee0f4f6383969e6adb72121416cf686bcfb7ce54c63e7f8399abb1242f0"
+  },
+  {
+   "scenario": "moved",
+   "frame": "one.png",
+   "sha256": "9c32f4024c42190e7ae3b373cf832b5f28e65390db83e679cbcccc9aacbab0c3"
+  },
+  {
+   "scenario": "moved",
+   "frame": "sent.png",
+   "sha256": "da8d1492bd2f709c93c873984f3da2f772abc5eb2ea7bfaf46ee80e2375000d7"
+  }
+ ],
+ "differences": [
+  {
+   "scenario": "faces",
+   "frame": "menu-entry.png",
+   "px": 5940,
+   "box": [
+    31,
+    160,
+    329,
+    276
+   ],
+   "category": "profile",
+   "before": "cc9b3fdb9a5f7ca0428a9c982787d73409e9fae7ce20de84de58cbc844801592",
+   "after": "74e7dcc73d541700cd66a8b9b8946ae243f5b7772ceb9712b9b84f1d4765340b"
+  },
+  {
+   "scenario": "faces",
+   "frame": "menu.png",
+   "px": 5940,
+   "box": [
+    31,
+    160,
+    329,
+    276
+   ],
+   "category": "profile",
+   "before": "cc9b3fdb9a5f7ca0428a9c982787d73409e9fae7ce20de84de58cbc844801592",
+   "after": "74e7dcc73d541700cd66a8b9b8946ae243f5b7772ceb9712b9b84f1d4765340b"
+  },
+  {
+   "scenario": "faces",
+   "frame": "six-entry.png",
+   "px": 18241,
+   "box": [
+    36,
+    244,
+    323,
+    622
+   ],
+   "category": "profile",
+   "before": "95c1a19eb7f79fbf234d93924c02ad2a52460e91828cab4e451db9f06460f608",
+   "after": "1d791a601ecee3c4a8d069572b84b3f791a5f535e9ddd07bb858c61952d284bf"
+  },
+  {
+   "scenario": "faces",
+   "frame": "six.png",
+   "px": 18241,
+   "box": [
+    36,
+    244,
+    323,
+    622
+   ],
+   "category": "profile",
+   "before": "95c1a19eb7f79fbf234d93924c02ad2a52460e91828cab4e451db9f06460f608",
+   "after": "1d791a601ecee3c4a8d069572b84b3f791a5f535e9ddd07bb858c61952d284bf"
+  },
+  {
+   "scenario": "precision",
+   "frame": "before-ecg.png",
+   "px": 10,
+   "box": [
+    18,
+    218,
+    18,
+    389
+   ],
+   "category": "edge",
+   "before": "ca8961d382cfacecd34bdefb0e283e34ad2561f88f2d2e8b079935e62ba088db",
+   "after": "9f546e95d39d3d26d8586e2321d9e90d40547ab3778a26a7586e534fb605fd5e"
+  },
+  {
+   "scenario": "tape-lost-tape",
+   "frame": "restored-entry.png",
+   "px": 177228,
+   "box": [
+    0,
+    4,
+    359,
+    739
+   ],
+   "category": "transition",
+   "before": "e92bfd22fffdee118923418019cf8de7145db42d50769499a4417be9b13086d8",
+   "after": "6592c892496a866a4a855ecd3180b40b6e46af2ddf3010654dc2345c91916552"
+  },
+  {
+   "scenario": "story",
+   "frame": "story.png",
+   "px": 5,
+   "box": [
+    18,
+    291,
+    18,
+    429
+   ],
+   "category": "edge",
+   "before": "0f962eeceef983ba3e71dba32230218567423d4afc7bca88d4825b50da3af0cb",
+   "after": "0548bd6fe68a12f17407807e154b21e5b91ae416d25a8fa335cf6d07425b4c14"
+  },
+  {
+   "scenario": "faces-large",
+   "frame": "menu-entry.png",
+   "px": 4012,
+   "box": [
+    29,
+    191,
+    308,
+    235
+   ],
+   "category": "profile",
+   "before": "4d4c6c73f732952ab1d50cd7952918ec74866a6f30d12c1028e5b448c9e5a5b9",
+   "after": "d1ce46226132e3df2de08aa5c01933df65ac91937fdea3f25dd4418f74403d38"
+  },
+  {
+   "scenario": "faces-large",
+   "frame": "menu.png",
+   "px": 4012,
+   "box": [
+    29,
+    191,
+    308,
+    235
+   ],
+   "category": "profile",
+   "before": "a808ff11b03a6684bbf6c924eb2424419f0f042882da40462942dccb081179ab",
+   "after": "8c2ca4f3e1705053955a04c5c28811f397f3654671fb8610590be865df75e5ed"
+  },
+  {
+   "scenario": "faces-large",
+   "frame": "six-entry.png",
+   "px": 18160,
+   "box": [
+    16,
+    92,
+    343,
+    537
+   ],
+   "category": "profile",
+   "before": "c25960212cae0d4d8fceb1296aa8ea3a386e3fbd254beedb07194a75180e8bd3",
+   "after": "9228882b4e0ef1d7ed0e662c72ba27dad82f5f7675543e7d210a8daf8fb5f962"
+  },
+  {
+   "scenario": "faces-large",
+   "frame": "six.png",
+   "px": 17026,
+   "box": [
+    38,
+    321,
+    321,
+    537
+   ],
+   "category": "profile",
+   "before": "c25960212cae0d4d8fceb1296aa8ea3a386e3fbd254beedb07194a75180e8bd3",
+   "after": "9584e9148ac1d05856fdc922e86c0c5151ea9c329af25e11430a187d59171cdb"
+  },
+  {
+   "scenario": "tape-lost-tape-large",
+   "frame": "from-alert-entry.png",
+   "px": 127183,
+   "box": [
+    0,
+    0,
+    359,
+    625
+   ],
+   "category": "transition",
+   "before": "e99be1f64c69cae07f4a7efe33a208407ed5276c6acd7cd26bcb37f2a45c7f9a",
+   "after": "07d49563371715a5db350e51f6c81b4ad19686b7180d8e0182b1184815f0377e"
+  },
+  {
+   "scenario": "tape-lost-tape-large",
+   "frame": "reopen-entry.png",
+   "px": 177776,
+   "box": [
+    0,
+    0,
+    359,
+    639
+   ],
+   "category": "transition",
+   "before": "e99be1f64c69cae07f4a7efe33a208407ed5276c6acd7cd26bcb37f2a45c7f9a",
+   "after": "6eeb26866b506dabafd860576b06f86c047ebde91632618d321da07f440b59fe"
+  },
+  {
+   "scenario": "tape-lost-tape-large",
+   "frame": "restored-entry.png",
+   "px": 161260,
+   "box": [
+    0,
+    0,
+    359,
+    639
+   ],
+   "category": "transition",
+   "before": "c9131336226bfd36864a58e9a7f8266a5e95d156bc534237cb5c7becbc3887de",
+   "after": "7908cc040db90e02ace40be1509f5c29ae90c8e322159ee291077f38951a22ec"
+  },
+  {
+   "scenario": "reading",
+   "frame": "hidden-first.png",
+   "px": 56738,
+   "box": [
+    16,
+    269,
+    343,
+    621
+   ],
+   "category": "transition",
+   "before": "4a3e84d5d12357145a2567526de882253f5e2ca3fe7bf2469f1d832aea54193d",
+   "after": "ab8cbcdaf3409602b49ca0356a58996276c26e5dc092beaa5cb95d1282466df1"
+  },
+  {
+   "scenario": "reading",
+   "frame": "hidden-last.png",
+   "px": 8,
+   "box": [
+    28,
+    364,
+    28,
+    525
+   ],
+   "category": "edge",
+   "before": "b1d35e4fe5c4d7a52e393aabad6baf3af50ec0a2a53c52ec0837d1206ddc4901",
+   "after": "3b0fea5c67accd8270303f5db2ad2589990e557837bfbe17ec915a391a06cacb"
+  },
+  {
+   "scenario": "reading",
+   "frame": "reading-first.png",
+   "px": 12,
+   "box": [
+    29,
+    338,
+    32,
+    393
+   ],
+   "category": "edge",
+   "before": "7688462a818a60791cbe6800655354e00b66232d83411088a06422006c82ae9f",
+   "after": "27f166096ef83ce3a858a74ffa5c9d8e6cc9ddf697eb95a74e03783a89dd8f5e"
+  },
+  {
+   "scenario": "reading",
+   "frame": "reading-last.png",
+   "px": 18,
+   "box": [
+    28,
+    310,
+    28,
+    421
+   ],
+   "category": "edge",
+   "before": "d5885bd82ce87f99885e4be3b95c2104b7c86d7182be0da0193d623dd936abef",
+   "after": "d60a9e7efeec6f051da8dfe9139d1a5945ef7973d2cb608eca46480729d028c7"
+  },
+  {
+   "scenario": "moved",
+   "frame": "before.png",
+   "px": 12,
+   "box": [
+    28,
+    625,
+    28,
+    657
+   ],
+   "category": "edge",
+   "before": "b2b872f477be364cbee7a53b479afd20d40e0c6c14e3553774525e0b510bce65",
+   "after": "6a5d8d2e14e4a01eef1767e067e509c3ed3839141ef6abfdd3cb46ac7f816ca5"
+  }
+ ],
+ "labels": {
+  "profile": "Анкета и меню разных сгенерированных врачей",
+  "edge": "От 5 до 18 пикселей у границы карточки или штампа",
+  "transition": "Кадр во время открытия листа или прокрутки к новому результату"
+ }
+}

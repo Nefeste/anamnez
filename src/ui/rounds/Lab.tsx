@@ -4,7 +4,7 @@ import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { QueueStep } from '@/state/briefing';
 import { addSample, labTask, lastSamples, schedule, type Sample } from '@/state/lab';
-import { Button, Card, H, P, Screen } from '@/ui/components';
+import { Button, Card, H, Key, P, Screen } from '@/ui/components';
 import { RoundButton } from './RoundButton';
 import { Text } from '@/ui/text';
 import { makeStyles, space } from '@/ui/theme';
@@ -46,10 +46,18 @@ export function Lab({ number, next, nextLabel, step, update }: {
       <RoundButton testID="lab-next" title={nextLabel} onPress={() => next(first ?? success, success)} />
     </>
   ) : (
-    <View style={styles.actions}>
-      <View style={styles.half}><Button testID="lab-undo" title={t.undo} disabled={!order.length} kind="plain" onPress={() => setOrder(order.slice(0, -1))} /></View>
-      <View style={styles.half}><RoundButton testID="lab-check" title={t.check} disabled={!complete} onPress={check} /></View>
-    </View>
+    <>
+      {order.length > 0 && (
+        <View style={styles.between} accessibilityLiveRegion="polite">
+          <Text testID="lab-order" style={styles.sequence}>{t.sequence(order.map(i => label(samples[i])))}</Text>
+          <Text testID="lab-total" style={[styles.sequence, !success && styles.over]}>{T.common.minutes(end)}</Text>
+        </View>
+      )}
+      <View style={styles.actions}>
+        <View style={styles.half}><Button testID="lab-undo" title={t.undo} disabled={!order.length} kind="plain" onPress={() => setOrder(order.slice(0, -1))} /></View>
+        <View style={styles.half}><RoundButton testID="lab-check" title={t.check} disabled={!complete} onPress={check} /></View>
+      </View>
+    </>
   );
 
   return (
@@ -81,16 +89,17 @@ export function Lab({ number, next, nextLabel, step, update }: {
               const slot = order.indexOf(i);
               const row = rows[slot];
               const title = slot < 0 ? label(s) : t.order(slot + 1, label(s));
-              const caption = row ? [row.wait ? t.waiting(row.wait) : '', t.ready(row.result)].filter(Boolean).join(' · ')
-                : [s.ready > free ? t.arrival(s.ready) : '', t.cost(s.work, s.lab)].filter(Boolean).join('\n');
-              return row ? (
-                <View key={i} testID={`lab-${i}`} accessibilityRole="button" aria-disabled style={styles.added}>
-                  <Text style={styles.job}>{title}</Text>
+              return (
+                <Key key={i} testID={`lab-${i}`} accessibilityRole="button" disabled={!!row} aria-disabled={!!row}
+                  face={[styles.sample, row && styles.added]} radius={styles.sample.borderRadius}
+                  style={row && styles.locked} onPress={() => setOrder(addSample(order, i))}>
+                  <View style={styles.between}>
+                    <Text style={styles.job}>{title}</Text>
+                    {row && <Text style={styles.ready}>{t.ready(row.result)}</Text>}
+                  </View>
                   <Text style={styles.times}>{t.cost(s.work, s.lab)}</Text>
-                  <Text style={styles.ready}>{caption}</Text>
-                </View>
-              ) : (
-                <Button key={i} testID={`lab-${i}`} kind="plain" title={title} hint={caption} onPress={() => setOrder(addSample(order, i))} />
+                  {s.ready > 0 && <Text style={styles.ready}>{row?.wait ? t.waiting(row.wait) : t.arrival(s.ready)}</Text>}
+                </Key>
               );
             })}
           </View>
@@ -135,7 +144,10 @@ function Timeline({ samples, order, target, whole }: { samples: Sample[]; order:
 const useStyles = makeStyles(t => ({
   gap: { gap: space.s },
   half: { flex: 1 },
-  added: { backgroundColor: t.colors.accentSoft, paddingHorizontal: space.l, paddingVertical: space.s, borderRadius: t.shape.radius, minHeight: 66, justifyContent: 'center', gap: space.xs },
+  sequence: { color: t.colors.accent, fontWeight: '700', fontSize: 15, textAlign: 'center' },
+  sample: { paddingHorizontal: space.m, paddingVertical: space.s, borderRadius: t.shape.radius + 2, minHeight: 62, justifyContent: 'center', gap: space.xs },
+  added: { backgroundColor: t.colors.accentSoft, borderColor: t.colors.accent, borderTopColor: t.colors.accent },
+  locked: { opacity: 1, backgroundColor: t.colors.bg },
   ready: { color: t.colors.accent, fontSize: 14 },
   times: { color: t.colors.ink, fontSize: 14 },
   actions: { flexDirection: 'row', gap: space.m },

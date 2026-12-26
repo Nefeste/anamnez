@@ -6,6 +6,15 @@ import type { Exam } from '@/content/types';
 
 export type Section = 'rapid' | 'lab' | 'xray' | 'us' | 'tomo' | 'endo' | 'puncture';
 
+export interface SectionChoice { open: boolean; result?: string }
+
+/** Готовность открывает раздел один раз. Свернув его, игрок уже видел
+ * именно эту запись. Даже второй забор того же анализа имеет другой ключ. */
+export function sectionOpen(key: string, choice?: SectionChoice, result?: string) {
+  if (result && choice?.result !== result) return true;
+  return choice?.open ?? key === 'focus';
+}
+
 /** Разделы — в этом порядке на бланке. */
 export const SECTIONS: readonly Section[] = ['rapid', 'lab', 'xray', 'us', 'tomo', 'endo', 'puncture'];
 

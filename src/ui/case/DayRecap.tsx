@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { T } from '@/i18n';
 import { attemptOf, openDay } from '@/state/daily';
 import type { AttemptSummary, VisitView } from '@/state/caseView';
-import { type AimTab, availableAims, careChange, checkAim, costChange, nextGrade, pastTarget, targetOf } from '@/state/replay';
+import { type AimTab, availableAims, careChange, checkAim, costChange, pastTarget, supportAim, targetOf } from '@/state/replay';
 import { Button, Card, H, P, Tabs } from '@/ui/components';
 import { Text } from '@/ui/text';
 import { makeStyles, space } from '@/ui/theme';
@@ -56,8 +56,8 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
   const goal = selected && goals.includes(selected)
     ? selected
     : current.support === 'A' && goals.includes('time') ? 'time' : goals[0];
-  const step = goal === 'support' && nextGrade(current);
-  const aim = step && challenge ? 'grade' : goal;
+  const support = supportAim(current, challenge);
+  const aim = goal === 'support' ? support.aim : goal;
   const previousGoal = view.replayAim;
   const result = previous && previousGoal && checkAim(previousGoal, previous, current);
   const diff = previous && costChange(previous, current);
@@ -76,7 +76,7 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
       {previous && previousGoal && result && (
         <View style={styles.report}>
           <P testID="goal-previous">{pastTarget(previousGoal, previous)}</P>
-          <Text style={styles.goal} testID="goal-result">{t.result[result]}</Text>
+          <Text style={[styles.goal, result === 'met' ? styles.achieved : styles.unmet]} testID="goal-result">{t.result[result]}</Text>
           {(previousGoal === 'support' || previousGoal === 'grade') && <P muted testID="goal-grade">{t.markRule(T.spikes.patient.supportRule[current.support])}</P>}
         </View>
       )}
@@ -89,7 +89,7 @@ export function DayRecap({ view, explain }: { view: VisitView; explain?: () => v
           <Text style={styles.top} testID="goal-next">{t.pickGoal}</Text>
           {goals.length > 1 && <Tabs<AimTab> items={goals.map(key => ({ key, title: t.goals[key] }))}
             testPrefix="goal" value={goal} onChange={select} />}
-          {step ? (
+          {goal === 'support' && support.separate ? (
             <View accessibilityRole="radiogroup" style={styles.aims}>
               <CheckRow radio testID="goal-more-choice" titleTestID={!challenge ? 'goal-target' : undefined}
                 title={targetOf('support', current)} on={!challenge} onPress={() => setChallenge(false)} />
@@ -117,6 +117,8 @@ const useStyles = makeStyles(t => ({
   new: { borderLeftWidth: 4, borderLeftColor: t.colors.accent, backgroundColor: t.colors.accentSoft },
   report: { gap: space.xs, paddingBottom: space.m, borderBottomWidth: 1, borderBottomColor: t.colors.edge },
   goal: { fontSize: 16, fontWeight: '700', color: t.colors.accent },
+  achieved: { color: t.colors.green },
+  unmet: { color: t.colors.yellowText },
   top: { fontSize: 16, fontWeight: '700', color: t.colors.ink },
   details: { fontSize: 15, color: t.colors.ink },
 }));

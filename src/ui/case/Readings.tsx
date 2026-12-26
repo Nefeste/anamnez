@@ -10,7 +10,8 @@ import { makeStyles, space, touch } from '@/ui/theme';
 import { lineMark, lineText } from './marks';
 import { splitReadings } from './splitReadings';
 
-export function Readings({ id, lines, explain, children, report }: {
+export function Readings({ id, lines, explain, children, report, comparison }: {
+  comparison?: ReactNode;
   report?: RefObject<ScreenScroll | null>;
   id: string; lines: readonly Line[]; explain?: (info: TermInfo) => void; children?: ReactNode;
 }) {
@@ -53,6 +54,7 @@ export function Readings({ id, lines, explain, children, report }: {
           </View>
           <Text aria-hidden style={styles.symbol}>{open ? '−' : '+'}</Text>
         </Pressable>
+        {main.length === 1 && entries === main && comparison}
         {help && (
           <View testID={`meaning-${line.f}`} style={styles.meaning}>
             <Text style={styles.number}>{help.verdict}</Text>
@@ -64,14 +66,18 @@ export function Readings({ id, lines, explain, children, report }: {
   }) : explain ? (
     <Chips>
       {entries.map((r, i) => (
-        <Chip key={`${r.f}:${i}`} text={T.choices.measurement(lineText(r))} strong={r.shown} icon={lineMark(r)}
-          onPress={() => explain(findingInfo(r.f))} />
+        <Chip key={`${r.f}:${i}`} text={T.choices.measurement(lineText(r))} strong={r.shown && !r.conflictingReply} icon={lineMark(r)}
+          onPress={() => {
+            const info = findingInfo(r.f);
+            explain(r.conflictingReply ? { ...info, text: [T.choices.termOnly, ...info.text] } : info);
+          }} />
       ))}
       {extra}
     </Chips>
   ) : entries.map((entry, i) => <P key={i}>{T.choices.measurement(entry.text)}</P>);
   return (
     <>
+      {main.length !== 1 && comparison}
       {report && main.length > 1 && <P muted>{t.readHint}</P>}
       {render(main, children)}
       {more.length > 0 && (

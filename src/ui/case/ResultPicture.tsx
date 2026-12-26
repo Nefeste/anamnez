@@ -24,7 +24,8 @@ import { XrayBone } from '@/render/XrayBone';
 import { abdomenFindingsOf, chestFindingsOf, type ImageMark, type Line, type ResultGroup, type ResultImage } from '@/state/caseView';
 import { space } from '@/ui/theme';
 import { type CaseImages, CaseImagesContext } from './caseImages';
-import { H, P, type ScreenScroll, Sheet } from '@/ui/components';
+import { Button, H, P, type ScreenScroll, Sheet } from '@/ui/components';
+import { MeasurementPanel } from './MeasurementPanel';
 import { Readings } from './Readings';
 import { useViewerBack } from './viewerBack';
 import { ImageViewer, MarksOverlay, type ViewerPicture, ZoomBadge } from './ImageViewer';
@@ -76,6 +77,18 @@ function viewerMarks(marks: readonly ImageMark[] | undefined, how: CaseImages) {
     : undefined;
 }
 
+/** В журнале открывается тот же результат, даже если его уведомление уже прочитано. */
+export function MeasurementLink({ group }: { group: ResultGroup }) {
+  const [open, setOpen] = useState(false);
+  if (!group.changes) return null;
+  return (
+    <>
+      <Button testID={`history-${group.exam}`} kind="plain" title={T.choices.reportHistory} onPress={() => setOpen(true)} />
+      {open && <ReadyResult group={group} close={() => setOpen(false)} />}
+    </>
+  );
+}
+
 export function ReadyResult({ group, close }: { group: ResultGroup; close: () => void }) {
   const pane = useRef<ScreenScroll>(null);
   const how = useContext(CaseImagesContext);
@@ -89,7 +102,8 @@ export function ReadyResult({ group, close }: { group: ResultGroup; close: () =>
     <Sheet testID="ready-sheet" scrollRef={pane} visible onClose={close} closeTitle={T.spikes.patient.gotIt}>
       <H>{T.spikes.patient.pendingAt(group.at, group.name)}</H>
       {group.image && <ResultPicture image={group.image} title={group.name} lines={group.lines} />}
-      <Readings key={group.key} id={`sheet-${group.exam}`} lines={group.lines} report={pane} />
+      <Readings key={group.key} id={`sheet-${group.exam}`} lines={group.lines} report={pane}
+        comparison={group.changes && <MeasurementPanel key={group.key} changes={group.changes} lead={group.leaderAtResult} />} />
       {!group.lines.length && !group.image && <P>{T.choices.reportEmpty}</P>}
     </Sheet>
   );

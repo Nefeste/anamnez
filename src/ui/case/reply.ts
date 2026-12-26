@@ -1,5 +1,6 @@
 // «Спросить» беседой (spec 2026-10-patient-card, 0.6.0): из ответа на вопрос — реплика пациента. Только данные: их
 // проверяют тесты в Bun, где нет React Native.
+import { exertionDetail } from '@/state/answerScope';
 import type { Line } from '@/state/caseView';
 
 /** Обычный предел для дополнений. Прямые вопросы сохраняются. */
@@ -73,7 +74,7 @@ function bySubject(lines: readonly Line[]) {
   const points = subjects[exam] ?? [];
   const matched = points.flatMap(f => lines.find(l => l.f === f) ?? []);
   if (exam === 'exam.ask_chest_pain') {
-    const detail = lines.filter(l => l.shown && (l.f === 'hx.angina_progressive' || l.f === 'hx.angina_low_threshold'));
+    const detail = lines.filter(l => l.shown && exertionDetail(l.f));
     const exertion = matched.find(l => l.f === 'sym.chest_pain_exertion');
     if (detail.length && exertion && !exertion.shown) {
       return [...detail, exertion, ...matched.filter(l => l !== exertion && !detail.includes(l))];

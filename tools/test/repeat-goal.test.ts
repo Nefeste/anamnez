@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { AttemptSummary } from '../../src/state/caseView';
 import { availableAims, canChooseAim, careChange, checkAim, costChange, nextGrade, pastTarget, targetOf } from '../../src/state/replay';
+import { attemptOf } from '../../src/state/daily';
 import { createVisit } from '../../src/state/visit';
 import { biggestSwings, visitChanges } from '../../src/ui/case/changes';
 import { gradeDetails } from '../../src/ui/case/grades';
@@ -146,4 +147,63 @@ test('изменение назначений, их перестановка, о
   expect(careChange({ ...prior, plan: [] }, { plan: [], settingName: 'x' })).toEqual(same);
   expect(careChange(prior, { plan: ['a', 'c'].map(item), settingName: 'z' }))
     .toEqual({ moved: true, removed: ['b'], added: ['c'] });
+});
+
+test('день 24 декабря. Ещё один вопрос позволяет выполнить цель без лишней пробы', () => {
+  const old = { ...before, confidence: 8, support: 'D' as const, minutes: 51, money: 150 };
+  const finish = (start: boolean) => {
+    const visit = createVisit(3705885060, { season: 'winter', draw: 'exam' });
+    if (start) visit.act('exam.ask_onset');
+    visit.act('exam.ask_general');
+    visit.chooseDiagnosis('cond.diabetes2_new');
+    visit.toggleTreatment('tx.lifestyle');
+    visit.toggleTreatment('tx.metformin');
+    visit.finish();
+    return attemptOf(visit.view())!;
+  };
+  const single = finish(false);
+  const pair = finish(true);
+  expect(single).toMatchObject({ minutes: 2, money: 0, confidence: 23, support: 'D' });
+  expect(pair).toMatchObject({ minutes: 4, money: 0, confidence: 26, support: 'C' });
+  for (const aim of ['time', 'money'] as const) {
+    expect(checkAim(aim, old, single)).toBe('evidence');
+    expect(checkAim(aim, old, pair)).toBe('met');
+  }
+}, 30000);
+
+test('повтор 8.3. За счёт догадки выиграны минуты и рубли, но цель не достигнута', () => {
+  const a: AttemptSummary = { ...before, confidence: 41, minutes: 89 };
+  const b: AttemptSummary = { ...a, support: 'D', confidence: 8, money: 150, minutes: 51 };
+  for (const aim of ['time', 'money'] as const) {
+    expect(checkAim(aim, a, b)).toBe('evidence');
+    expect(checkAim(aim, b, { ...b, minutes: 50, money: 100 })).toBe('evidence');
+    expect(checkAim(aim, a, { ...b, verdict: 'wrong' })).toBe('diagnosis');
+    expect(checkAim(aim, a, { ...b, safety: 'B' })).toBe('quality');
+    expect(checkAim(aim, a, { ...b, treatment: 'B' })).toBe('quality');
+    expect(checkAim(aim, b, b)).toBe('missed');
+    const threshold = 'Доводы не ниже C (от 25\u00a0%).';
+    expect(targetOf(aim, a)).toContain(threshold);
+    expect(targetOf(aim, a, { minutesSpent: 0, money: 0 })).toContain(threshold);
+    expect(pastTarget(aim, a)).toContain(threshold);
+    expect(targetOf(aim, b)).toContain(threshold);
+  }
+  expect(checkAim('support', b, { ...b, confidence: 9 })).toBe('met');
+  expect(checkAim('diagnosis', { ...b, verdict: 'wrong' }, b)).toBe('met');
+});
+
+test('экономия. Достигнутый уровень доводов сохраняем, при D требуется C, граница включена', () => {
+  for (const [support, grade, minimum, weaker] of [
+    ['A', 'A', 75, 'B'], ['B', 'B', 50, 'C'], ['C', 'C', 25, 'D'], ['D', 'C', 25, 'D'],
+  ] as const) {
+    const old = { ...before, support, confidence: support === 'D' ? 8 : minimum + 9 };
+    const saved = { ...old, support: grade, confidence: minimum, minutes: old.minutes - 1, money: old.money - 1 };
+    for (const aim of ['time', 'money'] as const) {
+      expect(targetOf(aim, old)).toContain(grade + ' (от ' + minimum + '\u00a0%)');
+      expect(pastTarget(aim, old)).toContain(grade + ' (от ' + minimum + '\u00a0%)');
+      expect(checkAim(aim, old, saved)).toBe('met');
+      expect(checkAim(aim, old, { ...saved, confidence: minimum - 1, support: weaker })).toBe('evidence');
+    }
+    expect(checkAim('time', old, { ...saved, minutes: old.minutes })).toBe('missed');
+    expect(checkAim('money', old, { ...saved, money: old.money })).toBe('missed');
+  }
 });

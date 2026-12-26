@@ -1,6 +1,6 @@
 // Небольшая задача игрока на повтор. Не влияет на симуляцию и зачёт первой попытки.
 import { T } from '@/i18n';
-import type { AttemptSummary, CareSummary, Decision, VisitView } from './caseView';
+import type { AttemptSummary, CareSummary, Decision, ModelEstimate, VisitView } from './caseView';
 
 export type AimTab = 'diagnosis' | 'support' | 'time' | 'money';
 export type Aim = AimTab | 'grade';
@@ -8,8 +8,25 @@ export type Aim = AimTab | 'grade';
 // Тот же шаг, что и в оценке обоснованности в med/score.ts.
 // В зачёте используем уже поставленную букву, без повторного округления.
 const next = { D: { grade: 'C', minimum: 25 }, C: { grade: 'B', minimum: 50 }, B: { grade: 'A', minimum: 75 } } as const;
+
+/** Предварительные доводы. Общий итог и правильность диагноза здесь неизвестны. */
+export function estimateText(value: ModelEstimate) {
+  const pct = value.confidence;
+  const mark = pct >= next.B.minimum ? 'A' : pct >= next.C.minimum ? 'B' : pct >= next.D.minimum ? 'C' : 'D';
+  return T.daily.prediction(T.daily.percent(value), mark);
+}
+
 export function nextGrade(old: AttemptSummary) {
   return old.verdict === 'correct' && old.support !== 'A' ? next[old.support] : undefined;
+}
+
+/** Уверенность на экране округляется вниз. На 24, 49 и 74 % ещё
+ * один целый пункт и следующая буква дают одно условие. */
+export function supportAim(entry: AttemptSummary, challenge: boolean) {
+  const step = nextGrade(entry);
+  const separate = !!step && step.minimum > entry.confidence + 1;
+  const aim: Aim = step && (challenge || !separate) ? 'grade' : 'support';
+  return { aim, separate };
 }
 
 export function canChooseAim(old: AttemptSummary, aim: Aim) {
@@ -25,6 +42,17 @@ export function availableAims(old: AttemptSummary): AimTab[] {
   return aims;
 }
 
+// На повторе игрок знает ответ. Экономия за счёт догадки не должна
+// приносить зачёт цели. При исходной D нужен хотя бы один балл за доводы.
+function requiredSupport(old: AttemptSummary) {
+  return old.support === 'A' ? next.B : old.support === 'B' ? next.C : next.D;
+}
+
+function withSupport(text: string, old: AttemptSummary) {
+  const { grade, minimum } = requiredSupport(old);
+  return T.daily.withSupport(text, grade, minimum);
+}
+
 export function checkAim(goal: Aim, old: AttemptSummary, current: AttemptSummary) {
   if (current.verdict !== 'correct') return 'diagnosis';
   if (current.treatment > old.treatment || current.safety > old.safety || current.safety === 'D') return 'quality';
@@ -32,7 +60,9 @@ export function checkAim(goal: Aim, old: AttemptSummary, current: AttemptSummary
   if (goal === 'grade') return nextGrade(old) && current.support < old.support ? 'met' : 'missed';
   const improved = goal === 'support' ? current.confidence > old.confidence
     : goal === 'money' ? current.money < old.money : current.minutes < old.minutes;
-  return improved ? 'met' : 'missed';
+  if (!improved) return 'missed';
+  if ((goal === 'time' || goal === 'money') && current.support > requiredSupport(old).grade) return 'evidence';
+  return 'met';
 }
 
 export function targetOf(aim: Aim, entry: AttemptSummary, progress?: Pick<VisitView, 'minutesSpent' | 'money'>) {
@@ -42,7 +72,10 @@ export function targetOf(aim: Aim, entry: AttemptSummary, progress?: Pick<VisitV
   }
   if (progress && aim === 'time' && progress.minutesSpent >= entry.minutes) return T.daily.timeSpent(progress.minutesSpent);
   if (progress && aim === 'money' && progress.money >= entry.money) return T.daily.moneySpent(progress.money);
-  return T.daily.target[aim](aim === 'money' ? entry.money : aim === 'time' ? entry.minutes : entry.confidence);
+  const t = T.daily.target;
+  if (aim === 'money') return withSupport(t.money(entry.money), entry);
+  if (aim === 'time') return withSupport(t.time(entry.minutes), entry);
+  return aim === 'support' ? t.support(entry.confidence) : t.diagnosis();
 }
 
 /** Завершённая попытка сравнивается с выбранным тогда ориентиром. */
@@ -52,8 +85,8 @@ export function pastTarget(aim: Aim, entry: AttemptSummary) {
     const step = nextGrade(entry);
     return step ? T.daily.gradePast(step.grade, step.minimum) : t.support(entry.confidence);
   }
-  if (aim === 'money') return t.money(T.common.rub(entry.money));
-  if (aim === 'time') return t.time(entry.minutes);
+  if (aim === 'money') return withSupport(t.money(T.common.rub(entry.money)), entry);
+  if (aim === 'time') return withSupport(t.time(entry.minutes), entry);
   if (aim === 'support') return t.support(entry.confidence);
   return t.diagnosis();
 }

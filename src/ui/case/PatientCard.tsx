@@ -30,8 +30,9 @@ import { Readings } from './Readings';
 import type { ExamPlace } from './places';
 import { OrderPreview } from './OrderPreview';
 import { longestOf, partsOf, Referral } from './Referral';
-import { ReadyResult, ResultPicture } from './ResultPicture';
+import { MeasurementLink, ReadyResult, ResultPicture } from './ResultPicture';
 import { readyLinks } from './ready';
+import type { SectionChoice } from './sections';
 import { examSound } from './sounds';
 import { useQuestionTap } from './useQuestionTap';
 import { Questions, ReadReply, Talk } from './Talk';
@@ -42,7 +43,8 @@ function sound(exam: string) {
   if (s) play(s);
 }
 
-type Where = 'known' | 'list';
+type Where = 'known' | 'list' | 'pane';
+type Target = { key: string; skip?: string; batch?: string[]; mark?: View; awaitingRow?: boolean };
 /** Часть «Карты» (вопрос 46): журнал результатов или доска гипотез. */
 type CardPart = 'results' | 'board';
 
@@ -51,6 +53,7 @@ const CENTER_MS = 900;
 const WAIT_MS = 8000;
 /** Ключ первого нового — к нему после «Подождать»: в «Известно» на «Карте», в списке — на остальных вкладках. */
 const FIRST_FRESH = 'fresh';
+const HYPOTHESES = 'hypotheses';
 
 /**
  * С чего начать приём: игрок уже что-то сделал (вернулся с результатами), приём закончен или его ведёт нанятый врач —
@@ -111,6 +114,9 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   // что раскрыл игрок — у этого пациента; новый пациент начинается свёрнутым
   const [opened, setOpened] = useState<{ patient: number; keys: string[] }>({ patient: key, keys: [] });
   const [selected, setSelected] = useState<{ patient: number; exam: string; ids: string[]; focus?: string }>();
+  // Вкладку можно сменить, не потеряв ручное сворачивание свежего результата.
+  const [folds, setFolds] = useState<{ patient: number; sections: Partial<Record<string, SectionChoice>> }>();
+  const sections = folds?.patient === key ? folds.sections : {};
   const openKeys = opened.patient === key ? opened.keys : [];
   const isOpen = (k: string) => openKeys.includes(k);
   const toggle = (k: string) => setOpened({ patient: key, keys: isOpen(k) ? openKeys.filter(x => x !== k) : [...openKeys, k] });
@@ -165,10 +171,11 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   // прокрутка на Android места не держит. Где что лежит — по onLayout: строка — от начала своей карточки, карточка — от
   // начала листа; ставим, когда раскладка улеглась. У каждой вкладки свой лист, и места — свои
   const scroll = useRef<ScreenScroll>(null);
-  const cardY = useRef<Record<Where, number>>({ known: 0, list: 0 });
+  const cardY = useRef<Record<Where, number>>({ known: 0, list: 0, pane: 0 });
   const rows = useRef(new Map<string, { card: Where; y: number; height: number; id?: string }>());
   // `skip` — новое, что было до «Подождать»: ставим следующее, а не его
-  const want = useRef<{ key: string; skip?: string; batch?: string[] } | null>(null);
+  const want = useRef<Target | null>(null);
+  const form = useRef<View>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const expiry = useRef<ReturnType<typeof setTimeout> | null>(null);
   // где был лист каждой вкладки — у этого пациента: вернулись на вкладку — там же
@@ -178,29 +185,41 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     if (expiry.current) clearTimeout(expiry.current);
   }, []);
   const centerSoon = () => {
-    if (!want.current) return;
+    if (!want.current || want.current.awaitingRow) return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       timer.current = null;
       const w = want.current;
       if (!w) return;
+      if (w.mark) {
+        // Раздел выше раскрылся, но размеры самой строки не изменились.
+        // В браузере у неё могло не быть нового onLayout. Измеряем после
+        // появления панели в одной системе координат с бланком.
+        const sheet = form.current?.getBoundingClientRect();
+        const row = w.mark.getBoundingClientRect();
+        if (sheet && row.height > 0) scroll.current?.center(cardY.current.list + row.top - sheet.top, row.height, true);
+        return;
+      }
       if (w.batch) {
-        // Два соседних штампа чаще всего помещаются в одно окно. При
-        // активном поиске учитываем только видимые строки текущего бланка.
-        const positions = w.batch.flatMap(k => rows.current.get(k) ?? []);
-        if (!positions.length) return;
-        const top = Math.min(...positions.map(r => r.y));
-        const bottom = Math.max(...positions.map(r => r.y + r.height));
-        scroll.current?.center(cardY.current.list + top, bottom - top, true);
+        // Фильтр или закрытый раздел могут оставить в бланке только часть штампов.
+        const positions = w.batch.flatMap(k => {
+          const row = rows.current.get(k);
+          return row ? [{ y: cardY.current.list + row.y, height: row.height }] : [];
+        });
+        scroll.current?.showRows?.(positions);
         return;
       }
       const r = rows.current.get(w.key);
-      if (r && !(w.skip && r.id === w.skip)) scroll.current?.center(cardY.current[r.card] + r.y, r.height, w.key === FIRST_FRESH || (r.card === 'list' && tab === 'order'));
+      if (r && !(w.skip && r.id === w.skip)) scroll.current?.center(cardY.current[r.card] + r.y, r.height, w.key === FIRST_FRESH || w.key === HYPOTHESES || (r.card === 'list' && tab === 'order'));
     }, 40);
   };
-  const follow = (k: string, ms = CENTER_MS, skip?: string, batch?: string[]) => {
-    want.current = { key: k, skip, batch };
+  const follow = (target: Target, ms = CENTER_MS) => {
+    if (timer.current) clearTimeout(timer.current);
     if (expiry.current) clearTimeout(expiry.current);
+    want.current = target;
+    // Время на уточнение прокрутки считаем от первого измерения нужной строки.
+    // Новое действие, смена листа или жест сбрасывают и ещё не измеренную цель.
+    if (target.awaitingRow) return;
     expiry.current = setTimeout(() => {
       want.current = null;
     }, ms);
@@ -212,7 +231,9 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   };
   const placeRow = (k: string, card: Where, { y, height }: { y: number; height: number }, id?: string) => {
     rows.current.set(k, { card, y, height, id });
-    if (want.current?.key === k || want.current?.batch?.includes(k)) centerSoon();
+    const target = want.current;
+    if (target?.awaitingRow && target.key === k) follow({ key: k });
+    else if (target?.key === k || target?.batch?.includes(k)) centerSoon();
   };
   const remember = (y: number, atEnd: boolean) => {
     if (offsets.current.patient !== key) offsets.current = { patient: key, y: {} };
@@ -248,17 +269,18 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
   const doExam = (id: string) => {
     buzz('tap');
     sound(id);
-    follow(`done:${id}`);
+    follow({ key: `done:${id}`, awaitingRow: true });
     actions.act(id);
   };
   // бланк: галочка — отметить или снять; «Отправить» — отмеченное разом, по порядку отметки; к первому — ответ
-  const mark = (id: string) => {
+  const mark = (id: string, row?: View | null) => {
     if (marked.includes(id)) {
       want.current = null;
       setMarked(marked.filter(x => x !== id));
     } else {
       // Панель меняет высоту листа. Уже видимую строку оставляем на месте.
-      follow(`mark:${id}`);
+      if (row) follow({ key: `mark:${id}`, mark: row });
+      else want.current = null;
       setMarked([...marked, id]);
     }
   };
@@ -271,7 +293,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     sound(marked[0]);
     const batch = marked.map(id => `done:${id}`);
     if (batch.length > 1) for (const k of batch) rows.current.delete(k);
-    follow(batch[0], CENTER_MS, undefined, batch.length > 1 ? batch : undefined);
+    follow({ key: batch[0], batch: batch.length > 1 ? batch : undefined });
     setMarked([]);
     if (actions.actAll) actions.actAll(marked);
     else for (const id of marked) actions.act(id);
@@ -283,7 +305,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
     // На прошлом шаге в этом месте могла быть ЭКГ. Нельзя начинать прокрутку
     // к старой строке, пока новый результат ещё не получил свой onLayout.
     rows.current.delete(FIRST_FRESH);
-    follow(FIRST_FRESH, WAIT_MS, tab === 'card' ? firstFresh?.key : freshKey);
+    follow({ key: FIRST_FRESH, skip: tab === 'card' ? firstFresh?.key : freshKey }, WAIT_MS);
     actions.waitForResults();
   };
   const explain = (info: TermInfo) => {
@@ -348,12 +370,13 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
             <ScrollView style={styles.messages} contentContainerStyle={styles.messageList} nestedScrollEnabled>
               {v.meanwhile.map((m, i) => {
                 const group = ready[i];
+                const label = group?.image?.kind === 'ecg' ? T.choices.ecgReport : m;
                 return group ? (
                   <Pressable key={group.key} testID={`ready-${group.exam}`}
-                    accessibilityRole="button" accessibilityLabel={m} accessibilityHint={T.choices.reportHint}
+                    accessibilityRole="button" accessibilityLabel={label} accessibilityHint={T.choices.reportHint}
                     style={({ pressed }) => [styles.openReport, pressed && styles.pressed]}
                     onPress={() => setOpenedResult({ patient: key, row: group.key })}>
-                    <Text testID={`meanwhile-${i}`} style={[styles.stripLine, styles.subject]}>{m}</Text>
+                    <Text testID={`meanwhile-${i}`} style={[styles.stripLine, styles.subject]}>{label}</Text>
                     <Text style={styles.openLabel}>{T.choices.reportOpen}</Text>
                   </Pressable>
                 ) : (
@@ -441,7 +464,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
                     return (
                       <View key={h.id} style={styles.hint}>
                         <View style={styles.headText}>
-                          <P testID={`likely-${h.id}`}>{`${h.name} — ${h.word ?? t.similar(h.outOf10)}`}</P>
+                          <P testID={`likely-${h.id}`}>{`${h.name} — ${h.word ?? (h.estimate ? T.daily.percent(h.estimate) : t.similar(h.outOf10))}`}</P>
                         </View>
                         <Chip testID={`likely-add-${h.id}`} strong={inRow} text={inRow ? T.spikes.differential.inRow : T.spikes.differential.toRow} onPress={() => actions.toggleHypothesis(h.id)} />
                       </View>
@@ -450,7 +473,7 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
                 </Card>
               )}
               {tabbed && <Dangers v={v} actions={actions} explain={explain} />}
-              {tabbed && <Differential v={v} actions={actions} />}
+              {tabbed && <Differential v={v} actions={actions} onLayout={e => placeRow(HYPOTHESES, 'pane', e.nativeEvent.layout)} />}
               {/* правила решения (часть 32): оттавские — нужен ли снимок по уже проверенному */}
               {tabbed && v.rules.length > 0 && (
                 <Card>
@@ -465,6 +488,13 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
               {/* «Нелюдимый врач» (часть 91): расспроса нет — что известно и откуда */}
               {v.challenges?.includes('mute') ? <P muted testID="challenge-ask-note">{T.challenges.askNote}</P> : null}
               <Talk key={key} v={v} asks={new Set(groups.ask)} selected={selected?.patient === key ? selected : undefined}
+                board={tabbed ? () => {
+                  // Переход к проверке версии ведёт к своему ряду, даже если
+                  // над ним большой список подсказок. Сам он ряд не меняет.
+                  setTab('card');
+                  setPart('board');
+                  follow({ key: HYPOTHESES, awaitingRow: true });
+                } : undefined}
                 onRow={(id, box) => {
                   placeRow(`done:${id}`, 'list', box);
                   if (id === freshRow) placeRow(FIRST_FRESH, 'list', box, freshKey);
@@ -474,13 +504,13 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
             <BodyMap v={v} ids={groups.examine} place={place} onPlace={pickPlace} focus={focus} />
           ) : (
             // бланк направления: строки — прямо в столбце, где легла каждая — от его начала
-            <View onLayout={e => placeCard('list', e)} style={styles.form}>
+            <View ref={form} collapsable={false} onLayout={e => placeCard('list', e)} style={styles.form}>
               {/* «Земский врач» (часть 91): анализов и снимков нет */}
               {v.challenges?.includes('rural') ? <P muted testID="challenge-order-note">{T.challenges.orderNote}</P> : null}
               <Referral v={v} ids={groups.order} focus={focus} marked={marked} onMark={mark} isOpen={isOpen} toggle={toggle} explain={explain}
+                sections={sections} onSection={(name, choice) => setFolds({ patient: key, sections: { ...sections, [name]: choice } })}
                 onRow={(id, e) => {
-                  const key = v.done.includes(id) ? `done:${id}` : `mark:${id}`;
-                  placeRow(key, 'list', e.nativeEvent.layout);
+                  placeRow(`done:${id}`, 'list', e.nativeEvent.layout);
                   if (id === freshRow) placeRow(FIRST_FRESH, 'list', e.nativeEvent.layout, freshKey);
                 }} />
             </View>
@@ -570,7 +600,14 @@ export function PatientCard({ view: v, actions, readOnly }: { view: VisitView; a
         {bottom}
       </View>
 
-      {openedGroup && <ReadyResult group={openedGroup} close={() => setOpenedResult(undefined)} />}
+      {openedGroup && <ReadyResult group={openedGroup} close={() => {
+        // Одно прочитанное уведомление освобождает место беседе. Остальные
+        // результаты, сообщения смены и срочные сигналы нужно оставить.
+        if (tab === 'ask' && !v.alarm && !v.urgent && ready.length === 1 && ready[0]?.key === openedGroup.key) {
+          setHeard(v.meanwhile);
+        }
+        setOpenedResult(undefined);
+      }} />}
       {waiting && showTimes && (
         <Sheet testID="pending-times" visible onClose={() => setShowTimes(false)} closeTitle={t.gotIt}>
           <H>{t.pendingDetails}</H>
@@ -661,7 +698,7 @@ function KnownGroup({ g, open, onToggle, explain, onLayout }: {
 }) {
   const styles = useStyles();
   const t = T.spikes.patient;
-  const lines = open ? g.lines : g.lines.filter(l => l.shown);
+  const lines = open ? g.lines : g.lines.filter(l => l.shown || l.conflictingReply);
   const hidden = g.lines.length - lines.length;
   return (
     <View testID={g.fresh ? 'visit-fresh' : undefined} onLayout={onLayout} style={[styles.group, g.fresh && styles.groupFresh]}>
@@ -676,6 +713,7 @@ function KnownGroup({ g, open, onToggle, explain, onLayout }: {
         {hidden > 0 && onToggle && <Chip testID={`more-${g.exam}`} text={t.moreQuiet(hidden)} icon={{ icon: examIcon(g.exam), state: 'absent' }} onPress={onToggle} />}
         {open && !g.fresh && onToggle && found(g) && g.lines.some(l => !l.shown) && <Chip text={t.collapse} onPress={onToggle} />}
       </Readings>
+      {open && g.changes && <MeasurementLink key={g.key} group={g} />}
     </View>
   );
 }

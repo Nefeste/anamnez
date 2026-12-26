@@ -6,7 +6,7 @@
 // что есть — красным, чего нет — синим, что не проверено — серым пунктиром с «?»; у гипотез ряда — система органов.
 import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { View } from 'react-native';
+import { type LayoutChangeEvent, View } from 'react-native';
 import { T } from '@/i18n';
 import { type Evidence, type HypothesisView, staleHypotheses, type VisitView } from '@/state/caseView';
 import { matchesQuery } from '@/state/encyclopedia';
@@ -20,7 +20,7 @@ import type { CaseActions } from './actions';
 /** Строка ряда: уверенность (если уровень её показывает) и сколько доводов за и против. */
 function rowHint(h: HypothesisView): string {
   const t = T.spikes.differential;
-  return [h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word, t.count(h.pro.length, h.con.length)].filter(Boolean).join(' · ');
+  return [h.estimate ? T.daily.percent(h.estimate) : h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word, t.count(h.pro.length, h.con.length)].filter(Boolean).join(' · ');
 }
 
 /** Довод строкой со значком признака: значок — сверху строки, длинный довод переносится рядом с ним. */
@@ -52,7 +52,7 @@ function HypothesisCard({ h, actions, close }: { h: HypothesisView; actions: Cas
   return (
     <>
       <H>{h.name}</H>
-      {h.outOf10 !== undefined || h.word ? <P muted testID="hyp-confidence">{h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word}</P> : null}
+      {h.outOf10 !== undefined || h.word ? <P muted testID="hyp-confidence">{h.estimate ? T.daily.percent(h.estimate) : h.outOf10 !== undefined ? t.outOf10(h.outOf10) : h.word}</P> : null}
       <Lines title={t.proTitle} lines={h.pro} testID="hyp-pro" />
       <Lines title={t.conTitle} lines={h.con} testID="hyp-con" />
       <Lines title={t.uncheckedTitle} lines={h.unchecked} testID="hyp-unchecked" />
@@ -78,7 +78,7 @@ function HypothesisCard({ h, actions, close }: { h: HypothesisView; actions: Cas
   );
 }
 
-export function Differential({ v, actions }: { v: VisitView; actions: CaseActions }) {
+export function Differential({ v, actions, onLayout }: { v: VisitView; actions: CaseActions; onLayout?: (e: LayoutChangeEvent) => void }) {
   const t = T.spikes.differential;
   const styles = useStyles();
   const [open, setOpen] = useState<string>();
@@ -97,7 +97,7 @@ export function Differential({ v, actions }: { v: VisitView; actions: CaseAction
     setQuery('');
   };
   return (
-    <Card testID="differential">
+    <Card testID="differential" onLayout={onLayout}>
       <Text style={styles.label}>{t.title}</Text>
       {v.differential.length === 0 ? <P muted testID="differential-empty">{t.empty}</P> : null}
       {v.differential.map(h => (

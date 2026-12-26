@@ -6,7 +6,8 @@ import { db } from '@/content';
 import type { Aim } from './replay';
 import { type BodySystem, type Condition, type Id, membersOf, type Rule, type Setting, SYSTEMS, type Tactics, type TacticsByParam } from '@/content/types';
 import { fnv1a } from '@/engine/core/hash';
-import { interviewEvidence, interviewFacts, uncertainAnswers } from './answerScope';
+import { exertionDetail, interviewEvidence, interviewFacts, uncertainAnswers } from './answerScope';
+import type { MeasurementChange } from './measurementChanges';
 import type { Outcome } from '@/engine/med/course';
 import { complaintObservations, examFits, expectedFindings, falseRate } from '@/engine/med/exams';
 import type { CaseHardness } from '@/engine/med/difficulty';
@@ -41,6 +42,8 @@ export interface Line {
   text: string;
   shown: boolean;
   exam: Id | 'complaint';
+  /** Видимая реплика расходится с другой фразой пациента. Точность до разбора неизвестна. */
+  conflictingReply?: true;
   /** задача «Найдите на снимке» (spec 2026-11-xray-marks): игрок сам показал эту находку на снимке */
   self?: true;
 }
@@ -113,6 +116,10 @@ export interface ResultGroup {
   countedConflict?: true;
   /** Сопоставление общего и частного вопросов. Только по уже полученным репликам. */
   paired?: { general: Line; details: Line[] }[];
+  /** Видимые изменения при получении числового результата. Только приём дня. */
+  changes?: MeasurementChange[];
+  /** Лидер подсказок на том шаге. Может отличаться от версии с наибольшим изменением. */
+  leaderAtResult?: { id: Id; name: string; estimate: ModelEstimate; tied: number };
   image?: ResultImage;
   /** где на снимке то, что нашёл рентгенолог (spec 2026-11-xray-marks): у рентгена груди, живота и костей */
   marks?: ImageMark[];
@@ -147,6 +154,13 @@ export interface CareSummary {
   setting: string;
   outcome: string;
 }
+
+/** Тот же целый процент в подсказке и разборе. Отличаем малую долю от нулевой. */
+export function displayedConfidence(value: number) {
+  return { confidence: Math.floor(value * 100), ...(value > 0 && value < 0.01 ? { underOne: true as const } : {}) };
+}
+
+export type ModelEstimate = ReturnType<typeof displayedConfidence>;
 
 export interface AttemptSummary {
   minutes: number;
@@ -278,7 +292,9 @@ export interface VisitView {
   /** где лечить: варианты этой больницы */
   settings: SettingOption[];
   /** `word` — у «Ординатора» вместо числа (spec 2026-10-resident) */
-  hints: { id: Id; name: string; outOf10: number; word?: string }[];
+  hints: { id: Id; name: string; outOf10: number; word?: string; estimate?: ModelEstimate }[];
+  /** В приёме дня — уверенность по открытым записям только для сделанного выбора. */
+  draftEstimate?: ModelEstimate;
   /** Для сопоставления уже полученных ответов. У врача без подсказок этого поля нет. */
   interviewContext?: Pick<InferContext, 'season' | 'job'>;
   /** дифференциальный ряд игрока (FR-DX-7, spec 2026-10-differential): гипотезы с доводами — по порядку добавления */
@@ -392,6 +408,10 @@ export const resultName = (exam: Id, repeat?: true): string => (repeat && db.exa
 export interface CaseInput {
   /** Вне смены можно исключить спорный срок уже в ходе личного приёма. */
   single?: true;
+  /** Только «Случай дня», где цель следующего приёма задаётся в процентах. */
+  daily?: true;
+  /** Уже вычисленные доли только для открытых наблюдений текущего шага. */
+  dayBeliefs?: Belief[];
   version: number;
   patient: Patient;
   /** часы — минуты от полуночи */
@@ -973,6 +993,11 @@ const HINTS = 5;
 /** «Ординатор» (spec 2026-10-resident): «Похоже на» — до трёх, словами (09-game-design.md §14). */
 const RESIDENT_HINTS = 3;
 
+/** Верхняя версия видна всегда, следующие — пока их доля не округлится до нуля из десяти. */
+export function hintCandidates(beliefs: readonly Belief[], limit = HINTS) {
+  return beliefs.slice(0, limit).filter((b, i) => i === 0 || Math.round(b.p * 10) > 0);
+}
+
 /**
  * Уверенность словами (FR-DX-8, spec 2026-10-resident): пять слов шкалы, как в «Words of Estimative Probability»
  * Шермана Кента (1964), — от «едва ли» до «почти наверняка»; границы 1, 3, 6 и 9 из 10 — игровая оценка.
@@ -1033,6 +1058,7 @@ export interface HypothesisView {
   /** «7 из 10» — у «Практиканта» и «Студента»; у «Ординатора» — словом (`word`); у «Врача» уверенности нет (§14) */
   outOf10?: number;
   word?: string;
+  estimate?: ModelEstimate;
   /** найденное, что при ней чаще, — есть */
   pro: Evidence[];
   /** найденное, чего она не объясняет, — есть; типичное, которого нет, — нет */
@@ -1127,6 +1153,10 @@ function arrivedState(arrived: readonly Arrival[], exam: Id): Known {
   return got.some(a => a.obs.some(o => o.shown)) ? 'present' : 'absent';
 }
 
+function showPercent(c: CaseInput) {
+  return c.single && c.daily && c.difficulty === undefined && !c.decision;
+}
+
 /**
  * Доводы за каждую гипотезу ряда и против неё (`evidenceFor`): что найдено, чего нет, что типичное не проверено и чем
  * подтвердить. Уверенность — из того же вывода, что «Похоже на».
@@ -1137,7 +1167,7 @@ function differentialOf(p: Patient, obs: readonly Observation[], c: CaseInput, c
   const t = T.spikes.differential;
   const ctx = context();
   const share = new Map(beliefs?.map(b => [b.id, b.p]));
-  const { conflicts } = interviewEvidence(obs);
+  const { conflicts, disputed } = interviewEvidence(obs);
   const detail = (f: string) => [...conflicts.values()].some(set => set.has(f));
   const name = (f: Id) => db.findings[f]?.name.ru ?? f;
   // «у 10 из 10» — только почти у всех: 95 из 100 — это «у 9 из 10», а не «всегда»
@@ -1149,11 +1179,13 @@ function differentialOf(p: Patient, obs: readonly Observation[], c: CaseInput, c
       id,
       name: cond.name.ru,
       ...(beliefs ? (c.difficulty === 'resident' ? { word: confidenceWord(share.get(id) ?? 0) } : { outOf10: n(share.get(id) ?? 0) }) : {}),
-      pro: ev.pro.map(x => detail(x.f)
+      ...(beliefs && showPercent(c) ? { estimate: displayedConfidence(share.get(id) ?? 0) } : {}),
+      pro: ev.pro.map(x => detail(x.f) || disputed.has(x.f)
         ? { text: T.spikes.talk.disputedYes(name(x.f)), f: x.f, state: 'unknown' as const }
         : { text: t.pro(name(x.f), n(x.p)), f: x.f, state: 'present' as const }),
-      con: ev.con.map(x => (x.kind === 'absent' && conflicts.has(x.f)
+      con: ev.con.map(x => (x.kind === 'absent' && (conflicts.has(x.f) || disputed.has(x.f))
         ? { text: T.spikes.talk.disputedNo(name(x.f)), f: x.f, state: 'unknown' as const }
+        : disputed.has(x.f) ? { text: T.spikes.talk.disputedYes(name(x.f)), f: x.f, state: 'unknown' as const }
         : x.kind === 'absent' ? { text: t.absent(name(x.f), n(x.p)), f: x.f, state: 'absent' as const }
         : { text: t.unexplained(name(x.f)), f: x.f, state: 'present' as const })),
       unchecked: ev.unchecked.map(x => ({
@@ -1197,16 +1229,16 @@ export function withoutRepeats<L extends Pick<Line, 'text' | 'shown'>>(lines: re
 // Вариант «нет» у некоторых уточнений описывает вариант уже найденного признака.
 // Не приписываем пациенту основное событие по отрицательному ответу о его деталях.
 export function replyContext(known: readonly Pick<Observation, 'f' | 'shown'>[]) {
-  const { uncertain, keep, conflicts, qualifications } = interviewEvidence(known);
+  const { uncertain, keep, conflicts, qualifications, disputed } = interviewEvidence(known);
   const related = (f: string) => {
     if (f === 'hx.vomiting_before_blood') return 'sym.hematemesis';
     if (f === 'img.egd_stigmata') return 'img.egd_ulcer';
     // Оба «нет» в базе описывают уже известные приступы при нагрузке.
-    if (f === 'hx.angina_progressive' || f === 'hx.angina_low_threshold') return 'sym.chest_pain_exertion';
+    if (exertionDetail(f)) return 'sym.chest_pain_exertion';
   };
   const confirmed = (f: string) => known.some(x => x.f === f && x.shown);
   return {
-    uncertain, conflicts, qualifications,
+    uncertain, conflicts, qualifications, disputed,
     caution(rows: readonly Pick<Observation, 'f' | 'shown'>[]) {
       const names = qualifications(rows).map(id => db.findings[id].name.ru);
       return names.length ? T.spikes.talk.inconsistent(names.join('», «')) : undefined;
@@ -1256,6 +1288,7 @@ export function makeCaseView(c: CaseInput): VisitView {
     shown: o.shown,
     exam: o.exam,
     text: o.exam === 'complaint' ? complaintText(db, o, p.sex, p.seed) : reply.text(o, observationText(db, o, p.sex, p.seed)),
+    ...(reply.disputed.has(o.f) ? { conflictingReply: true as const } : {}),
     ...(o.shown && found.has(o.f) ? { self: true as const } : {}),
   });
   // уточнения, которых нет, отдельной строкой не пишутся (часть 32в): у такого признака нет текста
@@ -1268,7 +1301,8 @@ export function makeCaseView(c: CaseInput): VisitView {
   let ctx: InferContext | undefined;
   const facts = c.single ? interviewFacts(obs) : obs;
   const context = () => (ctx ??= contextOf(db, p, facts, c.prior));
-  const beliefs = c.difficulty === 'doctor' ? undefined : posterior(db, candidates(c.departments), facts, context());
+  const daily = showPercent(c) ? c.dayBeliefs : undefined;
+  const beliefs = c.difficulty === 'doctor' ? undefined : daily ?? posterior(db, candidates(c.departments), facts, context());
   const differential = differentialOf(p, facts, c, context, beliefs);
   const chosen = c.decision?.diagnosis;
   const reviewHypothesis = chosen && db.conditions[chosen]
@@ -1330,9 +1364,12 @@ export function makeCaseView(c: CaseInput): VisitView {
     settings: c.settings ?? (['home', 'ward', 'phthisiatry', 'ambulance'] as const).map(key => ({ key, title: T.spikes.patient.setting[key] })),
     // «0 из 10» ничего не подсказывает — такие не показываем, первую — всегда
     diagnoses: diagnosisGroups(c.departments),
-    hints: beliefs ? beliefs.slice(0, c.difficulty === 'resident' ? RESIDENT_HINTS : HINTS)
-      .map(b => ({ id: b.id, name: db.conditions[b.id].name.ru, outOf10: Math.round(b.p * 10), ...(c.difficulty === 'resident' ? { word: confidenceWord(b.p) } : {}) }))
-      .filter((h, i) => i === 0 || h.outOf10 > 0) : [],
+    hints: beliefs ? hintCandidates(beliefs, c.difficulty === 'resident' ? RESIDENT_HINTS : HINTS)
+      .map(b => ({
+        id: b.id, name: db.conditions[b.id].name.ru, outOf10: Math.round(b.p * 10),
+        ...(c.difficulty === 'resident' ? { word: confidenceWord(b.p) } : {}),
+        ...(showPercent(c) ? { estimate: displayedConfidence(b.p) } : {}),
+      })) : [],
     ...(beliefs && !c.decision ? { interviewContext: { season: p.season, ...(p.job ? { job: p.job } : {}) } } : {}),
     differential, ...(reviewHypothesis ? { reviewHypothesis } : {}), ...(correctHypothesis ? { correctHypothesis } : {}),
     rules: c.difficulty === 'doctor' ? [] : rulesOf(p, obs),
@@ -1345,6 +1382,8 @@ export function makeCaseView(c: CaseInput): VisitView {
     ...(c.budget ? { budget: c.budget } : {}),
     draft: c.draft,
     draftDiagnosisName: c.draft.diagnosis ? db.conditions[c.draft.diagnosis].name.ru : undefined,
+    ...(showPercent(c) && beliefs && c.draft.diagnosis
+      ? { draftEstimate: displayedConfidence(beliefs.find(b => b.id === c.draft.diagnosis)?.p ?? 0) } : {}),
     ...(c.canSendAway ? { canSendAway: true } : {}),
     ...(c.canStepOut ? { canStepOut: true } : {}),
     ...(c.urgentWaiting ? { urgentWaiting: true } : {}),

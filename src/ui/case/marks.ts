@@ -11,7 +11,9 @@ export interface Mark {
 }
 
 /** Строка результата: найденное — есть, «без особенностей» — нет. */
-export const lineMark = (l: Pick<Line, 'f' | 'shown'>): Mark => ({ icon: findingIcon(l.f), state: l.shown ? 'present' : 'absent' });
+export const lineMark = (l: Pick<Line, 'f' | 'shown' | 'conflictingReply'>): Mark => ({
+  icon: findingIcon(l.f), state: l.conflictingReply ? 'unknown' : l.shown ? 'present' : 'absent',
+});
 
 /** Текст строки результата: находку снимка игрок показал сам (spec 2026-11-xray-marks) — так и написано. */
 export const lineText = (l: Pick<Line, 'text' | 'self'>): string => (l.self ? `${l.text} · ${T.spikes.patient.viewer.self}` : l.text);

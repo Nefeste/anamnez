@@ -6,7 +6,7 @@ import { type GestureResponderEvent, type LayoutChangeEvent, Pressable, ScrollVi
 import { T } from '@/i18n';
 import { targetOf } from '@/state/replay';
 import { useSettings } from '@/state/settings';
-import { examInfo, examTerm, findingInfo, lifeHistory, type ResultGroup, type TermInfo, type VisitView } from '@/state/caseView';
+import { examInfo, examTerm, findingInfo, lifeHistory, type Line, type ResultGroup, type TermInfo, type VisitView } from '@/state/caseView';
 import { examIcon } from '@/ui/itemIcons';
 import { RowIcon } from '@/ui/RowIcon';
 import { QuestionPicker } from './QuestionPicker';
@@ -27,7 +27,8 @@ type RowBox = { y: number; height: number };
  * Лента заданных вопросов. Сохраняем порядок фраз, в том числе отрицание
  * рядом с расходящимся уточнением. Вся реплика открывает лист со справками.
  */
-export function Talk({ v, asks, selected, onRow }: {
+export function Talk({ v, asks, selected, onRow, board }: {
+  board?: () => void;
   v: VisitView; asks: ReadonlySet<string>;
   selected?: { exam: string; ids: string[]; focus?: string }; onRow: (exam: string, box: RowBox) => void;
 }) {
@@ -57,7 +58,10 @@ export function Talk({ v, asks, selected, onRow }: {
       {asked.map(g => {
         const highlights = selected?.exam === g.exam ? selected.ids : [];
         const { said, more } = replyOf(g.lines, false);
-        const hint = <Text testID={`reply-hint-${g.exam}`} style={styles.more}>{more > 0 ? t.moreNo(more) : t.explainReply}</Text>;
+        const check = g.lines.some(l => l.conflictingReply);
+        // Ответ может сузиться с появлением результата другой пробы.
+        const first = compact || check;
+        const hint = <Text testID={`reply-hint-${g.exam}`} style={styles.more}>{check ? T.choices.checkStory : more > 0 ? t.moreNo(more) : t.explainReply}</Text>;
         return (
           <View key={g.key} testID={`done-${g.exam}`} onLayout={e => place(g, 'pair', e)} style={styles.pair}>
             <View style={styles.doc}>
@@ -68,21 +72,21 @@ export function Talk({ v, asks, selected, onRow }: {
               <Pressable testID={`more-${g.exam}`} accessibilityRole="button" aria-expanded={full === g.key} onPress={() => setFull(g.key)}
                 onLayout={e => place(g, 'reply', e)}
                 style={({ pressed }) => [styles.pt, compact && styles.room, g.fresh && styles.ptFresh, pressed && styles.pressed]}>
-                {compact && hint}
+                {first && hint}
                 {g.fresh && <ArrivalMark />}
                 {paragraphs(said).map((part, j) => (
                   <Text key={j} testID={`said-${part[0].shown ? 'yes' : 'no'}-${g.exam}${j > 1 ? '-' + j : ''}`}
-                    style={[styles.ptText, compact && styles.closeText, part[0].shown ? styles.found : styles.no]}>
+                    style={[styles.ptText, compact && styles.closeText, !part.some(l => l.conflictingReply) && (part[0].shown ? styles.found : styles.no)]}>
                     {joinSaid(part.map(l => l.text)).join(' ')}
                   </Text>
                 ))}
                 {g.unclear && g.exam !== 'exam.ask_onset' && (
                   <Text testID={`unclear-${g.exam}`} style={styles.advice}>{g.unclear}</Text>
                 )}
-                {!compact && hint}
+                {!first && hint}
               </Pressable>
             ) : <Text style={styles.ptText}>{t.nothing}</Text>}
-            {full === g.key && <ReadReply group={g} selected={highlights} focus={selected?.exam === g.exam ? selected.focus : undefined} close={() => setFull(undefined)} />}
+            {full === g.key && <ReadReply group={g} board={board} selected={highlights} focus={selected?.exam === g.exam ? selected.focus : undefined} close={() => setFull(undefined)} />}
           </View>
         );
       })}
@@ -128,8 +132,35 @@ function replySections(group: ResultGroup, selected: string[], focus?: string): 
   return first.length ? [{ name: 'onset', title: T.choices.onTime, lines: first }, ...rest] : rest;
 }
 
+// Касание спорной фразы сначала отделяет слова пациента от статьи.
+// Диагнозы и назначения из статьи появляются только по явному запросу.
+function ReplyHelp({ line, info }: { line: Line; info: TermInfo }) {
+  const styles = useStyles();
+  const [article, open] = useState(false);
+  return (
+    <View testID="reply-help" style={styles.detailHelp}>
+      {line.conflictingReply && (
+        <>
+          <P>{T.choices.termOnly}</P>
+          <Pressable testID="reply-article" accessibilityRole="button" aria-expanded={article} onPress={() => open(!article)}
+            style={({ pressed }) => [styles.rest, pressed && styles.pressed]}>
+            <Text style={styles.restText}>{article ? T.spikes.talk.less : T.choices.term}</Text>
+          </Pressable>
+        </>
+      )}
+      {(!line.conflictingReply || article) && (
+        <>
+          <Text style={styles.sectionName}>{line.shown ? info.title : T.spikes.talk.absentHelp(info.title)}</Text>
+          {info.text.map((x, j) => <P key={j}>{x}</P>)}
+          {info.list && <P muted>{`${info.list.label} · ${info.list.items.join(', ')}`}</P>}
+        </>
+      )}
+    </View>
+  );
+}
+
 /** Длинный ответ открывается поверх беседы. Вкладка, оставшееся ожидание и место в ленте сохраняются. */
-export function ReadReply(props: { close: () => void } & (
+export function ReadReply(props: { close: () => void; board?: () => void } & (
   { group: ResultGroup; selected: string[]; focus?: string } | { complaints: VisitView['complaints']; fullName?: string; job?: string }
 )) {
   const t = T.spikes.talk;
@@ -141,6 +172,7 @@ export function ReadReply(props: { close: () => void } & (
   const onset = !fromHeader && props.group.exam === 'exam.ask_onset';
   const groups: ChapterInfo[] = fromHeader ? [{ name: 'complaints', title: '', lines: props.complaints }]
     : replySections(props.group, props.selected, props.focus);
+  const disputed = !fromHeader && props.group.lines.some(l => l.conflictingReply);
   const searchable = !fromHeader && props.group.lines.length > 12;
   const key = query.trim();
   const sections = !searchable || !key ? groups : groups.map(section => ({
@@ -152,15 +184,28 @@ export function ReadReply(props: { close: () => void } & (
       <H>{fromHeader ? patient.complaints : question(props.group.exam)}</H>
       {fromHeader && props.fullName && <P testID="complaint-identity">{props.fullName}</P>}
       {fromHeader && props.job && <P testID="visit-job" muted>{props.job}</P>}
+      {disputed && (
+        <View testID="reply-source" style={styles.source}>
+          <Text style={styles.sectionName}>{T.choices.heard}</Text>
+          <P>{T.choices.uncertainReport}</P>
+          {props.board && (
+            <Pressable testID="reply-board" accessibilityRole="button" onPress={() => { props.close(); props.board?.(); }}
+              style={({ pressed }) => [styles.board, pressed && styles.pressed]}>
+              <Text style={styles.sectionName}>{T.choices.toBoard}</Text>
+              <Text style={styles.advice}>{T.choices.verify}</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
       {searchable && (
         <TextInput testID="reply-search" value={query} placeholder={T.choices.searchReply} accessibilityLabel={T.choices.searchReply}
           autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing"
           onChangeText={text => { setShown(undefined); search(text); }} style={styles.search} />
       )}
       {!fromHeader && !onset && !key && <AnswerNotes group={props.group} prefix="reply" />}
-      <P muted>{sections.some(s => s.lines.length) ? t.findingHelp : T.choices.noReplyMatch}</P>
+      {!disputed || key ? <P muted>{sections.some(s => s.lines.length) ? t.findingHelp : T.choices.noReplyMatch}</P> : null}
       {sections.map(({ name, title, lines, fold }) => lines.length ? (
-        <Chapter key={name} testID={`reply-${name}`} title={title} fold={fold && !key}>
+        <Chapter key={name} testID={`reply-${name}`} title={disputed && name === 'subject' ? '' : title} fold={fold && !key}>
           {lines.map((l, i) => {
             const expanded = shown === l.f;
             const info = expanded ? findingInfo(l.f) : undefined;
@@ -169,16 +214,10 @@ export function ReadReply(props: { close: () => void } & (
                 <Pressable accessibilityRole="button" testID={`${fromHeader ? 'complaint' : 'detail'}-${l.f}`} aria-expanded={expanded}
                   style={({ pressed }) => [styles.detail, pressed && styles.pressed]}
                   onPress={() => setShown(expanded ? undefined : l.f)}>
-                  <Text style={[styles.detailText, l.shown && styles.found]}>{l.text}</Text>
+                  <Text style={[styles.detailText, l.shown && !l.conflictingReply && styles.found]}>{l.text}</Text>
                   <Text aria-hidden style={styles.symbol}>{expanded ? '−' : '+'}</Text>
                 </Pressable>
-                {info && (
-                  <View testID="reply-help" style={styles.detailHelp}>
-                    <Text style={styles.sectionName}>{l.shown ? info.title : t.absentHelp(info.title)}</Text>
-                    {info.text.map((x, j) => <P key={j}>{x}</P>)}
-                    {info.list && <P muted>{`${info.list.label} · ${info.list.items.join(', ')}`}</P>}
-                  </View>
-                )}
+                {info && <ReplyHelp line={l} info={info} />}
               </View>
             );
           })}
@@ -338,6 +377,8 @@ const useStyles = makeStyles(t => ({
     borderRadius: t.shape.radius, backgroundColor: t.colors.bg,
   },
   detailText: { flex: 1, fontSize: 16, lineHeight: 22, color: t.colors.ink },
+  source: { gap: space.xs },
+  board: { minHeight: touch, gap: space.xs, padding: space.m, borderRadius: t.shape.radius, backgroundColor: t.colors.accentSoft },
   detailHelp: { gap: space.xs, padding: space.m, backgroundColor: t.colors.accentSoft },
   symbol: { fontSize: 21, fontWeight: '700', color: t.colors.accent },
   pair: { gap: space.xs },

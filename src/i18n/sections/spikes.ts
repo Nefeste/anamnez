@@ -87,7 +87,7 @@ export const spikes = {
     decide: 'Диагноз',
     // полоса над вкладками (0.6.0): ждём результатов или пациента из другого кабинета (0.5.12) — с любой вкладки
     waiting: (list: string) => `Ждём: ${list}`,
-    pendingHead: (n: number) => `Ждём · ${n} ›`,
+    pendingHead: (n: number) => `Сроки · ${n} ›`,
     pendingTimes: (items: readonly { name: string; at: string }[]) => {
       const first = items[0];
       if (!first) return '';
@@ -523,6 +523,8 @@ export const spikes = {
     likely: 'Похоже на',
     toPlan: 'Далее: лечение',
     needDiagnosis: 'Выберите диагноз',
+    findDiagnosis: 'Найти диагноз',
+    noMatch: 'Ничего не нашлось. Измените запрос или очистите поиск.',
     diagnosis: (name: string) => `Диагноз: ${name}`,
     change: 'Изменить диагноз',
     backToVisit: 'Вернуться к приёму',

@@ -1,0 +1,1477 @@
+{
+  "proof": {
+    "case25-moved": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "ready-ecg": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "ready-tsh": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "ready-ft4": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "before": {
+          "top": 269,
+          "bottom": 683,
+          "from": 365,
+          "to": 420
+        },
+        "neighbour": {
+          "top": 269,
+          "bottom": 683,
+          "from": 302,
+          "to": 357
+        },
+        "one": {
+          "top": 269,
+          "bottom": 599,
+          "from": 365,
+          "to": 420
+        },
+        "second-target": {
+          "top": 269,
+          "bottom": 599,
+          "from": 302,
+          "to": 357
+        },
+        "cbc": {
+          "top": 269,
+          "bottom": 599,
+          "from": 365,
+          "to": 420
+        },
+        "salt": {
+          "top": 269,
+          "bottom": 599,
+          "from": 302,
+          "to": 357
+        },
+        "returned": {
+          "top": 269,
+          "bottom": 599,
+          "from": 365,
+          "to": 420
+        },
+        "stamp": {
+          "top": 208,
+          "bottom": 622,
+          "from": 355.4407653808594,
+          "to": 379.5592346191406
+        },
+        "stamp-second": {
+          "top": 208,
+          "bottom": 622,
+          "from": 276.4407653808594,
+          "to": 300.5592346191406
+        }
+      },
+      "issues": []
+    },
+    "case25-moved-large": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "ready-ecg": {
+          "top": 226.21875,
+          "bottom": 274.21875,
+          "from": 226.21875,
+          "to": 274.21875
+        },
+        "ready-tsh": {
+          "top": 226.21875,
+          "bottom": 274.21875,
+          "from": 226.21875,
+          "to": 274.21875
+        },
+        "ready-ft4": {
+          "top": 226.21875,
+          "bottom": 274.21875,
+          "from": 226.21875,
+          "to": 274.21875
+        },
+        "before": {
+          "top": 281.21875,
+          "bottom": 579,
+          "from": 383.21875,
+          "to": 475.21875
+        },
+        "neighbour": {
+          "top": 281.21875,
+          "bottom": 579,
+          "from": 283.21875,
+          "to": 375.21875
+        },
+        "one": {
+          "top": 281.21875,
+          "bottom": 476.1875,
+          "from": 383.21875,
+          "to": 475.21875
+        },
+        "second-target": {
+          "top": 281.21875,
+          "bottom": 476.1875,
+          "from": 283.21875,
+          "to": 375.21875
+        },
+        "cbc": {
+          "top": 281.21875,
+          "bottom": 476.1875,
+          "from": 383.21875,
+          "to": 475.21875
+        },
+        "salt": {
+          "top": 281.21875,
+          "bottom": 476.1875,
+          "from": 283.21875,
+          "to": 375.21875
+        },
+        "returned": {
+          "top": 281.21875,
+          "bottom": 476.1875,
+          "from": 383.21875,
+          "to": 475.21875
+        },
+        "stamp": {
+          "top": 220.21875,
+          "bottom": 518,
+          "from": 345.2635498046875,
+          "to": 377.1739501953125
+        },
+        "stamp-second": {
+          "top": 220.21875,
+          "bottom": 518,
+          "from": 258.2635498046875,
+          "to": 290.1739501953125
+        }
+      },
+      "issues": []
+    },
+    "case25-two-visits": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "first-summary-overall": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "first-summary-treatment": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "first-summary-support": {
+          "top": 70,
+          "bottom": 675,
+          "from": 233,
+          "to": 254
+        },
+        "first-day-options": {
+          "top": 70,
+          "bottom": 675,
+          "from": 287,
+          "to": 335
+        },
+        "first-summary-credit": {
+          "top": 70,
+          "bottom": 675,
+          "from": 258,
+          "to": 279
+        },
+        "first-points": {
+          "top": 70,
+          "bottom": 675,
+          "from": 188,
+          "to": 229
+        },
+        "first-results": {
+          "top": 70,
+          "bottom": 675,
+          "from": 135,
+          "to": 225
+        },
+        "first": {
+          "outcome": "Через неделю без изменений — придёт снова",
+          "attempt": "Сейчас · A · верно 187 мин · 2 150 ₽ Обоснованность C · 44 %",
+          "action": "Доводы C · 44 % · для B нужно 50 %",
+          "points": "Всего 24 из 27 баллов · A от 23 Из них за доводы 1 из 3"
+        },
+        "second-summary-overall": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "second-summary-treatment": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "second-summary-support": {
+          "top": 70,
+          "bottom": 675,
+          "from": 233,
+          "to": 254
+        },
+        "second-day-options": {
+          "top": 70,
+          "bottom": 675,
+          "from": 312,
+          "to": 360
+        },
+        "second-summary-credit": {
+          "top": 70,
+          "bottom": 675,
+          "from": 283,
+          "to": 304
+        },
+        "second-points": {
+          "top": 70,
+          "bottom": 675,
+          "from": 188,
+          "to": 229
+        },
+        "second-gain": {
+          "top": 70,
+          "bottom": 675,
+          "from": 258,
+          "to": 279
+        },
+        "second-results": {
+          "top": 70,
+          "bottom": 675,
+          "from": 218,
+          "to": 308
+        },
+        "second": {
+          "outcome": "Через неделю ему лучше, но болезнь ещё не прошла",
+          "attempt": "Сейчас · A · верно 101 мин · 650 ₽ Обоснованность C · 45 %",
+          "action": "Доводы C · 45 % · для B нужно 50 %",
+          "points": "Всего 25 из 27 баллов · A от 23 Из них за доводы 1 из 3"
+        },
+        "outcomes": {
+          "top": 70,
+          "bottom": 675,
+          "from": 302,
+          "to": 443
+        },
+        "objective": {
+          "top": 208,
+          "bottom": 683,
+          "from": 216,
+          "to": 253
+        },
+        "third-summary-overall": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "third-summary-treatment": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "third-summary-support": {
+          "top": 70,
+          "bottom": 675,
+          "from": 233,
+          "to": 254
+        },
+        "third-day-options": {
+          "top": 70,
+          "bottom": 675,
+          "from": 312,
+          "to": 360
+        },
+        "third-summary-credit": {
+          "top": 70,
+          "bottom": 675,
+          "from": 283,
+          "to": 304
+        },
+        "third-points": {
+          "top": 70,
+          "bottom": 675,
+          "from": 188,
+          "to": 229
+        },
+        "third-gain": {
+          "top": 70,
+          "bottom": 675,
+          "from": 258,
+          "to": 279
+        },
+        "third-results": {
+          "top": 70,
+          "bottom": 675,
+          "from": 218,
+          "to": 308
+        },
+        "third": {
+          "outcome": "Через неделю ему лучше, но болезнь ещё не прошла",
+          "attempt": "Сейчас · A · верно 95 мин · 500 ₽ Обоснованность B · 74 %",
+          "action": "Доводы B · 74 % · для A нужно 75 %",
+          "points": "Всего 26 из 27 баллов · A от 23 Из них за доводы 2 из 3"
+        },
+        "fourth-summary-overall": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "fourth-summary-treatment": {
+          "top": 70,
+          "bottom": 675,
+          "from": 157,
+          "to": 184
+        },
+        "fourth-summary-support": {
+          "top": 70,
+          "bottom": 675,
+          "from": 233,
+          "to": 254
+        },
+        "fourth-day-options": {
+          "top": 70,
+          "bottom": 675,
+          "from": 287,
+          "to": 335
+        },
+        "fourth-summary-credit": {
+          "top": 70,
+          "bottom": 675,
+          "from": 258,
+          "to": 279
+        },
+        "fourth-points": {
+          "top": 70,
+          "bottom": 675,
+          "from": 188,
+          "to": 229
+        },
+        "fourth-results": {
+          "top": 70,
+          "bottom": 675,
+          "from": 218,
+          "to": 308
+        },
+        "fourth": {
+          "outcome": "Через неделю без изменений — придёт снова",
+          "attempt": "Сейчас · A · верно 95 мин · 500 ₽ Обоснованность B · 74 %",
+          "action": "Доводы B · 74 % · для A нужно 75 %",
+          "points": "Всего 26 из 27 баллов · A от 23 Из них за доводы 2 из 3"
+        }
+      },
+      "issues": []
+    },
+    "case25-two-visits-large": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "first-summary-overall": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "first-summary-treatment": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "first-summary-support": {
+          "top": 65,
+          "bottom": 571,
+          "from": 276.890625,
+          "to": 331.484375
+        },
+        "first-day-options": {
+          "top": 65,
+          "bottom": 571,
+          "from": 370.78125,
+          "to": 418.78125
+        },
+        "first-summary-credit": {
+          "top": 65,
+          "bottom": 571,
+          "from": 335.484375,
+          "to": 362.78125
+        },
+        "first-points": {
+          "top": 65,
+          "bottom": 571,
+          "from": 195.59375,
+          "to": 272.890625
+        },
+        "first-results": {
+          "top": 65,
+          "bottom": 571,
+          "from": 118.53125,
+          "to": 221.53125
+        },
+        "first": {
+          "outcome": "Через неделю без изменений — придёт снова",
+          "attempt": "Сейчас · A · верно 187 мин · 2 150 ₽ Обоснованность C · 44 %",
+          "action": "Доводы C · 44 % · для B нужно 50 %",
+          "points": "Всего 24 из 27 баллов · A от 23 Из них за доводы 1 из 3"
+        },
+        "second-summary-overall": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "second-summary-treatment": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "second-summary-support": {
+          "top": 65,
+          "bottom": 571,
+          "from": 276.890625,
+          "to": 331.484375
+        },
+        "second-day-options": {
+          "top": 65,
+          "bottom": 571,
+          "from": 456.671875,
+          "to": 504.671875
+        },
+        "second-summary-credit": {
+          "top": 65,
+          "bottom": 571,
+          "from": 394.078125,
+          "to": 448.671875
+        },
+        "second-points": {
+          "top": 65,
+          "bottom": 571,
+          "from": 195.59375,
+          "to": 272.890625
+        },
+        "second-gain": {
+          "top": 65,
+          "bottom": 571,
+          "from": 335.484375,
+          "to": 390.078125
+        },
+        "second-results": {
+          "top": 65,
+          "bottom": 571,
+          "from": 230.125,
+          "to": 333.125
+        },
+        "second": {
+          "outcome": "Через неделю ему лучше, но болезнь ещё не прошла",
+          "attempt": "Сейчас · A · верно 101 мин · 650 ₽ Обоснованность C · 45 %",
+          "action": "Доводы C · 45 % · для B нужно 50 %",
+          "points": "Всего 25 из 27 баллов · A от 23 Из них за доводы 1 из 3"
+        },
+        "outcomes": {
+          "top": 65,
+          "bottom": 571,
+          "from": 222.71875,
+          "to": 412.71875
+        },
+        "objective": {
+          "top": 244.921875,
+          "bottom": 579,
+          "from": 252.921875,
+          "to": 296.21875
+        },
+        "third-summary-overall": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "third-summary-treatment": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "third-summary-support": {
+          "top": 65,
+          "bottom": 571,
+          "from": 276.890625,
+          "to": 331.484375
+        },
+        "third-day-options": {
+          "top": 65,
+          "bottom": 571,
+          "from": 456.671875,
+          "to": 504.671875
+        },
+        "third-summary-credit": {
+          "top": 65,
+          "bottom": 571,
+          "from": 394.078125,
+          "to": 448.671875
+        },
+        "third-points": {
+          "top": 65,
+          "bottom": 571,
+          "from": 195.59375,
+          "to": 272.890625
+        },
+        "third-gain": {
+          "top": 65,
+          "bottom": 571,
+          "from": 335.484375,
+          "to": 390.078125
+        },
+        "third-results": {
+          "top": 65,
+          "bottom": 571,
+          "from": 230.125,
+          "to": 333.125
+        },
+        "third": {
+          "outcome": "Через неделю ему лучше, но болезнь ещё не прошла",
+          "attempt": "Сейчас · A · верно 95 мин · 500 ₽ Обоснованность B · 74 %",
+          "action": "Доводы B · 74 % · для A нужно 75 %",
+          "points": "Всего 26 из 27 баллов · A от 23 Из них за доводы 2 из 3"
+        },
+        "fourth-summary-overall": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "fourth-summary-treatment": {
+          "top": 65,
+          "bottom": 571,
+          "from": 158.59375,
+          "to": 191.59375
+        },
+        "fourth-summary-support": {
+          "top": 65,
+          "bottom": 571,
+          "from": 276.890625,
+          "to": 331.484375
+        },
+        "fourth-day-options": {
+          "top": 65,
+          "bottom": 571,
+          "from": 398.078125,
+          "to": 446.078125
+        },
+        "fourth-summary-credit": {
+          "top": 65,
+          "bottom": 571,
+          "from": 335.484375,
+          "to": 390.078125
+        },
+        "fourth-points": {
+          "top": 65,
+          "bottom": 571,
+          "from": 195.59375,
+          "to": 272.890625
+        },
+        "fourth-results": {
+          "top": 65,
+          "bottom": 571,
+          "from": 229.828125,
+          "to": 332.828125
+        },
+        "fourth": {
+          "outcome": "Через неделю без изменений — придёт снова",
+          "attempt": "Сейчас · A · верно 95 мин · 500 ₽ Обоснованность B · 74 %",
+          "action": "Доводы B · 74 % · для A нужно 75 %",
+          "points": "Всего 26 из 27 баллов · A от 23 Из них за доводы 2 из 3"
+        }
+      },
+      "issues": []
+    },
+    "case25-fold": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "lab": {
+          "top": 269,
+          "bottom": 683,
+          "from": 397,
+          "to": 445
+        },
+        "clocks": [
+          "08:20 · 20 мин · 400 ₽",
+          "08:25 · 25 мин · 500 ₽"
+        ]
+      },
+      "issues": []
+    },
+    "case25-fold-large": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "lab": {
+          "top": 281.21875,
+          "bottom": 579,
+          "from": 413.21875,
+          "to": 461.21875
+        },
+        "clocks": [
+          "08:20 · 20 мин · 400 ₽",
+          "08:25 · 25 мин · 500 ₽"
+        ]
+      },
+      "issues": []
+    },
+    "case25-late": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "held": 1,
+        "hint": {
+          "top": 224,
+          "bottom": 461,
+          "from": 418,
+          "to": 436
+        },
+        "answer": {
+          "top": 224,
+          "bottom": 461,
+          "from": 254,
+          "to": 445
+        }
+      },
+      "issues": []
+    },
+    "case25-late-large": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "held": 1,
+        "hint": {
+          "top": 244.921875,
+          "bottom": 431,
+          "from": 249.609375,
+          "to": 271.609375
+        }
+      },
+      "issues": []
+    },
+    "case25-manual": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "held": 1,
+        "offsets": [
+          931,
+          931
+        ]
+      },
+      "issues": []
+    },
+    "case25-manual-large": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "held": 1,
+        "offsets": [
+          1294,
+          1294
+        ]
+      },
+      "issues": []
+    },
+    "case25-one-choice": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "first-choice": {
+          "text": "Далее: лечение Ваш выбор · Сахарный диабет 2 типа, впервые выявленный",
+          "checked": 1
+        },
+        "alternate": {
+          "text": "Далее: лечение Ваш выбор · COVID-19",
+          "checked": 1
+        },
+        "other": {
+          "text": "Далее: лечение Ваш выбор · Аллергический ринит",
+          "checked": 1
+        },
+        "before": "08:04 · 4 мин · 0 ₽"
+      },
+      "issues": []
+    },
+    "case25-one-choice-large": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "first-choice": {
+          "text": "Далее: лечение Ваш выбор · Сахарный диабет 2 типа, впервые выявленный",
+          "checked": 1
+        },
+        "alternate": {
+          "text": "Далее: лечение Ваш выбор · COVID-19",
+          "checked": 1
+        },
+        "other": {
+          "text": "Далее: лечение Ваш выбор · Аллергический ринит",
+          "checked": 1
+        },
+        "before": "08:04 · 4 мин · 0 ₽"
+      },
+      "issues": []
+    },
+    "case25-tape-lost-tape": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "first": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "status": "Готовим ленту ЭКГ…",
+            "copy": false,
+            "top": 505
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "status": "Готовим ленту ЭКГ…",
+              "copy": false,
+              "top": 505
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": false,
+              "top": 505
+            }
+          ],
+          "ink": {
+            "grid": 18803,
+            "trace": 3357,
+            "columns": 274,
+            "width": 280,
+            "visible": 178
+          }
+        },
+        "open": {
+          "top": 214,
+          "bottom": 262,
+          "from": 214,
+          "to": 262
+        },
+        "from-alert": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 85
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 85
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 236.49876403808594
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "reopen": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 85
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 85
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 825
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "restored": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 85
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 85
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 825
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        }
+      },
+      "issues": []
+    },
+    "case25-tape-lost-tape-large": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "first": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "status": "Готовим ленту ЭКГ…",
+            "copy": false,
+            "top": 402.21875
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "status": "Готовим ленту ЭКГ…",
+              "copy": false,
+              "top": 402.21875
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": false,
+              "top": 402.21875
+            }
+          ],
+          "ink": {
+            "grid": 18493,
+            "trace": 3351,
+            "columns": 274,
+            "width": 280,
+            "visible": 176.78125
+          }
+        },
+        "open": {
+          "top": 226.21875,
+          "bottom": 274.21875,
+          "from": 226.21875,
+          "to": 274.21875
+        },
+        "from-alert": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 89
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 89
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 729
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "reopen": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 89
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 89
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 729
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        },
+        "restored": {
+          "entry": {
+            "step": 1,
+            "labels": false,
+            "copy": true,
+            "top": 89
+          },
+          "events": [
+            {
+              "step": 1,
+              "labels": false,
+              "copy": true,
+              "top": 89
+            },
+            {
+              "step": 2,
+              "labels": true,
+              "copy": true,
+              "top": 729
+            }
+          ],
+          "ink": {
+            "grid": 22696,
+            "trace": 6036,
+            "columns": 274,
+            "width": 280,
+            "visible": 334
+          }
+        }
+      },
+      "issues": []
+    },
+    "case25-earned": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "first-button": {
+          "top": 70,
+          "bottom": 675,
+          "from": 287,
+          "to": 335
+        },
+        "first": {
+          "visit": "Сейчас · A · верно 89 мин · 800 ₽ Обоснованность C · 41 %",
+          "credit": "В зачёт дня идёт A.",
+          "outcome": "A",
+          "result": ""
+        },
+        "economy": {
+          "top": 208,
+          "bottom": 683,
+          "from": 216,
+          "to": 274
+        },
+        "search": {
+          "top": 70,
+          "bottom": 657,
+          "from": 190,
+          "to": 238
+        },
+        "clear": {
+          "top": 70,
+          "bottom": 657,
+          "from": 190,
+          "to": 238
+        },
+        "match": {
+          "top": 70,
+          "bottom": 657,
+          "from": 305,
+          "to": 363
+        },
+        "selected": {
+          "top": 0,
+          "bottom": 740,
+          "from": 649,
+          "to": 732
+        },
+        "weak-button": {
+          "top": 70,
+          "bottom": 675,
+          "from": 312,
+          "to": 360
+        },
+        "weak": {
+          "visit": "Сейчас · A · верно 51 мин · 150 ₽ Обоснованность D · 8 %",
+          "credit": "Засчитана первая попытка: A, верно.",
+          "outcome": "A",
+          "result": "Цель не засчитана. Не хватило доводов."
+        },
+        "weak-result": {
+          "top": 70,
+          "bottom": 675,
+          "from": 362,
+          "to": 382
+        },
+        "weak-required": {
+          "top": 70,
+          "bottom": 675,
+          "from": 316,
+          "to": 358
+        },
+        "again": {
+          "top": 208,
+          "bottom": 683,
+          "from": 216,
+          "to": 274
+        },
+        "earned-button": {
+          "top": 70,
+          "bottom": 675,
+          "from": 312,
+          "to": 360
+        },
+        "earned": {
+          "visit": "Сейчас · A · верно 4 мин · 0 ₽ Обоснованность C · 26 %",
+          "credit": "Засчитана первая попытка: A, верно.",
+          "outcome": "A",
+          "result": "Цель достигнута"
+        },
+        "earned-result": {
+          "top": 70,
+          "bottom": 675,
+          "from": 362,
+          "to": 382
+        },
+        "earned-required": {
+          "top": 70,
+          "bottom": 675,
+          "from": 316,
+          "to": 358
+        }
+      },
+      "issues": []
+    },
+    "case25-earned-save-money-large": {
+      "fingerprint": "42f8d40cbde0730322030050f93f4ca500c1f0053cd115005ad7e4defc471596",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "first-button": {
+          "top": 65,
+          "bottom": 571,
+          "from": 370.78125,
+          "to": 418.78125
+        },
+        "first": {
+          "visit": "Сейчас · A · верно 89 мин · 800 ₽ Обоснованность C · 41 %",
+          "credit": "В зачёт дня идёт A.",
+          "outcome": "A",
+          "result": ""
+        },
+        "economy": {
+          "top": 244.921875,
+          "bottom": 579,
+          "from": 252.921875,
+          "to": 323.515625
+        },
+        "search": {
+          "top": 65,
+          "bottom": 548,
+          "from": 222,
+          "to": 270
+        },
+        "clear": {
+          "top": 65,
+          "bottom": 548,
+          "from": 222,
+          "to": 270
+        },
+        "match": {
+          "top": 65,
+          "bottom": 548,
+          "from": 337,
+          "to": 430
+        },
+        "selected": {
+          "top": 0,
+          "bottom": 640,
+          "from": 536,
+          "to": 632
+        },
+        "weak-button": {
+          "top": 65,
+          "bottom": 571,
+          "from": 456.671875,
+          "to": 504.671875
+        },
+        "weak": {
+          "visit": "Сейчас · A · верно 51 мин · 150 ₽ Обоснованность D · 8 %",
+          "credit": "Засчитана первая попытка: A, верно.",
+          "outcome": "A",
+          "result": "Цель не засчитана. Не хватило доводов."
+        },
+        "weak-result": {
+          "top": 65,
+          "bottom": 571,
+          "from": 292.609375,
+          "to": 342.609375
+        },
+        "weak-required": {
+          "top": 65,
+          "bottom": 571,
+          "from": 206.71875,
+          "to": 288.609375
+        },
+        "again": {
+          "top": 244.921875,
+          "bottom": 579,
+          "from": 252.921875,
+          "to": 323.515625
+        },
+        "earned-button": {
+          "top": 65,
+          "bottom": 571,
+          "from": 456.671875,
+          "to": 504.671875
+        },
+        "earned": {
+          "visit": "Сейчас · A · верно 4 мин · 0 ₽ Обоснованность C · 26 %",
+          "credit": "Засчитана первая попытка: A, верно.",
+          "outcome": "A",
+          "result": "Цель достигнута"
+        },
+        "earned-result": {
+          "top": 65,
+          "bottom": 571,
+          "from": 305.609375,
+          "to": 330.609375
+        },
+        "earned-required": {
+          "top": 65,
+          "bottom": 571,
+          "from": 219.71875,
+          "to": 301.609375
+        }
+      },
+      "issues": []
+    }
+  },
+  "explanatoryCases": {
+    "shortcut25": {
+      "fingerprint": "6c9cf53c0a0c5957828a17861104ad45b6d9061141354cb1a43f873e3d4037c2",
+      "large": false,
+      "carried": false,
+      "samples": {
+        "first-button": {
+          "top": 70,
+          "bottom": 675,
+          "from": 287,
+          "to": 335
+        },
+        "first": {
+          "visit": "Сейчас · A · верно 89 мин · 800 ₽ Обоснованность C · 41 %",
+          "credit": "В зачёт дня идёт A.",
+          "outcome": "A",
+          "result": ""
+        },
+        "economy": {
+          "top": 208,
+          "bottom": 683,
+          "from": 216,
+          "to": 274
+        },
+        "search": {
+          "top": 70,
+          "bottom": 657,
+          "from": 190,
+          "to": 238
+        },
+        "clear": {
+          "top": 70,
+          "bottom": 657,
+          "from": 190,
+          "to": 238
+        },
+        "match": {
+          "top": 70,
+          "bottom": 657,
+          "from": 305,
+          "to": 363
+        },
+        "selected": {
+          "top": 0,
+          "bottom": 740,
+          "from": 649,
+          "to": 732
+        },
+        "weak-button": {
+          "top": 70,
+          "bottom": 675,
+          "from": 312,
+          "to": 360
+        },
+        "weak": {
+          "visit": "Сейчас · A · верно 51 мин · 150 ₽ Обоснованность D · 8 %",
+          "credit": "Засчитана первая попытка: A, верно.",
+          "outcome": "A",
+          "result": "Цель не засчитана. Не хватило доводов."
+        },
+        "weak-result": {
+          "top": 70,
+          "bottom": 675,
+          "from": 362,
+          "to": 382
+        },
+        "weak-required": {
+          "top": 70,
+          "bottom": 675,
+          "from": 316,
+          "to": 358
+        },
+        "again": {
+          "top": 208,
+          "bottom": 683,
+          "from": 216,
+          "to": 274
+        },
+        "earned-button": {
+          "top": 70,
+          "bottom": 675,
+          "from": 312,
+          "to": 360
+        },
+        "earned": {
+          "visit": "Сейчас · A · верно 2 мин · 0 ₽ Обоснованность D · 23 %",
+          "credit": "Засчитана первая попытка: A, верно.",
+          "outcome": "A",
+          "result": "Цель не засчитана. Не хватило доводов."
+        },
+        "earned-result": {
+          "top": 70,
+          "bottom": 675,
+          "from": 362,
+          "to": 382
+        },
+        "earned-required": {
+          "top": 70,
+          "bottom": 675,
+          "from": 316,
+          "to": 358
+        }
+      },
+      "issues": []
+    },
+    "shortcut25-large": {
+      "fingerprint": "6c9cf53c0a0c5957828a17861104ad45b6d9061141354cb1a43f873e3d4037c2",
+      "large": true,
+      "carried": false,
+      "samples": {
+        "first-button": {
+          "top": 65,
+          "bottom": 571,
+          "from": 370.78125,
+          "to": 418.78125
+        },
+        "first": {
+          "visit": "Сейчас · A · верно 89 мин · 800 ₽ Обоснованность C · 41 %",
+          "credit": "В зачёт дня идёт A.",
+          "outcome": "A",
+          "result": ""
+        },
+        "economy": {
+          "top": 244.921875,
+          "bottom": 579,
+          "from": 252.921875,
+          "to": 323.515625
+        },
+        "search": {
+          "top": 65,
+          "bottom": 548,
+          "from": 222,
+          "to": 270
+        },
+        "clear": {
+          "top": 65,
+          "bottom": 548,
+          "from": 222,
+          "to": 270
+        },
+        "match": {
+          "top": 65,
+          "bottom": 548,
+          "from": 337,
+          "to": 430
+        },
+        "selected": {
+          "top": 0,
+          "bottom": 640,
+          "from": 536,
+          "to": 632
+        },
+        "weak-button": {
+          "top": 65,
+          "bottom": 571,
+          "from": 456.671875,
+          "to": 504.671875
+        },
+        "weak": {
+          "visit": "Сейчас · A · верно 51 мин · 150 ₽ Обоснованность D · 8 %",
+          "credit": "Засчитана первая попытка: A, верно.",
+          "outcome": "A",
+          "result": "Цель не засчитана. Не хватило доводов."
+        },
+        "weak-result": {
+          "top": 65,
+          "bottom": 571,
+          "from": 292.609375,
+          "to": 342.609375
+        },
+        "weak-required": {
+          "top": 65,
+          "bottom": 571,
+          "from": 206.71875,
+          "to": 288.609375
+        },
+        "again": {
+          "top": 244.921875,
+          "bottom": 579,
+          "from": 252.921875,
+          "to": 323.515625
+        },
+        "earned-button": {
+          "top": 65,
+          "bottom": 571,
+          "from": 456.671875,
+          "to": 504.671875
+        },
+        "earned": {
+          "visit": "Сейчас · A · верно 2 мин · 0 ₽ Обоснованность D · 23 %",
+          "credit": "Засчитана первая попытка: A, верно.",
+          "outcome": "A",
+          "result": "Цель не засчитана. Не хватило доводов."
+        },
+        "earned-result": {
+          "top": 65,
+          "bottom": 571,
+          "from": 292.609375,
+          "to": 342.609375
+        },
+        "earned-required": {
+          "top": 65,
+          "bottom": 571,
+          "from": 206.71875,
+          "to": 288.609375
+        }
+      },
+      "issues": []
+    },
+    "diag-before-fold": {
+      "fingerprint": "1b38ccdd86d2bb6c67f45120b0d6a53ee46899741d9f4a440fb202931a37de38",
+      "large": false,
+      "carried": false,
+      "samples": {},
+      "issues": []
+    }
+  },
+  "png": {
+    "moved-both.png": "6512ea8c0f50365e3b3fd3699f258572d214609c97c8ae14075beacc2a9c4c92",
+    "moved-large-both.png": "e39764bdb8288ea306758da88b2256f5e5cbeac83e7af142effcb5398436de46",
+    "fold-fresh.png": "f6c8d7346064b24415ef1b8c457b16b928b93726704197d9b22fb160aabd0281",
+    "fold-collapsed.png": "3032c3421bb0cd32b002f400867c10746062be5b7c902ea56ad7364bef28c4bd",
+    "fold-again.png": "6fa96dcd7ce682d4b74cc52389221ce515c2a2f4cb18a81e0f8d5c9b97b21d58",
+    "fold-next.png": "84e8e0981e33ce8e025aa0fd736a5d157ef8607c8408d413136b44d60c9f8307",
+    "fold-large-fresh.png": "1a500caa344105bf83f69d6ea70b30d49ecf69b28b49650f0b6c65bd87b16b97",
+    "fold-large-collapsed.png": "e44e7dfafb87281fd95f3c423816477fc3cf5f75beb96a4b4ad11aa97b2dda45",
+    "fold-large-again.png": "0cc3fd5c03d6ea8c7acef3520ba4b82d74fba0de383c1f4942bdf7f00052609d",
+    "fold-large-next.png": "ce99a952aa8f62ebeceeae40b1d5a0e5f4b44ae9ca401602e128687c530a0d1f",
+    "one-choice-returned.png": "95e1e58848c0a1a07557359ae5e55f2c44378ea5f420b3fdac5a528f8873c369",
+    "one-choice-large-returned.png": "33aeef4d8c10913138eb73aedd6aab11a06e8299be8557b5e32374ae9c8ade27",
+    "time-economy.png": "54db1c7789f578228d1a4d2e2f7b7d864c100458bba39b11b5b97643a31087a2",
+    "time-empty.png": "542a1b3dae937152238cf2acf6f32d481de48d2490b8ddb482fdb63858e7bba6",
+    "time-match.png": "cfd2ab408f567daf57562cf2e26ea357813c8cf8f699535951ddfe78f6d510cc",
+    "time-selected.png": "ad78bf2719a6b72e9203abd8e72d2296d90ac8b80f2686fa1a8075825ffb2d72",
+    "time-weak-top.png": "fe906ef1e973c0b1713ec0784e2d6465278f6e139e6567ecebdefb26d5fd84e3",
+    "time-weak-goal.png": "393f747b8ba0e059522b90b8487ceafa1bd1ba9269d31d046b40cec688fad1bd",
+    "time-again.png": "ca8346a1f827188c94a309de7650dec146ab2969e01c2d03bcac68112c733677",
+    "time-earned-top.png": "5c5a02face82c2fc6bb61d96b0980735941067df7f2253bf0a96fbb30311c263",
+    "time-earned-goal.png": "975a542bbe91148422eba8e92263128be908a23f95f0b0857e4f6afec45b7801",
+    "price-economy.png": "3a5dbb55ce4ba3750fc54f186b5cf3e221d17f4750faa6cd101ea515e1237382",
+    "price-empty.png": "f9bf3bf14e75a61d9f2a1eb4e2bf87de08c0f5a8ebf2088c85eb7ec4326e012a",
+    "price-match.png": "eb1b0fdff0e017fbf1093d2d191539b4900cfc296e15e6ddbefcbeb148a78a5e",
+    "price-selected.png": "7ac3b24cfd606529424b5511c99cdcb14d991506252091e524d21f89378859a5",
+    "price-weak-top.png": "43a346f6b30a3666f031d9eb818fe7d9dd3e4a5805692abb266d8e4d77a17802",
+    "price-weak-goal.png": "8a04ceb5778c0805c05fe2108b956e0e9440b0e1cbdad2deef82d5abe76aae4f",
+    "price-again.png": "69548bcc4cf9fd3b338205e4738b9bd371187ec0b8c65f1f1d3e1d449dc590d2",
+    "price-earned-top.png": "3e3aa030a8269183b062bd900cfc4dd54483381399cd8c51ddf8fd918e6e1d5f",
+    "price-earned-goal.png": "0eb481045749b8e595b726993aaedde1a86ed05e5c5b3058efe93c3f7fbf1927",
+    "shortcut25-earned-goal.png": "b7de39420afecbfd305c9fa6544c40b6b640329d523a40f1d88773e308394e2e",
+    "shortcut25-large-earned-goal.png": "8dc4e3eb49e7ebc74bc78c805f8241294f51f6c508c3f0ee5f587447c39614fc",
+    "prior-fresh.png": "f6c8d7346064b24415ef1b8c457b16b928b93726704197d9b22fb160aabd0281",
+    "prior-collapsed.png": "f6c8d7346064b24415ef1b8c457b16b928b93726704197d9b22fb160aabd0281"
+  }
+}

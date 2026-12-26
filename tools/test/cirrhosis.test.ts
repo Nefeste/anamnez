@@ -10,12 +10,13 @@ import { db } from '../../src/content';
 import type { Id } from '../../src/content/types';
 import { Rng } from '../../src/engine/core/rng';
 import { complaintObservations, runExam } from '../../src/engine/med/exams';
-import { generatePatient, typicalPatient } from '../../src/engine/med/generate';
+import { typicalPatient } from '../../src/engine/med/generate';
 import { evaluatePlan, recommendedSetting, txRole, type Venue } from '../../src/engine/med/plan';
 import { type DoctorPhase, examMinutes, MIN_GAIN, nextStep } from '../../src/engine/med/policy';
 import type { Observation, Patient } from '../../src/engine/med/types';
 import { candidatesOf } from '../../src/engine/shift/engine';
 import { article } from '../../src/state/encyclopedia';
+import { countPair, withCondition } from './patientSample';
 
 // разумный врач по сотне больных — дольше 5 секунд
 setDefaultTimeout(60_000);
@@ -59,13 +60,16 @@ const near = (x: number, want: number, tol: number) => {
 const params = (p: Patient) => p.truth.conditions.find(c => c.role === 'primary')!.params;
 
 describe('цирроз — фон осложнений', () => {
-  test('запись по 715_2: с циррозом не приходят; у одного из ста, у пьющих вчетверо чаще; подтверждает УЗИ', () => {
+  test('запись по 715_2: с циррозом не приходят; у одного из ста, у пьющих вчетверо чаще; подтверждает УЗИ', async () => {
     expect(db.conditions[CIRR]).toMatchObject({ icd10: 'K74.6', presenting: false, confirm: ['exam.us_abdomen'] });
     expect(db.conditions[CIRR].chronic).toMatchObject({ p: 100, risks: [{ id: 'risk.alcohol', x: 4 }] });
     expect(db.conditions[CIRR].sources.map(s => s.url)).toEqual(['https://cr.minzdrav.gov.ru/view-cr/715_2']);
-    const ps = Array.from({ length: 20000 }, (_, i) => generatePatient(db, 300_000 + i, { department: 'dept.therapy', season: 'autumn', walkIn: true }));
-    const sick = ps.filter(p => p.truth.conditions.some(c => c.id === CIRR));
-    near(sick.length / ps.length, 0.0105, 0.003);
+    const size = 20_000;
+    const sick = await withCondition({
+      seed: 300_000, size, by: 'condition', condition: CIRR,
+      context: { department: 'dept.therapy', season: 'autumn', walkIn: true },
+    });
+    near(sick.length / size, 0.0105, 0.003);
     // алкоголь — у трети больных (715_2, раздел 1.3: у декомпенсированных 23–33 %)
     near(share(sick, p => p.truth.risks.includes('risk.alcohol')), 0.33, 0.1);
     // у больного циррозом — его признаки: УЗИ видит перестройку печени у каждого, варикозные вены — у трети с небольшим
@@ -137,22 +141,15 @@ describe('кровотечение из варикозных вен', () => {
 });
 
 describe('среди кровотечений из верхних отделов ЖКТ', () => {
-  test('из вен — примерно каждое седьмое: пришедших сами втрое больше, чем привезённых', () => {
-    const seasons = ['winter', 'spring', 'summer', 'autumn'] as const;
-    const count = (carried: boolean) => {
-      const c: Record<string, number> = {};
-      for (let i = 0; i < 30_000; i++) {
-        const p = generatePatient(db, 700_000 + i, { department: 'dept.therapy', departments: ED, season: seasons[i % 4], walkIn: !carried, ...(carried ? { carried: db.economy.ambulance.weight } : {}) });
-        const id = p.truth.conditions.find(x => x.role === 'primary')!.id;
-        c[id] = (c[id] ?? 0) + 1;
-      }
-      return c;
-    };
-    const walk = count(false), amb = count(true);
+  test('из вен — примерно каждое седьмое: пришедших сами втрое больше, чем привезённых', async () => {
+    const visit = { department: 'dept.therapy', departments: ED };
+    const [walk, amb] = await countPair({
+      seed: 700_000, size: 30_000, by: 'primary',
+      groups: [{ ...visit, walkIn: true }, { ...visit, walkIn: false, carried: db.economy.ambulance.weight }],
+    });
     const n = (id: Id) => 3 * (walk[id] ?? 0) + (amb[id] ?? 0);
     // было каждое пятое; с частями 54а-2 и 54а-3 у больного циррозом бывают ещё асцит и энцефалопатия — вен стало меньше
     near(n(VB) / (n(VB) + n(UB) + n(MW)), 0.14, 0.06);
-    // 60 000 пациентов — около 40 с; на общей нагрузке (полные проверки релиза рядом со сценарием) — дольше минуты.
     // Меньше нельзя: пришедших сами с кровотечением — единицы, и доля на 15 000 скачет от 0,13 до 0,18 (0.5.3)
   }, 120_000);
 });

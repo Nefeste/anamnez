@@ -8,7 +8,7 @@ import { db } from '@/content';
 import { T } from '@/i18n';
 import type { VisitView } from '@/state/caseView';
 import { attemptOf } from '@/state/daily';
-import { costChange, nextGrade } from '@/state/replay';
+import { checkAim, costChange, nextGrade } from '@/state/replay';
 import { expenses } from '@/state/expenses';
 import { useSettings } from '@/state/settings';
 import { article } from '@/state/encyclopedia';
@@ -306,6 +306,7 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
   const step = current && nextGrade(current);
   const score = current && firstScore(x);
   const difference = current && view.previousVisit && costChange(view.previousVisit, current);
+  const goal = current && view.previousVisit && view.replayAim && checkAim(view.replayAim, view.previousVisit, current);
   return (
     <Screen scrollRef={pane} footer={<Button testID={next.testID} title={next.title} onPress={next.run} />}>
       <Card>
@@ -340,7 +341,7 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
             </View>
             <Pressable testID="day-options" accessibilityRole="button" onPress={toRecap}
               style={({ pressed }) => [styles.jump, pressed && styles.pressed]}>
-              <Text style={styles.rateLabel}>{view.previousVisit ? T.daily.compareJump : T.daily.goalJump}</Text>
+              <Text style={styles.rateLabel}>{goal === 'evidence' ? T.daily.missedJump : view.previousVisit ? T.daily.compareJump : T.daily.goalJump}</Text>
             </Pressable>
           </View>
         )}
