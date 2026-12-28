@@ -1395,7 +1395,9 @@ try {
 
   // П2: карта рисуется и считает кадры
   await page.goto(`${base}/spikes/map`);
-  await page.waitForTimeout(4000);
+  // Начальная надпись 0/0 видна ещё до первого отчёта рендерера.
+  // Ждём измерения по времени кадра, а сам FPS проверяем независимо ниже.
+  await page.getByTestId('map-fps').filter({ hasText: /худший кадр [1-9]\d*\s*мс/ }).waitFor({ timeout: 15_000 });
   const fps = await text(page, 'map-fps');
   check(/[1-9]\d*\u00a0кадр/.test(fps), `П2: карта рисуется — ${fps}`);
   await page.mouse.click(120, 420);
