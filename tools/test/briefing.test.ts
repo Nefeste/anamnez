@@ -48,7 +48,7 @@ test('исправлены две ошибки из трёх. Счёт 0 из 3,
   const store = briefingStore(st);
   await store.open();
   expect(store.snapshot().value).toEqual(result);
-  expect(JSON.parse(st.files.get('briefing.json')!).schemaVersion).toBe(3);
+  expect(JSON.parse(st.files.get('briefing.json')!).schemaVersion).toBe(4);
   expect(store.snapshot().value?.deck).toBe('initial');
   expect(validBriefing({ ...result, corrected: [1, 1] })).toBe(false);
   expect(validBriefing({ ...result, corrected: [3] })).toBe(false);
@@ -78,7 +78,7 @@ test('после обновления прежний расспрос и тре�
   await restart.open();
   expect(restart.snapshot().value).toEqual(result);
   expect(result.deck).toBe('initial');
-  expect(freshBriefing(result.number + 1).deck).toBe('mixed');
+  expect(freshBriefing(result.number + 1).deck).toBe('contrast');
   expect(validBriefing({ ...loaded, deck: 'other' } as unknown as Briefing)).toBe(false);
 });
 
@@ -140,4 +140,55 @@ test('отказ записи не мешает доиграть. Очередь
   expect(validBriefing({ ...v, lab: { ...v.lab, order: [1, 1] } })).toBe(false);
   expect(validBriefing({ ...v, talk: { guess: 1 } })).toBe(false);
   expect(validBriefing({ ...v, results: [true, true, true, true] })).toBe(false);
+});
+
+test('1.1.17 хранит обе позиции из старой колоды, даже после возврата и добровольного ответа', async () => {
+  const raw = memoryStore();
+  raw.files.set('briefing.json', readFileSync(join(import.meta.dir, 'fixtures/saves/briefing-v3.json'), 'utf8'));
+  const slot = briefingStore(raw);
+  await slot.open();
+  const old = slot.snapshot().value!;
+  expect(sequence(old.number)[old.results.length]).toBe('interview');
+  expect(old.deck).toBe('mixed');
+  const show = (b: Briefing) => interview(b.number, b.talk.topic, b.talk.guess, b.deck);
+  const card = show(old);
+  expect(card.topics.map(t => t.finding)).toEqual(['sym.anorexia', 'sym.bloating']);
+  expect(card.review!.values.map(q => [q.before, q.after])).toEqual([[1, 4], [8, 5]]);
+  const after: Briefing = { ...old, talk: { ...old.talk, check: 1 } };
+  slot.change(old, after);
+  slot.change(old, finishPart(old, false));
+  await slot.saved();
+  const restart = briefingStore(raw);
+  await restart.open();
+  expect(restart.snapshot().value).toEqual(after);
+  expect(show(restart.snapshot().value!)).toEqual(card);
+  const summary = finishPart(after, card.review!.correct);
+  expect(summary.results).toEqual([true, false, true]);
+  expect(summary.corrected).toEqual([]);
+  expect(summary.talk).toEqual({});
+  expect(freshBriefing(summary.number + 1).deck).toBe('contrast');
+});
+
+test('проверка ничьей переживает сохранение, повреждённая или преждевременная запись отклоняется', async () => {
+  const b = freshBriefing(6);
+  const done: Briefing = { ...b, talk: { previous: 0, topic: 1, guess: 1, check: 'tie' } };
+  expect(validBriefing(done)).toBe(true);
+  expect(validBriefing({ ...done, talk: { topic: 1, check: 'tie' } })).toBe(false);
+  expect(validBriefing({ ...done, results: [false] })).toBe(false);
+  const broken = { ...done, talk: { ...done.talk, check: 2 } } as unknown as Briefing;
+  expect(validBriefing(broken)).toBe(false);
+  const raw = memoryStore();
+  const store = briefingStore(raw);
+  await store.open();
+  store.change(store.snapshot().value!, done);
+  await store.saved();
+  const json = raw.files.get('briefing.json')!;
+  expect(JSON.parse(json).schemaVersion).toBe(4);
+  raw.files.set('briefing.prev-1.json', json);
+  raw.files.set('briefing.json', JSON.stringify({ ...JSON.parse(json), data: broken }));
+  const backup = briefingStore(raw);
+  await backup.open();
+  expect(backup.snapshot().value).toEqual(done);
+  expect(finishPart(done, false).results).toEqual([false]);
+  expect(finishPart(done, false).corrected).toEqual([]);
 });
