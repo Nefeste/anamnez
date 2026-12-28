@@ -54,6 +54,8 @@ export const daily = {
   totalPoints: (n: number, max: number, need: number) => `Всего ${n} из ${max} баллов · A от ${need}`,
   capped: (n: number, max: number, unsafe: boolean) =>
     `${n} из ${max}. ${unsafe ? 'Безопасность D' : 'Диагноз неверен'}, итог не выше C.`,
+  lastChanges: (values: string[]) => `Уверенность · ${values.join(' → ')}`,
+  gradeReason: 'За доводы важна уверенность в момент решения. Общая оценка учитывает весь приём.',
   reasonPoints: (n: number) => `Из них за доводы ${n} из 3`,
   gradeTarget: (grade: string, min: number) => `Дойти до ${grade} · от ${min}\u00a0%`,
   gradePast: (grade: string, min: number) => `Цель по доводам · ${grade} от ${min} %.`,

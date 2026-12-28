@@ -7,6 +7,7 @@ import type { Attempt } from '@/state/briefing';
 import { interview, type InterviewDeck, type InterviewReview, otherPath, type Path } from '@/state/interview';
 import { Card, H, P, Screen } from '@/ui/components';
 import { RoundButton } from './RoundButton';
+import { InterviewCheck, Changes } from './InterviewCheck';
 import { Text } from '@/ui/text';
 import { makeStyles, space } from '@/ui/theme';
 
@@ -24,7 +25,7 @@ export function Interview({ number, deck, next, nextLabel, attempt, setAttempt, 
   const last = useMemo(() => {
     if (topic === undefined || previous === undefined) return;
     const old = interview(number, otherPath(topic), previous, deck);
-    if (old.review && old.reply) return { answer: old.reply.answer, review: old.review };
+    if (old.review && old.reply) return { ...old.reply, review: old.review };
   }, [number, topic, previous, deck]);
   const v = useMemo(() => interview(number, topic, guess, deck), [number, topic, guess, deck]);
   const { reply, review } = v;
@@ -56,7 +57,7 @@ export function Interview({ number, deck, next, nextLabel, attempt, setAttempt, 
     </View>
   );
   return (
-    <Screen resetKey={`${number}:${topic}:${guess}`} footer={actions}>
+    <Screen resetKey={`${number}:${topic}:${guess}:${attempt.check}`} footer={actions}>
       {!reply ? (
         <>
           <View style={styles.gap}>
@@ -91,7 +92,11 @@ export function Interview({ number, deck, next, nextLabel, attempt, setAttempt, 
               </Text>
             )}
           </View>
-          <Changes review={review} />
+          <InterviewCheck review={review} question={reply.question} last={last} choice={attempt.check}
+            onPick={check => {
+              play('tap');
+              setAttempt({ ...attempt, check });
+            }} />
           {(review.evidence || review.against) && (
             <Card>
               {review.evidence && <>
@@ -142,30 +147,6 @@ function gain(review: InterviewReview) {
   return after - before;
 }
 
-function Changes({ review }: { review: InterviewReview }) {
-  const styles = useStyles();
-  return (
-    <Card>
-      {review.values.map(({ name, before, after }, i) => (
-        <View key={name} style={styles.gap}>
-          <View style={styles.row}>
-            <Text style={styles.name}>{name}</Text>
-            <Text style={styles.value}>{t.score(before, after)}</Text>
-          </View>
-          <View style={styles.bar}>
-            {Array.from({ length: 10 }, (_, j) => (
-              <View key={j} style={[styles.point, j < after && styles.on, j >= before && j < after && styles.gained]} />
-            ))}
-          </View>
-          {i === review.guess || after > before ? (
-            <Text style={styles.caption}>{[i === review.guess && t.yourChoice, after > before && t.correct].filter(Boolean).join(' · ')}</Text>
-          ) : null}
-        </View>
-      ))}
-    </Card>
-  );
-}
-
 const useStyles = makeStyles(t => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m },
   topic: { fontWeight: '700', fontSize: 15, lineHeight: 20, color: t.colors.accent },
@@ -176,8 +157,4 @@ const useStyles = makeStyles(t => ({
   caption: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: t.colors.accent },
   value: { fontFamily: t.fonts.mono, color: t.colors.ink, fontSize: 15 },
   answer: { gap: space.m, padding: space.l, borderRadius: 12, backgroundColor: t.colors.fresh, borderLeftWidth: 4, borderColor: t.colors.freshLine },
-  bar: { flexDirection: 'row', gap: space.xs },
-  point: { flex: 1, height: 8, borderRadius: 2, backgroundColor: t.colors.line },
-  on: { backgroundColor: t.colors.accent },
-  gained: { backgroundColor: t.colors.green },
 }));
