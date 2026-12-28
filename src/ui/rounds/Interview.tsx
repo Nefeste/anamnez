@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import { Portrait } from '@/render/Portrait';
+import { useSettings } from '@/state/settings';
 import type { Attempt } from '@/state/briefing';
 import { interview, type InterviewDeck, type InterviewReview, otherPath, type Path } from '@/state/interview';
 import { Card, H, P, Screen } from '@/ui/components';
@@ -21,6 +22,10 @@ export function Interview({ number, deck, next, nextLabel, attempt, setAttempt, 
   attempt: Attempt; setAttempt: (v: Attempt) => void;
 }) {
   const styles = useStyles();
+  const { height, fontScale } = useWindowDimensions();
+  // На низком экране сначала показываем все три варианта. Повтор реплики
+  // остаётся рядом с её разбором, не отнимая место у второго ответа.
+  const compact = height < 580 * useSettings().textScale * fontScale;
   const { topic, guess, previous } = attempt;
   const last = useMemo(() => {
     if (topic === undefined || previous === undefined) return;
@@ -85,20 +90,24 @@ export function Interview({ number, deck, next, nextLabel, attempt, setAttempt, 
         <>
           <View testID="interview-result" style={styles.gap}>
             <H>{review.correct === undefined ? t.unclear : review.correct ? t.right : t.wrong}</H>
-            <P>{reply.answer}</P>
+            {!compact && <P>{reply.answer}</P>}
             {last && review.correct !== undefined && last.review.correct !== undefined && (
               <Text testID="interview-difference" style={styles.topic}>
                 {last.review.winner === review.winner ? t.sameWinner(gain(last.review), gain(review)) : t.changedWinner}
               </Text>
             )}
           </View>
-          <InterviewCheck review={review} question={reply.question} last={last} choice={attempt.check}
+          <InterviewCheck compact={compact} review={review} question={reply.question} last={last} choice={attempt.check}
             onPick={check => {
               play('tap');
               setAttempt({ ...attempt, check });
             }} />
-          {(review.evidence || review.against) && (
+          {(compact || review.evidence || review.against) && (
             <Card>
+              {compact && <>
+                <Text style={styles.caption}>{reply.question}</Text>
+                <P>{reply.answer}</P>
+              </>}
               {review.evidence && <>
                 <Text style={styles.caption}>{t.pro(review.evidence.name)}</Text>
                 <P>{review.evidence.text}</P>

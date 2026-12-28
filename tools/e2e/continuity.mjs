@@ -1615,7 +1615,9 @@ async function scenario() {
   const account = process.argv.includes('--profile') && [await id('doctor-first').inputValue(), await id('doctor-last').inputValue()];
   await tap('doctor-submit');
   if (account) await identity(...account);
-  else if (process.argv.includes('--choice')) await interviewChoice({ p, id, seen, show, words, tap, shot, log, promptInView });
+  else if (process.argv.includes('--choice') || process.argv.includes('--deck')) {
+    await interviewChoice({ p, id, seen, show, words, tap, shot, log, promptInView, deck: process.argv.includes('--deck') });
+  }
   else if (process.argv.includes('--reason')) await reasonTrail({ id, seen, show, words, wait, tap, shot, date, order, promptInView, log });
   else if (process.argv.includes('--questions')) await findQuestion();
   else if (process.argv.includes('--impact')) await labImpact({ p, id, seen, show, words, wait, tap, shot, date, log, promptInView, order });

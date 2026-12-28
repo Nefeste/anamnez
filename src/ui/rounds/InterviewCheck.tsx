@@ -12,22 +12,33 @@ const c = t.check;
 const paths = [0, 1] as const;
 
 /** На полосе видны и прежняя граница, и результат. Контуром оставлены потерянные очки. */
-function Movement({ review, index }: { review: InterviewReview; index: Path }) {
+function Movement({ review, index, compact }: { review: InterviewReview; index: Path; compact?: boolean }) {
   const styles = useStyles();
   const { name, before, after } = review.values[index];
   const note = [index === review.guess && t.yourChoice, after > before && t.correct].filter(Boolean).join(' · ');
+  const score = <Text style={styles.score}>{t.score(before, after)}</Text>;
+  const bar = (
+    <View testID={compact !== undefined ? `interview-track-${index}` : undefined} style={styles.track} aria-hidden>
+      {Array.from({ length: 10 }, (_, j) => (
+        <View key={j} style={[styles.point, j < after && styles.on, j >= before && j < after && styles.gained,
+          j >= after && j < before && styles.lost]} />
+      ))}
+    </View>
+  );
+  if (compact) return (
+    <>
+      <Text style={styles.fullName}>{name}</Text>
+      <View style={styles.line}>
+        <Text style={[styles.note, styles.fill]}>{note || (before === after ? c.steady : c.lost)}</Text>
+        {score}
+      </View>
+      {bar}
+    </>
+  );
   return (
     <>
-      <View style={styles.line}>
-        <Text style={styles.name}>{name}</Text>
-        <Text style={styles.score}>{t.score(before, after)}</Text>
-      </View>
-      <View style={styles.track} aria-hidden>
-        {Array.from({ length: 10 }, (_, j) => (
-          <View key={j} style={[styles.point, j < after && styles.on, j >= before && j < after && styles.gained,
-            j >= after && j < before && styles.lost]} />
-        ))}
-      </View>
+      <View style={styles.line}><Text style={styles.name}>{name}</Text>{score}</View>
+      {bar}
       {!!note && <Text style={styles.note}>{note}</Text>}
     </>
   );
@@ -83,8 +94,8 @@ function Option({ value, label, answer, onPick, solution, children }: {
 
 /** Первая ветвь учит отличать рост от лидерства. На второй сравниваются
  * результаты двух независимых вопросов, без доступа к следующей карточке. */
-export function InterviewCheck({ review, question, last, choice, onPick }: {
-  review: InterviewReview; question: string; last?: { question: string; review: InterviewReview };
+export function InterviewCheck({ review, question, last, choice, onPick, compact }: {
+  compact: boolean; review: InterviewReview; question: string; last?: { question: string; review: InterviewReview };
   choice?: CheckChoice; onPick: (value: CheckChoice) => void;
 }) {
   const styles = useStyles();
@@ -132,7 +143,7 @@ export function InterviewCheck({ review, question, last, choice, onPick }: {
                     <Text style={styles.score}>{c.scores(a.after, b.after)}</Text>
                   </View>
                 </>
-              ) : <Movement review={review} index={i} />}
+              ) : <Movement review={review} index={i} compact={compact} />}
             </Option>
           );
         })}
@@ -153,6 +164,8 @@ const useStyles = makeStyles(t => ({
   option: { paddingVertical: 6, paddingHorizontal: space.m, gap: space.xs, minHeight: touch, justifyContent: 'center' },
   center: { alignItems: 'center' },
   name: { color: t.colors.ink, fontSize: 16, lineHeight: 20, flex: 1, fontWeight: '700' },
+  fill: { flex: 1 },
+  fullName: { color: t.colors.ink, fontSize: 16, lineHeight: 20, fontWeight: '700' },
   equal: { color: t.colors.accent, fontSize: 16, lineHeight: 20, fontWeight: '700' },
   score: { fontFamily: t.fonts.mono, fontSize: 16, color: t.colors.ink },
   note: { color: t.colors.accent, fontSize: 14, lineHeight: 18 },

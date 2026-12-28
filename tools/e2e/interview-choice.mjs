@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-export async function interviewChoice({ p, id, seen, show, words, tap, shot, log, promptInView }) {
+export async function interviewChoice({ p, id, seen, show, words, tap, shot, log, promptInView, deck }) {
   const key = 'anamnez:saves/briefing.json';
   const state = () => p.evaluate(k => JSON.parse(localStorage.getItem(k))?.data, key);
   const reload = async () => {
@@ -42,6 +42,9 @@ export async function interviewChoice({ p, id, seen, show, words, tap, shot, log
       await box('interview-check-' + name);
       await promptInView(id('interview-check-' + name), 'check-' + name);
     }
+    const bar0 = await id('interview-track-0').boundingBox();
+    const bar1 = await id('interview-track-1').boundingBox();
+    assert(bar0 && bar1 && bar0.width > 0 && Math.abs(bar0.width - bar1.width) < 1, 'У шкал должен быть один масштаб');
     await promptInView(id('interview-next'), 'quick');
   };
   const pick = async (answer, pattern) => {
@@ -54,6 +57,63 @@ export async function interviewChoice({ p, id, seen, show, words, tap, shot, log
     assert.deepEqual(after, { ...before, talk: { ...before.talk, check: answer } });
     return feedback;
   };
+  // На всю колоду проверяем расчёт по тому, что видно на кнопках.
+  // Не импортируем ключи или конкретную раскладку из приложения.
+  if (deck) {
+    await show('menu-briefing');
+    const count = { cards: 0, firstQuestions: 0, tied: 0, behind: 0, same: 0, equalGap: 0 };
+    const compare = (a, b) => a === b ? 'tie' : Number(a < b);
+    const score = async (i, pattern) => {
+      const text = await words('interview-check-' + i);
+      const match = text.match(pattern);
+      assert(match, text);
+      return match.slice(1).map(Number);
+    };
+    for (let step = 0; step < 60; step++) {
+      const n = step % 30;
+      const first = (n + Math.floor(step / 30)) % 2;
+      await load(n);
+      await review(first, 0);
+      if (n === 5 && first === 1) await shot('long-names');
+      const [beforeA, afterA] = await score(0, /(\d+) → (\d+)/);
+      const [beforeB, afterB] = await score(1, /(\d+) → (\d+)/);
+      const gain = compare(afterA - beforeA, afterB - beforeB);
+      assert.notEqual(gain, 'tie');
+      const correct = gain === 0;
+      assert.equal((await words('interview-result')).includes('Верно'), correct);
+      const leader = compare(afterA, afterB);
+      count.tied += Number(leader === 'tie');
+      count.behind += Number(leader !== 'tie' && leader !== gain);
+      await pick(leader, /Верно/);
+      await tap('interview-other');
+      assert.equal(await seen('interview-check'), 0);
+      await tap('interview-guess-1');
+      await show('interview-check');
+      await promptInView(id('interview-next'), 'compare-next');
+      for (const k of ['0', '1', 'tie']) {
+        await box('interview-check-' + k);
+        await promptInView(id('interview-check-' + k), 'compare-' + k);
+      }
+      const a = await score(0, /(\d+) : (\d+)/);
+      const b = await score(1, /(\d+) : (\d+)/);
+      assert.deepEqual(a, [afterA, afterB]);
+      const nextGain = compare(b[0] - beforeA, b[1] - beforeB);
+      assert.notEqual(nextGain, 'tie');
+      count.same += Number(gain === nextGain);
+      const answer = compare(Math.abs(a[0] - a[1]), Math.abs(b[0] - b[1]));
+      count.equalGap += Number(answer === 'tie');
+      await pick(answer, /Верно/);
+      const previous = await state();
+      await tap('interview-next');
+      assert.deepEqual((await state()).results, [...previous.results, correct]);
+      if (first === 0) count.cards++;
+      count.firstQuestions++;
+      console.log('Партия', n + 1, 'с вопроса', first + 1, leader, answer);
+    }
+    assert.deepEqual(count, { cards: 30, firstQuestions: 60, tied: 3, behind: 9, same: 20, equalGap: 2 });
+    log.samples.deck = count;
+    return;
+  }
   await tap('menu-briefing');
   await review(0, 0);
   await shot('opening');
