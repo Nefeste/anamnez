@@ -1,0 +1,70 @@
+{
+  "fingerprint": "a4fc65d6370f84d681187b282e2d390188e3becbdc3cc3df9a3c063bca4437fe",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "preview": {
+      "top": 0,
+      "bottom": 640,
+      "from": 476,
+      "to": 572
+    },
+    "last-sample": {
+      "top": 65,
+      "bottom": 571,
+      "from": 390,
+      "to": 456
+    },
+    "badge-0": {
+      "top": 243.1875,
+      "bottom": 531.1875,
+      "from": 247.1875,
+      "to": 274.1875
+    },
+    "badge-1": {
+      "top": 243.1875,
+      "bottom": 511,
+      "from": 247.1875,
+      "to": 274.1875
+    },
+    "badge-2": {
+      "top": 243.1875,
+      "bottom": 511,
+      "from": 247.1875,
+      "to": 274.1875
+    },
+    "taps": [
+      {
+        "px": 133,
+        "py": 281,
+        "result": "hit"
+      },
+      {
+        "px": 159,
+        "py": 368,
+        "result": "miss"
+      },
+      {
+        "px": 235,
+        "py": 371,
+        "result": "miss"
+      },
+      {
+        "px": 44,
+        "py": 371,
+        "result": null
+      }
+    ]
+  },
+  "issues": [],
+  "screens": {
+    "large-deadline.png": "f8ea70956b6ce46b4114cc26fa50b0d9b57b9dc6cec4a28b335da96df4697622",
+    "large-miss-before.png": "17eecc7a7ca9f30fd5dd4a6f9c3e64e6d3ac99b36811630a24f1ee191b19c984",
+    "large-single-done.png": "81377ea4ce73199623afab800610a3d9910eee89f6deefeabe1f8e0091c92f05",
+    "large-four.png": "75b7e5e82d7899f178b413a6254f7b3aece601ab58da14269b03398b48517fc2",
+    "large-combined.png": "8bb231aa052fc4b88de1b697e2a505cfdaab69ab02918425305b1941c9c66df5",
+    "large-forecast.png": "5d0c4247c71baa1095bac69e647e30a2309cb4a7e3eeb7704c32c41756d6e707",
+    "large-air-1.png": "4f3585eefb5181df19c067928bb24741d6770787f6bb2f2c3a9e274883701ac2",
+    "large-levels-solution.png": "295f91462fb56bb3df685935e427f2ea0689824b75f9b5cc23913775ae671b8e"
+  }
+}

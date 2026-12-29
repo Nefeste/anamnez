@@ -1,0 +1,81 @@
+{
+  "fingerprint": "a4fc65d6370f84d681187b282e2d390188e3becbdc3cc3df9a3c063bca4437fe",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "preview": {
+      "top": 0,
+      "bottom": 740,
+      "from": 593,
+      "to": 676
+    },
+    "last-sample": {
+      "top": 70,
+      "bottom": 675,
+      "from": 354,
+      "to": 411
+    },
+    "badge-0": {
+      "top": 177,
+      "bottom": 510,
+      "from": 181,
+      "to": 204
+    },
+    "badge-1": {
+      "top": 177,
+      "bottom": 510,
+      "from": 181,
+      "to": 204
+    },
+    "badge-2": {
+      "top": 177,
+      "bottom": 510,
+      "from": 181,
+      "to": 204
+    },
+    "taps": [
+      {
+        "px": 126,
+        "py": 250,
+        "result": "hit"
+      },
+      {
+        "px": 155,
+        "py": 351,
+        "result": "miss"
+      },
+      {
+        "px": 244,
+        "py": 353,
+        "result": "miss"
+      },
+      {
+        "px": 23,
+        "py": 353,
+        "result": null
+      }
+    ]
+  },
+  "issues": [],
+  "screens": {
+    "deadline.png": "3b68fb3fadbeac4e95e3390c39124c69d3178227c566e5b9bc525f967fba8b03",
+    "miss-before.png": "cd4344612372b488a67337f9e2b6902360df7db02aaffeb8148d7af6f87dfc06",
+    "miss-after.png": "1cc92405e65bab3b70b0385371501b8fc73b619ca8753d8a6e92ae31f4045f06",
+    "next.png": "fd803f1f4f4f91cc63493e2c5c60bdb5a0f2b195b5610b94866a2dd6f49bb13f",
+    "detour.png": "71e92496dced24a2e3efb0f2271096a5b7a4e91b0742f9bd9e2f04b556c9449f",
+    "single.png": "7a562a5c742c8839273ad3aa9ddec760552d5717d0908318d04afeadaf822e1f",
+    "single-done.png": "e8ca24b4487a21f0b32f600e8ff0bda310a84ec4f7cf88f699af26f129e3fee2",
+    "four.png": "1f27854fc6c65cfe876386d1f6d62095aa65fc0a2ccce58960fc3fe289e4e6ac",
+    "four-done.png": "14d0dc9afc0186722f653db68e909f3a8492e24c9f6963df95b77a470d0bd9cc",
+    "combined.png": "a39f17c526a4cc7086bfc6f6d58d8ede858c64da51bfe2d4348dac5221e9c5c6",
+    "combined-done.png": "0e46a54f1d8ab864a89b323744b4b0f2a0d0a01c53efb8fdd6311ae985da2cde",
+    "forecast.png": "11f9376f958501a7368bf64f256c8a9434673bf2484209fa861cd9d4f7daf12f",
+    "forecast-done.png": "a0dd0b894b2d13b9326f596871204bcd3ad4619dd42954f5e8263eec616718de",
+    "air-0.png": "c209fc440da924d0e5ff1a132388c51a3ca06666e3fc2812f0773d8b444fa5cb",
+    "air-1.png": "2123c0ce609fb936729562e7561e13cb7d285602dae820c29f4655c0daad421f",
+    "air-2.png": "ff0284b9c9814c7bdb388bac34fa4c4d4d92b67e88268815282d109afbca1e41",
+    "margin.png": "060eb3a441b6d5051853c129e50095b036489fabb369989010149fb47e10c2aa",
+    "levels.png": "b5aa18e7fa93911044fd80013b2f0439bf533191533d449cc70ec7da4b6e62dd",
+    "levels-solution.png": "e2b760400bbc72472a4263928f249a8762bcb6c6c64bee8bef304853428ce38f"
+  }
+}
