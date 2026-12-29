@@ -1,0 +1,242 @@
+{
+  "version": "1.1.19",
+  "versionCode": 160,
+  "contentVersion": 88,
+  "contentHash": "7fdd9f95",
+  "code": "edc59d9fb25688daf222203bd6fa9154a7443508",
+  "playedJS": "ae95b65da0a22eee8cc46b38e3ed58749683d214f4570f3a793c10c847a9dd1e",
+  "checks": {
+    "rounds-large": {
+      "command": "bun tools/e2e/rounds.ts --large",
+      "exit": 0,
+      "profiles": [
+        {
+          "profile": "360-light-large",
+          "recordedControls": 62,
+          "doubleTaps": [
+            {
+              "id": "interview-other",
+              "interval": 359,
+              "next": "interview-guess-0"
+            },
+            {
+              "id": "film-show",
+              "interval": 180,
+              "next": "film-retry"
+            },
+            {
+              "id": "lab-check",
+              "interval": 180,
+              "next": "lab-next"
+            }
+          ],
+          "scenes": 30
+        },
+        {
+          "profile": "360-dark-large",
+          "recordedControls": 61,
+          "doubleTaps": [
+            {
+              "id": "interview-other",
+              "interval": 359,
+              "next": "interview-guess-0"
+            },
+            {
+              "id": "film-show",
+              "interval": 180,
+              "next": "film-retry"
+            },
+            {
+              "id": "lab-check",
+              "interval": 180,
+              "next": "lab-next"
+            }
+          ],
+          "scenes": 29
+        }
+      ]
+    },
+    "rounds": {
+      "command": "bun tools/e2e/rounds.ts",
+      "exit": 0,
+      "profiles": [
+        {
+          "profile": "360-light",
+          "recordedControls": 61,
+          "doubleTaps": [
+            {
+              "id": "interview-other",
+              "interval": 359,
+              "next": "interview-guess-0"
+            },
+            {
+              "id": "film-show",
+              "interval": 180,
+              "next": "film-retry"
+            },
+            {
+              "id": "lab-check",
+              "interval": 180,
+              "next": "lab-next"
+            }
+          ],
+          "scenes": 29
+        },
+        {
+          "profile": "412-dark",
+          "recordedControls": 62,
+          "doubleTaps": [
+            {
+              "id": "interview-other",
+              "interval": 359,
+              "next": "interview-guess-0"
+            },
+            {
+              "id": "film-show",
+              "interval": 180,
+              "next": "film-retry"
+            },
+            {
+              "id": "lab-check",
+              "interval": 180,
+              "next": "lab-next"
+            }
+          ],
+          "scenes": 30
+        },
+        {
+          "profile": "360-dark",
+          "recordedControls": 61,
+          "doubleTaps": [
+            {
+              "id": "interview-other",
+              "interval": 359,
+              "next": "interview-guess-0"
+            },
+            {
+              "id": "film-show",
+              "interval": 180,
+              "next": "film-retry"
+            },
+            {
+              "id": "lab-check",
+              "interval": 180,
+              "next": "lab-next"
+            }
+          ],
+          "scenes": 29
+        },
+        {
+          "profile": "412-light",
+          "recordedControls": 62,
+          "doubleTaps": [
+            {
+              "id": "interview-other",
+              "interval": 359,
+              "next": "interview-guess-0"
+            },
+            {
+              "id": "film-show",
+              "interval": 180,
+              "next": "film-retry"
+            },
+            {
+              "id": "lab-check",
+              "interval": 180,
+              "next": "lab-next"
+            }
+          ],
+          "scenes": 30
+        }
+      ]
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exit": 0
+    },
+    "lint": {
+      "command": "npm run lint",
+      "exit": 0
+    },
+    "tests": {
+      "command": "npm test -- --timeout 120000",
+      "exit": 0,
+      "tests": 2208,
+      "files": 196,
+      "failures": 0
+    },
+    "web": {
+      "command": "npm run export:web",
+      "exit": 0
+    },
+    "bundle": {
+      "command": "web export vs playtest",
+      "exit": 0,
+      "number": 5,
+      "version": "1.1.19",
+      "code": 160,
+      "playedJS": "ae95b65da0a22eee8cc46b38e3ed58749683d214f4570f3a793c10c847a9dd1e",
+      "cleanJS": "ae95b65da0a22eee8cc46b38e3ed58749683d214f4570f3a793c10c847a9dd1e",
+      "played": "307bb73e31f7e08ba2b5b5044bf6d26b9144a31dc7e97a7c56eeb04241d76590",
+      "clean": "307bb73e31f7e08ba2b5b5044bf6d26b9144a31dc7e97a7c56eeb04241d76590",
+      "images": {
+        "briefing/v1-05221527.png": "ab5cd04dbe27d55d7780a215f20c69f22d6080f5d7a4c2ecee0ec2a5be78332d",
+        "briefing/v1-1bf2dab7.png": "b02ccf251f8e27bc2294952246fcd310563876f667093c7542ce2a35efcadddf",
+        "briefing/v1-277cce0a.png": "85618a8f625327fe44fef0320e18525043ecd22b2adf28705efaa88cacb9b309",
+        "briefing/v1-2df8854a.png": "493e6f1584b527a4a72fa6d361b935d7a1be5ed56e1134dbbc31b33860d4aa2f",
+        "briefing/v1-2ef9ff74.png": "5257f2b110c0cb314f12158dbc93fb338e403ad4cef72ba50a36971005f2d2d9",
+        "briefing/v1-31b57390.png": "2bf4f21006d80e0bfdd39e127fc911e204a2222d5c4b551b97c525f147f2d10f",
+        "briefing/v1-5426778f.png": "060683986d3ab84a4556bc090f93198cbe29fbca8a65259d62cb8082567c71cc",
+        "briefing/v1-560bdb90.png": "28514fd2567462fff89a5c5424e92e7f468806c4e3b6263ed2b3a026da358e30",
+        "briefing/v1-6fc23887.png": "e98c2eb2bebe9f54b37f0b0563d05b0778d07a38f11f0a815b4c63a046bda1b2",
+        "briefing/v1-75e04939.png": "56ef0c97be0df13a595f90896369a3e85638bbee6fec46de72d7d01bd3b9b581",
+        "briefing/v1-ae38216c.png": "7e7be14b577322f02f975e5bcf3c90c3e363c4524021a1c4bd454b79b86cf06e",
+        "briefing/v1-b4f24595.png": "a418f58c2b19e321bfc075d6d072f626d6efbcbec427364b42bbff1821c9cc94",
+        "briefing/v1-b535e079.png": "9f0b5a866872ca5a57df2156fd99b02994a19b6345af4cd5deb217ba94e5902a",
+        "briefing/v1-b6770792.png": "19dad9f800fffff383d75358f28505693ed472156ecdd73d39a883474184c4d2",
+        "briefing/v1-d372c149.png": "6a50b7008ce1cdecf21dcb1b85a1041f1e10b35379e165992f28820e8a182768",
+        "briefing/v1-e67d8f0d.png": "7343494f15d9ad8fbe5f38ff359f2c3459450160cf9010be87b8747f5fdb8af1"
+      },
+      "playedFiles": 67,
+      "cleanFiles": 67,
+      "diff": []
+    },
+    "smoke": {
+      "command": "npm run e2e",
+      "exit": 0,
+      "firstAttempt": {
+        "exit": 1,
+        "passed": 398,
+        "chapter3": {
+          "menuWaitMs": 10005,
+          "timeout": true,
+          "previousMaxMs": 7098,
+          "waitNumber": 32
+        },
+        "capture": {
+          "bytes": 145662,
+          "sha256": "ff8b07447d07a73f29ea745ced57f84fa1986b0086d97d9e6d306c52be5164af"
+        }
+      },
+      "passed": 471,
+      "chapter3": {
+        "menuWaitMs": 2228,
+        "timeout": false,
+        "previousMaxMs": 5873,
+        "waitNumber": 32
+      },
+      "screenshots": 179,
+      "browserStatus": "Всё прошло"
+    },
+    "android": {
+      "command": "expo export --platform android --output-dir dist-android --max-workers 3",
+      "exit": 0,
+      "bundles": [
+        {
+          "bytes": 9146214,
+          "sha256": "4a5e927eea18cd5c1b9a8b66556db491abad4523843adba0ab299e2eba4e2a51"
+        }
+      ]
+    }
+  }
+}
