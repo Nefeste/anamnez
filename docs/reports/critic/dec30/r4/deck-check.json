@@ -1,0 +1,65 @@
+{
+  "fingerprint": "1e91d1d76f8f8614e8ce61e2c56d3efdb413343f02ad52e35cfc92f9671b93cc",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "check-0": {
+      "top": 65,
+      "bottom": 488,
+      "from": 189.90625,
+      "to": 277.90625
+    },
+    "check-1": {
+      "top": 65,
+      "bottom": 488,
+      "from": 285.90625,
+      "to": 399.90625
+    },
+    "check-tie": {
+      "top": 65,
+      "bottom": 488,
+      "from": 125.453125,
+      "to": 178.453125
+    },
+    "quick": {
+      "top": 0,
+      "bottom": 640,
+      "from": 580,
+      "to": 632
+    },
+    "compare-next": {
+      "top": 0,
+      "bottom": 640,
+      "from": 580,
+      "to": 632
+    },
+    "compare-0": {
+      "top": 65,
+      "bottom": 571,
+      "from": 303.109375,
+      "to": 376.515625
+    },
+    "compare-1": {
+      "top": 65,
+      "bottom": 571,
+      "from": 384.515625,
+      "to": 457.921875
+    },
+    "compare-tie": {
+      "top": 65,
+      "bottom": 571,
+      "from": 223.046875,
+      "to": 276.046875
+    },
+    "deck": {
+      "cards": 30,
+      "firstQuestions": 60,
+      "tied": 3,
+      "behind": 9,
+      "same": 20,
+      "equalGap": 2
+    }
+  },
+  "issues": [],
+  "files": {}
+}
