@@ -7,16 +7,16 @@ import { useSettings } from '@/state/settings';
 import type { Attempt } from '@/state/briefing';
 import { interview, type InterviewDeck, type InterviewReview, otherPath, type Path } from '@/state/interview';
 import { Card, H, P, Screen } from '@/ui/components';
-import { RoundButton } from './RoundButton';
+import { RoundButton, RoundKey } from './RoundButton';
 import { InterviewCheck, Changes } from './InterviewCheck';
 import { Text } from '@/ui/text';
-import { makeStyles, space } from '@/ui/theme';
+import { makeStyles, space, touch } from '@/ui/theme';
 
 const t = T.briefing;
 const paths = [0, 1] as const;
 
-export function Interview({ number, deck, next, nextLabel, attempt, setAttempt, practice }: {
-  deck: InterviewDeck;
+export function Interview({ number, deck, course, next, nextLabel, attempt, setAttempt, practice }: {
+  deck: InterviewDeck; course: boolean;
   practice: boolean;
   number: number; next: (right: boolean | undefined, mastered?: boolean) => void; nextLabel: string;
   attempt: Attempt; setAttempt: (v: Attempt) => void;
@@ -37,7 +37,7 @@ export function Interview({ number, deck, next, nextLabel, attempt, setAttempt, 
   const choose = (i: Path) => {
     // Звук фиксирует выбор, правильность узнаём только из разбора.
     play(topic === undefined ? 'page' : 'stamp');
-    setAttempt(topic === undefined ? { topic: i } : { ...attempt, guess: i });
+    setAttempt(topic === undefined ? { topic: i } : { topic, previous, guess: i, check: attempt.forecast });
   };
   const compare = () => {
     if (topic === undefined || !review || !reply) return;
@@ -138,6 +138,26 @@ export function Interview({ number, deck, next, nextLabel, attempt, setAttempt, 
             <Text style={styles.topic}>{reply.question}</Text>
             <H>{reply.answer}</H>
           </View>
+          {course && last && number > 0 && (
+            <View style={styles.gap} testID="interview-forecast">
+              <Text style={styles.topic}>{t.predict(Math.abs(last.review.values[0].after - last.review.values[1].after))}</Text>
+              <View style={styles.forecastRow}>
+                {(['tie', 0, 1] as const).map((v, i) => {
+                  const active = attempt.forecast === v;
+                  return (
+                    <RoundKey key={v} testID={`forecast-${v}`} accessibilityRole="button" accessibilityState={{ selected: active }}
+                      radius={styles.choice.borderRadius} style={styles.fill}
+                      face={[styles.choice, active && styles.chosen]} onPress={() => {
+                        play('tap');
+                        setAttempt({ ...attempt, forecast: active ? undefined : v });
+                      }}>
+                      <Text style={[styles.choiceText, active && styles.chosenText]}>{t.predictions[i]}</Text>
+                    </RoundKey>
+                  );
+                })}
+              </View>
+            </View>
+          )}
           <Card>
             <View style={styles.row}>
               <Portrait seed={v.portrait.key} sex={v.portrait.sex} age={v.portrait.age} size={44} />
@@ -161,6 +181,11 @@ const useStyles = makeStyles(t => ({
   topic: { fontWeight: '700', fontSize: 15, lineHeight: 20, color: t.colors.accent },
   gap: { gap: space.xs },
   actions: { gap: space.s },
+  forecastRow: { flexDirection: 'row', gap: space.xs },
+  choice: { justifyContent: 'center', alignItems: 'center', minHeight: touch, borderRadius: t.shape.radius, padding: space.xs },
+  choiceText: { color: t.colors.accent, fontSize: 15, lineHeight: 19, fontWeight: '700', textAlign: 'center' },
+  chosen: { backgroundColor: t.colors.accent },
+  chosenText: { color: t.colors.onAccent },
   fill: { flex: 1 },
   name: { flex: 1, fontSize: 17, lineHeight: 22, color: t.colors.ink, fontWeight: '700' },
   caption: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: t.colors.accent },

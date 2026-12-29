@@ -6,6 +6,7 @@ import { join, sep, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { markEdge, seeTape } from './result-controls.mjs';
+import { courseRun } from './briefing-course.mjs';
 import { interviewChoice, reasonTrail } from './interview-choice.mjs';
 import { twoVisits } from './two-visits.mjs';
 import { faces, labImpact } from './measurement-history.mjs';
@@ -1615,6 +1616,7 @@ async function scenario() {
   const account = process.argv.includes('--profile') && [await id('doctor-first').inputValue(), await id('doctor-last').inputValue()];
   await tap('doctor-submit');
   if (account) await identity(...account);
+  else if (process.argv.includes('--course')) await courseRun({ p, id, seen, show, words, wait, tap, shot, log, promptInView, large });
   else if (process.argv.includes('--choice') || process.argv.includes('--deck')) {
     await interviewChoice({ p, id, seen, show, words, tap, shot, log, promptInView, deck: process.argv.includes('--deck') });
   }

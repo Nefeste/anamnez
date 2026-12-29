@@ -1,10 +1,10 @@
 // Разметка находок на рентгене (spec 2026-11-xray-marks, вопрос 76): где на снимке то, что нашёл рентгенолог, — контуры
 // в долях кадра (x — доля ширины, y — доля высоты), из той же геометрии, что рисунок. Подпись и находка базы — у
 // вызывающего (src/state/imageMarks.ts). Чистые функции, без Skia: их проверяют тесты в Bun.
-import { abdomenGeometry, type AbdomenFindings } from './abdomenGeometry';
+import { abdomenGeometry, loopGas, type AbdomenFindings } from './abdomenGeometry';
 import { type BoneFindings, boneFilm, type FractureSite, panelPoint } from './boneGeometry';
 import {
-  batWing, domeY, type FilmSide, filmSide, fluidTop, HILUM, heartScale, hemithorax, infiltrateCenter, type Pt, ribFractureAt,
+  batWing, collapsedLung, domeY, type FilmSide, filmSide, fluidTop, HILUM, heartScale, hemithorax, infiltrateCenter, type Pt, ribFractureAt,
   ribLayout, tbCavity, tbCenter, XRAY_ASPECT, type XrayFindings,
 } from './chestGeometry';
 
@@ -12,6 +12,9 @@ import {
 export interface MarkArea {
   outlines: Pt[][];
   anchor: Pt;
+  /** Для воздуха допуск пальца не должен возвращать вырезанную часть изображения. */
+  excluded?: Pt[];
+  floor?: number;
 }
 
 export type ChestMarkKey = 'infiltrate' | 'air' | 'fluid' | 'rib' | 'mediastinum' | 'heart' | 'congestion' | 'edema' | 'tb' | 'cavity';
@@ -36,6 +39,55 @@ function anchorOf(outlines: Pt[][]): Pt {
 
 const area = (outlines: Pt[][]): MarkArea => ({ outlines, anchor: anchorOf(outlines) });
 
+// Контуры груди начинаются наверху и проходят от наружной стенки к куполу.
+// Для жидкости нужна только верхняя дуга до горизонтального уровня.
+function above(points: Pt[], y: number): Pt[] {
+  const ends: Pt[] = [];
+  const vertices: Pt[] = [];
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i], b = points[(i + 1) % points.length];
+    if (a[1] < y) vertices.push(a);
+    if ((a[1] < y) !== (b[1] < y)) {
+      const cut: Pt = [a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]), y];
+      if (a[1] < y) ends.push(cut);
+      else return [cut, ...points.slice(i + 1), ...vertices, ...ends];
+    }
+  }
+  return vertices;
+}
+
+/** В рисунке вырезан внутренний край лёгкого. Две линии пересекаются
+ * у купола, поэтому просто обвести два многоугольника было бы неверно. */
+function airBand(outer: Pt[], inner: Pt[], floor?: number): MarkArea | undefined {
+  if (floor !== undefined) {
+    const outline = [...above(outer, floor), ...above(inner, floor).reverse()];
+    if (outline.length < 3) return;
+    return { ...area([outline]), excluded: inner, floor };
+  }
+  const cuts: { i: number; j: number; point: Pt }[] = [];
+  for (let i = 0; i < outer.length; i++) {
+    const a = outer[i], b = outer[(i + 1) % outer.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    for (let j = 0; j < inner.length; j++) {
+      const c = inner[j], d = inner[(j + 1) % inner.length];
+      const ux = d[0] - c[0], uy = d[1] - c[1];
+      const det = dx * uy - dy * ux;
+      if (Math.abs(det) < 1e-12) continue;
+      const t = ((c[0] - a[0]) * uy - (c[1] - a[1]) * ux) / det;
+      const v = ((c[0] - a[0]) * dy - (c[1] - a[1]) * dx) / det;
+      if (t >= 0 && t < 1 && v >= 0 && v < 1) cuts.push({ i, j, point: [a[0] + t * dx, a[1] + t * dy] });
+    }
+  }
+  if (cuts.length !== 2) return;
+  const [l, r] = cuts;
+  // Снаружи от правого пересечения до левого через вершину, внутри обратно.
+  const outline = [
+    r.point, ...outer.slice(r.i + 1), ...outer.slice(0, l.i + 1),
+    l.point, ...inner.slice(0, l.j + 1).reverse(), ...inner.slice(r.j + 1).reverse(),
+  ];
+  return { ...area([outline]), excluded: inner };
+}
+
 /** Стороны находки на снимке. */
 const sidesOf = (side: 'right' | 'left' | 'both'): FilmSide[] => (side === 'both' ? [-1, 1] : [filmSide(side)]);
 
@@ -54,8 +106,12 @@ export function chestMarks(f: XrayFindings, seed: number): Partial<Record<ChestM
     }));
   }
   const air = f.pneumothorax?.side ?? (f.effusion?.air ? f.effusion.side : undefined);
-  if (air) out.air = area([hemithorax(filmSide(air), f)]);
   const top = fluidTop(f);
+  if (air) {
+    const inner = collapsedLung(f);
+    const floor = f.effusion?.air && f.effusion.side === air ? top?.[0][1] : undefined;
+    if (inner) out.air = airBand(hemithorax(filmSide(air), f), inner, floor);
+  }
   if (top && f.effusion) {
     const s = filmSide(f.effusion.side);
     const bottom = domeY(s, f) + 0.13;
@@ -101,12 +157,9 @@ export function chestMarks(f: XrayFindings, seed: number): Partial<Record<ChestM
 export function abdomenMarks(f: AbdomenFindings, seed: number): Partial<Record<AbdomenMarkKey, MarkArea>> {
   const out: Partial<Record<AbdomenMarkKey, MarkArea>> = {};
   const g = abdomenGeometry(f, seed);
-  if (g.crescent && g.crescent.length > 0) {
-    const xs = g.crescent.map(p => p[0]), ys = g.crescent.map(p => p[1]);
-    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-    out.freeGas = area([ellipse(cx, cy, (Math.max(...xs) - Math.min(...xs)) / 2 + 0.04, (Math.max(...ys) - Math.min(...ys)) / 2 + 0.04)]);
-  }
-  if (g.loops.length > 0) out.levels = area([ellipse(0.5, 0.53, 0.21, 0.23)]);
+  // Ровно те же кривые, что на рисунке. Между арками остаются просветы.
+  if (g.crescent?.length) out.freeGas = area([g.crescent]);
+  if (g.loops.length) out.levels = area(g.loops.map(loop => loopGas(loop)));
   return out;
 }
 
@@ -162,5 +215,7 @@ function distance(pt: Pt, poly: readonly Pt[], aspect: number): number {
  * засчитывается и касание в `slack` доли ширины от края.
  */
 export function hits(a: MarkArea, pt: Pt, aspect: number, slack = 0.035): boolean {
+  if (a.floor !== undefined && pt[1] > a.floor) return false;
+  if (a.excluded && inside(pt, a.excluded) && distance(pt, a.excluded, aspect) > 1e-8) return false;
   return a.outlines.some(o => inside(pt, o) || distance(pt, o, aspect) <= slack);
 }

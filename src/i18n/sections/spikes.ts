@@ -791,7 +791,7 @@ export const spikes = {
     none: 'ничего',
     pro: (name: string, n: number) => `${name} — у ${n} из 10 с этой болезнью`,
     absent: (name: string, n: number) => `${name} — нет, а у ${n} из 10 с этой болезнью есть`,
-    unexplained: (name: string) => `${name} — этой болезнью не объяснить`,
+    unexplained: (name: string) => `${name} — в этой задаче признак не даёт весомого довода за версию`,
     unchecked: (name: string, n: number, exam?: string, why?: string) =>
       `${name} — у ${n} из 10 с этой болезнью${exam ? `; ищут: ${exam}${why ? ` (${lowerFirst(why)})` : ''}` : ''}`,
     clinical: 'Клинически — по расспросу и осмотру',

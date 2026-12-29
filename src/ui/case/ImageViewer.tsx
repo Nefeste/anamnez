@@ -357,7 +357,7 @@ function MarkLabel({ mark, w, h, pw, ph, zoom, tx, ty }: {
   const style = useAnimatedStyle(() => ({
     transform: [
       { translateX: w / 2 + tx.value + zoom.value * (ax * pw - pw / 2) },
-      { translateY: h / 2 + ty.value + zoom.value * (ay * ph - ph / 2) },
+      { translateY: Math.max(34, h / 2 + ty.value + zoom.value * (ay * ph - ph / 2)) },
     ],
   }));
   return (
@@ -378,7 +378,7 @@ export function MarksOverlay({ marks, w, aspect }: { marks: readonly ImageMark[]
         <MarkPaths marks={marks} pw={w} ph={h} />
       </Canvas>
       {marks.map(m => (
-        <View key={m.f} style={[styles.labelAt, { transform: [{ translateX: m.area.anchor[0] * w }, { translateY: m.area.anchor[1] * h }] }]}>
+        <View key={m.f} style={[styles.labelAt, { transform: [{ translateX: m.area.anchor[0] * w }, { translateY: Math.max(34, m.area.anchor[1] * h) }] }]}>
           <Text style={styles.label}>{m.label}</Text>
         </View>
       ))}

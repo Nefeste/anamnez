@@ -1,4 +1,4 @@
-// Девять фиксированных заданий. При экспорте веб-стенда тени и зерно
+// Фиксированные задания. При экспорте веб-стенда тени и зерно
 // можно нарисовать до входа в игру, не занимая главный поток при касании.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
@@ -10,7 +10,7 @@ const { radiograph } = await import('../../src/ui/case/radiograph');
 const seen = new Set<string>();
 for (let i = 0; i < filmCount; i++) {
   const task = filmTask(i);
-  assert(task && (task.image.kind === 'bone' || task.image.kind === 'xray'));
+  assert(task && (task.image.kind === 'bone' || task.image.kind === 'xray' || task.image.kind === 'abdomen'));
   const key = filmAsset(task.image);
   assert(!seen.has(key));
   seen.add(key);

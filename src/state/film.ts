@@ -4,8 +4,10 @@ import { fingerprint } from '@/engine/core/hash';
 import { hits } from '@/render/xray/marks';
 import type { ImageMark } from './caseView';
 import { practiceImage } from './study';
+import type { Programme } from './lab';
 
-const films: [string, string, number][] = [
+type Film = [string, string, number];
+const original: Film[] = [
   ['clavicle_fracture', 'clavicle', 17],
   ['pneumonia_cap', 'chest', 17],
   ['distal_radius_fracture', 'wrist', 20],
@@ -16,6 +18,23 @@ const films: [string, string, number][] = [
   ['femoral_neck_fracture', 'hip', 18],
   ['mt5_fracture', 'foot', 17],
 ];
+// Изображение зависит только от заданного учебного случая. Первые три
+// знакомят с меткой и масштабом, затем чередуем области и типы рисунков.
+const films: Film[] = [
+  original[0], original[1], original[2],
+  ['adhesive_sbo', 'abdomen', 17],
+  original[4], original[3],
+  ['perforated_ulcer', 'abdomen', 17],
+  ['adhf', 'chest', 19],
+  original[5],
+  ['traumatic_hemothorax', 'chest', 20],
+  original[6],
+  ['pericarditis', 'chest', 19],
+  original[7],
+  ['pulmonary_tb', 'chest', 17],
+  original[8],
+  ['adhf', 'chest', 18],
+];
 export const filmCount = films.length;
 
 /** Имя зависит от самих входов рисунка. Ответы, разметку и номер попытки не включаем. */
@@ -23,8 +42,9 @@ export function filmAsset(image: NonNullable<ReturnType<typeof practiceImage>>['
   return `briefing/v1-${fingerprint(image)}.png`;
 }
 
-export function filmTask(number: number) {
-  const [id, exam, seed] = films[number % filmCount];
+export function filmTask(number: number, programme: Programme = 'course') {
+  const deck = programme === 'classic' ? original : films;
+  const [id, exam, seed] = deck[number % deck.length];
   const g = practiceImage('cond.' + id, seed, 'exam.xray_' + exam);
   if (!g || g.marks.length !== 1) return;
   const mark = g.marks[0];

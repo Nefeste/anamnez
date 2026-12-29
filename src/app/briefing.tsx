@@ -10,7 +10,7 @@ import { makeStyles, space, touch } from '@/ui/theme';
 import { Loading } from '@/ui/Loading';
 import { FindInFilm } from '@/ui/rounds/FindInFilm';
 import { Interview } from '@/ui/rounds/Interview';
-import { Lab } from '@/ui/rounds/Lab';
+import { Lab, previewLab } from '@/ui/rounds/Lab';
 
 const t = T.briefing;
 
@@ -41,14 +41,14 @@ export default function Briefing() {
       }} />
       {unsaved && <P testID="briefing-unsaved">{t.unsaved}</P>}
       {part === 'interview' && (
-        <Interview {...props} deck={run.deck} practice={practice} attempt={run.talk} setAttempt={talk => change(run, { ...run, talk })} />
+        <Interview {...props} course={run.programme === 'course'} deck={run.deck} practice={practice} attempt={run.talk} setAttempt={talk => change(run, { ...run, talk })} />
       )}
-      {part === 'film' && <FindInFilm {...props} step={run.film} update={film => change(run, { ...run, film })} />}
-      {part === 'lab' && <Lab {...props} step={run.lab} update={lab => change(run, { ...run, lab })} />}
+      {part === 'film' && <FindInFilm {...props} programme={run.programme} step={run.film} update={film => change(run, { ...run, film })} />}
+      {part === 'lab' && <Lab {...props} programme={run.programme} step={run.lab} update={lab => change(run, { ...run, lab })} />}
       {!part && (
         <Screen footer={
           <>
-            <RoundButton testID="briefing-again" title={t.again} hint={t.nextHint(t.stages[sequence(nextNumber)[0]])}
+            <RoundButton testID="briefing-again" title={t.again} hint={previewLab(nextNumber, t.stages[sequence(nextNumber)[0]])}
               onPress={() => change(run, freshBriefing(nextNumber))} />
             <RoundButton testID="briefing-back" kind="plain" title={t.back} onPress={() => router.back()} />
           </>

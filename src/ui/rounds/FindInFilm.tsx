@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, useWindowDimensions, View } from 'react-native';
 import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
+import type { Programme } from '@/state/lab';
 import type { PictureStep } from '@/state/briefing';
 import { useSettings } from '@/state/settings';
 import { checkFilm, filmAsset, filmTask, onFilm } from '@/state/film';
@@ -16,7 +17,8 @@ import { makeStyles, space, useTheme } from '@/ui/theme';
 
 const t = T.briefing.image;
 
-export function FindInFilm({ number, next, nextLabel, step, update }: {
+export function FindInFilm({ number, programme, next, nextLabel, step, update }: {
+  programme: Programme;
   number: number; next: (hit: boolean | undefined, mastered?: boolean) => void; nextLabel: string;
   step: PictureStep; update: (value: PictureStep) => void;
 }) {
@@ -36,7 +38,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
   const failed = observed?.id === loadId && !observed.ready;
   const [outside, setOutside] = useState(false);
   const [aiming, setAiming] = useState<{ x: number; y: number }>();
-  const shot = useMemo(() => filmTask(number), [number]);
+  const shot = useMemo(() => filmTask(number, programme), [number, programme]);
   const picture = useMemo(() => shot && viewerOf(shot.image), [shot]);
   const advance = <RoundButton testID="film-next" title={nextLabel} disabled={!!picture && !ready} onPress={() => next(first ?? undefined, answer === 'hit')} />;
   if (!shot || !picture) return <Screen footer={advance}><P>{t.unavailable}</P></Screen>;
@@ -82,7 +84,7 @@ export function FindInFilm({ number, next, nextLabel, step, update }: {
       <H>{answer ? t[answer] : t.prompt(shot.mark.label)}</H>
       {/* Резерв под две строки сохраняет координаты снимка после касания полей. */}
       <View style={{ minHeight: hintHeight }}>
-        <P muted testID="film-hint">{failed ? t.waitAgain : !ready ? t.wait : answer ? shot.result : outside ? t.margin : pin ? t.adjust : t.how}</P>
+        <P muted testID="film-hint">{failed ? t.waitAgain : !ready ? t.wait : answer ? shot.result : outside ? t.margin : pin ? t.adjust : (t.cues[shot.mark.f] ?? t.how)}</P>
       </View>
       <View testID="film-field" style={[styles.window, { height: h }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (

@@ -14,8 +14,8 @@ export async function interviewChoice({ p, id, seen, show, words, tap, shot, log
   const load = async (n, legacy = false) => {
     const done = [0, 2, 1][n % 3];
     const saved = legacy ? JSON.parse(readFileSync(new URL('../test/fixtures/saves/briefing-v3.json', import.meta.url), 'utf8'))
-      : { schemaVersion: 4, savedAt: '2026-12-28T09:00:00Z', data: {
-        deck: 'contrast', number: n, results: Array(done).fill(true), corrected: [],
+      : { schemaVersion: 5, savedAt: '2026-12-29T09:00:00Z', data: {
+        programme: 'course', deck: 'contrast', number: n, results: Array(done).fill(true), corrected: [],
         talk: {}, film: {}, lab: { order: [], checked: false },
       } };
     await p.evaluate(({ key, saved }) => localStorage.setItem(key, JSON.stringify(saved)), { key, saved });

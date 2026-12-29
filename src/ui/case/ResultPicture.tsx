@@ -17,7 +17,6 @@ import { SpineSlice } from '@/render/SpineSlice';
 import { recordUsSector } from '@/render/us/sector';
 import { type UsImage, UsSector } from '@/render/UsSector';
 import { Xray } from '@/render/Xray';
-import { ABDOMEN_ASPECT, recordAbdomenXray } from '@/render/xray/abdomen';
 import { radiograph } from './radiograph';
 import { XrayAbdomen } from '@/render/XrayAbdomen';
 import { XrayBone } from '@/render/XrayBone';
@@ -43,11 +42,8 @@ function usImageOf(image: Extract<ResultImage, { kind: 'us' }>): UsImage {
 export function viewerOf(image: ResultImage): ViewerPicture | undefined {
   switch (image.kind) {
     case 'xray':
-    case 'bone': return radiograph(image);
-    case 'abdomen': {
-      const f = abdomenFindingsOf(image);
-      return { record: w => recordAbdomenXray(w, f, image.seed), aspect: ABDOMEN_ASPECT };
-    }
+    case 'bone':
+    case 'abdomen': return radiograph(image);
     case 'head':
       return { record: w => recordHeadSlice(w, image.findings, image.seed, image.mode ?? 'ct'), aspect: 1 };
     case 'chestCt':
