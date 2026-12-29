@@ -80,25 +80,20 @@ function Option({ value, label, answer, onPick, solution, children }: {
       {children}
     </RoundKey>
   );
-  const selected = answer.choice === value;
   const correct = answer.winner === value;
   return (
-    <View testID={testID} style={[styles.option, styles.done, correct && styles.won, selected && !correct && styles.missed]}>
+    <View testID={testID} style={[styles.option, styles.done]}>
       {children}
-      {(selected || correct) && (
-        <Text style={[styles.tag, selected && !correct && styles.wrong]}>
-          {correct ? solution : c.taken}
-        </Text>
-      )}
+      {correct && <Text style={styles.tag}>{solution}</Text>}
     </View>
   );
 }
 
 /** Первая ветвь учит отличать рост от лидерства. На второй сравниваются
  * результаты двух независимых вопросов, без доступа к следующей карточке. */
-export function InterviewCheck({ review, question, last, choice, onPick, compact }: {
+export function InterviewCheck({ review, question, last, choice, predicted, onPick, compact }: {
   compact: boolean; review: InterviewReview; question: string; last?: { question: string; review: InterviewReview };
-  choice?: CheckChoice; onPick: (value: CheckChoice) => void;
+  choice?: CheckChoice; predicted: boolean; onPick: (value: CheckChoice) => void;
 }) {
   const styles = useStyles();
   const check = interviewCheck(review, last?.review, choice);
@@ -107,26 +102,30 @@ export function InterviewCheck({ review, question, last, choice, onPick, compact
   const compare = check.kind === 'gap';
   const options = last ? [last, { question, review }] : undefined;
   const same = compare ? c.both : c.tie;
+  const labels = !compare ? t.leaders : predicted ? t.predictions : [c.both, c.previous, c.current];
+  const caption = (pick: CheckChoice) => labels[pick === 'tie' ? 0 : pick + 1];
   return (
     <>
       <View style={styles.group} testID="interview-check">
-        <View style={styles.line}>
-          <View style={styles.prompt}>
-            <Text style={styles.hint}>{c.optional}</Text>
-            <Text style={styles.heading}>{compare ? c.gap : c.leader}</Text>
+        {answer ? (
+          <View style={styles.separate} testID="interview-check-result" accessibilityLiveRegion="polite">
+            <Text style={styles.note}>{compare ? c.optionalGap : c.optionalLeader}</Text>
+            <Text testID="interview-forecast-result" style={styles.explanation}>{c.pair(caption(answer.choice), caption(answer.winner))}</Text>
+            <Text style={styles.explanation}>
+              <Text style={answer.correct ? styles.tag : styles.wrong}>{answer.correct ? c.ok : c.look}</Text>
+              {' · '}{explanation(answer, review, compare)}
+            </Text>
           </View>
-          {!answer && (
+        ) : (
+          <View style={styles.line}>
+            <View style={styles.prompt}>
+              <Text style={styles.hint}>{c.optional}</Text>
+              <Text style={styles.heading}>{compare ? c.gap : c.leader}</Text>
+            </View>
             <Option value="tie" label={same} solution={same} onPick={onPick}>
               <Text style={styles.equal}>{same}</Text>
             </Option>
-          )}
-        </View>
-        {answer && (
-          <Text testID="interview-check-result" accessibilityLiveRegion="polite" style={styles.explanation}>
-            <Text style={answer.correct ? styles.tag : styles.wrong}>{answer.correct ? c.ok : c.look}</Text>
-            {' · '}{explanation(answer, review, compare)}
-            {answer.choice === 'tie' && !answer.correct ? ' ' + c.choseTie(same) : ''}
-          </Text>
+          </View>
         )}
         {paths.map(i => {
           const path = options?.[i];
@@ -177,8 +176,7 @@ const useStyles = makeStyles(t => ({
   gained: { backgroundColor: t.colors.green },
   lost: { backgroundColor: t.colors.card, borderWidth: 1, borderColor: t.colors.muted },
   done: { backgroundColor: t.colors.card, borderRadius: t.shape.radius, borderWidth: 1, borderColor: t.colors.edge },
-  won: { backgroundColor: t.colors.fresh, borderColor: t.colors.green },
-  missed: { borderColor: t.colors.danger },
+  separate: { padding: space.m, borderRadius: t.shape.radius, backgroundColor: t.colors.accentSoft, gap: space.xs },
   tag: { color: t.colors.green, fontSize: 15, lineHeight: 20, fontWeight: '700' },
   wrong: { color: t.colors.danger, fontSize: 15, lineHeight: 20, fontWeight: '700' },
 }));

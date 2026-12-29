@@ -485,7 +485,8 @@ async function play(page: Page, dir: string, right: boolean) {
   await snapshot('same', 'interview-next');
   await tap('interview-next');
   await seeFilm();
-  assert.match(await read('summary-interview'), /Получилось/);
+  assert.match(await read('summary-interview'), /Острый риносинусит/);
+  assert.match(await read('recap-interview'), right ? /\+5/ : /\+1/);
   assert.equal(await el('practice-interview').count(), 0);
 
   // Случай из энциклопедии. Время фиксируем до входа, чтобы повторить зерно осмотра без жалоб.

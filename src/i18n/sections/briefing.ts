@@ -46,6 +46,11 @@ export const briefing = {
   stage: (i: number, title: string) => `${i} из 3 · ${title}`,
   report: (n: number) => `Летучка № ${n}`,
   solved: (n: number) => `С первой попытки · ${n} из 3`,
+  recap: {
+    recent: (n: number, good: number, count: number) => `Последние ${n} ${n < 5 ? 'партии' : 'партий'} · ${good} из ${count}`,
+    reply: (line: string, name: string, gain: number) => `${line} · +${gain} к версии «${name}»`,
+    image: (target: string, study: string) => `${target} · ${study}`,
+  },
   retryInfo: 'Здесь только первые попытки. Можно пробовать снова, это не влияет на карьеру.',
   fixOne: 'В списке ниже можно повторить задание. Счёт и карьера не изменятся.',
   won: 'Получилось',
@@ -183,6 +188,7 @@ export const briefing = {
     },
     loopMiss: 'Сверху нет штрихов. Ниже они пересекают дуги.',
     gasMiss: 'Это полукруг. Сравните с тонким серпом слева.',
+    fluid: 'Ищите светлую полосу над нижней дугой.',
     unavailable: 'Снимок не загрузился. Можно продолжить без него.',
     reset: 'Попробовать снова',
   },
@@ -202,10 +208,11 @@ export const briefing = {
     result: (left: number, right: number) => left === right
       ? `Разрыв одинаковый в обоих случаях — ${left}.`
       : `После первого вопроса разница ${left}, после второго — ${right}.`,
-    taken: 'Ваш ответ в тренировке',
+    optionalLeader: 'Лидер · вне зачёта',
+    optionalGap: 'Разрыв · вне зачёта',
+    pair: (choice: string, actual: string) => `Ваш выбор — «${choice}». Итог — «${actual}».`,
     leaders: 'Больше очков',
     wider: 'Разрыв больше',
-    choseTie: (word: string) => `Вы выбрали «${word}».`,
     both: 'Одинаково',
     previous: 'Первый вопрос',
     current: 'Второй вопрос',
@@ -218,6 +225,11 @@ export const briefing = {
   before: 'До ответа',
   prompt: 'Какая версия прибавила?',
   choose: 'Выберите версию, которой ответ добавил очков. В зачёт идёт первая попытка.',
+  scored: 'Прибавка · в зачёт',
+  other: 'Прибавка · тренировка',
+  growth: (guess: number, winner: number, delta: number) => guess === winner
+    ? `Вы выбрали ${guess ? 'вторую' : 'первую'} версию · +${delta}`
+    : `Вы выбрали ${guess ? 'вторую' : 'первую'}. Прибавила ${winner ? 'вторая' : 'первая'} · +${delta}`,
   right: 'Верно',
   wrong: 'Прибавила другая версия',
   unclear: 'Однозначного ответа нет',

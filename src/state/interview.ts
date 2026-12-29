@@ -59,11 +59,17 @@ export type InterviewDeck = keyof typeof decks;
 export const currentDeck = 'contrast';
 export const interviewCount = decks[currentDeck].length;
 
-/** Шестая беседа разбирает близкие версии. Старая раскладка
- * сохранена для уже начатых партий, включая второй вопрос и повтор. */
+// Номера в исходном наборе, начиная с единицы. В шестой партии близкие версии,
+// в первых десяти нет одинаковых пар. Прежняя партия сохраняет свои позиции.
+const coursePositions = [
+  1, 2, 3, 4, 5, 19, 7, 8, 15, 17,
+  11, 12, 13, 14, 22, 16, 10, 18, 6, 20,
+  21, 23, 9, 24, 25, 26, 27, 28, 29, 30,
+];
+
 export function coursePatient(number: number) {
   const index = number % interviewCount;
-  return index === 5 ? number + 13 : index === 18 ? number - 13 : number;
+  return number - index + coursePositions[index] - 1;
 }
 
 export type Path = 0 | 1;

@@ -46,7 +46,7 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
   const choose = (i: Path) => {
     if (topic === undefined) play('page');
     else announce();
-    setAttempt(topic === undefined ? { topic: i } : { topic, previous, guess: i, check: forecast });
+    setAttempt(topic === undefined ? { topic: i } : { topic, previous, guess: i, check: forecast, ...(forecast !== undefined ? { predicted: true } : {}) });
   };
   const compare = () => {
     if (topic === undefined || !review || !reply) return;
@@ -98,7 +98,10 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
       ) : review ? (
         <>
           <View testID="interview-result" style={styles.gap}>
+            {attempt.check !== undefined && <Text style={styles.caption}>{!practice && !last ? t.scored : t.other}</Text>}
             <H>{review.correct === undefined ? t.unclear : review.correct ? t.right : t.wrong}</H>
+            {attempt.check !== undefined && guess !== undefined && review.correct !== undefined &&
+              <Text testID="interview-growth" style={styles.topic}>{t.growth(guess, review.winner, gain(review))}</Text>}
             {!compact && <P>{reply.answer}</P>}
             {last && review.correct !== undefined && last.review.correct !== undefined && (
               <Text testID="interview-difference" style={styles.topic}>
@@ -106,7 +109,7 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
               </Text>
             )}
           </View>
-          <InterviewCheck compact={compact} review={review} question={reply.question} last={last} choice={attempt.check}
+          <InterviewCheck compact={compact} review={review} question={reply.question} last={last} choice={attempt.check} predicted={!!attempt.predicted}
             onPick={check => {
               play('tap');
               setAttempt({ ...attempt, check });

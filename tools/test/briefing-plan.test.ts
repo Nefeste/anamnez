@@ -74,6 +74,8 @@ test('в шестой беседе есть близкая пара и ничь�
     const indices = Array.from({ length: interviewCount }, (_, n) => n + j * interviewCount);
     expect(indices.map(coursePatient).sort((a, b) => a-b)).toEqual(indices);
   }
+  expect(new Set(Array.from({ length: 10 }, (_, i) =>
+    run(i).pair.map(h => h.id).sort().join('/'))).size).toBe(10);
   let prev = run(interviewCount - 1);
   for (let n=0; n<interviewCount; n++) {
     const now = run(n);
@@ -123,7 +125,7 @@ test('лидера можно предсказать до ответа толь�
   const again = briefingStore(raw);
   await again.open();
   expect(again.snapshot().value).toEqual({ ...value, talk });
-  expect(finishPart({ ...value, talk: { topic: 0, guess: 1, check: 0 } }, true)).toEqual({ ...value, results: [true] });
+  expect(finishPart({ ...value, talk: { topic: 0, guess: 1, check: 0 } }, true)).toEqual({ ...value, opening: { topic: 0, guess: 1 }, results: [true] });
 });
 
 test('перестановка двух соседей сохраняет все остальные пробы и не меняет исходный массив', () => {

@@ -4,7 +4,7 @@
 import { abdomenGeometry, loopGas, type AbdomenFindings } from './abdomenGeometry';
 import { type BoneFindings, boneFilm, type FractureSite, panelPoint } from './boneGeometry';
 import {
-  batWing, collapsedLung, domeY, type FilmSide, filmSide, fluidTop, HILUM, heartScale, hemithorax, infiltrateCenter, type Pt, ribFractureAt,
+  batWing, collapsedLung, type FilmSide, filmSide, fluidTop, HILUM, heartScale, hemithorax, infiltrateCenter, type Pt, ribFractureAt,
   ribLayout, tbCavity, tbCenter, XRAY_ASPECT, type XrayFindings,
 } from './chestGeometry';
 
@@ -15,6 +15,7 @@ export interface MarkArea {
   /** Для воздуха допуск пальца не должен возвращать вырезанную часть изображения. */
   excluded?: Pt[];
   floor?: number;
+  clip?: Pt[];
 }
 
 export type ChestMarkKey = 'infiltrate' | 'air' | 'fluid' | 'rib' | 'mediastinum' | 'heart' | 'congestion' | 'edema' | 'tb' | 'cavity';
@@ -56,19 +57,13 @@ function above(points: Pt[], y: number): Pt[] {
   return vertices;
 }
 
-/** В рисунке вырезан внутренний край лёгкого. Две линии пересекаются
- * у купола, поэтому просто обвести два многоугольника было бы неверно. */
-function airBand(outer: Pt[], inner: Pt[], floor?: number): MarkArea | undefined {
-  if (floor !== undefined) {
-    const outline = [...above(outer, floor), ...above(inner, floor).reverse()];
-    if (outline.length < 3) return;
-    return { ...area([outline]), excluded: inner, floor };
-  }
+// Линия уровня остаётся открытой. Для контура лёгкого учитываем также замыкающее ребро.
+function intersections(outer: Pt[], inner: Pt[], length = inner.length) {
   const cuts: { i: number; j: number; point: Pt }[] = [];
   for (let i = 0; i < outer.length; i++) {
     const a = outer[i], b = outer[(i + 1) % outer.length];
     const dx = b[0] - a[0], dy = b[1] - a[1];
-    for (let j = 0; j < inner.length; j++) {
+    for (let j = 0; j < length; j++) {
       const c = inner[j], d = inner[(j + 1) % inner.length];
       const ux = d[0] - c[0], uy = d[1] - c[1];
       const det = dx * uy - dy * ux;
@@ -78,6 +73,31 @@ function airBand(outer: Pt[], inner: Pt[], floor?: number): MarkArea | undefined
       if (t >= 0 && t < 1 && v >= 0 && v < 1) cuts.push({ i, j, point: [a[0] + t * dx, a[1] + t * dy] });
     }
   }
+  return cuts;
+}
+
+// Рисунок обрезает заливку по полю лёгкого. От первого пересечения идём по
+// боковой стенке и куполу, возвращаемся по самой линии уровня жидкости.
+function fluidBand(outer: Pt[], top: Pt[]): MarkArea | undefined {
+  const cuts = intersections(outer, top, top.length - 1);
+  if (cuts.length !== 2) return;
+  const [start, end] = cuts;
+  const outline = [
+    start.point, ...outer.slice(start.i + 1, end.i + 1), end.point,
+    ...top.slice(start.j + 1, end.j + 1).reverse(),
+  ];
+  return { ...area([outline]), clip: outer };
+}
+
+/** В рисунке вырезан внутренний край лёгкого. Две линии пересекаются
+ * у купола, поэтому просто обвести два многоугольника было бы неверно. */
+function airBand(outer: Pt[], inner: Pt[], floor?: number): MarkArea | undefined {
+  if (floor !== undefined) {
+    const outline = [...above(outer, floor), ...above(inner, floor).reverse()];
+    if (outline.length < 3) return;
+    return { ...area([outline]), excluded: inner, floor };
+  }
+  const cuts = intersections(outer, inner);
   if (cuts.length !== 2) return;
   const [l, r] = cuts;
   // Снаружи от правого пересечения до левого через вершину, внутри обратно.
@@ -114,8 +134,7 @@ export function chestMarks(f: XrayFindings, seed: number): Partial<Record<ChestM
   }
   if (top && f.effusion) {
     const s = filmSide(f.effusion.side);
-    const bottom = domeY(s, f) + 0.13;
-    out.fluid = area([[...top, [top[top.length - 1][0], bottom], [top[0][0], bottom]]]);
+    out.fluid = fluidBand(hemithorax(s, f), top);
   }
   if (f.ribFractures && f.ribFractures.ribs.length > 0) {
     const s = filmSide(f.ribFractures.side);
@@ -215,6 +234,7 @@ function distance(pt: Pt, poly: readonly Pt[], aspect: number): number {
  * засчитывается и касание в `slack` доли ширины от края.
  */
 export function hits(a: MarkArea, pt: Pt, aspect: number, slack = 0.035): boolean {
+  if (a.clip && !inside(pt, a.clip) && distance(pt, a.clip, aspect) > 1e-8) return false;
   if (a.floor !== undefined && pt[1] > a.floor) return false;
   if (a.excluded && inside(pt, a.excluded) && distance(pt, a.excluded, aspect) > 1e-8) return false;
   return a.outlines.some(o => inside(pt, o) || distance(pt, o, aspect) <= slack);

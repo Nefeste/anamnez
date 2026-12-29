@@ -65,3 +65,36 @@ test('обводка живота повторяет каждую дугу и л
   }
   expect(hits(boxes.levels!, [0.5, 0.71], ABDOMEN_ASPECT, 0)).toBe(false);
 });
+
+test('заливка жидкости обрезана по лёгкому. Сверяем обе стороны, высоты, горизонтальный уровень и эмфизему', () => {
+  for (const side of ['left', 'right'] as const) for (const hyperinflation of [true, false]) {
+    for (const massive of [true, false]) for (const air of [true, false]) {
+      const f: XrayFindings = { hyperinflation, effusion: { side, massive, ...(air ? { air: true } : {}) } };
+      const edge = hemithorax(filmSide(side), f);
+      const top = fluidTop(f)!;
+      const fill = [...top, [top[top.length-1][0], 1] as const, [top[0][0], 1] as const].map(([x,y]):[number,number] => [x,y]);
+      const region = chestMarks(f,17).fluid;
+      expect({side, massive, hyperinflation, air, found: !!region}).toEqual({side, massive, hyperinflation, air, found:true});
+      let included = 0, wrong = 0;
+      for (let i=0; i<64; i++) for (let j=0; j<80; j++) {
+        const pt: [number,number] = [(i+.47)/64, (j+.39)/80];
+        const painted = inside(pt, edge) && inside(pt, fill);
+        if (painted) included++;
+        if (hits(region!, pt, XRAY_ASPECT, 0) !== painted) wrong++;
+      }
+      expect(included).toBeGreaterThan(0);
+      expect({ side, massive, hyperinflation, air, wrong }).toEqual({ side, massive, hyperinflation, air, wrong: 0 });
+    }
+  }
+}, 30000);
+
+test('десятый снимок. Верх полосы засчитан, нижнее поле вне лёгкого не засчитывается', () => {
+  const mark = filmTask(9)!.mark;
+  const touch = (x: number, y: number) => checkFilm(mark, {
+    x: .5 + (x - 180) / (333 / XRAY_ASPECT), y: (y - 177) / 333,
+  }, XRAY_ASPECT);
+  expect(touch(274,385)).toBe(true);
+  expect(touch(240,422)).toBe(false);
+  expect(touch(181,429)).toBe(false);
+  expect(touch(266,350)).toBe(false);
+});

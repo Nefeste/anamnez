@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
-import type { QueueStep } from '@/state/briefing';
-import { addSample, independentPlan, labRound, lastSamples, moveEarlier, projection, type LabRound, type Programme, type Sample } from '@/state/lab';
+import { promoteSample, undoSample, type QueueStep } from '@/state/briefing';
+import { addSample, independentPlan, labRound, lastSamples, projection, type LabRound, type Programme, type Sample } from '@/state/lab';
 import { Button, Card, H, P, Screen } from '@/ui/components';
 import { playResult, Sweep, useSweep } from './Resolution';
 import { RoundButton, RoundKey } from './RoundButton';
@@ -40,10 +40,12 @@ export function Lab({ number, programme, next, nextLabel, step, update, practice
   const task = useMemo(() => labRound(number, programme), [number, programme]);
   const { samples, target, best, single, priority } = task;
   const { order, first, checked } = step;
-  const setOrder = (value: readonly number[]) => {
-    if (value === order) return;
-    play(value.length >= order.length ? 'tubes' : 'tap');
-    update({ ...step, order: value });
+  const choose = (index: number, slot: number) => {
+    const value = slot >= 0 ? promoteSample(step, slot, samples.length)
+      : { ...step, order: addSample(order, index, samples.length) };
+    if (value === step) return;
+    play('tubes');
+    update(value);
   };
   const [show, setShow] = useState(false);
   const styles = useStyles();
@@ -94,7 +96,7 @@ export function Lab({ number, programme, next, nextLabel, step, update, practice
       )}
       {!manual && !!miss && <Text testID="lab-priority-late" style={styles.over} accessibilityLiveRegion="polite">{t.missed(name, miss)}</Text>}
       <View style={styles.actions}>
-        <View style={styles.half}><Button testID="lab-undo" title={t.undo} disabled={!order.length} kind="plain" onPress={() => setOrder(order.slice(0, -1))} /></View>
+        <View style={styles.half}><Button testID="lab-undo" title={t.undo} disabled={!order.length} kind="plain" onPress={() => { play('tap'); update(undoSample(step)); }} /></View>
         <View style={styles.half}><RoundButton testID="lab-check" title={t.check} disabled={!complete} onPress={check} /></View>
       </View>
     </>
@@ -141,7 +143,7 @@ export function Lab({ number, programme, next, nextLabel, step, update, practice
                   accessibilityHint={earlier ? t.moveHint : undefined}
                   face={[styles.sample, four && styles.tight, deadline !== undefined && styles.urgent, row && styles.added]} radius={styles.sample.borderRadius}
                   style={locked && styles.locked}
-                  onPress={() => setOrder(earlier ? moveEarlier(order, slot) : addSample(order, i, samples.length))}>
+                  onPress={() => choose(i, slot)}>
                   <View style={styles.between}>
                     <Text style={styles.job}>{earlier ? t.movable(title) : title}</Text>
                     {row && !manual ? <Text style={[styles.ready, row.result > (deadline ?? target) && styles.over]}>{t.rowReady(row.result)}</Text>

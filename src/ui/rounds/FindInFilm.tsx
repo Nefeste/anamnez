@@ -79,6 +79,7 @@ export function FindInFilm({ number, programme, next, nextLabel, step, update }:
   const background = answer === 'miss' && pin && backgroundArc(shot.image, pin);
   const misplaced = answer === 'miss' && pin ? patchMiss(shot.mark, pin) : undefined;
   const outcome = misplaced ? t.patches[misplaced] : background ? (shot.mark.f === 'img.xr_bowel_levels' ? t.loopMiss : t.gasMiss) :
+    answer === 'miss' && shot.mark.f === 'img.cxr_hemothorax' ? t.fluid :
     answer === 'miss' && t.cues[shot.mark.f] ? t.cues[shot.mark.f] : pin ? t.compare : t.outline;
   const controls = answer ? (
     <>

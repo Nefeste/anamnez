@@ -67,7 +67,12 @@ export async function branching({ p, id, show, seen, tap, wait, shot, log, words
   await reload();
   assert.deepEqual((await saved()).lab.order,[1,0,2]);
   await tap('lab-undo');
-  assert.deepEqual((await saved()).lab.order,[1,0]);
+  assert.deepEqual((await saved()).lab.order,[0,1,2]);
+  assert.match(await words('lab-total'), /25 мин/);
+  await tap('lab-undo');
+  assert.deepEqual((await saved()).lab.order,[0,1]);
+  await tap('lab-undo');await tap('lab-undo');
+  await tap('lab-1');await tap('lab-0');
   await tap('lab-2');await tap('lab-check');
   assert.equal((await saved()).lab.first,true);
   await open(8,3);
