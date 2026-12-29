@@ -1,0 +1,222 @@
+{
+  "fingerprint": "14a338e8835e4394bad208caa9163439aa8d88e67889e959d3cfbad09b4cab70",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "limit-20": {
+      "badge": {
+        "x": 133.765625,
+        "y": 639.59375,
+        "width": 2,
+        "height": 18
+      },
+      "trackEnd": {
+        "x": 325,
+        "y": 639.59375,
+        "width": 2,
+        "height": 18
+      },
+      "parent": {
+        "width": 294,
+        "x": 33
+      }
+    },
+    "limit-8": {
+      "badge": {
+        "x": 133.765625,
+        "y": 438.59375,
+        "width": 2,
+        "height": 18
+      },
+      "trackEnd": {
+        "x": 325,
+        "y": 438.59375,
+        "width": 2,
+        "height": 18
+      },
+      "parent": {
+        "width": 294,
+        "x": 33
+      }
+    },
+    "preview": {
+      "top": 0,
+      "bottom": 640,
+      "from": 476,
+      "to": 572
+    },
+    "last-sample": {
+      "top": 65,
+      "bottom": 511,
+      "from": 390,
+      "to": 456
+    },
+    "badge-0": {
+      "top": 243.1875,
+      "bottom": 531.1875,
+      "from": 247.1875,
+      "to": 274.1875
+    },
+    "badge-1": {
+      "top": 243.1875,
+      "bottom": 511,
+      "from": 247.1875,
+      "to": 274.1875
+    },
+    "badge-2": {
+      "top": 243.1875,
+      "bottom": 511,
+      "from": 247.1875,
+      "to": 274.1875
+    },
+    "taps": [
+      {
+        "px": 133,
+        "py": 281,
+        "result": "hit"
+      },
+      {
+        "px": 159,
+        "py": 368,
+        "result": "miss"
+      },
+      {
+        "px": 235,
+        "py": 371,
+        "result": "miss"
+      },
+      {
+        "px": 44,
+        "py": 371,
+        "result": null
+      }
+    ],
+    "quick": {
+      "pin": {
+        "x": 0.23999999364217123,
+        "y": 0.15000004238552517
+      },
+      "answer": "hit",
+      "first": true
+    }
+  },
+  "issues": [],
+  "screens": {
+    "large-deadline.png": "b5382c0cb2a427d1267cd626dc472bba14e44c9bef79370e9248f25a31d0e423",
+    "large-single-done.png": "81377ea4ce73199623afab800610a3d9910eee89f6deefeabe1f8e0091c92f05",
+    "large-four.png": "3984e823a399d11635e9eff149ab93e0866c25e7410fc489a2d8e4d4f8c39a61",
+    "large-combined.png": "05444bf89e0a17d6f41a85e8d16403e85aa2cf58edda8e9f0f4c50391f7bae43",
+    "large-forecast.png": "5d0c4247c71baa1095bac69e647e30a2309cb4a7e3eeb7704c32c41756d6e707",
+    "large-air-1.png": "4f3585eefb5181df19c067928bb24741d6770787f6bb2f2c3a9e274883701ac2",
+    "large-levels-solution.png": "295f91462fb56bb3df685935e427f2ea0689824b75f9b5cc23913775ae671b8e",
+    "large-manual.png": "5637693a5416fd82eb517d01ba533dc3b8863dfd611291ea9ee51ffa2ca75e90",
+    "large-early.png": "af92d9ffe002efc3ef1ba45765b6af7d71c5e27950dab74995b6db5481449625",
+    "large-mastered.png": "d5fecd92879a99a55727db88b92d61058c6acc78aa0b657fc1abadef02493222",
+    "large-review-gas.png": "25ac7de8cad85bf4a55ed09b8402cfacbbf9301b0b525cdaa7da6b6bbcdad168",
+    "large-moved.png": "44be3ba8db23fdab41ec0eb728a2f9068049aab1454337d5b00918a6fa8f5c2b",
+    "large-weight.png": "bd33fa21a9a848709c9f88e352568e5d3d63faedabc817cde96fe75386321c64",
+    "large-miss-before.png": "04ea6360c2b823df7a979a456db5d89b1e632f3ae539b2bd400a5832122bfcd8"
+  },
+  "resumed": {
+    "screenshot": "large-miss-before.png",
+    "stamp": "splash detached",
+    "samples": {
+      "limit-20": {
+        "badge": {
+          "x": 133.765625,
+          "y": 639.59375,
+          "width": 2,
+          "height": 18
+        },
+        "trackEnd": {
+          "x": 325,
+          "y": 639.59375,
+          "width": 2,
+          "height": 18
+        },
+        "parent": {
+          "width": 294,
+          "x": 33
+        }
+      },
+      "limit-8": {
+        "badge": {
+          "x": 133.765625,
+          "y": 438.59375,
+          "width": 2,
+          "height": 18
+        },
+        "trackEnd": {
+          "x": 325,
+          "y": 438.59375,
+          "width": 2,
+          "height": 18
+        },
+        "parent": {
+          "width": 294,
+          "x": 33
+        }
+      },
+      "preview": {
+        "top": 0,
+        "bottom": 640,
+        "from": 476,
+        "to": 572
+      },
+      "last-sample": {
+        "top": 65,
+        "bottom": 511,
+        "from": 390,
+        "to": 456
+      },
+      "badge-0": {
+        "top": 243.1875,
+        "bottom": 531.1875,
+        "from": 247.1875,
+        "to": 274.1875
+      },
+      "badge-1": {
+        "top": 243.1875,
+        "bottom": 511,
+        "from": 247.1875,
+        "to": 274.1875
+      },
+      "badge-2": {
+        "top": 243.1875,
+        "bottom": 511,
+        "from": 247.1875,
+        "to": 274.1875
+      },
+      "taps": [
+        {
+          "px": 133,
+          "py": 281,
+          "result": "hit"
+        },
+        {
+          "px": 159,
+          "py": 368,
+          "result": "miss"
+        },
+        {
+          "px": 235,
+          "py": 371,
+          "result": "miss"
+        },
+        {
+          "px": 44,
+          "py": 371,
+          "result": null
+        }
+      ],
+      "quick": {
+        "pin": {
+          "x": 0.23999999364217123,
+          "y": 0.15000004238552517
+        },
+        "answer": "hit",
+        "first": true
+      }
+    }
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "fingerprint": "14a338e8835e4394bad208caa9163439aa8d88e67889e959d3cfbad09b4cab70",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "limit-20": {
+      "badge": {
+        "x": 133.765625,
+        "y": 480,
+        "width": 2,
+        "height": 18
+      },
+      "trackEnd": {
+        "x": 325,
+        "y": 480,
+        "width": 2,
+        "height": 18
+      },
+      "parent": {
+        "width": 294,
+        "x": 33
+      }
+    },
+    "limit-8": {
+      "badge": {
+        "x": 133.765625,
+        "y": 326,
+        "width": 2,
+        "height": 18
+      },
+      "trackEnd": {
+        "x": 325,
+        "y": 326,
+        "width": 2,
+        "height": 18
+      },
+      "parent": {
+        "width": 294,
+        "x": 33
+      }
+    },
+    "preview": {
+      "top": 0,
+      "bottom": 740,
+      "from": 593,
+      "to": 676
+    },
+    "last-sample": {
+      "top": 70,
+      "bottom": 619,
+      "from": 354,
+      "to": 411
+    },
+    "badge-0": {
+      "top": 177,
+      "bottom": 510,
+      "from": 181,
+      "to": 204
+    },
+    "badge-1": {
+      "top": 177,
+      "bottom": 510,
+      "from": 181,
+      "to": 204
+    },
+    "badge-2": {
+      "top": 177,
+      "bottom": 510,
+      "from": 181,
+      "to": 204
+    },
+    "taps": [
+      {
+        "px": 126,
+        "py": 250,
+        "result": "hit"
+      },
+      {
+        "px": 155,
+        "py": 351,
+        "result": "miss"
+      },
+      {
+        "px": 244,
+        "py": 353,
+        "result": "miss"
+      },
+      {
+        "px": 23,
+        "py": 353,
+        "result": null
+      }
+    ],
+    "quick": {
+      "pin": {
+        "x": 0.23999999450133727,
+        "y": 0.14999999083556212
+      },
+      "answer": "hit",
+      "first": true
+    }
+  },
+  "issues": [],
+  "screens": {
+    "deadline.png": "db16fa73c6db3f6b997a4fb7acfca6c86a09c0a10d4ec73ec52080d4e27c4bb0",
+    "miss-after.png": "8f21537d188faaa374a970fc5618640dfccc669e219812f38c6c0f708253aa83",
+    "next.png": "35b931c30afc2e638eadf74de3d2aa91d270d22314b6108e783217cceb373b5c",
+    "detour.png": "71e92496dced24a2e3efb0f2271096a5b7a4e91b0742f9bd9e2f04b556c9449f",
+    "single.png": "f9672061936ba50ce40ee962505b179ebfe9dd5ea84f724c5a941399e1e4ec2f",
+    "single-done.png": "e8ca24b4487a21f0b32f600e8ff0bda310a84ec4f7cf88f699af26f129e3fee2",
+    "four.png": "86e54b46026da397c2a279a0f008a426a9e27f2ba4c4951f064d464424641177",
+    "four-done.png": "14d0dc9afc0186722f653db68e909f3a8492e24c9f6963df95b77a470d0bd9cc",
+    "combined.png": "dc47b5b35cc724adc946c888c9de0355fb8b63c07b76123588d38a3123f76ac8",
+    "combined-done.png": "5b17f3e63b4e31b0309ffa214dfc3cfbba0ebaaed906ef1ea1841506872f1bb7",
+    "forecast.png": "11f9376f958501a7368bf64f256c8a9434673bf2484209fa861cd9d4f7daf12f",
+    "forecast-done.png": "a0dd0b894b2d13b9326f596871204bcd3ad4619dd42954f5e8263eec616718de",
+    "air-0.png": "c209fc440da924d0e5ff1a132388c51a3ca06666e3fc2812f0773d8b444fa5cb",
+    "air-1.png": "2123c0ce609fb936729562e7561e13cb7d285602dae820c29f4655c0daad421f",
+    "air-2.png": "ff0284b9c9814c7bdb388bac34fa4c4d4d92b67e88268815282d109afbca1e41",
+    "margin.png": "060eb3a441b6d5051853c129e50095b036489fabb369989010149fb47e10c2aa",
+    "levels.png": "d5b676e6c875186da9ff165e89801044ea960c469cb24ea4e179aff10e8beadf",
+    "levels-solution.png": "e2b760400bbc72472a4263928f249a8762bcb6c6c64bee8bef304853428ce38f",
+    "manual.png": "9e629f18eaba14f3e724095196c6f206118356720a0abff9c1c5e24e04533112",
+    "early.png": "7426e0ba56936f4676edd557291a429425678a68cf82a44d80dbe27655b8aeb0",
+    "mastered.png": "63556a9ae7fcdee080100a09627030ce962b7306838a9f7639807a304e2bdab2",
+    "kept.png": "05ac23e47edb4c733c660faf4e0edfd3ffb97bee098a9caec84b6daad06a45a7",
+    "review-gas.png": "9344374b5c2a792daa3765ce7f6ff15e39abcd0767cc0c4dc1c968e049c7c03a",
+    "wrong.png": "87da3339968d7afde15b4c9bc955d664f22429634be7ea4addcd3a00254bf8a4",
+    "moved.png": "98d2c0b7c6a3bcc75283754afe276ebcb9b508ef8af7a8e6bb92f10ff3a02a6f",
+    "weight.png": "15ab2597602f8d7240629f5238c02425d54e211bb793bf318d2c0a1aa62bffa8",
+    "miss-before.png": "0dc2514f508f8784ae72709fa665db53c7f52ecc24c9d2c90389b2b9c7b5ff0b"
+  },
+  "resumed": {
+    "screenshot": "miss-before.png",
+    "stamp": "splash detached",
+    "samples": {
+      "limit-20": {
+        "badge": {
+          "x": 133.765625,
+          "y": 480,
+          "width": 2,
+          "height": 18
+        },
+        "trackEnd": {
+          "x": 325,
+          "y": 480,
+          "width": 2,
+          "height": 18
+        },
+        "parent": {
+          "width": 294,
+          "x": 33
+        }
+      },
+      "limit-8": {
+        "badge": {
+          "x": 133.765625,
+          "y": 326,
+          "width": 2,
+          "height": 18
+        },
+        "trackEnd": {
+          "x": 325,
+          "y": 326,
+          "width": 2,
+          "height": 18
+        },
+        "parent": {
+          "width": 294,
+          "x": 33
+        }
+      },
+      "preview": {
+        "top": 0,
+        "bottom": 740,
+        "from": 593,
+        "to": 676
+      },
+      "last-sample": {
+        "top": 70,
+        "bottom": 619,
+        "from": 354,
+        "to": 411
+      },
+      "badge-0": {
+        "top": 177,
+        "bottom": 510,
+        "from": 181,
+        "to": 204
+      },
+      "badge-1": {
+        "top": 177,
+        "bottom": 510,
+        "from": 181,
+        "to": 204
+      },
+      "badge-2": {
+        "top": 177,
+        "bottom": 510,
+        "from": 181,
+        "to": 204
+      },
+      "taps": [
+        {
+          "px": 126,
+          "py": 250,
+          "result": "hit"
+        },
+        {
+          "px": 155,
+          "py": 351,
+          "result": "miss"
+        },
+        {
+          "px": 244,
+          "py": 353,
+          "result": "miss"
+        },
+        {
+          "px": 23,
+          "py": 353,
+          "result": null
+        }
+      ],
+      "quick": {
+        "pin": {
+          "x": 0.23999999450133727,
+          "y": 0.14999999083556212
+        },
+        "answer": "hit",
+        "first": true
+      }
+    }
+  }
+}
