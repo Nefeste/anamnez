@@ -1,13 +1,14 @@
 # Состояние «Анамнеза»
 
-**Версия:** 1.1.17, Android `versionCode` 158, база 88. [Изменения для игроков](README.md#версии).
+**Версия:** 1.1.18, Android `versionCode` 159, база 88. [Изменения для игроков](README.md#версии).
 **В RuStore на 26.12.2026** · [1.1.11](https://www.rustore.ru/catalog/app/games.gornitsa.anamnez).
-[Карточка и «Что нового»](store/listing.ru.md) · [Галерея](store/screenshots/phone/) · [Проверки обновления](docs/reports/1.1.17-rustore.md).
+[Карточка и «Что нового» для 1.1.17](store/listing.ru.md) · [Галерея](store/screenshots/phone/) · [Проверки обновления](docs/reports/1.1.17-rustore.md).
 
-**Этап 7** · [Выход в магазины](docs/07-roadmap.md). После [№250](https://github.com/Nefeste/anamnez/pull/250)
-[все 10 оценок от 8 на одном пакете](docs/reports/critic/dec25.md). Тег и публикация остаются у владельца.
+**Этап 7** · [Два пути в «Летучке»](docs/specs/2026-12-interview-choice.md) · [PR №254](https://github.com/Nefeste/anamnez/pull/254).
+На телефоне проверить обновление с 1.1.17 во время расспроса, сравнение вопросов и итог дня.
+[Последние оценки критика](docs/reports/critic/dec25.md) относятся к 1.1.17. Тег и публикация остаются у владельца.
 
-**Перед выпуском**
+**Перед выпуском в RuStore**
 
 - Владелец подтвердил базу 88 для 1.1.17. [№252](https://github.com/Nefeste/anamnez/issues/252) · отдельно разобрать 711_3 до решения о публикации.
 - [На телефоне](store/README.md#на-телефоне) · обновление с 1.1.11 и [проверка задержек смены](https://github.com/Nefeste/anamnez/issues/248).

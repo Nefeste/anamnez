@@ -349,7 +349,12 @@ export function OutcomeScreen({ view, next, back, more, daily }: { daily?: boole
           <P testID="visit-chosen">{(view.byDoctor ? t.colleagueCase : t.selectedCase)(db.conditions[x.diagnosis].name.ru)}</P>
         )}
         <P testID="visit-truth">{t.truth(x.truthName)}</P>
-        {x.diagnosis ? <P muted>{view.byDoctor ? t.doctorConfidence(x.outOf10) : t.confidence(Math.floor(x.confidence * 100), x.confidence > 0 && x.confidence < 0.01)}</P> : null}
+        {score?.trail && step && !view.byDoctor ? (
+          <View testID="summary-trail" style={styles.point}>
+            <Text style={styles.step}>{score.trail}</Text>
+            <Text style={styles.target}>{T.daily.gradeReason}</Text>
+          </View>
+        ) : x.diagnosis ? <P muted>{view.byDoctor ? t.doctorConfidence(x.outOf10) : t.confidence(Math.floor(x.confidence * 100), x.confidence > 0 && x.confidence < 0.01)}</P> : null}
         <VisitPath result={x} view={view} page={page} select={select} />
         <Text style={styles.label}>{t.outcomeLabel}</Text>
         <P testID="visit-outcome">{x.outcome}</P>

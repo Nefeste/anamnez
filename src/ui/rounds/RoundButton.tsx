@@ -1,5 +1,5 @@
 import { type ComponentProps, type ReactNode, createContext, useContext, useState } from 'react';
-import { Button } from '@/ui/components';
+import { Button, Key } from '@/ui/components';
 import { stepTaps } from './stepTaps';
 
 // Один набор кнопок сменяет другой под пальцем, иногда уже в следующей задаче.
@@ -11,10 +11,19 @@ export function RoundControls({ children }: { children: ReactNode }) {
   return <Touch.Provider value={accept}>{children}</Touch.Provider>;
 }
 
-export function RoundButton({ onPress, ...props }: ComponentProps<typeof Button>) {
+function useRoundPress(onPress: ComponentProps<typeof Button>['onPress']) {
   const accept = useContext(Touch);
-  return <Button {...props} onPress={e => {
+  const handle: typeof onPress = e => {
     const p = e?.nativeEvent;
     if (!p || accept({ x: p.pageX, y: p.pageY, at: p.timestamp ?? e.timeStamp })) onPress(e);
-  }} />;
+  };
+  return handle;
+}
+
+export function RoundButton({ onPress, ...props }: ComponentProps<typeof Button>) {
+  return <Button {...props} onPress={useRoundPress(onPress)} />;
+}
+
+export function RoundKey({ onPress, ...props }: ComponentProps<typeof Key> & Pick<ComponentProps<typeof Button>, 'onPress'>) {
+  return <Key {...props} onPress={useRoundPress(onPress)} />;
 }

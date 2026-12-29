@@ -1,7 +1,7 @@
 // Объясняем буквы уже закрытого приёма. Уверенность и заметки получены от игры до округления шкалы.
 import { T } from '@/i18n';
 import { db } from '@/content';
-import type { Decision } from '@/state/caseView';
+import { type Decision, displayedConfidence } from '@/state/caseView';
 import { biggestSwings } from './changes';
 import { turningPoint } from './turn';
 
@@ -31,6 +31,21 @@ export function gradeSum(x: Decision) {
   return { terms, score, max: 3 * total, need: Math.ceil(2.5 * total), cap };
 }
 
+/** Два последних изменения показанного процента. Если части журнала нет,
+ * не соединяем известные числа стрелкой через пропуск. */
+function confidencePath(x: Decision) {
+  const path: string[] = [];
+  for (const point of x.timeline) {
+    const n = point.chosenPct;
+    if (n === undefined || !Number.isInteger(n) || n < 0 || n > 100) return;
+    const value = T.daily.percent({ confidence: n, underOne: point.chosenSmall });
+    if (value !== path.at(-1)) path.push(value);
+  }
+  const last = T.daily.percent(displayedConfidence(x.confidence));
+  if (path.length < 2 || path.at(-1) !== last) return;
+  return T.daily.lastChanges(path.slice(-3));
+}
+
 /** В шапке те же числа, что в разборе оценки. У старых записей расчёт мог быть другим. */
 export function firstScore(x: Decision) {
   const sum = gradeSum(x);
@@ -40,6 +55,8 @@ export function firstScore(x: Decision) {
   return {
     total: sum.cap ? T.daily.capped(sum.score, sum.max, unsafe) : T.daily.totalPoints(sum.score, sum.max, sum.need),
     support: T.daily.reasonPoints(support.value),
+    trail: !sum.cap && x.diagnosis && x.verdict === 'correct' && x.overall < support.grade
+      ? confidencePath(x) : undefined,
   };
 }
 

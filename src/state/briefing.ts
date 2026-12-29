@@ -1,6 +1,6 @@
 // Спокойная тренировка между сменами. Локально хранятся только номер серии,
 // сделанные выборы и первые результаты, без карточек пациентов и ответов из базы.
-import type { InterviewDeck, Path } from './interview';
+import { currentDeck, type CheckChoice, type InterviewDeck, type Path } from './interview';
 import type { Pin } from './film';
 import { type Envelope, type RawStore, loadSlot, saveSlot } from './saves';
 
@@ -10,6 +10,8 @@ export interface Attempt {
   topic?: Path;
   guess?: Path;
   previous?: Path;
+  /** Дополнительное сравнение только после основного ответа. */
+  check?: CheckChoice;
 }
 export interface PictureStep {
   pin?: Pin;
@@ -35,7 +37,7 @@ export interface Briefing {
   lab: QueueStep;
 }
 
-export function freshBriefing(n = 0, deck: InterviewDeck = 'mixed'): Briefing {
+export function freshBriefing(n = 0, deck: InterviewDeck = currentDeck): Briefing {
   return { number: n, deck, results: [], corrected: [], talk: {}, film: {}, lab: { order: [], checked: false } };
 }
 
@@ -65,15 +67,17 @@ const score = (v: Score) => v === null || typeof v === 'boolean';
 const path = (v?: number) => v === undefined || v === 0 || v === 1;
 export function validBriefing(b: Briefing): boolean {
   if (!b || !Number.isSafeInteger(b.number) || b.number < 0 || b.number >= 1_000_000) return false;
-  if (b.deck !== 'initial' && b.deck !== 'mixed') return false;
+  if (b.deck !== 'initial' && b.deck !== 'mixed' && b.deck !== currentDeck) return false;
   if (!Array.isArray(b.results) || b.results.length > 3 || !b.results.every(score)) return false;
   if (!Array.isArray(b.corrected) || new Set(b.corrected).size !== b.corrected.length
     || !b.corrected.every(i => Number.isInteger(i) && i >= 0 && i < b.results.length && b.results[i] !== true)) return false;
   if (b.practice !== undefined && (b.results.length !== activities.length || !Number.isInteger(b.practice)
     || b.practice < 0 || b.practice >= b.results.length || b.results[b.practice] || b.corrected.includes(b.practice))) return false;
   if (!b.talk || !b.film || !b.lab || [b.talk, b.film, b.lab].some(x => typeof x !== 'object' || Array.isArray(x))) return false;
-  const { topic, guess, previous } = b.talk;
+  const { topic, guess, previous, check } = b.talk;
   if (![topic, guess, previous].every(path) || (topic === undefined && (guess !== undefined || previous !== undefined))) return false;
+  if (check !== undefined && (guess === undefined || (check !== 'tie' && !path(check))
+    || sequence(b.number)[b.practice ?? b.results.length] !== 'interview')) return false;
   const { pin, answer, first } = b.film;
   if (pin !== undefined && (!pin || !Number.isFinite(pin.x) || !Number.isFinite(pin.y) || pin.x < 0 || pin.x > 1 || pin.y < 0 || pin.y > 1)) return false;
   if (answer !== undefined && (!['shown', 'miss', 'hit'].includes(answer) || (answer !== 'shown' && !pin) || first === undefined)) return false;
@@ -84,15 +88,18 @@ export function validBriefing(b: Briefing): boolean {
   return !checked || (order.length === 3 && b.lab.first !== undefined);
 }
 
-const schema = 3;
+const schema = 4;
 type Second = Omit<Briefing, 'deck'>;
 type Saved = Briefing | Second | Omit<Second, 'corrected'>;
 
 /** В первой схеме были только первые попытки. Успехов за повтор тогда не записывали. */
 function restore(e: Envelope<Saved>) {
   if (!e.data || typeof e.data !== 'object') return;
+  // Набор и порядок из начатой партии сохраняются до её итогов, в том числе при тренировке.
+  if (e.schemaVersion < schema && e.data.talk?.check !== undefined) return;
   const value: Briefing | undefined = e.schemaVersion === 1 ? { ...e.data, corrected: [], deck: 'initial' }
     : e.schemaVersion === 2 && 'corrected' in e.data ? { ...e.data, deck: 'initial' }
+    : e.schemaVersion === 3 && 'deck' in e.data && (e.data.deck === 'mixed' || e.data.deck === 'initial') ? e.data
     : e.schemaVersion === schema && 'deck' in e.data ? e.data : undefined;
   return value && validBriefing(value) ? value : undefined;
 }

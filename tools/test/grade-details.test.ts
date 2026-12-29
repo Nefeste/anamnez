@@ -106,3 +106,38 @@ test('сумма совпадает с расчётом игры при всех
     }
   expect(n).toBe(4096);
 }, 30000);
+
+test('за день A, за доводы D. Цепочка из итогов не теряет спад и частичное восстановление', () => {
+  const day = createVisit(3705885060, { season: 'winter', draw: 'exam', daily: true });
+  for (const action of ['hba1c', 'glucose_lab', 'ask_general', 'ask_urinary']) day.act('exam.' + action);
+  day.waitForResults();
+  day.waitForResults();
+  day.chooseDiagnosis('cond.diabetes2_new');
+  day.toggleTreatment('tx.lifestyle');
+  day.toggleTreatment('tx.metformin');
+  day.chooseSetting('home');
+  expect(day.view().decision).toBeUndefined();
+  day.finish();
+  const x = day.view().decision!;
+  const summary = firstScore(x)!;
+  expect(x.overall).toBe('A');
+  expect(x.grades.find(g => g.key === 'defensibility')?.grade).toBe('D');
+  expect(summary.total).toMatch(/24 из 27.*A от 23/);
+  expect(summary.support).toContain('0 из 3');
+  expect(summary.trail).toBe('Уверенность · 23\u00a0% → 2\u00a0% → 20\u00a0%');
+  expect(firstScore({ ...x, verdict: 'wrong' })?.trail).toBeUndefined();
+  expect(firstScore({ ...x, fullScoring: undefined })).toBeUndefined();
+  expect(firstScore({ ...x, overall: 'D' })?.trail).toBeUndefined();
+  expect(firstScore({ ...x, timeline: x.timeline.slice(0, -1) })?.trail).toBeUndefined();
+  expect(firstScore({ ...x, timeline: [] })?.trail).toBeUndefined();
+  const broken = x.timeline.map((p, i) => i === 2 ? { ...p, chosenPct: undefined } : p);
+  expect(firstScore({ ...x, timeline: broken })?.trail).toBeUndefined();
+  const point = x.timeline[0];
+  const small = { ...point, chosenPct: 0, chosenSmall: true as const };
+  const near = { ...point, chosenPct: 24 };
+  expect(firstScore({ ...x, timeline: [near, small, small], confidence: 0.009 })?.trail)
+    .toBe('Уверенность · 24\u00a0% → <1\u00a0%');
+  expect(firstScore({ ...x, timeline: [near, near], confidence: 0.2499 })?.trail).toBeUndefined();
+  expect(firstScore({ ...x, timeline: [small, near], confidence: 0.2499 })?.trail)
+    .toBe('Уверенность · <1\u00a0% → 24\u00a0%');
+}, 30000);

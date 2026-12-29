@@ -30,6 +30,12 @@ const questions = {
   126: [['general', 'sym.fatigue'], ['abdomen', 'sym.nausea']],
   503: [['nose', 'sym.purulent_nasal'], ['nose', 'sym.double_worsening']],
   563: [['nose', 'sym.anosmia'], ['complaints', 'sym.dyspnea']],
+  622: [['complaints', 'sym.myalgia'], ['complaints', 'sym.headache']],
+  623: [['back', 'sym.pain_movement'], ['complaints', 'sym.headache']],
+  627: [['general', 'sym.fatigue'], ['nose', 'sym.nasal_congestion']],
+  657: [['back', 'sym.pain_movement'], ['onset', 'sym.abrupt_onset']],
+  677: [['complaints', 'sym.chills'], ['complaints', 'sym.rhinorrhea']],
+  739: [['nose', 'sym.nasal_long'], ['nose', 'sym.purulent_nasal']],
 } satisfies Record<number, [Clue, Clue]>;
 
 const decks = {
@@ -40,15 +46,23 @@ const decks = {
     491, 156, 473, 128, 90, 184, 70, 506, 3, 126, 85, 503,
     44, 559, 563, 117, 13, 356, 72, 221, 39, 594, 29, 2,
   ],
+  // Первые три беседы знакомы. Затем между старыми случаями встречаются
+  // шесть новых. Соседние пациенты не повторяют ни вопрос, ни версию.
+  contrast: [
+    491, 156, 473, 622, 90, 13, 128, 739, 563, 559,
+    356, 221, 657, 44, 506, 117, 594, 677, 503, 2,
+    3, 85, 623, 72, 126, 39, 29, 627, 70, 184,
+  ],
 } as const;
 
 export type InterviewDeck = keyof typeof decks;
-export const interviewCount = decks.mixed.length;
+export const currentDeck = 'contrast';
+export const interviewCount = decks[currentDeck].length;
 
 export type Path = 0 | 1;
 export const otherPath = (n: Path) => n === 0 ? 1 : 0;
 
-export function interview(number: number, topic?: Path, guess?: Path, deck: InterviewDeck = 'mixed') {
+export function interview(number: number, topic?: Path, guess?: Path, deck: InterviewDeck = currentDeck) {
   const seeds = decks[deck];
   const pass = Math.floor(number / seeds.length);
   const seed = seeds[number % seeds.length];
@@ -56,11 +70,13 @@ export function interview(number: number, topic?: Path, guess?: Path, deck: Inte
   const { title, portrait, complaints, hints } = clueView(seed);
   const pair = hints.slice(0, 2);
   // После полного круга меняются местами вопросы, ещё через круг и сами версии.
-  const flip = deck === 'mixed' && Math.floor(pass / 2) % 2 === 1;
+  const flip = deck !== 'initial' && Math.floor(pass / 2) % 2 === 1;
   if ((number % 3 === 1) !== flip) pair.reverse();
   const order = pass % 2 === 0 ? [left, right] : [right, left];
   const topics = order.map(([exam, finding]) => ({
-    id: 'exam.ask_' + exam, finding, question: T.briefing.questions[finding],
+    id: 'exam.ask_' + exam, finding,
+    // В этой беседе обе жалобы уже названы. Ответ отрицает только их длительность.
+    question: seed === 739 && finding === 'sym.nasal_long' ? T.briefing.nasalDuration : T.briefing.questions[finding],
   }));
   const intro = complaints.map(c => c.text);
   // На первой карточке два соседних высказывания про одно место читаются как два разных признака.
@@ -93,3 +109,19 @@ export function interview(number: number, topic?: Path, guess?: Path, deck: Inte
 }
 
 export type InterviewReview = NonNullable<ReturnType<typeof interview>['review']>;
+
+export type CheckChoice = Path | 'tie';
+
+/** Сравниваем только открытые целые очки. У второй ветви тот же старт,
+ * поэтому ответы можно сопоставить напрямую. Проверка не меняет зачёт. */
+export function interviewCheck(now: InterviewReview, first?: InterviewReview, choice?: CheckChoice) {
+  if (now.correct === undefined || (first && first.correct === undefined)) return;
+  const gap = (review: InterviewReview) => Math.abs(review.values[0].after - review.values[1].after);
+  const left = first ? gap(first) : now.values[0].after;
+  const right = first ? gap(now) : now.values[1].after;
+  const winner: CheckChoice = left === right ? 'tie' : left > right ? 0 : 1;
+  return {
+    kind: first ? 'gap' as const : 'leader' as const,
+    answer: choice === undefined ? undefined : { choice, winner, correct: choice === winner, left, right },
+  };
+}
