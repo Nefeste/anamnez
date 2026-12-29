@@ -1,0 +1,120 @@
+{
+  "fingerprint": "ae95b65da0a22eee8cc46b38e3ed58749683d214f4570f3a793c10c847a9dd1e",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "limit-20": {
+      "badge": {
+        "x": 133.765625,
+        "y": 639.59375,
+        "width": 2,
+        "height": 18
+      },
+      "trackEnd": {
+        "x": 325,
+        "y": 639.59375,
+        "width": 2,
+        "height": 18
+      },
+      "parent": {
+        "width": 294,
+        "x": 33
+      }
+    },
+    "limit-8": {
+      "badge": {
+        "x": 133.765625,
+        "y": 438.59375,
+        "width": 2,
+        "height": 18
+      },
+      "trackEnd": {
+        "x": 325,
+        "y": 438.59375,
+        "width": 2,
+        "height": 18
+      },
+      "parent": {
+        "width": 294,
+        "x": 33
+      }
+    },
+    "preview": {
+      "top": 0,
+      "bottom": 640,
+      "from": 476,
+      "to": 572
+    },
+    "last-sample": {
+      "top": 65,
+      "bottom": 511,
+      "from": 390,
+      "to": 456
+    },
+    "badge-0": {
+      "top": 218,
+      "bottom": 506,
+      "from": 222,
+      "to": 249
+    },
+    "badge-1": {
+      "top": 218,
+      "bottom": 506,
+      "from": 222,
+      "to": 249
+    },
+    "badge-2": {
+      "top": 218,
+      "bottom": 506,
+      "from": 222,
+      "to": 249
+    },
+    "taps": [
+      {
+        "px": 133,
+        "py": 281,
+        "result": "hit"
+      },
+      {
+        "px": 159,
+        "py": 368,
+        "result": "miss"
+      },
+      {
+        "px": 235,
+        "py": 371,
+        "result": "miss"
+      },
+      {
+        "px": 44,
+        "py": 371,
+        "result": null
+      }
+    ],
+    "quick": {
+      "pin": {
+        "x": 0.23999999364217123,
+        "y": 0.15000004238552517
+      },
+      "answer": "hit",
+      "first": true
+    }
+  },
+  "issues": [],
+  "screens": {
+    "large-deadline.png": "87dee549df52ae9c5368e1079d9d011b4a537f157aab2cab50947067ba2bba40",
+    "large-miss-before.png": "0d84276fec98cebb907be2376ca2ecd6ad5f5f51d4d142b04190088a32e68115",
+    "large-single-done.png": "81377ea4ce73199623afab800610a3d9910eee89f6deefeabe1f8e0091c92f05",
+    "large-four.png": "209cec70b8c25e015f48d62bc4bc632f09e9930e3b778eaf03cae499eddd1130",
+    "large-combined.png": "2a8f3b2a62c10721f18069c5277a018f1e2bc5c06a36b2143002a88978f96f81",
+    "large-forecast.png": "5d0c4247c71baa1095bac69e647e30a2309cb4a7e3eeb7704c32c41756d6e707",
+    "large-air-1.png": "d1ac9251b111a95f2b124c8ef232f01b7ae3bc2541a654f85b58f82b3be5109f",
+    "large-levels-solution.png": "8a94577a7e33db5d1671c0015148ec21fe27fd2a6143b744be4a84651ee6a578",
+    "large-manual.png": "e571f7541829268140240e062f98e74cb5cead5d2667c0ca5c247e3544e60712",
+    "large-early.png": "0c06f66cd0ab70661b46357f24a6083fe2ffa560c1d0e029f09e6692ba3380e6",
+    "large-mastered.png": "e54b69a14dc6aadc860020645d142d7de984835ca00d46d8ef02ae6e5b4c290f",
+    "large-review-gas.png": "1b1384fd3c5d96fe0c67d3556038b5b5324841d0ee97d300ad4d6059483d385e",
+    "large-moved.png": "327f86bfd53e41256a37b99738deeb88a6c3b4b13c6eaa14e7c6efeccebbdb15",
+    "large-weight.png": "d332f556fc0717dcd58128a60ff8efb2188dc8e35ee0b567a56b4f77414894ef"
+  }
+}

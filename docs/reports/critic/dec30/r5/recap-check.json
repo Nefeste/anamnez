@@ -1,0 +1,66 @@
+{
+  "fingerprint": "ae95b65da0a22eee8cc46b38e3ed58749683d214f4570f3a793c10c847a9dd1e",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "undo": [
+      15,
+      18,
+      15
+    ],
+    "outcome": {
+      "top": 70,
+      "bottom": 601,
+      "from": 229,
+      "to": 250
+    },
+    "correction": {
+      "top": 70,
+      "bottom": 584,
+      "from": 146,
+      "to": 274
+    },
+    "verdict": {
+      "growth": "Прибавка · в зачёт Верно Вы выбрали вторую версию · +3 Сначала стало лучше, потом снова хуже",
+      "leader": "Ваш выбор — «Вторая». Итог — «Поровну».",
+      "gap": "Ваш выбор — «Меньше». Итог — «Таким же»."
+    },
+    "fluid": [
+      {
+        "px": 274,
+        "py": 385,
+        "answer": "hit"
+      },
+      {
+        "px": 240,
+        "py": 422,
+        "answer": "miss"
+      },
+      {
+        "px": 181,
+        "py": 429,
+        "answer": "miss"
+      },
+      {
+        "px": 266,
+        "py": 350,
+        "answer": "miss"
+      }
+    ],
+    "receipt": "С первой попытки · 3 из 3 Последние 10 партий · 30 из 30 ✓ Один вопрос Кашель вторую неделю не проходит · +3 к версии «Острый бронхит» ✓ Снимок Жидкость · Рентгенография органов грудной клетки ✓ Очередь Оба срока соблюдены · 32 мин · без подсказки"
+  },
+  "issues": [],
+  "files": {
+    "recap-fluid-1.png": "7122e69fe4360246e0f8695b26cb9f128842941c5f687da99456e30e7d4134b0",
+    "recap-tie.png": "c6a0537fd94d5db94773bcc0cc7804a1742d0879f72bacedb7ee8f268a529717",
+    "recap-fluid-3.png": "2e8b6ae87ea300386e2f0e28110b1ffe727ac51edc21f12c8fa16eaa7a010002",
+    "recap-fluid-2.png": "7d57c345686128a88f2fd8e475c84a2af9fc3bce7a3e5d23f655433ddbb5e332",
+    "recap-ten.png": "40bb13135dd8f11f4d06963fadaf3ae41646ab4662b4369a89f3d4bfbbd37714",
+    "recap-corrected.png": "a169cca117f717288a94783809e94a3edd1f497cdf70ee8d95a767c9b4611915",
+    "recap-initial.png": "6c5c318f419c27b784cddaa0ccd81100fcd7e0b7cf2c1ebd6ef9c3f8bd703a82",
+    "recap-gap.png": "95d11b42686ee6643661d04ee6431a5e0e43da695ca026cfa389444b11c73f0d",
+    "recap-changed.png": "d82ab6ec05411acbf82981bd7ce276075ef8d56636636063c86df627a174fab0",
+    "recap-fluid-0.png": "4ce6d4011038a3e2224c7636b5b5bd82808a4fd0927b38c1523fde12a09ab03b",
+    "recap-undo.png": "765c721519d0cb3567745bf71c256c326fc88284e6ae0011bdc131aed7c861d8"
+  }
+}
