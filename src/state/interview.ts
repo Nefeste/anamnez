@@ -59,6 +59,13 @@ export type InterviewDeck = keyof typeof decks;
 export const currentDeck = 'contrast';
 export const interviewCount = decks[currentDeck].length;
 
+/** Шестая беседа разбирает близкие версии. Старая раскладка
+ * сохранена для уже начатых партий, включая второй вопрос и повтор. */
+export function coursePatient(number: number) {
+  const index = number % interviewCount;
+  return index === 5 ? number + 13 : index === 18 ? number - 13 : number;
+}
+
 export type Path = 0 | 1;
 export const otherPath = (n: Path) => n === 0 ? 1 : 0;
 
@@ -111,6 +118,22 @@ export function interview(number: number, topic?: Path, guess?: Path, deck: Inte
 export type InterviewReview = NonNullable<ReturnType<typeof interview>['review']>;
 
 export type CheckChoice = Path | 'tie';
+
+/** Сравниваем только видимые очки. Более сильный довод может сузить разрыв,
+ * если очки получила отстающая версия. Случай смены лидера считаем отдельно. */
+export function explainGap(a: InterviewReview, b: InterviewReview) {
+  if (a.correct === undefined || b.correct === undefined || a.winner !== b.winner) return;
+  const winner = a.winner;
+  const rival = otherPath(winner);
+  const x = a.values[winner], y = b.values[winner];
+  if (x.after === y.after || x.before !== y.before || a.values[rival].after !== b.values[rival].after) return;
+  const fixed = a.values[rival].after;
+  const larger = Math.max(x.after, y.after), smaller = Math.min(x.after, y.after);
+  return {
+    name: x.name, before: x.before, larger, smaller, fixed,
+    effect: larger <= fixed ? 'closer' : smaller >= fixed ? 'wider' : 'overtook',
+  } as const;
+}
 
 /** Сравниваем только открытые целые очки. У второй ветви тот же старт,
  * поэтому ответы можно сопоставить напрямую. Проверка не меняет зачёт. */

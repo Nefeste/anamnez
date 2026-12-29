@@ -5,7 +5,7 @@ import { T } from '@/i18n';
 import { Portrait } from '@/render/Portrait';
 import { useSettings } from '@/state/settings';
 import type { Attempt } from '@/state/briefing';
-import { interview, type InterviewDeck, type InterviewReview, otherPath, type Path } from '@/state/interview';
+import { coursePatient, explainGap, interview, type InterviewDeck, type InterviewReview, otherPath, type Path } from '@/state/interview';
 import { Card, H, P, Screen } from '@/ui/components';
 import { RoundButton, RoundKey } from './RoundButton';
 import { InterviewCheck, Changes } from './InterviewCheck';
@@ -27,13 +27,15 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
   // остаётся рядом с её разбором, не отнимая место у второго ответа.
   const compact = height < 580 * useSettings().textScale * fontScale;
   const { topic, guess, previous } = attempt;
+  const patient = course ? coursePatient(number) : number;
   const last = useMemo(() => {
     if (topic === undefined || previous === undefined) return;
-    const old = interview(number, otherPath(topic), previous, deck);
+    const old = interview(patient, otherPath(topic), previous, deck);
     if (old.review && old.reply) return { ...old.reply, review: old.review };
-  }, [number, topic, previous, deck]);
-  const v = useMemo(() => interview(number, topic, guess, deck), [number, topic, guess, deck]);
+  }, [patient, topic, previous, deck]);
+  const v = useMemo(() => interview(patient, topic, guess, deck), [patient, topic, guess, deck]);
   const { reply, review } = v;
+  const contrast = last && review && explainGap(last.review, review);
   const choose = (i: Path) => {
     // Звук фиксирует выбор, правильность узнаём только из разбора.
     play(topic === undefined ? 'page' : 'stamp');
@@ -102,6 +104,13 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
               play('tap');
               setAttempt({ ...attempt, check });
             }} />
+          {contrast && (
+            <View testID="interview-weight" style={styles.answer}>
+              <Text style={styles.topic}>{t.effect[contrast.effect]}</Text>
+              <P>{t.compareScores(contrast.name, contrast.before, contrast.larger, contrast.smaller, contrast.fixed)}</P>
+              <P muted>{t.weight}</P>
+            </View>
+          )}
           {(compact || review.evidence || review.against) && (
             <Card>
               {compact && <>

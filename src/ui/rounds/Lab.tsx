@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { QueueStep } from '@/state/briefing';
-import { addSample, labRound, lastSamples, projection, type LabRound, type Programme, type Sample } from '@/state/lab';
+import { addSample, independentPlan, labRound, lastSamples, projection, type LabRound, type Programme, type Sample } from '@/state/lab';
 import { Button, Card, H, Key, P, Screen } from '@/ui/components';
 import { RoundButton } from './RoundButton';
 import { Text } from '@/ui/text';
@@ -21,7 +21,17 @@ export function previewLab(n: number, next: string) {
   return t.preview(next, rule);
 }
 
-export function Lab({ number, programme, next, nextLabel, step, update }: {
+export function labResult(n: number, calculated: boolean) {
+  const task = labRound(n);
+  const kind = task.priority ? t.met : task.single ? t.machine : n === 1 ? t.together
+    : task.samples.some(s => s.ready) ? t.shipment : t.modes.common;
+  return t.summary(kind, task.target, independentPlan(n, 'course') ? calculated : undefined);
+}
+
+export function Lab({ number, programme, next, nextLabel, step, update, practice, calculated, calculate }: {
+  practice: boolean;
+  calculated: boolean;
+  calculate: () => void;
   programme: Programme;
   number: number; next: (best: boolean, mastered?: boolean) => void; nextLabel: string;
   step: QueueStep; update: (step: QueueStep) => void;
@@ -41,6 +51,8 @@ export function Lab({ number, programme, next, nextLabel, step, update }: {
   const last = lastSamples(plan);
   const complete = rows.length === samples.length;
   const four = samples.length === 4;
+  // Оставляем порядок видимым, пока игрок сам оценивает план. Расчёт доступен без потери очка.
+  const manual = independentPlan(number, programme) && !calculated && !practice && first === undefined;
   const late = samples.some(b => b.ready > 0);
   const label = (s: Sample) => t.names[s.name];
   const name = priority ? label(samples[priority.index]) : '';
@@ -65,10 +77,11 @@ export function Lab({ number, programme, next, nextLabel, step, update }: {
       {order.length > 0 && (
         <View style={styles.between} accessibilityLiveRegion="polite">
           <Text testID="lab-order" style={styles.sequence}>{t.sequence(order.map(i => label(samples[i])))}</Text>
-          <Text testID="lab-total" style={[styles.sequence, end > target && styles.over]}>{T.common.minutes(end)}</Text>
+          {!manual && <Text testID="lab-total" style={[styles.sequence, end > target && styles.over]}>{T.common.minutes(end)}</Text>}
         </View>
       )}
-      {!!miss && <Text testID="lab-priority-late" style={styles.over} accessibilityLiveRegion="polite">{t.missed(name, miss)}</Text>}
+      {manual && <Button testID="lab-plan" kind="plain" title={t.plan} onPress={calculate} />}
+      {!manual && !!miss && <Text testID="lab-priority-late" style={styles.over} accessibilityLiveRegion="polite">{t.missed(name, miss)}</Text>}
       <View style={styles.actions}>
         <View style={styles.half}><Button testID="lab-undo" title={t.undo} disabled={!order.length} kind="plain" onPress={() => setOrder(order.slice(0, -1))} /></View>
         <View style={styles.half}><RoundButton testID="lab-check" title={t.check} disabled={!complete} onPress={check} /></View>
@@ -101,7 +114,7 @@ export function Lab({ number, programme, next, nextLabel, step, update }: {
             {priority && <Text testID="lab-priority" style={styles.priority}>{t.priority(name, priority.deadline)}</Text>}
             {first !== undefined && <Text testID="lab-practice" style={styles.now}>{T.briefing.training}</Text>}
             {late && !priority && !single && !four && <P muted>{t.late}</P>}
-            <Text style={styles.now} testID="lab-clock">{!order.length ? t.pick : four ? t.clockCompact(free) : t.now(free)}</Text>
+            <Text style={styles.now} testID="lab-clock">{!order.length ? t.pick : manual ? t.nextPick(rows.length, samples.length) : four ? t.clockCompact(free) : t.now(free)}</Text>
           </View>
           <View style={four ? styles.header : styles.gap}>
             {samples.map((s, i) => {
@@ -115,18 +128,18 @@ export function Lab({ number, programme, next, nextLabel, step, update }: {
                   style={row && styles.locked} onPress={() => setOrder(addSample(order, i, samples.length))}>
                   <View style={styles.between}>
                     <Text style={styles.job}>{title}</Text>
-                    {row ? <Text style={[styles.ready, row.result > (deadline ?? target) && styles.over]}>{t.rowReady(row.result)}</Text>
+                    {row && !manual ? <Text style={[styles.ready, row.result > (deadline ?? target) && styles.over]}>{t.rowReady(row.result)}</Text>
                       : four && s.ready ? <Text style={styles.ready}>{t.delivered(s.ready)}</Text>
                       : deadline !== undefined && <Text style={styles.priority}>{t.due(deadline)}</Text>}
                   </View>
                   <Text style={styles.times}>{four ? t.compactCost(s.work, s.lab) : t.cost(s.work, s.lab)}</Text>
-                  {!four && s.ready > 0 && <Text style={styles.ready}>{row?.wait ? t.waiting(row.wait) : t.arrival(s.ready)}</Text>}
+                  {!four && s.ready > 0 && <Text style={styles.ready}>{!manual && row?.wait ? t.waiting(row.wait) : t.arrival(s.ready)}</Text>}
                 </Key>
               );
             })}
           </View>
-          {four && <P muted>{single ? t.single : t.parallel}</P>}
-          {!!order.length && !miss && <P testID="lab-forecast">{complete ? t.done(end) : t.sofar(end)}</P>}
+          {four && <P muted>{single ? t.serialBrief : t.parallelBrief}</P>}
+          {!manual && !!order.length && !miss && <P testID="lab-forecast">{complete ? t.done(end) : t.sofar(end)}</P>}
         </>
       )}
     </Screen>
@@ -140,7 +153,7 @@ function Timeline({ task, order, whole }: { task: LabRound; order: readonly numb
   return (
     <Card>
       <Text testID="lab-scale" style={styles.job}>{t.scale(target, whole)}</Text>
-      <Text style={styles.top}>{single ? t.serialLegend : t.legend}</Text>
+      <Text style={styles.top}>{priority ? t.twoLimits(single) : single ? t.serialLegend : t.legend}</Text>
       {rows.map((r, k) => {
         const job = samples[r.i];
         const deadline = priority?.index === r.i ? priority.deadline : undefined;
@@ -150,16 +163,23 @@ function Timeline({ task, order, whole }: { task: LabRound; order: readonly numb
               <Text style={styles.job}>{t.order(k + 1, t.names[job.name])}</Text>
               <Text style={[styles.value, r.result > (deadline ?? target) && styles.over]}>{t.ready(r.result)}</Text>
             </View>
-            <View style={styles.track} aria-hidden>
+            <View style={[styles.track, deadline !== undefined && styles.timed]} aria-hidden>
               <View style={{ flex: r.start }} />
               <View style={[styles.work, { flex: job.work }]} />
               {!!r.queued && <View testID={`lab-wait-${r.i}`} style={[styles.queue, { flex: r.queued }]} />}
               <View testID={`lab-work-${r.i}`} style={[styles.lab, { flex: job.lab }]} />
               <View style={{ flex: whole - r.result }} />
+              {deadline !== undefined && (
+                <View testID="lab-deadline" style={[styles.deadline, { left: `${100 * deadline / whole}%` }]}>
+                  <Text style={styles.minute}>{deadline}</Text>
+                </View>
+              )}
               <View testID={`lab-limit-${r.i}`} style={[styles.limit, { left: `${100 * target / whole}%` }]} />
             </View>
             <Text style={styles.info}>{t.cost(job.work, job.lab)}</Text>
-            {deadline !== undefined && <Text style={[styles.info, r.result > deadline && styles.over]}>{t.due(deadline)}</Text>}
+            {deadline !== undefined && (
+              <Text testID="lab-slack" style={[styles.priority, r.result > deadline && styles.over]}>{t.gap(deadline - r.result)}</Text>
+            )}
             {!!r.queued && <Text style={styles.info}>{t.serialWait(r.queued)}</Text>}
             {r.wait > 0 && <Text style={styles.over}>{t.waiting(r.wait)}</Text>}
           </View>
@@ -193,6 +213,10 @@ const useStyles = makeStyles(t => ({
   info: { fontSize: 13, color: t.colors.muted },
   track: { flexDirection: 'row', height: 12, borderRadius: 3, backgroundColor: t.colors.line, marginVertical: 2 },
   limit: { position: 'absolute', width: 2, marginLeft: -2, top: -3, bottom: -3, backgroundColor: t.colors.ink },
+  timed: { marginTop: 29 },
+  deadline: { position: 'absolute', top: -3, bottom: -3, marginLeft: -1, width: 2, backgroundColor: t.colors.ink },
+  minute: { position: 'absolute', bottom: '100%', width: 36, left: -17, textAlign: 'center', color: t.colors.onAccent,
+    backgroundColor: t.colors.accent, borderRadius: 5, fontWeight: '700', fontSize: 14, lineHeight: 20 },
   work: { backgroundColor: t.colors.chart },
   lab: { backgroundColor: t.colors.green },
 }));

@@ -35,6 +35,8 @@ export interface Briefing {
   results: Score[];
   /** Номера шагов с успешной тренировкой после ошибки или подсказки. Зачёт не меняют. */
   corrected: number[];
+  /** Открыл расчёт до сдачи очереди. На очки это не влияет. */
+  planShown?: true;
   /** Повтор ровно одного нерешённого шага из итогов. */
   practice?: number;
   talk: Attempt;
@@ -59,13 +61,15 @@ export function beginPractice(b: Briefing, index: number) {
 }
 
 export function finishPart(b: Briefing, result: boolean | undefined, mastered = false) {
+  const round = freshBriefing(b.number, b.deck, b.programme);
+  if (b.planShown) round.planShown = true;
   if (b.practice !== undefined) {
     const corrected = result || mastered ? [...b.corrected, b.practice] : b.corrected;
-    return { ...freshBriefing(b.number, b.deck, b.programme), results: b.results, corrected };
+    return { ...round, results: b.results, corrected };
   }
   if (b.results.length === activities.length) return b;
   const corrected = mastered && result !== true ? [...b.corrected, b.results.length] : b.corrected;
-  return { ...freshBriefing(b.number, b.deck, b.programme), results: [...b.results, result ?? null], corrected };
+  return { ...round, results: [...b.results, result ?? null], corrected };
 }
 
 const score = (v: Score) => v === null || typeof v === 'boolean';
@@ -73,6 +77,7 @@ const path = (v?: number) => v === undefined || v === 0 || v === 1;
 export function validBriefing(b: Briefing): boolean {
   if (!b || !Number.isSafeInteger(b.number) || b.number < 0 || b.number >= 1_000_000) return false;
   if (b.programme !== 'classic' && b.programme !== 'course') return false;
+  if (b.planShown !== undefined && (b.planShown !== true || b.programme !== 'course' || b.number < 3)) return false;
   if (b.deck !== 'initial' && b.deck !== 'mixed' && b.deck !== currentDeck) return false;
   if (!Array.isArray(b.results) || b.results.length > 3 || !b.results.every(score)) return false;
   if (!Array.isArray(b.corrected) || new Set(b.corrected).size !== b.corrected.length

@@ -10,7 +10,7 @@ import { makeStyles, space, touch } from '@/ui/theme';
 import { Loading } from '@/ui/Loading';
 import { FindInFilm } from '@/ui/rounds/FindInFilm';
 import { Interview } from '@/ui/rounds/Interview';
-import { Lab, previewLab } from '@/ui/rounds/Lab';
+import { Lab, previewLab, labResult } from '@/ui/rounds/Lab';
 
 const t = T.briefing;
 
@@ -44,7 +44,8 @@ export default function Briefing() {
         <Interview {...props} course={run.programme === 'course'} deck={run.deck} practice={practice} attempt={run.talk} setAttempt={talk => change(run, { ...run, talk })} />
       )}
       {part === 'film' && <FindInFilm {...props} programme={run.programme} step={run.film} update={film => change(run, { ...run, film })} />}
-      {part === 'lab' && <Lab {...props} programme={run.programme} step={run.lab} update={lab => change(run, { ...run, lab })} />}
+      {part === 'lab' && <Lab {...props} programme={run.programme} step={run.lab} practice={practice}
+        calculated={!!run.planShown} calculate={() => change(run, { ...run, planShown: true })} update={lab => change(run, { ...run, lab })} />}
       {!part && (
         <Screen footer={
           <>
@@ -55,14 +56,17 @@ export default function Briefing() {
         }>
           <View testID="briefing-result" style={styles.results}>
             <H>{t.solved(results.filter(x => x).length)}</H>
-            <P muted>{results.some((score, i) => !score && !run.corrected.includes(i)) ? t.fixOne : t.retryInfo}</P>
+            {results.some(score => !score) && (
+              <P muted>{results.some((score, i) => !score && !run.corrected.includes(i)) ? t.fixOne : t.retryInfo}</P>
+            )}
             {order.map((activity, i) => (
               <Card key={activity} testID={`summary-${activity}`}>
                 <View style={styles.row}>
                   <Text style={[styles.stamp, results[i] === true && styles.won]}>{results[i] ? '✓' : i + 1}</Text>
                   <View style={styles.text}>
                     <Text style={styles.title}>{t.stages[activity]}</Text>
-                    <P muted>{results[i] === null ? t.skipped : results[i] ? t.won : t.missed}</P>
+                    <P muted>{results[i] === null ? t.skipped : !results[i] ? t.missed
+                      : activity === 'lab' && run.programme === 'course' ? labResult(number, !!run.planShown) : t.won}</P>
                   </View>
                 </View>
                 {run.corrected.includes(i)

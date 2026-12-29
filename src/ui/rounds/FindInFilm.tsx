@@ -5,7 +5,7 @@ import { T } from '@/i18n';
 import type { Programme } from '@/state/lab';
 import type { PictureStep } from '@/state/briefing';
 import { useSettings } from '@/state/settings';
-import { checkFilm, filmAsset, filmTask, onFilm } from '@/state/film';
+import { activePin, checkFilm, filmAsset, filmTask, onFilm, suggestedPin } from '@/state/film';
 import type { FilmState } from '@/ui/case/useFilmSurface';
 import { useLessMotion } from '@/ui/motion';
 import { Text } from '@/ui/text';
@@ -51,13 +51,18 @@ export function FindInFilm({ number, programme, next, nextLabel, step, update }:
     play('tap');
     update({ ...step, pin: p });
   };
+  const proposal = !answer && first === undefined ? suggestedPin(number, programme) : undefined;
+  const marked = pin ?? proposal;
+  const current = activePin(marked, aiming);
+  const suggested = !!proposal && !pin && !aiming;
   const reveal = (skip: boolean) => {
-    const hit = skip ? undefined : checkFilm(shot.mark, pin, picture.aspect);
-    if (!ready || aiming || (!skip && hit === undefined)) return;
+    const hit = skip ? undefined : checkFilm(shot.mark, current, picture.aspect);
+    if (!ready || answer || (skip ? !!aiming : hit === undefined)) return;
+    setAiming(undefined);
     pane.current?.center(0, 0);
     play(skip ? 'page' : 'stamp');
     update({
-      pin: skip ? undefined : pin,
+      pin: skip ? undefined : current,
       answer: hit === undefined ? 'shown' : hit ? 'hit' : 'miss',
       first: first === undefined ? hit ?? null : first,
     });
@@ -67,7 +72,8 @@ export function FindInFilm({ number, programme, next, nextLabel, step, update }:
     pane.current?.center(0, 0);
     update({ first });
   };
-  const hovering = Platform.OS === 'web' && aiming && onFilm(aiming) ? aiming : undefined;
+  // На Android временное кольцо уже рисуется в рабочем потоке холста.
+  const shownPin = !answer && aiming && Platform.OS !== 'web' ? undefined : current;
   const controls = answer ? (
     <>
       {answer !== 'hit' && <RoundButton testID="film-retry" title={t.reset} disabled={!ready} kind="plain" onPress={reset} />}
@@ -76,21 +82,22 @@ export function FindInFilm({ number, programme, next, nextLabel, step, update }:
   ) : (
     <>
       <RoundButton testID="film-show" title={t.show} disabled={!ready || !!aiming} kind="plain" onPress={() => reveal(true)} />
-      <RoundButton testID="film-check" title={t.check} disabled={!ready || !!aiming || !pin} onPress={() => reveal(false)} />
+      <RoundButton testID="film-check" title={suggested ? t.keep : t.check} disabled={!ready || !current} onPress={() => reveal(false)} />
     </>
   );
   return (
     <Screen footer={controls} scrollRef={pane}>
-      <H>{answer ? t[answer] : t.prompt(shot.mark.label)}</H>
+      <H>{answer ? t[answer] : proposal ? t.verify(shot.mark.label) : t.prompt(shot.mark.label)}</H>
       {/* Резерв под две строки сохраняет координаты снимка после касания полей. */}
       <View style={{ minHeight: hintHeight }}>
-        <P muted testID="film-hint">{failed ? t.waitAgain : !ready ? t.wait : answer ? shot.result : outside ? t.margin : pin ? t.adjust : (t.cues[shot.mark.f] ?? t.how)}</P>
+        <P muted testID="film-hint">{failed ? t.waitAgain : !ready ? t.wait : answer ? shot.result : aiming && current ? t.adjust : outside ? t.margin
+          : suggested ? (t.verifyCues[shot.mark.f] ?? t.confirm) : current ? t.adjust : (t.cues[shot.mark.f] ?? t.how)}</P>
       </View>
       <View testID="film-field" style={[styles.window, { height: h }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
           <View testID={ready ? 'film-ready' : 'film-preparing'} pointerEvents={ready ? 'auto' : 'none'}>
             <ZoomPicture key={loadId} asset={Platform.OS === 'web' ? filmAsset(shot.image) : undefined} loadId={loadId} onPaint={painted} fit={!!answer} w={width} h={h} picture={picture}
-              marks={answer ? [shot.mark] : []} pin={aiming && !answer ? hovering : pin}
+              marks={answer ? [shot.mark] : []} pin={shownPin}
               onTap={answer || !ready ? undefined : place} onAiming={answer || !ready ? undefined : setAiming} />
           </View>
         )}

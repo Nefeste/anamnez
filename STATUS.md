@@ -5,6 +5,7 @@
 [Карточка и «Что нового» для 1.1.17](store/listing.ru.md) · [Галерея](store/screenshots/phone/) · [Проверки обновления](docs/reports/1.1.17-rustore.md).
 
 **Этап 7** · [Новые условия «Летучки»](docs/specs/2026-12-briefing-course.md).
+[Независимые проверки 1.1.19](docs/reports/critic/dec30/README.md) · [№256](https://github.com/Nefeste/anamnez/pull/256).
 На телефоне проверить обновление с 1.1.18 при выбранных пробах, жесты на снимке и порядок четырёх проб.
 [Пять «Летучек» 1.1.18](docs/reports/critic/2026-12-29-1.1.18-s10-r2.md) · [проверка 1.1.17](docs/reports/critic/dec25.md).
 Тег и публикация остаются у владельца.

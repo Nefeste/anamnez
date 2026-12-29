@@ -147,6 +147,8 @@ export function labRound(n: number, programme: Programme = 'course'): LabRound {
   return { samples, single, priority, target, best };
 }
 
+export const independentPlan = (n: number, programme: Programme) => programme === 'course' && n >= 3;
+
 export function projection(task: LabRound, order: readonly number[]) {
   const plan = schedule(task.samples, order, task.single);
   const { priority } = task;

@@ -23,8 +23,9 @@ const original: Film[] = [
 const films: Film[] = [
   original[0], original[1], original[2],
   ['adhesive_sbo', 'abdomen', 17],
-  original[4], original[3],
+  original[4],
   ['perforated_ulcer', 'abdomen', 17],
+  original[3],
   ['adhf', 'chest', 19],
   original[5],
   ['traumatic_hemothorax', 'chest', 20],
@@ -55,6 +56,23 @@ export type Pin = { x: number; y: number };
 
 export function onFilm(p: Pin) {
   return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
+}
+
+// В части заданий на снимке уже стоит кольцо. Есть удачные и ошибочные
+// отметки. Их оценивает обычная проверка, у предложенного места нет своего «ключа».
+const proposals: Readonly<Partial<Record<number, Pin>>> = {
+  2: { x: 0.26, y: 0.51 }, 3: { x: 0.30, y: 0.58 }, 5: { x: 0.64, y: 0.18 },
+  7: { x: 0.65, y: 0.39 }, 8: { x: 0.83, y: 0.41 }, 10: { x: 0.47, y: 0.55 },
+  12: { x: 0.53, y: 0.45 }, 15: { x: 0.42, y: 0.68 },
+};
+
+export const suggestedPin = (n: number, programme: Programme) =>
+  programme === 'course' ? proposals[n % filmCount] : undefined;
+
+/** До конца жеста точка видна, но в слот не пишется. Нажатие на проверку
+ * подтверждает именно видимое место, даже пока ждём второго касания. */
+export function activePin(pin?: Pin, aiming?: Pin) {
+  return aiming ? (onFilm(aiming) ? aiming : undefined) : pin;
 }
 
 /** На экране вокруг изображения остаются поля. Касание поля не должно отнимать ход. */
