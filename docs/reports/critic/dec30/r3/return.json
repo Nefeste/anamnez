@@ -1,0 +1,61 @@
+{
+  "label": "r3",
+  "sha": "3f42a95f6a763049428d485f7f92c5f1d0bd6b4c25520bca8d7ed5183d50dee4",
+  "errors": [],
+  "cases": [
+    {
+      "id": "before",
+      "page": "/briefing",
+      "order": [
+        2,
+        1
+      ],
+      "menu": 1,
+      "results": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "after",
+      "page": "/briefing",
+      "order": [
+        2,
+        1
+      ],
+      "menu": 0,
+      "results": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "done",
+      "page": "/briefing",
+      "order": [],
+      "menu": 0,
+      "results": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": "menu",
+      "page": "/briefing",
+      "order": [],
+      "menu": 0,
+      "results": [
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "screens": {
+    "return-before.png": "a67aaeb579c0aedf23a2b9472f97d454898e4f88505d929196b4cce9bb3adc29",
+    "return-after.png": "840df54c278841180d942b0ddfb47915f0486704bf2d4354e20498d12c2b1cd9",
+    "return-done.png": "ce5e9a7d5a82d1d78b6a03d3ff427eec29454ee6a7f51d796212a00c8d51ffd5",
+    "return-menu.png": "ce5e9a7d5a82d1d78b6a03d3ff427eec29454ee6a7f51d796212a00c8d51ffd5"
+  }
+}
