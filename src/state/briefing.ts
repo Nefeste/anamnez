@@ -13,7 +13,7 @@ export interface Attempt {
   previous?: Path;
   /** Дополнительное сравнение только после основного ответа. */
   check?: CheckChoice;
-  /** Второй вопрос, до раскрытия очков. Вариант можно снять повторным нажатием. */
+  /** До раскрытия очков — прогноз лидера или разрыва. Второе нажатие отменяет его. */
   forecast?: CheckChoice;
 }
 export interface PictureStep {
@@ -89,7 +89,8 @@ export function validBriefing(b: Briefing): boolean {
   if (![topic, guess, previous].every(path) || (topic === undefined && (guess !== undefined || previous !== undefined))) return false;
   if (check !== undefined && (guess === undefined || (check !== 'tie' && !path(check))
     || sequence(b.number)[b.practice ?? b.results.length] !== 'interview')) return false;
-  if (forecast !== undefined && (b.programme !== 'course' || previous === undefined || guess !== undefined
+  if (forecast !== undefined && (b.programme !== 'course' || topic === undefined || guess !== undefined
+    || (previous === undefined && b.number === 0)
     || (forecast !== 'tie' && !path(forecast)) || sequence(b.number)[b.practice ?? b.results.length] !== 'interview')) return false;
   const { pin, answer, first } = b.film;
   if (pin !== undefined && (!pin || !Number.isFinite(pin.x) || !Number.isFinite(pin.y) || pin.x < 0 || pin.x > 1 || pin.y < 0 || pin.y > 1)) return false;

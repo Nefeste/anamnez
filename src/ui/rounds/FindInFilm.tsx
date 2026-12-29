@@ -5,13 +5,14 @@ import { T } from '@/i18n';
 import type { Programme } from '@/state/lab';
 import type { PictureStep } from '@/state/briefing';
 import { useSettings } from '@/state/settings';
-import { activePin, checkFilm, filmAsset, filmTask, onFilm, suggestedPin } from '@/state/film';
+import { activePin, backgroundArc, checkFilm, filmAsset, filmTask, onFilm, suggestedPin } from '@/state/film';
 import type { FilmState } from '@/ui/case/useFilmSurface';
 import { useLessMotion } from '@/ui/motion';
 import { Text } from '@/ui/text';
 import { ZoomPicture } from '@/ui/case/ImageViewer';
 import { viewerOf } from '@/ui/case/ResultPicture';
 import { Button, H, P, Screen, type ScreenScroll } from '@/ui/components';
+import { playResult } from './Resolution';
 import { RoundButton } from './RoundButton';
 import { makeStyles, space, useTheme } from '@/ui/theme';
 
@@ -27,6 +28,7 @@ export function FindInFilm({ number, programme, next, nextLabel, step, update }:
   const { height, fontScale } = useWindowDimensions();
   const hintHeight = Math.ceil(2 * 21 * fontScale * useSettings().textScale);
   const [width, setWidth] = useState(0);
+  const [titleHeight, setTitleHeight] = useState(0);
   const { pin, answer, first } = step;
   const [observed, painted] = useState<FilmState>();
   const [attempt, setAttempt] = useState(0);
@@ -60,7 +62,7 @@ export function FindInFilm({ number, programme, next, nextLabel, step, update }:
     if (!ready || answer || (skip ? !!aiming : hit === undefined)) return;
     setAiming(undefined);
     pane.current?.center(0, 0);
-    play(skip ? 'page' : 'stamp');
+    playResult(hit);
     update({
       pin: skip ? undefined : current,
       answer: hit === undefined ? 'shown' : hit ? 'hit' : 'miss',
@@ -74,6 +76,9 @@ export function FindInFilm({ number, programme, next, nextLabel, step, update }:
   };
   // На Android временное кольцо уже рисуется в рабочем потоке холста.
   const shownPin = !answer && aiming && Platform.OS !== 'web' ? undefined : current;
+  const background = answer === 'miss' && pin && backgroundArc(shot.image, pin);
+  const outcome = background ? (shot.mark.f === 'img.xr_bowel_levels' ? t.loopMiss : t.gasMiss) :
+    answer === 'miss' && t.cues[shot.mark.f] ? t.cues[shot.mark.f] : pin ? t.compare : t.outline;
   const controls = answer ? (
     <>
       {answer !== 'hit' && <RoundButton testID="film-retry" title={t.reset} disabled={!ready} kind="plain" onPress={reset} />}
@@ -87,10 +92,15 @@ export function FindInFilm({ number, programme, next, nextLabel, step, update }:
   );
   return (
     <Screen footer={controls} scrollRef={pane}>
-      <H>{answer ? t[answer] : proposal ? t.verify(shot.mark.label) : t.prompt(shot.mark.label)}</H>
+      {/* До и после проверки снимок привязан к одному месту даже при длинном названии. */}
+      <View style={{ minHeight: titleHeight }} onLayout={e => {
+        if (!answer && e.nativeEvent.layout.height > titleHeight) setTitleHeight(e.nativeEvent.layout.height);
+      }}>
+        <H>{answer ? t[answer] : proposal ? t.verify(shot.mark.label) : t.prompt(shot.mark.label)}</H>
+      </View>
       {/* Резерв под две строки сохраняет координаты снимка после касания полей. */}
       <View style={{ minHeight: hintHeight }}>
-        <P muted testID="film-hint">{failed ? t.waitAgain : !ready ? t.wait : answer ? shot.result : aiming && current ? t.adjust : outside ? t.margin
+        <P muted testID="film-hint">{failed ? t.waitAgain : !ready ? t.wait : answer ? outcome : aiming && current ? t.adjust : outside ? t.margin
           : suggested ? (t.verifyCues[shot.mark.f] ?? t.confirm) : current ? t.adjust : (t.cues[shot.mark.f] ?? t.how)}</P>
       </View>
       <View testID="film-field" style={[styles.window, { height: h }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
@@ -109,7 +119,7 @@ export function FindInFilm({ number, programme, next, nextLabel, step, update }:
           </View>
         )}
       </View>
-      {answer && pin && <P>{t.compare}</P>}
+      {answer && shot.result && <P testID="film-details">{shot.result}</P>}
       {!answer && first !== undefined && <P>{T.briefing.training}</P>}
       <P muted>{shot.title}</P>
       {picture.sideMark && <P muted>{T.spikes.patient.viewer.side}</P>}

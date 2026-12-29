@@ -5,6 +5,7 @@ import { interviewCheck, type CheckChoice, type InterviewReview, type Path } fro
 import { Card } from '@/ui/components';
 import { Text } from '@/ui/text';
 import { makeStyles, space, touch, useTheme } from '@/ui/theme';
+import { ScoreCursor } from './Resolution';
 import { RoundKey } from './RoundButton';
 
 const t = T.briefing;
@@ -23,6 +24,7 @@ function Movement({ review, index, compact }: { review: InterviewReview; index: 
         <View key={j} style={[styles.point, j < after && styles.on, j >= before && j < after && styles.gained,
           j >= after && j < before && styles.lost]} />
       ))}
+      {compact !== undefined && <ScoreCursor from={before} to={after} />}
     </View>
   );
   if (compact) return (

@@ -7,6 +7,7 @@ import { useSettings } from '@/state/settings';
 import type { Attempt } from '@/state/briefing';
 import { coursePatient, explainGap, interview, type InterviewDeck, type InterviewReview, otherPath, type Path } from '@/state/interview';
 import { Card, H, P, Screen } from '@/ui/components';
+import { useAnswerSound } from './Resolution';
 import { RoundButton, RoundKey } from './RoundButton';
 import { InterviewCheck, Changes } from './InterviewCheck';
 import { Text } from '@/ui/text';
@@ -36,9 +37,12 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
   const v = useMemo(() => interview(patient, topic, guess, deck), [patient, topic, guess, deck]);
   const { reply, review } = v;
   const contrast = last && review && explainGap(last.review, review);
+  const announce = useAnswerSound(review);
+  const canPredict = course && number > 0;
+  const leader = canPredict && !last;
   const choose = (i: Path) => {
-    // Звук фиксирует выбор, правильность узнаём только из разбора.
-    play(topic === undefined ? 'page' : 'stamp');
+    if (topic === undefined) play('page');
+    else announce();
     setAttempt(topic === undefined ? { topic: i } : { topic, previous, guess: i, check: attempt.forecast });
   };
   const compare = () => {
@@ -59,7 +63,7 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
         </>
       ) : paths.map(i => (
         <RoundButton key={i} testID={reply ? `interview-guess-${i}` : `interview-topic-${i}`} kind="plain" onPress={() => choose(i)}
-          title={reply ? v.pair[i].name : v.topics[i].question} hint={reply ? t.hint(v.pair[i].outOf10) : undefined} />
+          title={reply ? (leader ? t.numbered(i + 1, v.pair[i].name) : v.pair[i].name) : v.topics[i].question} hint={reply ? t.hint(v.pair[i].outOf10) : undefined} />
       ))}
     </View>
   );
@@ -147,9 +151,9 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
             <Text style={styles.topic}>{reply.question}</Text>
             <H>{reply.answer}</H>
           </View>
-          {course && last && number > 0 && (
+          {canPredict && (
             <View style={styles.gap} testID="interview-forecast">
-              <Text style={styles.topic}>{t.predict(Math.abs(last.review.values[0].after - last.review.values[1].after))}</Text>
+              <Text style={styles.topic}>{last ? t.predict(Math.abs(last.review.values[0].after - last.review.values[1].after)) : t.leaderBefore}</Text>
               <View style={styles.forecastRow}>
                 {(['tie', 0, 1] as const).map((v, i) => {
                   const active = attempt.forecast === v;
@@ -160,7 +164,7 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
                         play('tap');
                         setAttempt({ ...attempt, forecast: active ? undefined : v });
                       }}>
-                      <Text style={[styles.choiceText, active && styles.chosenText]}>{t.predictions[i]}</Text>
+                      <Text style={[styles.choiceText, active && styles.chosenText]}>{(last ? t.predictions : t.leaders)[i]}</Text>
                     </RoundKey>
                   );
                 })}

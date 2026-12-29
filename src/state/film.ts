@@ -1,8 +1,9 @@
 // Для каждого учебного снимка проверено наличие ровно одной подписанной находки.
 // Пациент и разметка — из настоящей игры. Черновики в учебнике и смены не затрагиваются.
 import { fingerprint } from '@/engine/core/hash';
-import { hits } from '@/render/xray/marks';
-import type { ImageMark } from './caseView';
+import { hits, inside } from '@/render/xray/marks';
+import { abdomenGeometry } from '@/render/xray/abdomenGeometry';
+import { abdomenFindingsOf, type ImageMark, type ResultImage } from './caseView';
 import { practiceImage } from './study';
 import type { Programme } from './lab';
 
@@ -53,6 +54,14 @@ export function filmTask(number: number, programme: Programme = 'course') {
 }
 
 export type Pin = { x: number; y: number };
+
+/** Это тот же фоновый полукруг, который нарисован на снимке.
+ * Сопоставляем только видимую форму и место касания, без нового диагноза. */
+export function backgroundArc(image: ResultImage, pin: Pin) {
+  if (image.kind !== 'abdomen') return false;
+  const { stomach } = abdomenGeometry(abdomenFindingsOf(image), image.seed);
+  return inside([pin.x, pin.y], stomach.gas);
+}
 
 export function onFilm(p: Pin) {
   return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;

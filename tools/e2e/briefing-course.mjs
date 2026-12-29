@@ -46,6 +46,8 @@ export async function courseRun({ p, id, seen, show, words, wait, tap, shot, log
   await tap('lab-plan');
   assert.equal((await saved()).planShown,true);
   await p.reload();await show('lab-total');
+  // При восстановлении слот уже прочитан за ещё не погасшей заставкой.
+  await p.locator('#splash').waitFor({state:'detached'});
   assert.match(await words('lab-total'), /22 мин/);
   assert.match(await words('lab-priority-late'), /11 мин/);
   await shot('miss-before');

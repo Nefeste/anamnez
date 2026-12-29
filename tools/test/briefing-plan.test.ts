@@ -4,7 +4,7 @@ import { XRAY_ASPECT } from '../../src/render/xray/chestGeometry';
 import { ABDOMEN_ASPECT } from '../../src/render/xray/abdomenGeometry';
 import { inside } from '../../src/render/xray/marks';
 import { beginPractice, briefingStore, finishPart, freshBriefing, validBriefing } from '../../src/state/briefing';
-import { activePin, checkFilm, filmCount, filmTask, suggestedPin } from '../../src/state/film';
+import { activePin, backgroundArc, checkFilm, filmCount, filmTask, suggestedPin } from '../../src/state/film';
 import { coursePatient, explainGap, interview, interviewCount } from '../../src/state/interview';
 import { independentPlan } from '../../src/state/lab';
 import { memoryStore } from '../../src/state/saves';
@@ -91,4 +91,37 @@ test('рост на два вместо одного сократил отста
   expect(explainGap({ ...first, correct: undefined }, next)).toBeUndefined();
   expect(explainGap(first, first)).toBeUndefined();
   expect(explainGap(interview(0, 0, 0).review!, interview(0, 1, 1).review!)).toBeUndefined();
+});
+
+test('верхний гладкий полукруг из 11.1 не принимается за одну из заштрихованных дуг', () => {
+  const levels = filmTask(3)!;
+  const upper = { x: .68, y: .195 };
+  expect(backgroundArc(levels.image, upper)).toBe(true);
+  expect(checkFilm(levels.mark, upper, ABDOMEN_ASPECT)).toBe(false);
+  const moved = { x: .3, y: .58 };
+  expect(backgroundArc(levels.image, moved)).toBe(false);
+  expect(checkFilm(levels.mark, moved, ABDOMEN_ASPECT)).toBe(true);
+  expect(backgroundArc(filmTask(5)!.image, { x: .64, y: .18 })).toBe(true);
+  expect(backgroundArc(filmTask(0)!.image, upper)).toBe(false);
+});
+
+test('лидера можно предсказать до ответа только в текущей беседе. Прогноз ещё не результат', async () => {
+  const value = freshBriefing(3);
+  const talk = { topic: 0, forecast: 0 } as const;
+  expect(validBriefing({ ...value, talk })).toBe(true);
+  expect(validBriefing({ ...value, talk: { ...talk, forecast: 'tie' } })).toBe(true);
+  expect(validBriefing({ ...value, talk: { forecast: 1 } })).toBe(false);
+  expect(validBriefing({ ...value, talk: { ...talk, guess: 0 } })).toBe(false);
+  expect(validBriefing({ ...value, talk, programme: 'classic' })).toBe(false);
+  expect(validBriefing({ ...value, talk, results: [true] })).toBe(false);
+  expect(validBriefing({ ...freshBriefing(), talk })).toBe(false);
+  const raw = memoryStore();
+  const store = briefingStore(raw);
+  await store.open();
+  store.change(store.snapshot().value!, { ...value, talk });
+  await store.saved();
+  const again = briefingStore(raw);
+  await again.open();
+  expect(again.snapshot().value).toEqual({ ...value, talk });
+  expect(finishPart({ ...value, talk: { topic: 0, guess: 1, check: 0 } }, true)).toEqual({ ...value, results: [true] });
 });
