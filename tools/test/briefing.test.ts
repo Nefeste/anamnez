@@ -48,7 +48,7 @@ test('исправлены две ошибки из трёх. Счёт 0 из 3,
   const store = briefingStore(st);
   await store.open();
   expect(store.snapshot().value).toEqual(result);
-  expect(JSON.parse(st.files.get('briefing.json')!).schemaVersion).toBe(4);
+  expect(JSON.parse(st.files.get('briefing.json')!).schemaVersion).toBe(5);
   expect(store.snapshot().value?.deck).toBe('initial');
   expect(validBriefing({ ...result, corrected: [1, 1] })).toBe(false);
   expect(validBriefing({ ...result, corrected: [3] })).toBe(false);
@@ -183,7 +183,7 @@ test('проверка ничьей переживает сохранение, �
   store.change(store.snapshot().value!, done);
   await store.saved();
   const json = raw.files.get('briefing.json')!;
-  expect(JSON.parse(json).schemaVersion).toBe(4);
+  expect(JSON.parse(json).schemaVersion).toBe(5);
   raw.files.set('briefing.prev-1.json', json);
   raw.files.set('briefing.json', JSON.stringify({ ...JSON.parse(json), data: broken }));
   const backup = briefingStore(raw);
@@ -191,4 +191,31 @@ test('проверка ничьей переживает сохранение, �
   expect(backup.snapshot().value).toEqual(done);
   expect(finishPart(done, false).results).toEqual([false]);
   expect(finishPart(done, false).corrected).toEqual([]);
+});
+
+test('при обновлении с 1.1.18 доигрываем старую очередь. В новой четвёртая проба переживает возврат', async () => {
+  const raw = memoryStore();
+  raw.files.set('briefing.json', readFileSync(join(import.meta.dir, 'fixtures/saves/briefing-v4.json'), 'utf8'));
+  const store = briefingStore(raw);
+  await store.open();
+  const old = store.snapshot().value!;
+  expect(old.programme).toBe('classic');
+  expect(old.lab.order).toEqual([0, 2]);
+  const checked = { order: [0, 2, 1], first: false, checked: true };
+  expect(validBriefing({ ...old, lab: checked })).toBe(true);
+  expect(validBriefing({ ...old, lab: { order: [3], checked: false } })).toBe(false);
+  const next = finishPart(finishPart(finishPart(old, false), true), true);
+  expect(beginPractice(next, 0).programme).toBe('classic');
+  const round = freshBriefing(old.number);
+  expect(round.programme).toBe('course');
+  expect(validBriefing({ ...round, lab: checked })).toBe(false);
+  const full = { ...round, lab: { ...checked, order: [1, 2, 0, 3] } };
+  expect(validBriefing(full)).toBe(true);
+  expect(validBriefing({ ...full, programme: 'bad' } as unknown as Briefing)).toBe(false);
+  expect(validBriefing({ ...full, lab: { ...checked, order: [0, 1, 2, 4] } })).toBe(false);
+  store.change(old, full);
+  await store.saved();
+  const restored = briefingStore(raw);
+  await restored.open();
+  expect(restored.snapshot().value).toEqual(full);
 });
