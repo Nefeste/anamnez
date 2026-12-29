@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Анамнез · пять летучек</title>
+<style>
+:root{color-scheme:light;--paper:#f7f4eb;--ink:#182f41;--sub:#51626b;--rule:#c7ceca;--link:#214a89;--green:#265b46;--page:#fffefb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+main{width:min(1160px,100%);margin:auto;padding:20px 24px 40px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:12px}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.15;margin:0}
+h1{font-size:clamp(26px,4vw,36px)}
+h2{font-size:24px;margin:0 0 8px}h3{font-size:22px}
+p{margin:8px 0}a{color:var(--link)}small,footer,.sub{color:var(--sub);font-size:14px}
+button,input,select{font:inherit;accent-color:var(--link);max-width:100%}
+button,select{cursor:pointer;color:var(--link);min-height:44px;padding:7px 11px;border:1px solid #8395a4;border-radius:7px;background:var(--page);font-weight:600}
+button:disabled{opacity:.42;cursor:default}button[aria-pressed=true]{background:var(--link);color:white;border-color:var(--link)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #b04922;outline-offset:2px}
+button:not(:disabled):hover{box-shadow:0 0 0 2px #adc4d5}
+nav,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+nav{margin:18px 0}
+.layout{display:grid;grid-template-columns:minmax(204px,1fr) repeat(2,minmax(0,1.32fr));gap:16px;align-items:start}
+aside{padding:6px 3px 0}
+aside .steps{display:grid;grid-template-columns:1fr;gap:6px;margin-top:18px}
+.steps button{text-align:left}
+article{background:var(--page);border:1px solid var(--rule);border-radius:14px;padding:14px;min-width:0}
+.disc{margin:6px 0 8px;min-height:2.9em;font-size:14px;color:var(--green);font-weight:600}
+.disc.stop{color:#854021}
+img{display:block;width:100%;height:auto;margin:auto;max-width:min(360px,31.6vh);border:1px solid var(--rule);border-radius:5px;background:var(--paper);aspect-ratio:360/740}
+.row{flex-wrap:nowrap;justify-content:space-between;margin:9px 0 0}
+output{font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{width:100%;height:28px;cursor:pointer;margin:5px 0 0}
+.play{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.play button{font-size:14px;flex:1}.play a{font-size:14px;line-height:40px}
+.note{border-top:1px solid var(--rule);padding:10px 0 0;margin:18px 0 6px}
+#rounds button{min-width:44px}.steps button{font-size:15px}
+footer{padding-top:12px}summary{cursor:pointer;color:var(--link)}summary:focus-visible{outline:2px solid var(--link)}
+@media(max-width:940px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}aside{grid-column:1/-1}aside .steps{display:flex;flex-wrap:wrap;margin-top:12px}.steps button{min-height:44px;text-align:center}img{max-width:334px}article{padding:11px}}
+@media(max-width:650px){main{padding:14px 12px 32px}.layout{grid-template-columns:1fr;gap:10px}nav{gap:5px;margin:12px 0}nav strong{width:100%}.steps button{padding:6px 9px;font-size:14px}img{max-width:360px}.disc{min-height:0}article{padding:13px}.row button{padding:5px 11px}.row{margin-bottom:2px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Анамнез · пять летучек</h1><small>Горница · 29 декабря 2026</small></header>
+<nav id="rounds" aria-label="Выбор партии"><strong>Партия</strong></nav>
+<div class="layout">
+<aside>
+<h2 id="question"></h2>
+<p id="summary"></p>
+<div class="steps" id="pairs" role="group" aria-label="Сопоставить эпизоды"></div>
+</aside>
+<div id="first"></div><div id="second"></div>
+</div>
+<p class="note">Один критик, два чистых профиля. В каждой серии сыграно пять обязательных партий. После каждой записано, стал бы игрок сразу продолжать. Второй проход зависел от памяти о первом. По одному игроку нельзя оценить удержание аудитории.</p>
+<details><summary>Как смотреть</summary><p>Выберите эпизод, чтобы сопоставить два кадра. Кнопки под изображением и ползунок листают все кадры этой версии, в том числе промежуточные фазы. Когда вы вручную листаете одну сторону, другая остаётся на месте. Повторно выберите эпизод, чтобы вернуться к паре.</p>
+<p>Страница открывается без сети из копии репозитория. Папки со снимками и звуком нужны на своих местах. Кадры сняты при размере окна 360 × 740. Аудио — фрагмент игрового звука вокруг действия, у фаз одного касания запись общая. В четвёртой партии первого прохода звук был выключен самим игроком.</p></details>
+<footer><a href="current/README.md">Кадры и дневник 1.1.18</a> · <a href="control/README.md">Второй проход 1.1.17</a> · <a href="control/comparison.md">Сравнение критика</a></footer>
+</main>
+<template id="panel"><article><small class="seq"></small><h3></h3><div class="disc"></div>
+<a class="picture" target="_blank" rel="noopener"><img alt=""></a>
+<div class="row"><button class="back">Назад</button><output aria-live="polite"></output><button class="next">Дальше</button></div>
+<input type="range" min="0" step="1" value="0"><div class="play"><button class="listen">Звук шага</button><a class="full" target="_blank" rel="noopener">Оригинал</a></div>
+<div class="sub" aria-live="polite"></div></article></template>
+<script id="source" type="application/json">{"rounds":[{"prompt":"Стоит ли проверить другой вопрос?","result":"После первой партии критик захотел увидеть другой снимок и попробовать своё правило очереди.","intent":[true,true],"steps":[["Выбор вопроса",4,3],["Первый ответ",6,5],["Другой вопрос",9,7],["Разбор",10,8],["Снимок",11,9],["Метка",14,11],["Пробы",15,12],["Очередь",19,16],["Итог",20,17]]},{"prompt":"Помогает ли второй путь?","result":"В 1.1.18 второй вопрос оказался интереснее упражнения на сравнение двух видимых чисел.","intent":[true,false],"steps":[["Снимок",21,18],["Две области",26,20],["Пробы",27,21],["Очередь",35,25],["Выбор вопроса",36,26],["Первый ответ",38,28],["Разбор",40,28],["Итог",42,29]]},{"prompt":"Зачем менять порядок?","result":"В третьей партии появилась доставка. В первый раз пришлось перестроить очередь. Во втором проходе решение вспомнилось заранее.","intent":[true,false],"steps":[["Пробы",43,30],["Расчёт",46,33],["Очередь",54,34],["Выбор вопроса",55,35],["Первый ответ",57,37],["Другой вопрос",59,39],["Снимок",60,40],["Метка",62,42],["Итог",63,43]]},{"prompt":"Когда появился новый выбор?","result":"В четвёртой партии поменялся пациент. В 1.1.18 одна версия прибавила очки, а впереди осталась другая.","intent":[true,true],"steps":[["Разные пациенты",71,44],["Первый ответ",73,46],["Разбор",74,48],["Снимок",75,49],["Метка",78,51],["Пробы",79,52],["Очередь",83,56],["Итог",84,57]]},{"prompt":"Что остановило перед шестой?","result":"Игрок узнал способ решить очередь из третьей партии. Обе следующие партии предлагали начать с очереди.","intent":[false,false],"steps":[["Снимок",91,58],["Две точки",92,59],["Что засчитано",93,60],["Пробы",94,61],["Очередь",98,65],["Выбор вопроса",99,66],["Про слабость",101,70],["Про озноб",103,68],["Итог",104,71]]}],"tracks":[{"name":"current","version":"1.1.18","frames":[["P0","P0.png",0,0,"",0],["P1","P1.png",0.0,1.1093333333333333,"audio-01.mp3",0],["P2","P2.png",1.1093333333333333,1.152,"audio-01.mp3",0],["P3","P3.png",2.2613333333333334,0.21333333333333335,"audio-01.mp3",0],["P4","P4.png",2.474666666666667,1.408,"audio-01.mp3",1],["P5","P5.png",3.8826666666666667,1.408,"audio-01.mp3",1],["P5a","P5.png",3.8826666666666667,1.408,"audio-01.mp3",1],["P5b","P5.png",3.8826666666666667,1.408,"audio-01.mp3",1],["P5c","P5.png",3.8826666666666667,1.408,"audio-01.mp3",1],["P5d","P5.png",3.8826666666666667,1.408,"audio-01.mp3",1],["P6","P6.png",5.290666666666667,1.2373333333333334,"audio-01.mp3",1],["P6a","P6.png",5.290666666666667,1.2373333333333334,"audio-01.mp3",1],["P6b","P6.png",5.290666666666667,1.2373333333333334,"audio-01.mp3",1],["P6c","P6.png",5.290666666666667,1.2373333333333334,"audio-01.mp3",1],["P6d","P6.png",5.290666666666667,1.2373333333333334,"audio-01.mp3",1],["P7","P7.png",6.528,1.0666666666666667,"audio-01.mp3",1],["P8","P8.png",7.594666666666667,1.2373333333333334,"audio-01.mp3",1],["P9","P9.png",8.832,1.2373333333333334,"audio-01.mp3",1],["P10","P10.png",10.069333333333333,1.0666666666666667,"audio-01.mp3",1],["P11","P11.png",11.136,1.408,"audio-01.mp3",1],["P12","P12.png",12.544,1.2373333333333334,"audio-01.mp3",1],["P13","P13.png",13.781333333333333,1.152,"audio-01.mp3",1],["P14","P14.png",14.933333333333334,1.3226666666666667,"audio-01.mp3",1],["P14a","P14.png",14.933333333333334,1.3226666666666667,"audio-01.mp3",1],["P14b","P14.png",14.933333333333334,1.3226666666666667,"audio-01.mp3",1],["P14c","P14.png",14.933333333333334,1.3226666666666667,"audio-01.mp3",1],["P14d","P14.png",14.933333333333334,1.3226666666666667,"audio-01.mp3",1],["P15","P15.png",16.256,1.2373333333333334,"audio-01.mp3",1],["P16","P16.png",17.493333333333332,1.152,"audio-01.mp3",1],["P17","P17.png",18.645333333333333,1.152,"audio-01.mp3",1],["P18","P18.png",19.797333333333334,1.0666666666666667,"audio-01.mp3",1],["P19","P19.png",20.864,1.0666666666666667,"audio-01.mp3",1],["P19a","P19.png",20.864,1.0666666666666667,"audio-01.mp3",1],["P19b","P19.png",20.864,1.0666666666666667,"audio-01.mp3",1],["P19c","P19.png",20.864,1.0666666666666667,"audio-01.mp3",1],["P19d","P19.png",20.864,1.0666666666666667,"audio-01.mp3",1],["P20","P20.png",21.930666666666667,1.2373333333333334,"audio-01.mp3",1],["P20a","P20.png",21.930666666666667,1.2373333333333334,"audio-01.mp3",1],["P20b","P20.png",21.930666666666667,1.2373333333333334,"audio-01.mp3",1],["P20c","P20.png",21.930666666666667,1.2373333333333334,"audio-01.mp3",1],["P20d","P20.png",21.930666666666667,1.2373333333333334,"audio-01.mp3",1],["P21","P21.png",23.168,1.2373333333333334,"audio-01.mp3",2],["P22","P22.png",24.405333333333335,1.2373333333333334,"audio-01.mp3",2],["P23","P23.png",25.642666666666667,1.5786666666666667,"audio-01.mp3",2],["P24","P24.png",27.221333333333334,1.2373333333333334,"audio-01.mp3",2],["P25","P25.png",28.458666666666666,1.152,"audio-01.mp3",2],["P26","P26.png",29.610666666666667,1.152,"audio-01.mp3",2],["P27","P27.png",30.762666666666668,1.152,"audio-01.mp3",2],["P28","P28.png",31.914666666666665,1.152,"audio-01.mp3",2],["P29","P29.png",33.06666666666667,1.152,"audio-01.mp3",2],["P30","P30.png",34.218666666666664,1.152,"audio-01.mp3",2],["P31","P29.png",35.370666666666665,0.7253333333333334,"audio-01.mp3",2],["P32","P28.png",36.096,1.152,"audio-01.mp3",2],["P33","P33.png",37.248,1.152,"audio-01.mp3",2],["P34","P34.png",38.4,1.152,"audio-01.mp3",2],["P35","P35.png",39.552,1.152,"audio-01.mp3",2],["P36","P36.png",40.704,1.152,"audio-01.mp3",2],["P37","P37.png",41.856,1.2373333333333334,"audio-01.mp3",2],["P38","P38.png",43.093333333333334,1.152,"audio-01.mp3",2],["P39","P39.png",44.245333333333335,1.152,"audio-01.mp3",2],["P40","P40.png",45.397333333333336,1.152,"audio-01.mp3",2],["P41","P41.png",46.54933333333334,1.152,"audio-01.mp3",2],["P42","P42.png",47.70133333333333,1.152,"audio-01.mp3",2],["P43","P43.png",48.85333333333333,1.152,"audio-01.mp3",3],["P44","P44.png",50.00533333333333,1.152,"audio-01.mp3",3],["P45","P45.png",51.157333333333334,1.0666666666666667,"audio-01.mp3",3],["P46","P46.png",52.224,1.152,"audio-01.mp3",3],["P47","P45.png",53.376,1.152,"audio-01.mp3",3],["P48","P44.png",54.528,1.152,"audio-01.mp3",3],["P49","P43.png",55.68,1.152,"audio-01.mp3",3],["P50","P50.png",56.832,1.152,"audio-01.mp3",3],["P51","P51.png",57.984,1.152,"audio-01.mp3",3],["P52","P51.png",59.136,3.2,"audio-01.mp3",3],["P53","P53.png",62.336,1.0666666666666667,"audio-01.mp3",3],["P54","P54.png",63.40266666666667,1.152,"audio-01.mp3",3],["P55","P55.png",64.55466666666666,1.2373333333333334,"audio-01.mp3",3],["P56","P56.png",65.792,1.152,"audio-01.mp3",3],["P57","P57.png",66.944,1.2373333333333334,"audio-01.mp3",3],["P58","P58.png",68.18133333333333,1.3226666666666667,"audio-01.mp3",3],["P59","P59.png",69.504,1.152,"audio-01.mp3",3],["P60","P60.png",70.656,1.2373333333333334,"audio-01.mp3",3],["P61","P61.png",71.89333333333333,1.152,"audio-01.mp3",3],["P62","P62.png",73.04533333333333,1.152,"audio-01.mp3",3],["P63","P63.png",74.19733333333333,1.152,"audio-01.mp3",3],["P64","P64.png",0.0,1.2373333333333334,"audio-02.mp3",3],["P65","P65.png",1.2373333333333334,1.152,"audio-02.mp3",3],["P66","P66.png",2.3893333333333335,1.408,"audio-02.mp3",3],["P67","P67.png",3.7973333333333334,1.152,"audio-02.mp3",3],["P68","P68.png",4.949333333333334,1.152,"audio-02.mp3",3],["P69","P65.png",6.101333333333334,1.152,"audio-02.mp3",3],["P70","P63.png",7.253333333333333,1.2373333333333334,"audio-02.mp3",3],["P71","P71.png",8.490666666666666,1.152,"audio-02.mp3",4],["P72","P72.png",9.642666666666667,1.152,"audio-02.mp3",4],["P73","P73.png",10.794666666666666,1.152,"audio-02.mp3",4],["P74","P74.png",11.946666666666667,1.152,"audio-02.mp3",4],["P74a","P74.png",11.946666666666667,1.152,"audio-02.mp3",4],["P74b","P74.png",11.946666666666667,1.152,"audio-02.mp3",4],["P74c","P74.png",11.946666666666667,1.152,"audio-02.mp3",4],["P74d","P74.png",11.946666666666667,1.152,"audio-02.mp3",4],["P75","P75.png",13.098666666666666,1.2373333333333334,"audio-02.mp3",4],["P76","P76.png",14.336,1.152,"audio-02.mp3",4],["P77","P77.png",15.488,1.0666666666666667,"audio-02.mp3",4],["P78","P78.png",16.554666666666666,1.152,"audio-02.mp3",4],["P79","P79.png",17.706666666666667,1.152,"audio-02.mp3",4],["P80","P80.png",18.858666666666668,1.2373333333333334,"audio-02.mp3",4],["P81","P81.png",20.096,1.152,"audio-02.mp3",4],["P82","P82.png",21.248,1.152,"audio-02.mp3",4],["P83","P83.png",22.4,1.152,"audio-02.mp3",4],["P84","P84.png",23.552,1.152,"audio-02.mp3",4],["P85","P85.png",24.704,1.152,"audio-02.mp3",4],["P86","P68.png",25.856,1.2373333333333334,"audio-02.mp3",4],["P87","P67.png",27.093333333333334,1.152,"audio-02.mp3",4],["P88","P66.png",28.245333333333335,1.152,"audio-02.mp3",4],["P89","P85.png",29.397333333333332,1.152,"audio-02.mp3",4],["P90","P84.png",30.549333333333333,1.152,"audio-02.mp3",4],["P91","P91.png",31.701333333333334,1.2373333333333334,"audio-02.mp3",5],["P92","P92.png",32.93866666666667,1.3226666666666667,"audio-02.mp3",5],["P92a","P92a.png",32.93866666666667,1.3226666666666667,"audio-02.mp3",5],["P92b","P92a.png",32.93866666666667,1.3226666666666667,"audio-02.mp3",5],["P92c","P92a.png",32.93866666666667,1.3226666666666667,"audio-02.mp3",5],["P92d","P92.png",32.93866666666667,1.3226666666666667,"audio-02.mp3",5],["P93","P93.png",34.26133333333333,1.0666666666666667,"audio-02.mp3",5],["P94","P94.png",35.328,1.152,"audio-02.mp3",5],["P95","P95.png",36.48,1.152,"audio-02.mp3",5],["P96","P96.png",37.632,1.0666666666666667,"audio-02.mp3",5],["P97","P97.png",38.69866666666667,1.152,"audio-02.mp3",5],["P98","P98.png",39.85066666666667,1.152,"audio-02.mp3",5],["P99","P99.png",41.00266666666667,1.2373333333333334,"audio-02.mp3",5],["P100","P100.png",42.24,1.152,"audio-02.mp3",5],["P101","P101.png",43.392,1.2373333333333334,"audio-02.mp3",5],["P102","P102.png",44.629333333333335,1.3226666666666667,"audio-02.mp3",5],["P103","P103.png",45.952,1.2373333333333334,"audio-02.mp3",5],["P104","P104.png",47.18933333333333,1.2373333333333334,"audio-02.mp3",5]]},{"name":"control","version":"1.1.17","frames":[["P0","P0.png",0,0,"",0],["P1","P1.png",0.0,0.9386666666666666,"audio-01.mp3",0],["P2","P2.png",0.9386666666666666,1.152,"audio-01.mp3",0],["P3","P3.png",2.0906666666666665,1.3226666666666667,"audio-01.mp3",1],["P4","P4.png",3.4133333333333336,1.152,"audio-01.mp3",1],["P5","P5.png",4.565333333333333,1.152,"audio-01.mp3",1],["P6","P6.png",5.717333333333333,1.2373333333333334,"audio-01.mp3",1],["P7","P7.png",6.954666666666666,1.152,"audio-01.mp3",1],["P8","P8.png",8.106666666666667,1.152,"audio-01.mp3",1],["P9","P9.png",9.258666666666667,1.3226666666666667,"audio-01.mp3",1],["P10","P10.png",10.581333333333333,1.152,"audio-01.mp3",1],["P11","P11.png",11.733333333333333,1.152,"audio-01.mp3",1],["P12","P12.png",12.885333333333334,1.152,"audio-01.mp3",1],["P13","P13.png",14.037333333333333,1.0666666666666667,"audio-01.mp3",1],["P14","P14.png",15.104,1.152,"audio-01.mp3",1],["P15","P15.png",16.256,1.152,"audio-01.mp3",1],["P16","P16.png",17.408,1.152,"audio-01.mp3",1],["P17","P17.png",18.56,1.3226666666666667,"audio-01.mp3",1],["P18","P18.png",19.882666666666665,1.2373333333333334,"audio-01.mp3",2],["P19","P19.png",21.12,1.152,"audio-01.mp3",2],["P20","P20.png",22.272,1.152,"audio-01.mp3",2],["P21","P21.png",23.424,1.152,"audio-01.mp3",2],["P22","P22.png",24.576,1.152,"audio-01.mp3",2],["P23","P23.png",25.728,1.152,"audio-01.mp3",2],["P24","P24.png",26.88,1.152,"audio-01.mp3",2],["P25","P25.png",28.032,1.2373333333333334,"audio-01.mp3",2],["P26","P26.png",29.269333333333332,1.2373333333333334,"audio-01.mp3",2],["P27","P27.png",30.506666666666668,1.3226666666666667,"audio-01.mp3",2],["P28","P28.png",31.829333333333334,1.152,"audio-01.mp3",2],["P29","P29.png",32.98133333333333,1.152,"audio-01.mp3",2],["P30","P30.png",34.13333333333333,1.2373333333333334,"audio-01.mp3",3],["P31","P31.png",35.370666666666665,1.152,"audio-01.mp3",3],["P32","P32.png",36.522666666666666,1.0666666666666667,"audio-01.mp3",3],["P33","P33.png",37.589333333333336,1.152,"audio-01.mp3",3],["P34","P34.png",38.74133333333333,1.152,"audio-01.mp3",3],["P35","P35.png",39.89333333333333,1.152,"audio-01.mp3",3],["P36","P36.png",41.04533333333333,1.2373333333333334,"audio-01.mp3",3],["P37","P37.png",42.282666666666664,1.152,"audio-01.mp3",3],["P38","P38.png",43.434666666666665,1.152,"audio-01.mp3",3],["P39","P39.png",44.586666666666666,1.2373333333333334,"audio-01.mp3",3],["P40","P40.png",45.824,1.2373333333333334,"audio-01.mp3",3],["P41","P41.png",47.06133333333333,1.2373333333333334,"audio-01.mp3",3],["P42","P42.png",48.29866666666667,1.152,"audio-01.mp3",3],["P43","P43.png",49.45066666666666,1.152,"audio-01.mp3",3],["P44","P44.png",50.602666666666664,1.2373333333333334,"audio-01.mp3",4],["P45","P45.png",51.84,1.2373333333333334,"audio-01.mp3",4],["P46","P46.png",53.077333333333335,1.3226666666666667,"audio-01.mp3",4],["P47","P47.png",54.4,1.2373333333333334,"audio-01.mp3",4],["P48","P48.png",55.63733333333333,1.3226666666666667,"audio-01.mp3",4],["P49","P49.png",56.96,1.2373333333333334,"audio-01.mp3",4],["P50","P50.png",58.19733333333333,1.152,"audio-01.mp3",4],["P51","P51.png",59.349333333333334,1.152,"audio-01.mp3",4],["P52","P52.png",60.501333333333335,1.152,"audio-01.mp3",4],["P53","P53.png",61.653333333333336,1.152,"audio-01.mp3",4],["P54","P54.png",62.80533333333333,1.152,"audio-01.mp3",4],["P55","P55.png",63.95733333333333,1.152,"audio-01.mp3",4],["P56","P56.png",65.10933333333334,1.152,"audio-01.mp3",4],["P57","P57.png",66.26133333333334,1.152,"audio-01.mp3",4],["P58","P58.png",67.41333333333333,1.2373333333333334,"audio-01.mp3",5],["P59","P59.png",68.65066666666667,1.152,"audio-01.mp3",5],["P60","P60.png",69.80266666666667,1.152,"audio-01.mp3",5],["P61","P61.png",70.95466666666667,1.2373333333333334,"audio-01.mp3",5],["P62","P62.png",72.192,1.152,"audio-01.mp3",5],["P63","P63.png",73.344,1.152,"audio-01.mp3",5],["P64","P64.png",74.496,1.152,"audio-01.mp3",5],["P65","P65.png",0.0,1.2373333333333334,"audio-02.mp3",5],["P66","P66.png",1.2373333333333334,1.2373333333333334,"audio-02.mp3",5],["P67","P67.png",2.474666666666667,1.2373333333333334,"audio-02.mp3",5],["P68","P68.png",3.712,1.2373333333333334,"audio-02.mp3",5],["P69","P69.png",4.949333333333334,1.2373333333333334,"audio-02.mp3",5],["P70","P70.png",6.1866666666666665,1.152,"audio-02.mp3",5],["P71","P71.png",7.338666666666667,1.152,"audio-02.mp3",5]]}]}</script>
+<script>
+'use strict'
+const get=id=>document.getElementById(id)
+const {rounds,tracks}=JSON.parse(get('source').textContent)
+let round=0,audio=null,reset=null
+function stop(){
+ if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio=null}
+ if(reset)reset()
+ reset=null
+}
+function mark(container,index){
+ Array.from(container.querySelectorAll('button')).forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
+}
+function add(container,caption,run){
+ const b=document.createElement('button');b.textContent=caption;b.onclick=run;container.append(b)
+}
+function panel(info,j){
+ const mount=get(j?'second':'first')
+ mount.append(get('panel').content.cloneNode(true))
+ const q=selector=>mount.querySelector(selector)
+ q('h3').textContent=info.version
+ q('.seq').textContent=j?'Второй проход':'Первый проход'
+ const slider=q('input'),next=q('.next'),back=q('.back'),listen=q('.listen')
+ slider.max=info.frames.length-1
+ slider.setAttribute('aria-label','Кадр '+info.version)
+ const fallback=q('.sub')
+ q('img').onerror=()=>{fallback.textContent='Проверьте папку со снимками.'}
+ const posters=info.frames.map(r=>r[0])
+ function render(idx){
+  stop()
+  const [id,file,start,n,sound,number]=info.frames[idx]
+  const url='../'.repeat(3)+'specs/img/dec29-'+info.name+'/'+file
+  slider.value=idx;slider.setAttribute('aria-valuetext',id)
+  back.disabled=idx===0;next.disabled=idx===info.frames.length-1
+  q('img').src=url;q('img').alt=info.version+' · '+id
+  q('.full').href=url;q('.picture').href=url
+  q('output').textContent=id
+  const disc=q('.disc')
+  disc.classList.toggle('stop',number>0&&!rounds[number-1].intent[j])
+  disc.textContent=number?('После партии '+number+' · '+(rounds[number-1].intent[j]?'сыграл бы ещё':'остановился бы')):'Первый запуск'
+  fallback.textContent=''
+  listen.disabled=!sound
+  listen.onclick=()=>{
+    if(audio&&listen.getAttribute('aria-pressed')==='true'){stop();return}
+    stop()
+    const clip=new Audio(info.name+'/'+sound)
+    audio=clip
+    listen.setAttribute('aria-pressed','true')
+    listen.textContent='Остановить'
+    reset=()=>{listen.setAttribute('aria-pressed','false');listen.textContent='Звук шага'}
+    clip.onloadedmetadata=()=>{
+      if(clip!==audio)return
+      clip.currentTime=start
+      clip.play().catch(()=>{if(audio===clip){stop();fallback.textContent='Проверьте доступ к записи.'}})
+    }
+    clip.onerror=()=>{if(audio===clip){stop();fallback.textContent='Запись не открылась.'}}
+    clip.ontimeupdate=()=>{if(audio===clip&&clip.currentTime>=start+n)stop()}
+    clip.onended=()=>{if(audio===clip)stop()}
+    clip.onseeked=()=>{if(audio===clip)window.setTimeout(()=>{if(clip===audio)stop()},Math.ceil(1000*n))}
+  }
+  if(!sound)fallback.textContent='Без аудиозаписи'
+ }
+ back.onclick=()=>{mark(get('pairs'),-1);render(Number(slider.value)-1)}
+ next.onclick=()=>{mark(get('pairs'),-1);render(Number(slider.value)+1)}
+ slider.oninput=()=>{mark(get('pairs'),-1);render(Number(slider.value))}
+ return key=>render(posters.indexOf('P'+key))
+}
+const panels=tracks.map(panel)
+function pair(i){
+ const row=rounds[round].steps[i]
+ mark(get('pairs'),i)
+ panels.forEach((show,j)=>show(row[j+1]))
+}
+function openRound(i){
+ round=i
+ mark(get('rounds'),i)
+ const obj=rounds[round]
+ get('question').textContent=obj.prompt
+ get('summary').textContent=obj.result
+ get('pairs').replaceChildren()
+ obj.steps.forEach((z,j)=>add(get('pairs'),z[0],()=>pair(j)))
+ pair(0)
+}
+rounds.forEach((obj,j)=>add(get('rounds'),String(j+1),()=>openRound(j)))
+openRound(3)
+</script>
+</body>
+</html>
