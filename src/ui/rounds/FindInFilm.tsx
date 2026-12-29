@@ -5,7 +5,7 @@ import { T } from '@/i18n';
 import type { Programme } from '@/state/lab';
 import type { PictureStep } from '@/state/briefing';
 import { useSettings } from '@/state/settings';
-import { activePin, backgroundArc, checkFilm, filmAsset, filmTask, onFilm, suggestedPin } from '@/state/film';
+import { activePin, backgroundArc, checkFilm, filmAsset, filmTask, onFilm, patchMiss, suggestedPin } from '@/state/film';
 import type { FilmState } from '@/ui/case/useFilmSurface';
 import { useLessMotion } from '@/ui/motion';
 import { Text } from '@/ui/text';
@@ -77,7 +77,8 @@ export function FindInFilm({ number, programme, next, nextLabel, step, update }:
   // На Android временное кольцо уже рисуется в рабочем потоке холста.
   const shownPin = !answer && aiming && Platform.OS !== 'web' ? undefined : current;
   const background = answer === 'miss' && pin && backgroundArc(shot.image, pin);
-  const outcome = background ? (shot.mark.f === 'img.xr_bowel_levels' ? t.loopMiss : t.gasMiss) :
+  const misplaced = answer === 'miss' && pin ? patchMiss(shot.mark, pin) : undefined;
+  const outcome = misplaced ? t.patches[misplaced] : background ? (shot.mark.f === 'img.xr_bowel_levels' ? t.loopMiss : t.gasMiss) :
     answer === 'miss' && t.cues[shot.mark.f] ? t.cues[shot.mark.f] : pin ? t.compare : t.outline;
   const controls = answer ? (
     <>

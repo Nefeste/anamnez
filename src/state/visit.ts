@@ -133,7 +133,7 @@ export function clueView(seed: number, step?: { exam: Id; finding: Id; pair: Id[
     s.draft.hypotheses = pair;
     s.arrived.push({ exam, step: s.step, at: s.clock, obs });
   }
-  return makeView(s);
+  return makeView(s, undefined, undefined, !!step);
 }
 
 function flush(s: State) {
@@ -145,7 +145,7 @@ function flush(s: State) {
   s.pending = s.pending.filter(p => p.readyAt > s.clock);
 }
 
-function makeView(s: State, place?: VisitPlace, dayBeliefs?: Belief[]): VisitView {
+function makeView(s: State, place?: VisitPlace, dayBeliefs?: Belief[], briefing = false): VisitView {
   const at = place && {
     departments: place.departments,
     ...(place.settings ? { settings: place.settings(s.draft.diagnosis, [...complaintObservations(s.patient), ...resultsOf(s)], s.patient) } : {}),
@@ -156,7 +156,7 @@ function makeView(s: State, place?: VisitPlace, dayBeliefs?: Belief[]): VisitVie
   };
   return makeCaseView({
     ...at,
-    single: true, ...(dayBeliefs ? { daily: true as const, dayBeliefs } : {}),
+    single: true, ...(briefing ? { briefing: true as const } : {}), ...(dayBeliefs ? { daily: true as const, dayBeliefs } : {}),
     version: s.version,
     patient: s.patient,
     clock: s.clock,

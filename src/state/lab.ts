@@ -56,6 +56,14 @@ export function addSample(order: readonly number[], index: number, size = 3) {
   return [...order, index];
 }
 
+/** Позиция относится к отправке, а не к неподвижной карточке на экране. */
+export function moveEarlier(order: readonly number[], slot: number) {
+  if (!Number.isInteger(slot) || slot <= 0 || slot >= order.length) return order;
+  const updated = [...order];
+  [updated[slot-1], updated[slot]] = [updated[slot], updated[slot-1]];
+  return updated;
+}
+
 export function labTask(n: number) {
   const raw = lots[n % lotCount];
   const shift = Math.floor(n / lotCount) % 3;

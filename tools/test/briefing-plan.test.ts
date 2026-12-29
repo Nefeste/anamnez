@@ -4,9 +4,9 @@ import { XRAY_ASPECT } from '../../src/render/xray/chestGeometry';
 import { ABDOMEN_ASPECT } from '../../src/render/xray/abdomenGeometry';
 import { inside } from '../../src/render/xray/marks';
 import { beginPractice, briefingStore, finishPart, freshBriefing, validBriefing } from '../../src/state/briefing';
-import { activePin, backgroundArc, checkFilm, filmCount, filmTask, suggestedPin } from '../../src/state/film';
-import { coursePatient, explainGap, interview, interviewCount } from '../../src/state/interview';
-import { independentPlan } from '../../src/state/lab';
+import { activePin, backgroundArc, checkFilm, filmCount, filmTask, patchMiss, suggestedPin } from '../../src/state/film';
+import { coursePatient, explainGap, forecastChoices, interview, interviewCount } from '../../src/state/interview';
+import { independentPlan, moveEarlier } from '../../src/state/lab';
 import { memoryStore } from '../../src/state/saves';
 
 test('первые три очереди показывают расчёт. Его открытие переживает выход, другую задачу и повтор', async () => {
@@ -124,4 +124,51 @@ test('лидера можно предсказать до ответа толь�
   await again.open();
   expect(again.snapshot().value).toEqual({ ...value, talk });
   expect(finishPart({ ...value, talk: { topic: 0, guess: 1, check: 0 } }, true)).toEqual({ ...value, results: [true] });
+});
+
+test('перестановка двух соседей сохраняет все остальные пробы и не меняет исходный массив', () => {
+  const old = [0, 1, 2];
+  const next = moveEarlier(old, 1);
+  expect(next).toEqual([1, 0, 2]);
+  expect(old).toEqual([0, 1, 2]);
+  expect(moveEarlier(next, 1)).toEqual(old);
+  expect(moveEarlier([1, 0, 2, 3], 3)).toEqual([1, 0, 3, 2]);
+  for (const index of [-1, 0, 2.5, 3, NaN]) expect(moveEarlier(old, index)).toBe(old);
+});
+
+test('при ничьей разрыв не может уменьшиться, при максимуме вырасти', () => {
+  expect(forecastChoices()).toEqual(['tie', 0, 1]);
+  expect(forecastChoices(0)).toEqual(['tie', 1]);
+  expect(forecastChoices(10)).toEqual(['tie', 0]);
+  for (let n = 1; n < 10; n++) expect(forecastChoices(n)).toEqual(['tie', 0, 1]);
+});
+
+test('обе доли уже показанных версий относятся к тем же ответам. До выбора оценка недоступна', () => {
+  for (const [n, p, q] of [[3, 27, 22], [5, 27, 48]]) {
+    const index = coursePatient(n);
+    for (const i of [0, 1] as const) {
+      const question = interview(index, i);
+      expect(question.review).toBeUndefined();
+      expect(question.pair.every(h => h.estimate === undefined)).toBe(true);
+      const a = interview(index, i, 0).review!;
+      const b = interview(index, i, 1).review!;
+      expect(a.estimate).toEqual(b.estimate);
+      const percent = i ? q : p;
+      expect(a.estimate?.confidence).toBe(percent);
+      expect(a.values[a.winner].after).toBe(Math.round(percent / 10));
+    }
+  }
+});
+
+test('второй снимок 11.2. Подсказки после промаха над целями и между ними различаются', () => {
+  const m = filmTask(1)!.mark;
+  const convert = (x: number, y: number) => ({ x: .5 + (x - 180) / (333 / XRAY_ASPECT), y: (y - 177) / 333 });
+  const upper = convert(127,261), gap = convert(180,368);
+  expect(checkFilm(m, upper, XRAY_ASPECT)).toBe(false);
+  expect(patchMiss(m,upper)).toBe('above');
+  expect(checkFilm(m, gap, XRAY_ASPECT)).toBe(false);
+  expect(patchMiss(m,gap)).toBe('between');
+  expect(checkFilm(m, convert(107,368), XRAY_ASPECT)).toBe(true);
+  expect(checkFilm(m, convert(258,379), XRAY_ASPECT)).toBe(true);
+  expect(patchMiss(filmTask(4)!.mark, upper)).toBeUndefined();
 });

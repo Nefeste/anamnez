@@ -5,7 +5,7 @@ import { T } from '@/i18n';
 import { Portrait } from '@/render/Portrait';
 import { useSettings } from '@/state/settings';
 import type { Attempt } from '@/state/briefing';
-import { coursePatient, explainGap, interview, type InterviewDeck, type InterviewReview, otherPath, type Path } from '@/state/interview';
+import { coursePatient, explainGap, forecastChoices, interview, type InterviewDeck, type InterviewReview, otherPath, type Path } from '@/state/interview';
 import { Card, H, P, Screen } from '@/ui/components';
 import { useAnswerSound } from './Resolution';
 import { RoundButton, RoundKey } from './RoundButton';
@@ -40,10 +40,13 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
   const announce = useAnswerSound(review);
   const canPredict = course && number > 0;
   const leader = canPredict && !last;
+  const gap = last ? Math.abs(last.review.values[0].after - last.review.values[1].after) : undefined;
+  const choices = forecastChoices(gap);
+  const forecast = attempt.forecast !== undefined && choices.includes(attempt.forecast) ? attempt.forecast : undefined;
   const choose = (i: Path) => {
     if (topic === undefined) play('page');
     else announce();
-    setAttempt(topic === undefined ? { topic: i } : { topic, previous, guess: i, check: attempt.forecast });
+    setAttempt(topic === undefined ? { topic: i } : { topic, previous, guess: i, check: forecast });
   };
   const compare = () => {
     if (topic === undefined || !review || !reply) return;
@@ -108,11 +111,24 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
               play('tap');
               setAttempt({ ...attempt, check });
             }} />
+          {last?.review.estimate && review.estimate && last.review.winner === review.winner && (
+            <View testID="interview-share" style={styles.answer}>
+              <Text style={styles.topic}>{t.shareOf(review.values[review.winner].name)}</Text>
+              <View style={styles.gap}>
+                <P>{last.answer}</P>
+                <Text style={styles.caption}>{t.share(last.review.estimate.confidence, last.review.values[review.winner].after)}</Text>
+              </View>
+              <View style={styles.gap}>
+                <P>{reply.answer}</P>
+                <Text style={styles.caption}>{t.share(review.estimate.confidence, review.values[review.winner].after)}</Text>
+              </View>
+              <P muted>{t.weight}</P>
+            </View>
+          )}
           {contrast && (
             <View testID="interview-weight" style={styles.answer}>
               <Text style={styles.topic}>{t.effect[contrast.effect]}</Text>
               <P>{t.compareScores(contrast.name, contrast.before, contrast.larger, contrast.smaller, contrast.fixed)}</P>
-              <P muted>{t.weight}</P>
             </View>
           )}
           {(compact || review.evidence || review.against) && (
@@ -153,10 +169,11 @@ export function Interview({ number, deck, course, next, nextLabel, attempt, setA
           </View>
           {canPredict && (
             <View style={styles.gap} testID="interview-forecast">
-              <Text style={styles.topic}>{last ? t.predict(Math.abs(last.review.values[0].after - last.review.values[1].after)) : t.leaderBefore}</Text>
+              <Text style={styles.topic}>{gap === undefined ? t.leaderBefore : t.predict(gap)}</Text>
               <View style={styles.forecastRow}>
-                {(['tie', 0, 1] as const).map((v, i) => {
-                  const active = attempt.forecast === v;
+                {choices.map(v => {
+                  const i = v === 'tie' ? 0 : v + 1;
+                  const active = forecast === v;
                   return (
                     <RoundKey key={v} testID={`forecast-${v}`} accessibilityRole="button" accessibilityState={{ selected: active }}
                       radius={styles.choice.borderRadius} style={styles.fill}

@@ -6,16 +6,26 @@ import { useBriefing } from '@/state/briefingSession';
 import { Card, H, P, Screen } from '@/ui/components';
 import { RoundButton, RoundControls } from '@/ui/rounds/RoundButton';
 import { Text } from '@/ui/text';
-import { makeStyles, space, touch } from '@/ui/theme';
+import { makeStyles, space, touch, useTheme } from '@/ui/theme';
+import { Icon } from '@/ui/Icon';
 import { Loading } from '@/ui/Loading';
 import { FindInFilm } from '@/ui/rounds/FindInFilm';
 import { Interview } from '@/ui/rounds/Interview';
 import { Lab, previewLab, labResult } from '@/ui/rounds/Lab';
 
 const t = T.briefing;
+const arrow = { stroke: ['M20 12H4M11 5L4 12L11 19'] };
+
+// В браузере при обновлении /briefing стек начинается прямо с этой страницы.
+// Из обычной партии возвращаемся к исходному экрану, в том числе к «Быстрой игре».
+function leaveBriefing() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/');
+}
 
 export default function Briefing() {
   const styles = useStyles();
+  const theme = useTheme();
   const { value: run, change, unsaved } = useBriefing();
   if (!run) return <Loading />;
   const { number, results } = run;
@@ -32,6 +42,14 @@ export default function Briefing() {
     <RoundControls>
       <Stack.Screen options={{
         title: practice ? t.trainingTitle : part ? t.stage(index + 1, t.stages[part]) : t.report(number + 1),
+        ...(!router.canGoBack() ? {
+          headerLeft: () => (
+            <Pressable testID="briefing-home" accessibilityRole="button" accessibilityLabel={t.back}
+              onPress={leaveBriefing} style={({ pressed }) => [styles.home, pressed && styles.pressed]}>
+              <Icon shape={arrow} color={theme.colors.ink} />
+            </Pressable>
+          ),
+        } : {}),
         headerRight: practice && !answered ? () => (
           <Pressable testID="practice-leave" accessibilityRole="button" onPress={() => next()}
             style={({ pressed }) => [styles.leave, pressed && styles.pressed]}>
@@ -51,7 +69,7 @@ export default function Briefing() {
           <>
             <RoundButton testID="briefing-again" title={t.again} hint={previewLab(nextNumber, t.stages[sequence(nextNumber)[0]])}
               onPress={() => change(run, freshBriefing(nextNumber))} />
-            <RoundButton testID="briefing-back" kind="plain" title={t.back} onPress={() => router.back()} />
+            <RoundButton testID="briefing-back" kind="plain" title={t.back} onPress={leaveBriefing} />
           </>
         }>
           <View testID="briefing-result" style={styles.results}>
@@ -86,6 +104,7 @@ export default function Briefing() {
 
 const useStyles = makeStyles(t => ({
   results: { gap: space.s },
+  home: { minHeight: touch, minWidth: touch, justifyContent: 'center', alignItems: 'center' },
   leave: { minHeight: touch, minWidth: touch, justifyContent: 'center', paddingHorizontal: space.s },
   exit: { fontSize: 15, fontWeight: '700', color: t.colors.accent },
   pressed: { opacity: 0.65 },

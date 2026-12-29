@@ -63,6 +63,17 @@ export function backgroundArc(image: ResultImage, pin: Pin) {
   return inside([pin.x, pin.y], stomach.gas);
 }
 
+/** Подсказка после промаха зависит от самой разметки, а не стороны экрана. */
+export function patchMiss(mark: ImageMark, p: Pin) {
+  if (mark.f !== 'img.cxr_infiltrate' || mark.area.outlines.length !== 2) return;
+  const bounds = mark.area.outlines.map(outline => ({
+    left: Math.min(...outline.map(v => v[0])), right: Math.max(...outline.map(v => v[0])),
+    top: Math.min(...outline.map(v => v[1])),
+  })).sort((a, b) => a.left - b.left);
+  if (bounds.every(rect => p.y < rect.top)) return 'above';
+  return p.x > bounds[0].right && p.x < bounds[1].left ? 'between' : 'off';
+}
+
 export function onFilm(p: Pin) {
   return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
 }

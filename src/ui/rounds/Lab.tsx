@@ -3,10 +3,10 @@ import { View } from 'react-native';
 import { play } from '@/audio/sounds';
 import { T } from '@/i18n';
 import type { QueueStep } from '@/state/briefing';
-import { addSample, independentPlan, labRound, lastSamples, projection, type LabRound, type Programme, type Sample } from '@/state/lab';
-import { Button, Card, H, Key, P, Screen } from '@/ui/components';
+import { addSample, independentPlan, labRound, lastSamples, moveEarlier, projection, type LabRound, type Programme, type Sample } from '@/state/lab';
+import { Button, Card, H, P, Screen } from '@/ui/components';
 import { playResult, Sweep, useSweep } from './Resolution';
-import { RoundButton } from './RoundButton';
+import { RoundButton, RoundKey } from './RoundButton';
 import { Text } from '@/ui/text';
 import { makeStyles, space } from '@/ui/theme';
 
@@ -16,7 +16,7 @@ export function previewLab(n: number, next: string) {
   const { samples, single, priority } = labRound(n);
   const ready = samples.filter(s => s.ready > 0).length;
   const p = t.later;
-  const rule = n === 4 ? p.pause : n === 8 ? p.four : single && priority ? p.both
+  const rule = n === 4 ? p.pause : n === 9 ? p.fourUrgent : n === 8 ? p.four : single && priority ? p.both
     : priority ? (ready ? p.incoming : p.priority) : single ? (ready ? p.serialDelivery : p.single)
     : ready > 1 ? p.two : ready ? p.arrival : p.parallel;
   return t.preview(next, rule);
@@ -41,8 +41,8 @@ export function Lab({ number, programme, next, nextLabel, step, update, practice
   const { samples, target, best, single, priority } = task;
   const { order, first, checked } = step;
   const setOrder = (value: readonly number[]) => {
-    if (value.length === order.length) return;
-    play(value.length > order.length ? 'tubes' : 'tap');
+    if (value === order) return;
+    play(value.length >= order.length ? 'tubes' : 'tap');
     update({ ...step, order: value });
   };
   const [show, setShow] = useState(false);
@@ -126,27 +126,31 @@ export function Lab({ number, programme, next, nextLabel, step, update, practice
             {priority && <Text testID="lab-priority" style={styles.priority}>{t.priority(name, priority.deadline)}</Text>}
             {first !== undefined && <Text testID="lab-practice" style={styles.now}>{T.briefing.training}</Text>}
             {late && !advanced && <P muted>{t.late}</P>}
-            <Text style={styles.now} testID="lab-clock">{!order.length ? t.pick : manual ? t.nextPick(rows.length, samples.length) : four ? t.clockCompact(free) : t.now(free)}</Text>
+            <Text style={styles.now} testID="lab-clock">{complete ? t.move : !order.length ? t.pick : manual ? t.nextPick(rows.length, samples.length) : four ? t.clockCompact(free) : t.now(free)}</Text>
           </View>
           <View style={four ? styles.header : styles.gap}>
             {samples.map((s, i) => {
               const slot = order.indexOf(i);
               const row = rows[slot];
               const deadline = priority?.index === i ? priority.deadline : undefined;
+              const earlier = complete && slot > 0;
+              const locked = !!row && !earlier;
               const title = slot < 0 ? label(s) : t.order(slot + 1, label(s));
               return (
-                <Key key={i} testID={`lab-${i}`} accessibilityRole="button" disabled={!!row} aria-disabled={!!row}
+                <RoundKey key={i} testID={`lab-${i}`} accessibilityRole="button" disabled={locked} aria-disabled={locked}
+                  accessibilityHint={earlier ? t.moveHint : undefined}
                   face={[styles.sample, four && styles.tight, deadline !== undefined && styles.urgent, row && styles.added]} radius={styles.sample.borderRadius}
-                  style={row && styles.locked} onPress={() => setOrder(addSample(order, i, samples.length))}>
+                  style={locked && styles.locked}
+                  onPress={() => setOrder(earlier ? moveEarlier(order, slot) : addSample(order, i, samples.length))}>
                   <View style={styles.between}>
-                    <Text style={styles.job}>{title}</Text>
+                    <Text style={styles.job}>{earlier ? t.movable(title) : title}</Text>
                     {row && !manual ? <Text style={[styles.ready, row.result > (deadline ?? target) && styles.over]}>{t.rowReady(row.result)}</Text>
                       : four && s.ready ? <Text style={styles.ready}>{t.delivered(s.ready)}</Text>
                       : deadline !== undefined && <Text style={styles.priority}>{t.due(deadline)}</Text>}
                   </View>
                   <Text style={styles.times}>{four ? t.compactCost(s.work, s.lab) : t.cost(s.work, s.lab)}</Text>
                   {!four && s.ready > 0 && <Text style={styles.ready}>{!manual && row?.wait ? t.waiting(row.wait) : t.arrival(s.ready)}</Text>}
-                </Key>
+                </RoundKey>
               );
             })}
           </View>

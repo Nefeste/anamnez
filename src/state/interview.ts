@@ -108,6 +108,7 @@ export function interview(number: number, topic?: Path, guess?: Path, deck: Inte
   const scored = moves[winner].delta > 0 && moves[rival].delta <= 0 && !!(evidence || against);
   const review = {
     correct: scored ? guess === winner : undefined, winner, guess,
+    estimate: moves[winner].post.estimate,
     values: moves.map(({ name, before, after }) => ({ name, before, after })),
     evidence: evidence ? { name: moves[winner].name, text: evidence.text } : undefined,
     against: against ? { name: moves[rival].name, text: against.text } : undefined,
@@ -118,6 +119,14 @@ export function interview(number: number, topic?: Path, guess?: Path, deck: Inte
 export type InterviewReview = NonNullable<ReturnType<typeof interview>['review']>;
 
 export type CheckChoice = Path | 'tie';
+
+/** До второго ответа известен только первый разрыв. Не предлагать то,
+ * чего с ним не может случиться даже теоретически на шкале 0–10. */
+export function forecastChoices(gap?: number): CheckChoice[] {
+  if (gap === 0) return ['tie', 1];
+  if (gap === 10) return ['tie', 0];
+  return ['tie', 0, 1];
+}
 
 /** Сравниваем только видимые очки. Более сильный довод может сузить разрыв,
  * если очки получила отстающая версия. Случай смены лидера считаем отдельно. */
