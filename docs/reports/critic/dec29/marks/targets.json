@@ -1,0 +1,44 @@
+{
+  "id": 5,
+  "aspect": 1.1,
+  "label": "Воздух",
+  "grid": 250,
+  "samples": [
+    {
+      "x": 0.32,
+      "y": 0.22,
+      "inOuter": true,
+      "inInner": false,
+      "inPaintedRing": true,
+      "accepted": true
+    },
+    {
+      "x": 0.418,
+      "y": 0.522,
+      "inOuter": true,
+      "inInner": true,
+      "inPaintedRing": false,
+      "accepted": true
+    },
+    {
+      "x": 0.71,
+      "y": 0.53,
+      "inOuter": false,
+      "inInner": false,
+      "inPaintedRing": false,
+      "accepted": false
+    },
+    {
+      "x": -0.02,
+      "y": 0.53,
+      "inOuter": false,
+      "inInner": false,
+      "inPaintedRing": false,
+      "accepted": null
+    }
+  ],
+  "accepted": 16444,
+  "strict": 12186,
+  "innerInsideOutline": 3583,
+  "ring": 8603
+}
