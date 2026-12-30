@@ -1,10 +1,10 @@
 ---
 name: Anamnesis
 title: Anamnesis — doctor simulator for Android
-description: "Run a clinic, question patients, mark findings on X-rays and try a different approach to the case of the day. A free offline game for Android in Russian."
+description: "An offline doctor simulator for Android. Question patients, check X-rays, plan lab work and build your own hospital. Free to play in Russian, with no ads or purchases."
 kind: Doctor simulator
 status: live
-lead: "One more question or another test? Choose what to do next, then see what your decision meant for the patient."
+lead: "One answer can change the course of a visit. What will you ask, and how will you check your hunch?"
 links:
   - text: Play on RuStore
     url: https://www.rustore.ru/catalog/app/games.gornitsa.anamnez
@@ -15,32 +15,32 @@ cover: graphics/cover-site-1920x640.png
 shots:
   - file: screenshots/phone/01-exam.png
     caption: "Examination"
-    alt: "A patient reports pain in her upper abdomen. The figure shows which parts of the body you can examine."
+    alt: "A patient describes upper abdominal pain. The Examine tab shows a body diagram with areas to check."
   - file: screenshots/phone/02-question.png
-    caption: "One question"
-    alt: "A patient describes lower back pain. Choose one of two follow-up questions in the first round of the briefing."
+    caption: "Predict the outcome"
+    alt: "A patient has had a cough for over a week. The player thinks the second diagnosis will lead and has yet to choose which gains points."
   - file: screenshots/phone/03-xray.png
-    caption: "Mark the fracture"
-    alt: "A collarbone X-ray in dark mode. The player’s yellow marker sits inside the white outline of the fracture."
+    caption: "Check the marker"
+    alt: "Two views of a wrist X-ray. The player can keep the yellow marker on the left view or tap to move it."
   - file: screenshots/phone/04-lab.png
-    caption: "Lab queue"
-    alt: "Three bars show sample preparation and lab work. The last result arrives exactly at the 17-minute deadline."
+    caption: "Four samples, two deadlines"
+    alt: "Bars show preparation and analysis times. Gleb’s result is ready at minute 26 and the final result at minute 32."
   - file: screenshots/phone/05-ecg.png
-    caption: "ECG"
-    alt: "A twelve-lead ECG appears below the patient’s symptoms in the dark Monitor theme."
+    caption: "ECG trace"
+    alt: "An ECG on a pink grid below the patient’s symptoms, shown in the dark Monitor theme."
   - file: screenshots/phone/06-repeat.png
-    caption: "Second attempt"
-    alt: "A second visit earns an A and saves 25 minutes and 3,000 in-game rubles. The original C stays on record."
+    caption: "Case of the Day review"
+    alt: "The first grade stays at C after an A on the second visit. The game’s confidence in the chosen diagnosis rose from 13% to 27% to 37%."
   - file: screenshots/phone/07-emergency.png
-    caption: "Emergency department"
-    alt: "The district hospital map, queue and shift clock. An ambulance has arrived and the triage button is available."
+    caption: "Ambulance arrival"
+    alt: "The district hospital map, queue and shift clock. A triage button appears when an ambulance arrives."
   - file: screenshots/phone/08-build.png
-    caption: "Build a clinic"
-    alt: "In the sandbox, a highlighted area shows where the next office will go. Its cost and the hospital budget are visible."
+    caption: "Building a new office"
+    alt: "A proposed office beside the lab in sandbox mode. The plan shows the extended corridor, the remaining budget and the cost of the room."
 card:
-  text: "A patient is waiting in your office. Ask questions, examine them and compare possible diagnoses. After the visit, try another plan and see how the outcome changes."
+  text: "Ask when the pain began. Examine the patient and choose tests before making a decision. In a short briefing, try a different question and see how the two answers change your assessment."
   points:
-    - "A short briefing with a question, an X-ray and a lab queue"
+    - "Briefings with 30 conversations, 16 X-rays and 27 lab puzzles"
     - "More than 110 conditions and injuries"
     - "Four campaign chapters and a hospital you can build"
     - "Free, offline, in Russian. No ads or purchases"
@@ -57,9 +57,8 @@ facts:
   languages: Russian
 ---
 
-A patient says she can barely straighten up. Do you ask which movements make the pain worse or
-whether she’s had chills? In the briefing, you have one question. Her answer will give you a reason
-to favor one of two explanations.
+A patient can barely straighten up. Would you ask which movements make the pain worse
+or whether she’s had chills? Try both questions and see where the answers lead.
 
 Anamnesis is a single-player doctor simulator. The game and its screenshots are in Russian.
 
@@ -67,13 +66,20 @@ Anamnesis is a single-player doctor simulator. The game and its screenshots are 
 
 ### A briefing between shifts
 
-Each briefing has three short tasks. Pick a question and see which diagnosis the answer supports.
-Mark a finding on an X-ray, then check your mark against the outline. Finally, choose the order
-for three samples. The lab works on one while you prepare the next. Swapping two samples may be
-enough to meet the deadline.
+Each briefing has three tasks. The order changes from one briefing to the next.
 
-Your score records your first attempt at each task. You can practice any task on its own or
-return to an unfinished briefing later.
+- **Interview.** Choose a question. Predict which diagnosis will gain points. The other one
+  may still be ahead. Try the second question with the same patient and compare the results.
+  Extra predictions don’t affect your score.
+- **X-ray.** Look for a finding. Double-tap to zoom in. If the image already has a marker,
+  you can keep it or tap to move it. Check your choice against the outline.
+- **Lab.** At first the lab can run several tests at once. Later, deliveries and separate
+  deadlines come into play. What goes first when you have four samples, one machine and
+  the urgent sample is still on its way? Work it out yourself or turn on the time estimates.
+  You can take as long as you like to think.
+
+Your first attempt counts. The summary shows the patient’s reply, the finding on the X-ray
+and how long the tests took. Retry a missed task or check your total for the last ten briefings.
 
 ### Visits and Case of the Day
 
@@ -86,7 +92,8 @@ return to an unfinished briefing later.
 - **Try a different plan.** In Case of the Day, you can see how each result changes the game’s
   confidence in a diagnosis. Compare time, cost, treatments and outcomes across two visits.
   For time and cost goals, keep your grade for supporting evidence or improve a D to at least
-  a C. Your first score stays on the calendar.
+  a C. Your first score stays on the calendar. If you got the diagnosis right but the grade
+  for evidence was lower than your overall grade, the review can show how confidence changed.
 
 ### Your shift and hospital
 
@@ -145,8 +152,7 @@ It’s free, with no ads, purchases or subscriptions. Tests and construction use
 
 Yes. All modes work offline without an account. Your saves stay on the phone. Use the transfer
 option in Settings to save a file and load it on another device. The file includes your profile,
-settings and saved games, including campaigns and your sandbox hospital. It excludes unfinished
-briefings and unfinished Case of the Day visits.
+settings and saved games, including campaigns and your sandbox hospital. An unfinished Case of the Day, the current briefing and your briefing history stay on the original device.
 
 ### Can I use the game to diagnose or treat myself?
 
@@ -163,23 +169,24 @@ In soft mode, patients who would have died are transferred to a regional hospita
 Choose Trainee and start the campaign with your mentor. Questions and tests related to the patient’s
 complaint appear first. Tap a question mark for help or look up a topic in the game’s encyclopedia.
 
-### What is a briefing?
+### How can one diagnosis gain points while the other stays ahead?
 
-It’s a set of three tasks. Ask a patient one question, mark a finding on a scan and plan the
-order for three samples. Your first attempt counts. You can practice any task or resume later.
+A score of 9 to 1 can become 7 to 3. The second diagnosis rose from 1 to 3, yet the first
+still leads. Your scored task is to pick the one that gained points. Predicting the leader
+and trying the other question are optional practice.
+
+### How do I stay on schedule when a sample hasn’t arrived?
+
+Check how long delivery will take. You might have time to prepare another sample first.
+Once the plan is full, tap a sample with an arrow to move it one place earlier. Undo restores
+the previous order. Starting with the fourth briefing, you can turn on the time estimates
+without losing any points.
 
 ### What changes if I replay Case of the Day?
 
 You’ll see the same patient. The same questions and tests will produce the same answers even in
 a different order. Try to gather more evidence, finish faster or spend less. Compare both visits
 in the review. The calendar keeps your first grade for each of the last 30 days.
-If you are upgrading from 1.1.11, finish the daily case first. The new database resets
-unfinished daily visits.
-
-### Can I see rare cases more often?
-
-Choose Variety under Patients in Settings. It takes effect on the next in-game day in practice,
-shifts and the sandbox. It doesn’t change the campaign or Case of the Day.
 
 ### When can I build my own hospital?
 

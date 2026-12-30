@@ -1,0 +1,224 @@
+{
+  "public": {
+    "url": "https://www.rustore.ru/catalog/app/games.gornitsa.anamnez",
+    "checked": "2026-12-30",
+    "published": "1.1.17",
+    "dateModified": "2026-12-28T20:56:02.877Z",
+    "name": "Анамнез — симулятор врача",
+    "shots": 8,
+    "previousListingTextsMatch": true,
+    "commit": "6f9e57202b63c870cf51de88bfedf5561f198de4",
+    "versionCode": 158
+  },
+  "appCommit": "5bf25880c6e48b37cc1b33ac2163373f7e3665e3",
+  "applicationId": "games.gornitsa.anamnez",
+  "version": "1.1.19",
+  "versionCode": 160,
+  "contentVersion": 88,
+  "contentHash": "7fdd9f95",
+  "treeComparison": {
+    "files": 1691,
+    "documentation": 1615,
+    "added": 1628,
+    "removed": 7,
+    "modified": 56,
+    "unchangedPaths": [
+      "src/engine/",
+      "content/",
+      "src/content/",
+      "tools/content/",
+      "tools/sim/",
+      "assets/",
+      ".github/",
+      "plugins/"
+    ]
+  },
+  "briefing": {
+    "1.1.17": {
+      "interviews": 24,
+      "films": 9,
+      "lots": 16
+    },
+    "1.1.19": {
+      "interviews": 30,
+      "films": 16,
+      "course": 27
+    }
+  },
+  "textLengths": {
+    "Название": 7,
+    "Краткое описание": 67,
+    "Полное описание": 1959,
+    "Что нового": 483
+  },
+  "newsWithCRLF": 487,
+  "faq": 10,
+  "maxQuestion": 71,
+  "maxAnswer": 309,
+  "exports": {
+    "identicalWebFiles": 67,
+    "webJS": "ae95b65da0a22eee8cc46b38e3ed58749683d214f4570f3a793c10c847a9dd1e",
+    "identicalAndroidFiles": 62,
+    "androidFiles": 63,
+    "beforeHermes": "4a5e927eea18cd5c1b9a8b66556db491abad4523843adba0ab299e2eba4e2a51",
+    "beforeBytes": 9146214,
+    "hermes": "5378cace20a0d5f318e88db5152afe216c6a27de4bb3436d2d112f4cdd63d49e",
+    "bytes": 9146213,
+    "onlyHbcDifferences": [
+      "temporary Expo path",
+      "path and file lengths",
+      "footer digest"
+    ],
+    "sameHermescDumpExceptBuildPath": "b1cb9dbe61a0829e0553ff8ac5c7deffa6d5c3cce4b5b7a5a6fe0df374265bcd"
+  },
+  "site": {
+    "ru": {
+      "page": 17377,
+      "card": 1093,
+      "press": 971,
+      "gallery": 8,
+      "url": "https://gornitsa.games/anamnez/"
+    },
+    "en": {
+      "page": 17181,
+      "card": 1149,
+      "press": 995,
+      "gallery": 8,
+      "url": "https://gornitsa.games/en/anamnez/"
+    }
+  },
+  "media": [
+    {
+      "file": "store/screenshots/phone/01-exam.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 218594,
+      "sha256": "f0e1be3653cdacfddefcfe3fdc77965a01319e31fbd06cae187a9e5e1a85f66f",
+      "changedSinceListing": true,
+      "changedPixelsOnRepeat": 0,
+      "maxChannelDelta": 0,
+      "nonOpaquePixels": 0
+    },
+    {
+      "file": "store/screenshots/phone/02-question.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 199869,
+      "sha256": "d13593ffda26a6d59511232fb3e83fb673e812bb9cac0a1eb548112464515bcd",
+      "changedSinceListing": true,
+      "changedPixelsOnRepeat": 100,
+      "maxChannelDelta": 6,
+      "nonOpaquePixels": 0
+    },
+    {
+      "file": "store/screenshots/phone/03-xray.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 659178,
+      "sha256": "759cd6f5d573e5bb4fb94b1e823259c176b57448cc64d0155abbbfc3a257e0b2",
+      "changedSinceListing": true,
+      "changedPixelsOnRepeat": 0,
+      "maxChannelDelta": 0,
+      "nonOpaquePixels": 0
+    },
+    {
+      "file": "store/screenshots/phone/04-lab.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 181735,
+      "sha256": "e77b4a4eb38a2744e9ab682b8c9691ebc1c95844704b5aaacd52639fbab89adc",
+      "changedSinceListing": true,
+      "changedPixelsOnRepeat": 3094,
+      "maxChannelDelta": 2,
+      "nonOpaquePixels": 0
+    },
+    {
+      "file": "store/screenshots/phone/05-ecg.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 703154,
+      "sha256": "f18b3fecc0758793eb602840f8775be8f5240f2c173d1fb7791726909bbe8f7d",
+      "changedSinceListing": true,
+      "changedPixelsOnRepeat": 0,
+      "maxChannelDelta": 0,
+      "nonOpaquePixels": 0
+    },
+    {
+      "file": "store/screenshots/phone/06-repeat.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 213878,
+      "sha256": "e410464e5710833fc2dd9512b5fb449c011219f42725419c72fb7cc93ea24b10",
+      "changedSinceListing": true,
+      "changedPixelsOnRepeat": 0,
+      "maxChannelDelta": 0,
+      "nonOpaquePixels": 0
+    },
+    {
+      "file": "store/screenshots/phone/07-emergency.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 305729,
+      "sha256": "0257df3395ef3972ef28c3a24a0ac58c9a8841bb750597dd982a16489f6a8249",
+      "changedSinceListing": true,
+      "changedPixelsOnRepeat": 335,
+      "maxChannelDelta": 228,
+      "nonOpaquePixels": 0
+    },
+    {
+      "file": "store/screenshots/phone/08-build.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 217381,
+      "sha256": "5d1376505ce5347b100bf0e002383cf371e9ea91a4b7c18dc2895754ae820051",
+      "changedSinceListing": true,
+      "changedPixelsOnRepeat": 0,
+      "maxChannelDelta": 0,
+      "nonOpaquePixels": 0
+    },
+    {
+      "file": "store/graphics/cover-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 298086,
+      "sha256": "8cc043cf98f1cebb1a8fb168391cf46d36e4bf58ea42552e5c368cf87f6e972b",
+      "changedSinceListing": true,
+      "changedPixelsOnRepeat": 0,
+      "maxChannelDelta": 0,
+      "nonOpaquePixels": 0
+    },
+    {
+      "file": "store/graphics/cover-site-1920x640.png",
+      "width": 1920,
+      "height": 640,
+      "bytes": 339206,
+      "sha256": "fca0a13c7d8e7ed2416503df93e063fd947e4d6846d611052d7b0d51d1e99103",
+      "changedSinceListing": true,
+      "changedPixelsOnRepeat": 2566,
+      "maxChannelDelta": 233,
+      "nonOpaquePixels": 0
+    },
+    {
+      "file": "store/graphics/feature-1024x500.png",
+      "width": 1024,
+      "height": 500,
+      "bytes": 30129,
+      "sha256": "29445795a63290fbe277c5e1e09038c84ed1a68a76347d7afa1f47823d28f88e",
+      "changedSinceListing": false,
+      "changedPixelsOnRepeat": 0,
+      "maxChannelDelta": 0,
+      "nonOpaquePixels": 0
+    },
+    {
+      "file": "store/icon/icon-512.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 18721,
+      "sha256": "2d80fe5041148be822bd4db0e8532752627bec2d73baac04bf7e3731b60b49d2",
+      "changedSinceListing": false,
+      "changedPixelsOnRepeat": 0,
+      "maxChannelDelta": 0,
+      "nonOpaquePixels": 0
+    }
+  ]
+}

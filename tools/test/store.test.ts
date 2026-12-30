@@ -7,6 +7,9 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { db } from '../../src/content';
 import { BUILD, PRIVACY_URL, SUPPORT_EMAIL, VERSION } from '../../src/info';
+import { filmCount } from '../../src/state/film';
+import { interviewCount } from '../../src/state/interview';
+import { courseLength } from '../../src/state/lab';
 import { findBrand } from '../content/brands';
 import { CAPTIONS } from '../store/captions';
 
@@ -43,6 +46,7 @@ const DISCLAIMER = 'Игра. Не является медицинским из�
 
 describe('store: тексты', () => {
   const listing = read('listing.ru.md');
+  const release = listing.match(/^Версия (\d+\.\d+\.\d+) · Android \`versionCode\` (\d+)/m);
 
   test('длины полей карточки: название ≤ 30, краткое ≤ 80, полное ≤ 4000, «Что нового» ≤ 500', () => {
     const title = field(listing, 'Название');
@@ -62,7 +66,6 @@ describe('store: тексты', () => {
     expect(news.length).toBeGreaterThan(0);
     expect(news.replaceAll('\n', '\r\n').length).toBeLessThanOrEqual(500);
     // Между публикациями у тестовых версий свои заметки, а карточка ещё от предыдущего выпуска.
-    const release = listing.match(/^Версия (\d+\.\d+\.\d+) · Android \`versionCode\` (\d+)/m);
     expect(release).not.toBeNull();
     if (release![1] === VERSION) expect(Number(release![2])).toBe(BUILD);
     const readme = read('../README.md');
@@ -71,6 +74,39 @@ describe('store: тексты', () => {
     // Как в android.yml, следующий заголовок завершает заметки выпуска.
     const section = readme.slice(start).split(/\n##/, 1)[0];
     expect(section).toContain(news);
+  });
+
+  test('инструкция и анкета указывают тот же выпуск, код и пакет, что и карточка', () => {
+    const [, version, code] = listing.match(/^Версия (\d+\.\d+\.\d+) · Android `versionCode` (\d+)/m)!;
+    const pkg = JSON.parse(read('../app.json')).expo.android.package;
+    for (const file of ['README.md', 'forms.md']) {
+      const doc = read(file);
+      expect(doc.match(/\b\d+\.\d+\.\d+\b/)?.[0]).toBe(version);
+      expect(doc.match(/`versionCode` (\d+)/)?.[1]).toBe(code);
+      // Неверное поле «Пакет» не должно маскироваться правильным именем в разделе оплаты.
+      expect(doc.match(/Пакет(?:\*\*)? `([^`]+)`/)?.[1]).toBe(pkg);
+    }
+    for (const file of ['listing.ru.md', 'README.md', 'forms.md']) {
+      const ids = [...read(file).matchAll(/`(games\.[\w.]+)`/g)].map(m => m[1]);
+      expect([...new Set(ids)]).toEqual([pkg]);
+    }
+  });
+
+  test('количество бесед, снимков и задач в выпуске соответствует «Летучке»', () => {
+    // Между релизами страница и карточка могут описывать более раннюю версию.
+    if (release?.[1] !== VERSION) return;
+    const ru = parse(read('site/page.ru.md').split('---\n')[1]).card.points.join(' ');
+    const en = parse(read('site/page.en.md').split('---\n')[1]).card.points.join(' ');
+    const texts = [field(listing, 'Что нового'), ru, en];
+    // Не требуем чисел в каждом анонсе. Проверяем те, которые решили показать.
+    const labels = [
+      [/(\d+)\s+(?:бесед|conversations)/g, interviewCount],
+      [/(\d+)\s+(?:снимков|X-rays)/g, filmCount],
+      [/(\d+)\s+(?:задач с пробами|lab puzzles)/g, courseLength],
+    ] as const;
+    for (const [re, n] of labels) {
+      for (const s of texts) for (const match of s.matchAll(re)) expect(Number(match[1])).toBe(n);
+    }
   });
 
   // FAQ карточки (просьба владельца 01.11.2026): десять вопросов, вопрос ≤ 120, ответ ≤ 500; те же — на сайте

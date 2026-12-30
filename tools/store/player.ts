@@ -1,6 +1,7 @@
 // Играем в браузере без подмены подписей и результатов. Дата фиксирует один и тот же
 // случай на каждом запуске. Ниже только доступные игроку действия из сценария rounds.ts.
 import assert from 'node:assert/strict';
+import { sequence } from '../../src/state/briefing';
 import type { Page } from 'playwright';
 
 type Capture = (name: string) => Promise<void>;
@@ -68,35 +69,103 @@ export async function daily(page: Page, capture: Capture) {
   assert.match(await visible('summary-credit').innerText(), /неверно/);
   console.log('Две попытки', earlier, current, await visible('attempt-change').innerText());
   await visible('summary-change').waitFor();
+  // На повторе показан ход уверенности в выбранной версии, а первая оценка сохранена.
+  const trail = (await visible('summary-trail').innerText()).replace(/\s+/g, ' ');
+  assert.match(trail, /13 % → 27 % → 37 %/);
+  assert.match(current.replace(/\s+/g, ' '), /A · верно/);
+  assert.match(earlier.replace(/\s+/g, ' '), /C · неверно/);
   await capture('06-repeat.png');
   await tap('day-options');
   await visible('care-compare').waitFor();
 }
 
+// Партии на чистом профиле. Все ответы и контуры получаем нажатием кнопок
+// и касанием самого рисунка. Счёт, очередь и задания не подставляем в хранилище.
+const turns = [
+  { ask: 1, pick: 1, point: [0.52, 0.39, 0.62], send: [1, 2, 0] },
+  { ask: 0, pick: 0, point: [0.26, 0.57, 1.10], send: [2, 0, 1] },
+  { ask: 1, pick: 1, point: [0.83, 0.75, 0.95], send: [1, 0, 2] },
+  { ask: 0, pick: 1, point: null,               send: [2, 1, 0] },
+  { ask: 1, pick: 0, point: [0.32, 0.22, 1.10], send: [1, 2, 0] },
+  { ask: 1, pick: 1, point: [0.24, 0.15, 1.20], send: [0, 2, 1] },
+  { ask: 1, pick: 0, point: [0.70, 0.50, 0.95], send: [2, 0, 1] },
+  { ask: 0, pick: 0, point: null,               send: [1, 2, 0] },
+  { ask: 0, pick: 1, point: null,               send: [1, 2, 0, 3] },
+  { ask: 0, pick: 1, point: [0.81, 0.624, 1.1], send: [2, 1, 3, 0] },
+] as const;
+
 export async function briefing(page: Page, capture: Capture) {
   const { tap, visible } = controls(page);
+  const read = async (name: string) => (await visible(name).innerText()).replace(/\s+/g, ' ');
   await tap('menu-briefing');
-  await visible('interview-topic-1').waitFor();
-  await capture('02-question.png');
-  await tap('interview-topic-0');
-  await tap('interview-guess-1');
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await tap('interview-next');
-  await visible('film-ready').waitFor();
-  const film = await visible('viewer-picture').boundingBox();
-  assert(film);
-  // Координаты на первой плёнке колоды, относительно самого снимка.
-  const w = Math.min(film.width, film.height / 0.62);
-  await page.touchscreen.tap(film.x + film.width / 2 + 0.09 * w, film.y + film.height / 2 - 0.09 * w * 0.62);
-  await tap('film-check');
-  await visible('film-next').waitFor();
-  assert.equal(await visible('film-retry').count(), 0);
-  await capture('03-xray.png');
-  await page.emulateMedia({ colorScheme: 'light' });
-  await tap('film-next');
-  for (const n of [1, 2, 0]) await tap('lab-' + n);
-  await tap('lab-check');
-  await visible('lab-scale').waitFor();
-  assert.match(await visible('lab-result').innerText(), /Все ответы за 17\s*мин/);
-  await capture('04-lab.png');
+  for (const [i, turn] of turns.entries()) {
+    if (i) await tap('briefing-again');
+    for (const task of sequence(i)) {
+      if (task === 'interview') {
+        await tap('interview-topic-' + turn.ask);
+        if (i === 9) {
+          await tap('forecast-1');
+          assert.match(await read('interview-reply'), /Кашель вторую неделю/);
+          // Веб-кнопка не публикует aria-selected. Проверяем сохранённый
+          // игрой выбор до зачёта, как в проверке восстановления «Летучки».
+          await page.waitForFunction(() => {
+            const value = localStorage.getItem('anamnez:saves/briefing.json');
+            const talk = value && JSON.parse(value).data?.talk;
+            return talk?.forecast === 1 && talk.guess === undefined;
+          });
+          assert.equal(await visible('interview-result').count(), 0);
+          await capture('02-question.png');
+        }
+        await tap('interview-guess-' + turn.pick);
+        assert.match(await read('interview-result'), /Верно/);
+        if (i === 9) {
+          await tap('interview-other');
+          await tap('interview-guess-0');
+          assert.match(await read('interview-check-0'), /2 : 7/);
+          assert.match(await read('interview-check-1'), /7 : 1/);
+        }
+        await tap('interview-next');
+      } else if (task === 'film') {
+        await visible('film-ready').waitFor();
+        if (i === 2) {
+          await page.emulateMedia({ colorScheme: 'dark' });
+          assert.match(await read('film-check'), /Оставить метку/);
+          assert.match(await read('film-hint'), /кольцо/i);
+          await capture('03-xray.png');
+          await page.emulateMedia({ colorScheme: 'light' });
+        }
+        if (turn.point) {
+          const [x, y, aspect] = turn.point;
+          const field = await visible('film-field').boundingBox();
+          assert(field);
+          const w = Math.min(field.width, field.height / aspect);
+          await page.touchscreen.tap(field.x + field.width / 2 + (x - 0.5) * w,
+            field.y + field.height / 2 + (y - 0.5) * w * aspect);
+          await page.waitForTimeout(720);
+        }
+        await tap('film-check');
+        await visible('film-next').waitFor();
+        assert.equal(await visible('film-retry').count(), 0, 'Нужна проверка снимка №' + (i + 1));
+        await tap('film-next');
+      } else {
+        for (const index of turn.send) await tap('lab-' + index);
+        await tap('lab-check');
+        await visible('lab-scale').waitFor();
+        if (i === 9) {
+          assert.match(await read('lab-result'), /32 мин.*Глеб.*26 мин.*26 мин/);
+          assert.equal(await read('lab-deadline'), '26');
+          assert.equal(await read('lab-slack'), 'Точно в срок');
+          await page.waitForTimeout(890);
+          // На фотографии должен быть готовый график со всеми четырьмя строками.
+          const last = await visible('lab-work-0').boundingBox();
+          const next = await visible('lab-next').boundingBox();
+          assert(last && next && last.y + last.height < next.y);
+          await capture('04-lab.png');
+        }
+        await tap('lab-next');
+      }
+    }
+    assert.match(await read('briefing-result'), /С первой попытки · 3 из 3/);
+  }
+  assert.match(await read('briefing-recent'), /10 партий · 30 из 30/);
 }
