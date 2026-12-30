@@ -1,0 +1,40 @@
+{
+  "previous": "2c19c2fb571e7843f1afa707e276fe6726c6e91181a38c1b894281d79c69db3c",
+  "target": "ae95b65da0a22eee8cc46b38e3ed58749683d214f4570f3a793c10c847a9dd1e",
+  "errors": [],
+  "from": "Версия 1.1.17",
+  "to": "Версия 1.1.19",
+  "day": {
+    "date": "2026-12-23",
+    "base": 88,
+    "steps": 1,
+    "matched": [
+      "complaint",
+      "clock",
+      "answer",
+      "steps"
+    ]
+  },
+  "briefing": {
+    "schema": [
+      3,
+      5
+    ],
+    "order": [
+      1,
+      2
+    ],
+    "orderText": "Борис → Вера",
+    "total": "17 мин",
+    "carried": "classic",
+    "score": [
+      true,
+      null,
+      true
+    ],
+    "following": "course",
+    "history": [
+      2
+    ]
+  }
+}

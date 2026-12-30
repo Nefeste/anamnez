@@ -194,7 +194,7 @@ SDK RuStore Pay, сверить по его документации. До не�
 [Материалы](../store/README.md) включают тексты полей, вопросы, анкеты и изображения из настоящей игры.
 Числа в описаниях проверяются по базе. Нижнюю границу «больше N» используем, чтобы описания оставались
 верными между обновлениями. [Правила публикации](https://www.rustore.ru/help/developers/publishing-and-verifying-apps/app-publication)
-и [требования к карточке](https://www.rustore.ru/help/developers/publishing-and-verifying-apps/requirement-apps) сверены 26.12.2026.
+и [требования к карточке](https://www.rustore.ru/help/developers/publishing-and-verifying-apps/requirement-apps) сверены 30.12.2026.
 
 Для сайта обновляем `store/site/page.ru.md` и `page.en.md` вместе с паспортом и галереей.
 Сайт получает их из основной ветки через собственный PR. До отправки владелец проверяет текущий пакет

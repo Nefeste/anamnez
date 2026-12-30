@@ -87,9 +87,18 @@ export function acsCase(db: ContentDb): ShiftState {
   throw new Error('acsCase: не нашлось инфаркта с подъёмом ST на ЭКГ');
 }
 
-/** Своя больница до открытия: готовая амбулатория на участке песочницы, бюджет «обычный». */
+/** До открытия игрок продлил коридор вправо за лабораторию.
+ * Обычная команда стройки сохраняет цену и возможность отмены. */
 export function sandboxState(db: ContentDb): ShiftState {
-  return newSandbox(db, { seed: 1, ...winter, start: 'clinic', budget: db.economy.sandbox.budgets.normal });
+  const s = newSandbox(db, { seed: 1, ...winter, start: 'clinic', budget: db.economy.sandbox.budgets.normal });
+  const cells: [number, number][] = [];
+  for (let y = 7; y <= 9; y++) for (let x = 29; x <= 36; x++) cells.push([x, y]);
+  apply(db, s, { kind: 'build', cmd: { kind: 'corridor', cells } });
+  const plan = s.hospital;
+  if (!plan || !cells.every(([x, y]) => plan.corridor.includes(y * plan.w + x))) {
+    throw new Error('08-build: к двери нового кабинета нет прохода');
+  }
+  return s;
 }
 
 /** Привезённых — отсортировать, как их цвет по шкале с листа передачи. */

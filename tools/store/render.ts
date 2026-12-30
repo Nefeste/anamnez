@@ -1,6 +1,6 @@
 // npm run store — иконка, графика и снимки экрана для магазина и сайта (store/README.md,
 // 12-publishing.md §8). Сначала `npm run export:web`: снимки — с настоящей игры в
-// веб-сборке (стенд, ADR 0003) размером телефона 360 × 640 при плотности 3 — 1080 × 1920,
+// веб-сборке (стенд, ADR 0003) в формате телефона — 1080 × 1920,
 // шрифтами игры. Цветовая схема меняется штатной настройкой браузера, фон и подписи
 // находятся снаружи снимка. Для смен и стройки сохранения создаёт tools/store/states.ts.
 //
@@ -46,7 +46,10 @@ function fontCss(): string {
   return faces.join('\n') + '\n* { font-family: Roboto, sans-serif; }';
 }
 
-const fonts = fontCss();
+// Для внешней подписи берём гарнитуру игры из assets. Внутри снимка
+// остаются шрифты и элементы, которые выбрала сама игра.
+const captionFace = readFileSync(join(ASSETS, 'fonts', 'GolosText-Bold.ttf')).toString('base64');
+const fonts = fontCss() + `\n@font-face{font-family: Golos; font-weight:700;src:url(data:font/ttf;base64,${captionFace}) format("truetype")}`;
 
 function serve() {
   return Bun.serve({
@@ -102,7 +105,7 @@ async function page(browser: Browser, w: number, h: number, body: string, file: 
     const title = document.querySelector<HTMLElement>('[data-title]');
     const phone = document.querySelector<HTMLElement>('[data-phone]');
     if (!title || !phone) return;
-    if (!document.fonts.check('800 77px Roboto', title.innerText)) throw new Error('Не загрузился шрифт подписи');
+    if (!document.fonts.check('700 76px Golos', title.innerText)) throw new Error('Не загрузился шрифт подписи');
     const box = phone.getBoundingClientRect();
     const text = title.getBoundingClientRect();
     if (title.scrollWidth > title.clientWidth + 1 || text.bottom + 24 > box.top || box.bottom > innerHeight) {
@@ -126,16 +129,17 @@ async function graphics(browser: Browser, screens: Record<string, Buffer>) {
       <div style="font-size:42px;line-height:1.3;margin-top:8px;opacity:.95">Симулятор врача</div>
     </div>`, join(STORE, 'graphics/feature-1024x500.png'));
   // 1920 × 1080 — обложка для сайта и соцсетей: слева слова, справа два экрана игры
-  const a = screens['03-xray.png']; // На снимке уже поставлена метка игрока.
+  const a = screens['03-xray.png']; // На снимке уже есть кольцо для проверки.
   const b = screens['01-exam.png'];
   const plan = screens['plan.png'];
   if (!a || !b || !plan) throw new Error('Нужны все три изображения для обложек');
   await page(browser, 1920, 1080, `
-    ${ecgLine(1920, 960, 90)}
+    <div style="position:absolute;inset:0;background:${BRAND.lens}"></div>
+    ${ecgLine(1920, 950, 80)}
     <div style="position:absolute;left:130px;top:230px;width:820px">
-      <div style="display:flex;align-items:center;gap:36px">${markSvg(170)}<div style="font-weight:800;font-size:130px;letter-spacing:-2px">Анамнез</div></div>
-      <div style="font-size:52px;line-height:1.28;margin-top:36px">Симулятор врача</div>
-      <div style="font-size:34px;line-height:1.4;margin-top:34px;opacity:.9">Выберите вопрос, найдите перелом на снимке и успейте принять следующего пациента.</div>
+      <div style="display:flex;align-items:center;gap:36px">${markSvg(170)}<div style="font-family:Golos;font-weight:700;font-size:128px;letter-spacing:-4px">Анамнез</div></div>
+      <div style="font-family:Golos;font-weight:700;font-size:49px;color:${BRAND.trace};line-height:1.28;margin-top:36px">Симулятор врача</div>
+      <div style="font-size:34px;line-height:1.4;margin-top:34px;opacity:.9">Расспросите пациента, проверьте метку на снимке и решите, в каком порядке отправить пробы.</div>
     </div>
     <div style="position:absolute;left:1006px;top:140px">${phone(a, 400)}</div>
     <div style="position:absolute;left:1440px;top:230px">${phone(b, 380)}</div>`, join(STORE, 'graphics/cover-1920x1080.png'));
@@ -159,30 +163,45 @@ async function framed(browser: Browser, raw: Buffer, frame: Frame, file: string)
   }
   const [first, second, extra] = frame.caption.split('\n');
   if (!first || !second || extra !== undefined) throw new Error(`${frame.file}: нужны две строки подписи`);
-  const bg = frame.lightFrame ? '#D9F2E8' : BRAND.lens;
-  const ink = frame.lightFrame ? BRAND.lens : '#FFFFFF';
-  const accent = frame.lightFrame ? BRAND.grid : BRAND.trace;
+  const bg = frame.lightFrame ? '#E8F4ED' : '#093F42';
+  const ink = frame.lightFrame ? '#102F36' : '#FFFBF1';
+  const accent = frame.lightFrame ? '#076361' : BRAND.trace;
+  // Заголовок читается в миниатюре. Сетка и линия принадлежат полям,
+  // пропорции и содержание самого кадра не меняются.
   await page(browser, 1080, 1920, `
     <div style="position:absolute;inset:0;color:${ink};background:${bg}">
-      <div style="position:absolute;top:44px;left:102px;right:102px;display:flex;align-items:center;gap:40px;color:${accent}">
-        <div style="white-space:nowrap;font-weight:700;font-size:34px;letter-spacing:4px;text-transform:uppercase">${frame.topic}</div>
+      <svg width="1080" height="1640" style="position:absolute;top:280px;left:0" aria-hidden="true">
+        <defs>
+          <pattern id="paper" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M 0 48 V 0 H 48" stroke="${accent}" stroke-width="2" fill="none" opacity=".12"/>
+          </pattern>
+        </defs>
+        <rect width="1080" height="1640" fill="url(#paper)"/>
+      </svg>
+      <div style="position:absolute;top:34px;left:90px;right:90px;display:flex;align-items:center;gap:34px;color:${accent}">
+        <div style="white-space:nowrap;font-family:Golos;font-weight:700;font-size:32px;letter-spacing:4px;text-transform:uppercase">${frame.topic}</div>
         <div style="flex:1;display:flex;align-items:center">
           <div style="height:3px;background:currentColor;flex:1"></div>
-          <svg width="168" height="54" viewBox="0 0 168 54">
-            <path d="M0 30H20 Q30 11 40 30 H61 L68 40 L81 4 L97 50 L105 30 H123 Q136 8 149 30 H168"
-              stroke="currentColor" stroke-width="4" stroke-linejoin="round" fill="none"/>
+          <svg width="210" height="54" viewBox="0 0 210 54">
+            <path d="M0 27H19 Q31 9 43 27 H66 L74 37 L88 3 L104 50 L115 27 H135 Q150 6 165 27 H202"
+              stroke="currentColor" stroke-width="5" stroke-linejoin="round" fill="none"/>
+            <circle cx="202" cy="27" r="7" fill="currentColor"/>
           </svg>
         </div>
       </div>
-      <div data-title style="position:absolute;top:115px;left:100px;right:100px;font-size:77px;font-weight:800;letter-spacing:-1.4px;line-height:1.04;white-space:nowrap">
-        ${first}<br>${second}
+      <div data-title style="position:absolute;top:98px;left:88px;right:88px;font-family:Golos;font-size:76px;font-weight:700;letter-spacing:-2.5px;line-height:1.05;white-space:nowrap">
+        ${first}<br><span style="color:${accent};font-family:inherit">${second}</span>
       </div>
-      <img data-phone style="position:absolute;left:98px;top:318px;width:864px;border-radius:34px;border:10px solid ${frame.lightFrame ? BRAND.lens : '#0E292B'}" src="data:image/png;base64,${raw.toString('base64')}">
+      <img data-phone style="position:absolute;left:90px;top:294px;width:882px;border-radius:36px;border:9px solid ${frame.lightFrame ? BRAND.lens : '#052529'}" src="data:image/png;base64,${raw.toString('base64')}">
     </div>`, file);
 }
 
 /** Экран телефона: 360 × 640 при плотности 3 — снимок 1080 × 1920. */
 const PHONE = { width: 360, height: 640, scale: 3 };
+// Соотношение сторон и разрешение PNG одинаковы. Для итогов нужны
+// полностью видимые кнопки, для графика и ЭКГ — ещё и все строки.
+const DAILY = { width: 378, height: 672, scale: 1080 / 378 };
+const TALL = { width: 432, height: 768, scale: 2.5 };
 /** Для обложки сайта: лист шириной 640 — план во всю его ширину, при плотности 3,2 — шире 1920 точек. */
 const WIDE = { width: 640, height: 1000, scale: 3.2 };
 
@@ -262,13 +281,14 @@ async function shots(browser: Browser): Promise<Record<string, Buffer>> {
   const capture = async (p: Page, file: string) => {
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(620);
+    if (raw[file]) throw new Error('Повтор снимка ' + file);
     raw[file] = await snap(p);
     console.log('  Экран', file);
   };
   try {
-    for (const play of [daily, briefing]) {
+    for (const [play, view] of [[daily, DAILY], [briefing, TALL]] as const) {
       const page = await browser.newPage({
-        viewport: { width: PHONE.width, height: PHONE.height }, deviceScaleFactor: PHONE.scale,
+        viewport: { width: view.width, height: view.height }, deviceScaleFactor: view.scale,
         locale: 'ru-RU', timezoneId: 'Europe/Moscow', isMobile: true, hasTouch: true, colorScheme: 'light',
       });
       try {
@@ -281,7 +301,7 @@ async function shots(browser: Browser): Promise<Record<string, Buffer>> {
     }
 
     // Подпись V1 появляется вместе с кривой, уже после получения результата.
-    let p = await openShift(browser, base, envelope(acsCase(db)), 'shift', '/shift', 'dark');
+    let p = await openShift(browser, base, envelope(acsCase(db)), 'shift', '/shift', 'dark', TALL);
     observe(p);
     await p.getByTestId('shift-continue').click();
     const strip = p.getByTestId('result-ecg').first();
@@ -298,9 +318,7 @@ async function shots(browser: Browser): Promise<Record<string, Buffer>> {
     await capture(p, '07-emergency.png');
     await p.context().close();
 
-    // 8. своя больница: готовая амбулатория на участке песочницы — экран стройки, как его
-    // открывает игрок: «Быстрая игра» → «Песочница» → «Продолжить» → «Стройка»; призрак
-    // второго кабинета врача — на свободном месте справа внизу
+    // В песочнице ставим кабинет рядом с лабораторией, дверью к новому коридору.
     p = await openSandbox(browser, base, envelope(sandboxState(db)));
     observe(p);
     await p.getByTestId('sandbox-build').click();
@@ -309,7 +327,18 @@ async function shots(browser: Browser): Promise<Record<string, Buffer>> {
     await p.getByTestId('build-tool-room').click();
     await p.getByTestId('room-type-room.office').click();
     await p.getByTestId('build-place').waitFor({ timeout: 5000 });
-    await ghostTo(p, db.economy.sandbox.plot, [31, 19]);
+    await ghostTo(p, db.economy.sandbox.plot, [29, 0]);
+    const canvas = p.getByTestId('build-map');
+    const lab = canvas.getByTestId('label-r5');
+    const initial = await lab.boundingBox();
+    await p.mouse.dblclick(311, 170, { delay: 55 });
+    await p.waitForTimeout(740);
+    const zoomed = await lab.boundingBox();
+    if (!initial || !zoomed || zoomed.width < initial.width * 1.8 ||
+        !(await canvas.getAttribute('aria-label'))?.includes('клетка 29, 0 — можно построить') ||
+        await p.getByTestId('build-place').isDisabled()) {
+      throw new Error('08-build: проверьте масштаб и расположение кабинета у лаборатории');
+    }
     await capture(p, '08-build.png');
     await p.context().close();
 

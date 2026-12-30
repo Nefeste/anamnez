@@ -1,0 +1,142 @@
+{
+  "version": "1.1.19",
+  "versionCode": 160,
+  "contentVersion": 88,
+  "applicationCommit": "5bf25880c6e48b37cc1b33ac2163373f7e3665e3",
+  "environment": {
+    "node": "22.22.0",
+    "bun": "1.3.11",
+    "playwright": "1.56.1"
+  },
+  "manifests": {
+    "versions": [
+      [
+        "1.1.17",
+        158
+      ],
+      [
+        "1.1.19",
+        160
+      ]
+    ],
+    "direct": 31,
+    "packages": 887,
+    "package": "games.gornitsa.anamnez",
+    "equalExceptVersionAndBuild": true,
+    "lockedDirectDependencies": true
+  },
+  "checks": {
+    "types": {
+      "command": "npm run typecheck",
+      "exit": 0
+    },
+    "toolsFinal": {
+      "command": "./node_modules/.bin/tsc --noEmit -p tools",
+      "exit": 0
+    },
+    "lint": {
+      "command": "npm run lint",
+      "exit": 0
+    },
+    "store": {
+      "command": "bun test tools/test/store.test.ts tools/test/site.test.ts tools/test/status.test.ts tools/test/version.test.ts",
+      "exit": 0,
+      "tests": 24,
+      "files": 4,
+      "failures": 0,
+      "assertions": 306
+    },
+    "all": {
+      "command": "npm test -- --timeout 120000",
+      "exit": 0,
+      "tests": 2210,
+      "files": 196,
+      "failures": 0,
+      "assertions": 976071
+    },
+    "web": {
+      "command": "npm run export:web -- --max-workers 3",
+      "exit": 0
+    },
+    "android": {
+      "command": "./node_modules/.bin/expo export --platform android --output-dir dist-android --max-workers 3",
+      "exit": 0
+    },
+    "androidInstructions": {
+      "command": "hermesc -dump-bytecode, normalised temporary Expo filename",
+      "exit": 0
+    },
+    "beforeUpgrade": {
+      "command": "node tools/e2e/rustore-update.mjs <v1.1.17/dist-web> <out>",
+      "exit": 0
+    },
+    "gallery": {
+      "command": "npm run store -- --only graphics",
+      "exit": 0,
+      "runs": 2,
+      "previousExit": 0,
+      "screenshots": 8
+    },
+    "site": {
+      "command": "gornitsagames/tools/games.py --check <game>",
+      "exit": 0
+    },
+    "pageTemplates": {
+      "command": "gornitsagames render_page, render_card, render_press (ru, en)",
+      "exit": 0
+    },
+    "e2e": {
+      "command": "npm run e2e",
+      "exit": 0,
+      "assertions": 471,
+      "chapter3Menu": {
+        "testID": "menu-quick",
+        "waitMs": 2093,
+        "timeoutMs": 10000,
+        "webOnly": true
+      }
+    }
+  },
+  "publishedRechecked": {
+    "softwareVersion": "1.1.17",
+    "dateModified": "2026-12-28T20:56:02.877Z",
+    "checkedAt": "2026-12-30T10:46Z"
+  },
+  "negativeControls": {
+    "exit": 0,
+    "rejected": [
+      "android-name",
+      "duplicate-news",
+      "notes",
+      "different-faq",
+      "image-order",
+      "wrong-code",
+      "wrong-build",
+      "wrong-package",
+      "wrong-paid-package",
+      "wrong-card-package",
+      "lab-count",
+      "film-count",
+      "interview-count"
+    ],
+    "beforeAndAfterPass": true
+  },
+  "sourceRegistry": {
+    "command": "bun tools/content/clinrecs.ts",
+    "exit": 1,
+    "match": 94,
+    "total": 95,
+    "unresolved": "711_2 → 711_3",
+    "issue": 252
+  },
+  "deviceAcceptance": {
+    "tested": false,
+    "required": [
+      "signed APK over RuStore 1.1.17",
+      "cold install",
+      "touch and background",
+      "audio and vibration",
+      "frame pacing and stalls (#248)"
+    ]
+  }
+}
