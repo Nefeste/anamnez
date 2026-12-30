@@ -1,0 +1,193 @@
+{
+  "fingerprint": "14a338e8835e4394bad208caa9163439aa8d88e67889e959d3cfbad09b4cab70",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "start-order": {
+      "sequence": "",
+      "positions": [
+        [
+          0,
+          67
+        ],
+        [
+          75,
+          67
+        ],
+        [
+          150,
+          67
+        ]
+      ]
+    },
+    "slow": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+    },
+    "slow-total": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+    },
+    "slow-order": {
+      "sequence": "Анна → Борис → Вера",
+      "positions": [
+        [
+          0,
+          67
+        ],
+        [
+          75,
+          67
+        ],
+        [
+          150,
+          67
+        ]
+      ]
+    },
+    "reset-order": {
+      "sequence": "",
+      "positions": [
+        [
+          0,
+          67
+        ],
+        [
+          75,
+          67
+        ],
+        [
+          150,
+          67
+        ]
+      ]
+    },
+    "swift": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+    },
+    "swift-total": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+    },
+    "swift-order": {
+      "sequence": "Борис → Вера → Анна",
+      "positions": [
+        [
+          0,
+          67
+        ],
+        [
+          75,
+          67
+        ],
+        [
+          150,
+          67
+        ]
+      ]
+    },
+    "undo": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+    },
+    "undo-total": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+    },
+    "undo-order": {
+      "sequence": "Борис → Вера",
+      "positions": [
+        [
+          0,
+          67
+        ],
+        [
+          75,
+          67
+        ],
+        [
+          150,
+          67
+        ]
+      ]
+    },
+    "resumed": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+    },
+    "resumed-total": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+    },
+    "resumed-order": {
+      "sequence": "Борис → Вера",
+      "positions": [
+        [
+          0,
+          67
+        ],
+        [
+          75,
+          67
+        ],
+        [
+          150,
+          67
+        ]
+      ]
+    },
+    "planned": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+    },
+    "planned-total": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+    },
+    "planned-order": {
+      "sequence": "Борис → Вера → Анна",
+      "positions": [
+        [
+          0,
+          67
+        ],
+        [
+          75,
+          67
+        ],
+        [
+          150,
+          67
+        ]
+      ]
+    },
+    "third-order": {
+      "top": 0,
+      "bottom": 740,
+      "from": 657,
+      "to": 676
+    }
+  },
+  "issues": []
+}

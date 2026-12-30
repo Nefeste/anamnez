@@ -14,8 +14,8 @@ export async function interviewChoice({ p, id, seen, show, words, tap, shot, log
   const load = async (n, legacy = false) => {
     const done = [0, 2, 1][n % 3];
     const saved = legacy ? JSON.parse(readFileSync(new URL('../test/fixtures/saves/briefing-v3.json', import.meta.url), 'utf8'))
-      : { schemaVersion: 4, savedAt: '2026-12-28T09:00:00Z', data: {
-        deck: 'contrast', number: n, results: Array(done).fill(true), corrected: [],
+      : { schemaVersion: 5, savedAt: '2026-12-29T09:00:00Z', data: {
+        programme: 'course', deck: 'contrast', number: n, results: Array(done).fill(true), corrected: [],
         talk: {}, film: {}, lab: { order: [], checked: false },
       } };
     await p.evaluate(({ key, saved }) => localStorage.setItem(key, JSON.stringify(saved)), { key, saved });
@@ -47,14 +47,18 @@ export async function interviewChoice({ p, id, seen, show, words, tap, shot, log
     assert(bar0 && bar1 && bar0.width > 0 && Math.abs(bar0.width - bar1.width) < 1, 'У шкал должен быть один масштаб');
     await promptInView(id('interview-next'), 'quick');
   };
-  const pick = async (answer, pattern) => {
+  const pick = async (answer, pattern, migrated = false) => {
     const before = await state();
     await tap('interview-check-' + answer);
     await show('interview-check-result');
     const feedback = await words('interview-check-result');
     assert.match(feedback, pattern);
     const after = await state();
-    assert.deepEqual(after, { ...before, talk: { ...before.talk, check: answer } });
+    // Старый слот впервые записывается только после ответа. Сохраняем
+    // весь исходный состав данных и ожидаем явную привязку к прежним заданиям.
+    if (migrated) assert.equal(before.programme, undefined);
+    assert.deepEqual(after, { ...before, ...(migrated ? { programme: 'classic' } : {}),
+      talk: { ...before.talk, check: answer } });
     return feedback;
   };
   // На всю колоду проверяем расчёт по тому, что видно на кнопках.
@@ -172,13 +176,16 @@ export async function interviewChoice({ p, id, seen, show, words, tap, shot, log
   await show('interview-check');
   assert.match(await words('interview-check-0'), /1 → 4/);
   assert.match(await words('interview-check-1'), /8 → 5/);
-  log.samples.carried = await pick(1, /Верно.*уступает.*4.*5/);
+  log.samples.carried = await pick(1, /Верно.*уступает.*4.*5/, true);
+  assert.equal(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).schemaVersion, key), 5);
   await shot('legacy');
   await tap('interview-next'); await show('briefing-result');
   assert.deepEqual((await state()).results, [true, false, true]);
   assert.equal((await state()).deck, 'mixed');
+  assert.equal((await state()).programme, 'classic');
   await tap('briefing-again'); await show('lab-check');
   assert.equal((await state()).deck, 'contrast');
+  assert.equal((await state()).programme, 'course');
 }
 
 export async function reasonTrail({ id, seen, show, words, wait, tap, shot, date, order, promptInView, log }) {

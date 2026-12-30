@@ -1,11 +1,12 @@
 # Состояние «Анамнеза»
 
-**Версия:** 1.1.18, Android `versionCode` 159, база 88. [Изменения для игроков](README.md#версии).
+**Версия:** 1.1.19, Android `versionCode` 160, база 88. [Изменения для игроков](README.md#версии).
 **В RuStore на 26.12.2026** · [1.1.11](https://www.rustore.ru/catalog/app/games.gornitsa.anamnez).
 [Карточка и «Что нового» для 1.1.17](store/listing.ru.md) · [Галерея](store/screenshots/phone/) · [Проверки обновления](docs/reports/1.1.17-rustore.md).
 
-**Этап 7** · [Два пути в «Летучке»](docs/specs/2026-12-interview-choice.md) · [PR №254](https://github.com/Nefeste/anamnez/pull/254).
-На телефоне проверить обновление с 1.1.17 во время расспроса, сравнение вопросов и итог дня.
+**Этап 7** · [Новые условия «Летучки»](docs/specs/2026-12-briefing-course.md).
+[Пять проверок](docs/reports/critic/dec30/README.md) · [12.1, все оценки 8–9](docs/reports/critic/2026-12-29-1.1.19-s12-r1.md) · [№256](https://github.com/Nefeste/anamnez/pull/256).
+На телефоне проверить обновление с 1.1.18 при выбранных пробах, жесты на снимке и порядок четырёх проб.
 [Пять «Летучек» 1.1.18](docs/reports/critic/2026-12-29-1.1.18-s10-r2.md) · [проверка 1.1.17](docs/reports/critic/dec25.md).
 Тег и публикация остаются у владельца.
 

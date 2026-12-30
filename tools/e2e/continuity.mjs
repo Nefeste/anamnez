@@ -6,6 +6,10 @@ import { join, sep, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { markEdge, seeTape } from './result-controls.mjs';
+import { recapTest } from './briefing-recap.mjs';
+import { branching } from './briefing-resume.mjs';
+import { signals } from './briefing-signals.mjs';
+import { courseRun } from './briefing-course.mjs';
 import { interviewChoice, reasonTrail } from './interview-choice.mjs';
 import { twoVisits } from './two-visits.mjs';
 import { faces, labImpact } from './measurement-history.mjs';
@@ -1569,15 +1573,18 @@ async function film() {
     log.samples[name] = times;
     assert(await area.locator('canvas').first().evaluate((c, old) => c === old, canvas));
   };
-  // Когда ждём возможного второго касания, управлять проверкой ещё нельзя,
-  // но точка уже должна быть видна. Одновременно только одно кольцо.
+  // Проверка и подсказка относятся к одной видимой точке, даже когда
+  // распознаётся двойное касание. Подсмотреть ответ в этот момент нельзя.
   const marks = await area.locator('svg').evaluateHandle(svg => {
     const samples = [];
     const read = () => {
       const circles = [...svg.querySelectorAll('circle')];
       const c = circles[0];
       const disabled = document.querySelector('[data-testid="film-show"]')?.getAttribute('aria-disabled');
-      samples.push([circles.length, disabled, c && Number(c.getAttribute('cx')), c && Number(c.getAttribute('cy'))]);
+      const button = document.querySelector('[data-testid="film-check"]');
+      const hint = document.querySelector('[data-testid="film-hint"]');
+      samples.push([circles.length, disabled, c && Number(c.getAttribute('cx')), c && Number(c.getAttribute('cy')),
+        button?.getAttribute('aria-disabled'), hint?.textContent]);
     };
     const observer = new MutationObserver(read);
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['cx', 'cy', 'aria-disabled'] });
@@ -1595,6 +1602,8 @@ async function film() {
   assert(tentative.length > 0, 'ожидание второго касания не проверено');
   assert(tentative.every(([n, , x, y]) => n === 3 && x > 0 && y > 0), 'пропала предварительная метка');
   assert(new Set(tentative.map(s => s[2])).size === 2, 'не видно переноса метки');
+  assert(tentative.every(s => s[4] !== 'true' && s[5]?.includes('Проверьте метку')),
+    'кольцо появилось, а проверка или подпись отстаёт');
   await shot('prior');
   await visibleInk('prior');
   await check('miss', 'film-check');
@@ -1615,6 +1624,10 @@ async function scenario() {
   const account = process.argv.includes('--profile') && [await id('doctor-first').inputValue(), await id('doctor-last').inputValue()];
   await tap('doctor-submit');
   if (account) await identity(...account);
+  else if (process.argv.includes('--recap')) await recapTest({ p, id, show, seen, tap, shot, wait, words, log, promptInView, large });
+  else if (process.argv.includes('--resume-briefing')) await branching({ p, id, seen, show, words, wait, tap, shot, log, promptInView, large });
+  else if (process.argv.includes('--signals')) await signals({ p, id, seen, show, words, wait, tap, shot, out, log, promptInView, large });
+  else if (process.argv.includes('--course')) await courseRun({ p, id, seen, show, words, wait, tap, shot, log, promptInView, large });
   else if (process.argv.includes('--choice') || process.argv.includes('--deck')) {
     await interviewChoice({ p, id, seen, show, words, tap, shot, log, promptInView, deck: process.argv.includes('--deck') });
   }

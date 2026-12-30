@@ -160,7 +160,7 @@ describe('карточка гипотезы в карте пациента', () 
     const t = T.spikes.differential;
     expect(t.pro('Кашель', 8)).toBe('Кашель — у 8 из 10 с этой болезнью');
     expect(t.absent('Влажные хрипы', 5)).toBe('Влажные хрипы — нет, а у 5 из 10 с этой болезнью есть');
-    expect(t.unexplained('Светобоязнь')).toBe('Светобоязнь — этой болезнью не объяснить');
+    expect(t.unexplained('Светобоязнь')).toBe('Светобоязнь — в этой задаче признак не даёт весомого довода за версию');
     expect(t.unchecked('Инфильтрат', 10, 'рентген грудной клетки')).toBe('Инфильтрат — у 10 из 10 с этой болезнью; ищут: рентген грудной клетки');
     const pneumonia = view('doctor').differential[0];
     expect(pneumonia.unchecked.length).toBeGreaterThan(0);

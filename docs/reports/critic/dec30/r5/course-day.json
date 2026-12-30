@@ -1,0 +1,133 @@
+{
+  "fingerprint": "ae95b65da0a22eee8cc46b38e3ed58749683d214f4570f3a793c10c847a9dd1e",
+  "large": false,
+  "carried": false,
+  "samples": {
+    "limit-20": {
+      "badge": {
+        "x": 133.765625,
+        "y": 480,
+        "width": 2,
+        "height": 18
+      },
+      "trackEnd": {
+        "x": 325,
+        "y": 480,
+        "width": 2,
+        "height": 18
+      },
+      "parent": {
+        "width": 294,
+        "x": 33
+      }
+    },
+    "limit-8": {
+      "badge": {
+        "x": 133.765625,
+        "y": 326,
+        "width": 2,
+        "height": 18
+      },
+      "trackEnd": {
+        "x": 325,
+        "y": 326,
+        "width": 2,
+        "height": 18
+      },
+      "parent": {
+        "width": 294,
+        "x": 33
+      }
+    },
+    "preview": {
+      "top": 0,
+      "bottom": 740,
+      "from": 593,
+      "to": 676
+    },
+    "last-sample": {
+      "top": 70,
+      "bottom": 619,
+      "from": 354,
+      "to": 411
+    },
+    "badge-0": {
+      "top": 177,
+      "bottom": 510,
+      "from": 181,
+      "to": 204
+    },
+    "badge-1": {
+      "top": 177,
+      "bottom": 510,
+      "from": 181,
+      "to": 204
+    },
+    "badge-2": {
+      "top": 177,
+      "bottom": 510,
+      "from": 181,
+      "to": 204
+    },
+    "taps": [
+      {
+        "px": 126,
+        "py": 250,
+        "result": "hit"
+      },
+      {
+        "px": 155,
+        "py": 351,
+        "result": "miss"
+      },
+      {
+        "px": 244,
+        "py": 353,
+        "result": "miss"
+      },
+      {
+        "px": 23,
+        "py": 353,
+        "result": null
+      }
+    ],
+    "quick": {
+      "pin": {
+        "x": 0.23999999450133727,
+        "y": 0.14999999083556212
+      },
+      "answer": "hit",
+      "first": true
+    }
+  },
+  "issues": [],
+  "screens": {
+    "deadline.png": "642abf25e5879de69f116fd10581b3f9b725995666e276785165b4d980ce3b88",
+    "miss-before.png": "0594c1727bfa8d1708f29aacce4cff8fda1b3ff0506d0e2a4870626f97bfd544",
+    "miss-after.png": "5c9d66f95c289986f8fc8be8f4595239b26a9cd2f1a237f0cd27130a831ab0fd",
+    "next.png": "845032dbc7306650bd0acddf28cff6b313d3e0a6f9653cd8faf37173ff934ce5",
+    "detour.png": "a47ee8613de9c00125953b675f2b77d3c85b0831a1512e3ee1d07dea1cebea85",
+    "single.png": "0be13af177d357c7e975b05419164f9a48a8bdb90cba631fba33d102c3ecbc2e",
+    "single-done.png": "33f0f096d7a597b272977f0169f6f47da7e776e819847461f012e81f6fb2a61e",
+    "four.png": "becd1973056c0c10a9e5281a4b65c36507a3c33f9766ea21f9fc269e1e5b4dad",
+    "four-done.png": "88453a4eaee7b0b62c8a6ce2c47cf5a0ca43b8df1a4547d3adbf01f4b3a4e2e0",
+    "combined.png": "6556ce458c54e4bcfd97dfab43551a94c6d2ba449d1be15c4b7e030520cc9eb0",
+    "combined-done.png": "7cffcbd3c4c723973272f8d8eead4d7247ad428619dab2a26415b4dbba4d7ac5",
+    "forecast.png": "11f9376f958501a7368bf64f256c8a9434673bf2484209fa861cd9d4f7daf12f",
+    "forecast-done.png": "f8b00a0dea13f02a7f9a8ec17030a41879098219dcefca856fe5e05a8406ac19",
+    "air-0.png": "d567c54470cdb8b420b2af214dc4559b126b9d46a1410da538f44dbd6ad24c68",
+    "air-1.png": "5553fd312b88c92c692070e7e7a39701185e58253a963addb7af61551877b31c",
+    "air-2.png": "2b926628ed96772cfef9cde5a6c20548c4cfa6e64b75848d4206295b8056b223",
+    "margin.png": "060eb3a441b6d5051853c129e50095b036489fabb369989010149fb47e10c2aa",
+    "levels.png": "7b3121838a69e3fa913720d9d364a9c0f3feb90308e4087e88c96f50e27763be",
+    "levels-solution.png": "5d631348412a666365c79c2cc23690be3cf342b986dba39f8ff8c52ade5fddb3",
+    "manual.png": "0e6ea6a18ec900bbe00f41148aa9024f1a9e095bd86a199c8c08f32266a5e7f4",
+    "early.png": "ac0a33c8e7f764f9e09af510c36379ad0a716f203deacef152fd4e8bec63ecaf",
+    "mastered.png": "feeb22c65c53cbd102c9adf7d99ed15f0616958e24bcee75b35caf668c2b2f75",
+    "kept.png": "1208c15ba378da4dd90d55e1c6674f5fa4b5c91f0d1901ebdda1757c7f21e3d8",
+    "review-gas.png": "9344374b5c2a792daa3765ce7f6ff15e39abcd0767cc0c4dc1c968e049c7c03a",
+    "wrong.png": "6176d03b54e3ce1c52fc3a989ae2b30a34b191071db595dead2b8ad3825d5073",
+    "moved.png": "368711bf269e1ccf93f2a5cf1577651024cca5db6a4b6564ed42f92bc247d0b8",
+    "weight.png": "6f79e6fea58b743a5fc3a97928642dcad52653273a12183fab64db2c0273d5e2"
+  }
+}

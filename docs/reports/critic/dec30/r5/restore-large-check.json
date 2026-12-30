@@ -1,0 +1,80 @@
+{
+  "fingerprint": "ae95b65da0a22eee8cc46b38e3ed58749683d214f4570f3a793c10c847a9dd1e",
+  "large": true,
+  "carried": false,
+  "samples": {
+    "back": {
+      "top": 0,
+      "bottom": 640,
+      "from": 8,
+      "to": 56
+    },
+    "order": [
+      2,
+      1
+    ],
+    "results": [
+      true,
+      true,
+      true
+    ],
+    "patches": [
+      {
+        "px": 134,
+        "py": 291,
+        "result": "miss",
+        "hint": "Выше цели. Внизу по бокам два широких пятна."
+      },
+      {
+        "px": 117,
+        "py": 383,
+        "result": "hit",
+        "hint": "Кольцо — ваша метка. Контур показывает находку."
+      },
+      {
+        "px": 247,
+        "py": 393,
+        "result": "hit",
+        "hint": "Кольцо — ваша метка. Контур показывает находку."
+      },
+      {
+        "px": 180,
+        "py": 383,
+        "result": "miss",
+        "hint": "Метка между пятнами. Сравните тени по бокам."
+      }
+    ],
+    "share-3": "Доля версии «Острый пиелонефрит» в игре Ломота в мышцах 27 % → 3 из 10 Головная боль 22 % → 2 из 10 Частота признака относится к одной версии. Очки показывают её долю среди всех версий после ответа. Чем лучше ответ подходит и другим, тем меньше перевес. Доли округляются до десятых.",
+    "same": {
+      "top": 65,
+      "bottom": 440,
+      "from": 376.59375,
+      "to": 429.59375
+    },
+    "larger": {
+      "top": 65,
+      "bottom": 440,
+      "from": 376.59375,
+      "to": 429.59375
+    },
+    "share-5": "Доля версии «Острый бактериальный риносинусит» в игре Сначала стало лучше, потом снова хуже 48 % → 5 из 10 Выделения из носа густые, жёлто-зелёные 27 % → 3 из 10 Частота признака относится к одной версии. Очки показывают её долю среди всех версий после ответа. Чем лучше ответ подходит и другим, тем меньше перевес. Доли округляются до десятых."
+  },
+  "issues": [],
+  "files": {
+    "restore-large-patch-3.png": "a89cbbdccb191e0ff10b49f22b62d63a633ddd92c90fffd1fcf258ea209bee97",
+    "restore-large-order-after.png": "3dcf2a556e611270f3863c0f78691460052002eb76b993b409b3b19fcd8ae02c",
+    "restore-large-tenth.png": "165032cf0043a107e116cc8d953a89cc13261a5309ae62aaf338770c93622f94",
+    "restore-large-exit.png": "b9801e18520f952bf704582ef62e3181d58592503fed1697a320bad71ed7ea0f",
+    "restore-large-zero.png": "e04627be5e46ff253078b2682eecab9670622ad789ae98b98a29694599057c92",
+    "restore-large-order-before.png": "eab117967c4d59907420cd210289b582452f9cbf19740491db76c0486b507d3b",
+    "restore-large-patch-1.png": "b2029497e6a1c2cffa350972e7a6a6dfa431b8cb510d30f092a9ff834e3e7860",
+    "restore-large-restored.png": "150c8e85a8276a26dd2d2f758294427e9dfc4861c2b300ec128cb3d9cd29f120",
+    "restore-large-home.png": "b9801e18520f952bf704582ef62e3181d58592503fed1697a320bad71ed7ea0f",
+    "restore-large-share-5.png": "299a88610e83f7f2099e795bf3908973b768c8f5c5be9f4baaf80b254992982b",
+    "restore-large-patch-2.png": "3cb6c9ca307274108c6db6f2ca780627186514ef8a6e42170254a2278edbdb26",
+    "restore-large-share-3.png": "6f22aa473d0c82b605a50a564266e8c4091523cc7fdd0c3a0d2acf5696a28624",
+    "restore-large-summary.png": "20b1efb3da0f2dc22597ef0afd608da53530ee002e278560d550671987780415",
+    "restore-large-patch-0.png": "6132e8321d5496da827862ff15c703f0cbd1accdcff0c44fd0acaf9e761185e8",
+    "restore-large-before.png": "0310e43cc7525f8660449492e0ddd0eee389135c7211a4bcf0a64a14ba9e1fa2"
+  }
+}

@@ -59,6 +59,19 @@ export type InterviewDeck = keyof typeof decks;
 export const currentDeck = 'contrast';
 export const interviewCount = decks[currentDeck].length;
 
+// Номера в исходном наборе, начиная с единицы. В шестой партии близкие версии,
+// в первых десяти нет одинаковых пар. Прежняя партия сохраняет свои позиции.
+const coursePositions = [
+  1, 2, 3, 4, 5, 19, 7, 8, 15, 17,
+  11, 12, 13, 14, 22, 16, 10, 18, 6, 20,
+  21, 23, 9, 24, 25, 26, 27, 28, 29, 30,
+];
+
+export function coursePatient(number: number) {
+  const index = number % interviewCount;
+  return number - index + coursePositions[index] - 1;
+}
+
 export type Path = 0 | 1;
 export const otherPath = (n: Path) => n === 0 ? 1 : 0;
 
@@ -101,6 +114,7 @@ export function interview(number: number, topic?: Path, guess?: Path, deck: Inte
   const scored = moves[winner].delta > 0 && moves[rival].delta <= 0 && !!(evidence || against);
   const review = {
     correct: scored ? guess === winner : undefined, winner, guess,
+    estimate: moves[winner].post.estimate,
     values: moves.map(({ name, before, after }) => ({ name, before, after })),
     evidence: evidence ? { name: moves[winner].name, text: evidence.text } : undefined,
     against: against ? { name: moves[rival].name, text: against.text } : undefined,
@@ -111,6 +125,30 @@ export function interview(number: number, topic?: Path, guess?: Path, deck: Inte
 export type InterviewReview = NonNullable<ReturnType<typeof interview>['review']>;
 
 export type CheckChoice = Path | 'tie';
+
+/** До второго ответа известен только первый разрыв. Не предлагать то,
+ * чего с ним не может случиться даже теоретически на шкале 0–10. */
+export function forecastChoices(gap?: number): CheckChoice[] {
+  if (gap === 0) return ['tie', 1];
+  if (gap === 10) return ['tie', 0];
+  return ['tie', 0, 1];
+}
+
+/** Сравниваем только видимые очки. Более сильный довод может сузить разрыв,
+ * если очки получила отстающая версия. Случай смены лидера считаем отдельно. */
+export function explainGap(a: InterviewReview, b: InterviewReview) {
+  if (a.correct === undefined || b.correct === undefined || a.winner !== b.winner) return;
+  const winner = a.winner;
+  const rival = otherPath(winner);
+  const x = a.values[winner], y = b.values[winner];
+  if (x.after === y.after || x.before !== y.before || a.values[rival].after !== b.values[rival].after) return;
+  const fixed = a.values[rival].after;
+  const larger = Math.max(x.after, y.after), smaller = Math.min(x.after, y.after);
+  return {
+    name: x.name, before: x.before, larger, smaller, fixed,
+    effect: larger <= fixed ? 'closer' : smaller >= fixed ? 'wider' : 'overtook',
+  } as const;
+}
 
 /** Сравниваем только открытые целые очки. У второй ветви тот же старт,
  * поэтому ответы можно сопоставить напрямую. Проверка не меняет зачёт. */

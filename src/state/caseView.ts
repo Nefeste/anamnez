@@ -410,6 +410,8 @@ export interface CaseInput {
   single?: true;
   /** Только «Случай дня», где цель следующего приёма задаётся в процентах. */
   daily?: true;
+  /** Доли сравниваются после двух раскрытых ответов «Летучки». */
+  briefing?: true;
   /** Уже вычисленные доли только для открытых наблюдений текущего шага. */
   dayBeliefs?: Belief[];
   version: number;
@@ -1179,7 +1181,8 @@ function differentialOf(p: Patient, obs: readonly Observation[], c: CaseInput, c
       id,
       name: cond.name.ru,
       ...(beliefs ? (c.difficulty === 'resident' ? { word: confidenceWord(share.get(id) ?? 0) } : { outOf10: n(share.get(id) ?? 0) }) : {}),
-      ...(beliefs && showPercent(c) ? { estimate: displayedConfidence(share.get(id) ?? 0) } : {}),
+      ...(beliefs && (showPercent(c) || (c.single && c.briefing && !c.decision && c.difficulty === undefined))
+        ? { estimate: displayedConfidence(share.get(id) ?? 0) } : {}),
       pro: ev.pro.map(x => detail(x.f) || disputed.has(x.f)
         ? { text: T.spikes.talk.disputedYes(name(x.f)), f: x.f, state: 'unknown' as const }
         : { text: t.pro(name(x.f), n(x.p)), f: x.f, state: 'present' as const }),
